@@ -5,6 +5,11 @@ to the canonical map nodes added in records 290-295:
 - `PotentialForceFitError` (eV/A)
 - `PotentialEnergyFitError` (eV/atom)
 - `PotentialVirialFitError` (eV/atom)
+
+A potential trained or fine-tuned on a caller's labels is the caller's own, so
+its fit-error records are the caller's private records and never enter the
+public commons. This helper does not mark a record private: the caller of the
+helper keeps it out of public paths.
 """
 
 from __future__ import annotations
