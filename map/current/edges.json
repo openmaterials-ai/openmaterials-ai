@@ -1319,7 +1319,7 @@
    "schemes": {}
   },
   "meta": {
-   "description": "Hellmann-Feynman forces F^{at}_{i,alpha} = -dE_tot/dR^{at}_{i,alpha}: the derivative of the ground-state total energy with respect to atomic positions. In a pseudopotential plane-wave code the bare Hellmann-Feynman term carries Pulay / non-local corrections; QE reports the corrected total. Implicit (derivative of the SCF functional), so not sympy-executable.",
+   "description": "Forces F^{at}_{i,alpha} = -dE_tot/dR^{at}_{i,alpha}: the derivative of the total energy with respect to atomic positions. In a Kohn-Sham code it is the Hellmann-Feynman force on the SCF functional, and in a pseudopotential plane-wave code the bare Hellmann-Feynman term carries Pulay / non-local corrections; QE reports the corrected total. Under a fitted potential it is the gradient of the fitted energy (evaluate_potential_energy), by analytic or automatic differentiation. Implicit, so not sympy-executable.",
    "formula_latex": "{F^{at}}_{i,\\alpha} = - \\frac{d}{d {R^{at}}_{i,\\alpha}} E_{tot}",
    "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('F^{at}')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True)), Mul(Integer(-1), Derivative(Symbol('E_{tot}'), Tuple(Indexed(IndexedBase(Symbol('R^{at}')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True)), Integer(1)))))",
    "name": "compute_forces_hf",
@@ -1940,6 +1940,9 @@
     "method": "variable_cell_relaxation"
    }
   },
+  "superseded_by": [
+   "c596b8896445a051d242a72d6699986203969966b2e70ecdb601f3fc6ae8c33e"
+  ],
   "uid": "87e9751ce081b5e0946062840a2316664290c7942bcdf8e05415e94cf9e2e3f7"
  },
  "88f8474bfda3d73e220f1db0ddfb8f00546007f1172ec663f4d4406568b3c5f2": {
@@ -3019,6 +3022,32 @@
   },
   "uid": "c4f3608ad7e68c033d01ba334a756592961af7f922d496a4cf13c809677ccaf4"
  },
+ "c596b8896445a051d242a72d6699986203969966b2e70ecdb601f3fc6ae8c33e": {
+  "identity": {
+   "formula": "Equality(Symbol('a_{\\\\mathrm{lat}}'), Function('a^{relax}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "inputs": [
+    "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+    "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239"
+   ],
+   "output": "34444dc03b4b725e45b32fd46add68944be9111c6cc51a1d5ee4b2382c695962",
+   "outputs": [
+    "34444dc03b4b725e45b32fd46add68944be9111c6cc51a1d5ee4b2382c695962"
+   ],
+   "schemes": {
+    "method": "variable_cell_relaxation"
+   }
+  },
+  "meta": {
+   "description": "Static-lattice cubic lattice parameter a_lat = a^relax[S, V]: the conventional cubic edge of the cell at which a variable-cell relaxation of the Structure S under the Potential V stops, with the forces and the stress relaxed to the run's thresholds at the target pressure P the conditions carry (0 unless stated). The nuclei are at rest, so no zero-point motion and no thermal expansion enter. A code that symmetrizes forces and stress keeps the symmetry operations it uses, so the result is a stationary point of the enthalpy E_tot + P V within that symmetry and need not be a minimum: a cubic cell that a lower symmetry would lower in enthalpy still stops cubic. A value is recorded only when the relaxation converged and the final structure is cubic by a symmetry analysis at a stated tolerance. The conventional cell is taken from that analysis, a_lat = (V_cell N_conv / N_cell)^(1/3) with N_conv and N_cell the atom counts of the conventional and the relaxed cell, so a supercell gives the same a_lat as its primitive cell. The Potential may be a DFT setup or a fitted potential: the relaxation names no electronic method. The same (S, V) signature as solve_ground_state. Opaque (an external relaxation), so not sympy-executable, and the dimensional gate skips it.",
+   "formula_latex": "a_{\\mathrm{lat}} = a^{relax}{\\left(\\mathcal{S},V \\right)}",
+   "formula_srepr": "Equality(Symbol('a_{\\\\mathrm{lat}}'), Function('a^{relax}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "name": "relax_cubic_lattice_parameter",
+   "schemes": {
+    "method": "variable_cell_relaxation"
+   }
+  },
+  "uid": "c596b8896445a051d242a72d6699986203969966b2e70ecdb601f3fc6ae8c33e"
+ },
  "c6655ff437e25290b3f7a8181260299ecd1839430b5156a78b24d829db82e45d": {
   "identity": {
    "formula": "Equality(Function('V')(Symbol('\\\\{u\\\\}')), Symbol('V_{\\\\mathrm{provided}}'))",
@@ -3746,6 +3775,32 @@
   ],
   "uid": "ea3c7c5ef2138ad5bc519a723cdd29bf4a098583fdff8f8100a4548904f64863"
  },
+ "ea4db70685673d342f126b40ad4a761a6e70b582f8c96e455947e13d79863c83": {
+  "identity": {
+   "formula": "Equality(Symbol('E_{tot}'), Function('E_{MLIP}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "inputs": [
+    "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+    "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239"
+   ],
+   "output": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+   "outputs": [
+    "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e"
+   ],
+   "schemes": {
+    "method": "mlip_inference"
+   }
+  },
+  "meta": {
+   "description": "Energy of a fitted potential E_tot = E_MLIP[S, V]: one evaluation of a machine-learned interatomic potential V at the Structure S, with no electronic self-consistency. It is the fitted counterpart of solve_ground_state, kept on its own edge so that a fitted-potential energy never claims a Kohn-Sham SCF. The energy zero is set by the model's training references (the functional, the code and any corrections of its training labels), so values on this edge compare only between runs of one model, as energy differences, and never with solve_ground_state energies or with corrected database energies. Forces and stress follow from the same evaluation through compute_forces_hf and compute_stress_cell. Opaque (a trained network), so not sympy-executable, and the dimensional gate skips it.",
+   "formula_latex": "E_{tot} = E_{MLIP}{\\left(\\mathcal{S},V \\right)}",
+   "formula_srepr": "Equality(Symbol('E_{tot}'), Function('E_{MLIP}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "name": "evaluate_potential_energy",
+   "schemes": {
+    "method": "mlip_inference"
+   }
+  },
+  "uid": "ea4db70685673d342f126b40ad4a761a6e70b582f8c96e455947e13d79863c83"
+ },
  "f1e70e363faaf1f396092f32ad11a3807bdc9e0a4a11c95e8479a9d069e4f2ec": {
   "identity": {
    "formula": "Equality(Symbol('G_c'), Mul(Symbol('G_0'), Pow(Mul(Symbol('t_d'), Pow(Symbol('t_{d,0}'), Integer(-1))), Mul(Integer(-1), Symbol('\\\\nu_{drift}')))))",
@@ -3990,6 +4045,32 @@
    "b24757dc6349ac2bcf8429ab264385f76d6895fc52baea4eb380f7d7e063ca11"
   ],
   "uid": "fe7f863a4325b44bf1f15e1b1f2521d7ec03c5c3bd0efa796998b12b6975f1e3"
+ },
+ "fe91e888d37ebf22d9d873684b171f603ca31861ba07091b25a99bada4770eb9": {
+  "identity": {
+   "formula": "Equality(Symbol('v_{\\\\mathrm{at}}'), Function('v^{relax}_{\\\\mathrm{at}}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "inputs": [
+    "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+    "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239"
+   ],
+   "output": "71cc8579d8972cd4f05e9a0da469010c047918ac7aa063815328d3d29c9a21b3",
+   "outputs": [
+    "71cc8579d8972cd4f05e9a0da469010c047918ac7aa063815328d3d29c9a21b3"
+   ],
+   "schemes": {
+    "method": "variable_cell_relaxation"
+   }
+  },
+  "meta": {
+   "description": "Static-lattice volume per atom v_at = v^relax_at[S, V]: the volume of the cell at which a variable-cell relaxation of the Structure S under the Potential V stops, over its atom count, with the forces and the stress relaxed to the run's thresholds at the target pressure P the conditions carry (0 unless stated). The nuclei are at rest, so no zero-point motion and no thermal expansion enter. The result is a stationary point of the enthalpy E_tot + P V within the symmetry the run keeps, and need not be a minimum. A value is recorded only when the relaxation converged, and only when the cell was free to change: a relaxation of the atoms at fixed cell returns the staged volume and records none. Any crystal symmetry, any cell. The Potential may be a DFT setup or a fitted potential. The same (S, V) signature as relax_cubic_lattice_parameter. Opaque (an external relaxation), so not sympy-executable, and the dimensional gate skips it.",
+   "formula_latex": "v_{\\mathrm{at}} = v^{relax}_{\\mathrm{at}}{\\left(\\mathcal{S},V \\right)}",
+   "formula_srepr": "Equality(Symbol('v_{\\\\mathrm{at}}'), Function('v^{relax}_{\\\\mathrm{at}}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "name": "relax_volume_per_atom",
+   "schemes": {
+    "method": "variable_cell_relaxation"
+   }
+  },
+  "uid": "fe91e888d37ebf22d9d873684b171f603ca31861ba07091b25a99bada4770eb9"
  },
  "ff8a1d876f02c91d2c28a2ebecd11217c9496adc0b928b06ff13847bb6ac427b": {
   "identity": {

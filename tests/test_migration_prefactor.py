@@ -68,8 +68,9 @@ def test_every_base_uid_is_unchanged_and_the_new_uids_are_pinned():
     assert {n: nodes.get(n) for n in base["nodes"]} == base["nodes"]
     assert {e: edges.get(e) for e in base["edges"]} == base["edges"]
     # Nodes and edges added after this one: CubicLatticeParameter (2026-11-20).
-    later_nodes = {"CubicLatticeParameter"}
-    later_edges = {"relax_cubic_lattice_parameter"}
+    later_nodes = {"CubicLatticeParameter", "VolumePerAtom"}
+    later_edges = {"relax_cubic_lattice_parameter", "relax_volume_per_atom",
+                   "evaluate_potential_energy"}
     assert set(nodes) - set(base["nodes"]) - later_nodes == {NAME}
     assert set(edges) - set(base["edges"]) - later_edges == {"compute_harmonic_migration_prefactor"}
     assert nodes[NAME] == NODE_UID and edges["compute_harmonic_migration_prefactor"] == EDGE_UID

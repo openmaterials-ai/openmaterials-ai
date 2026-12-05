@@ -21,6 +21,7 @@ from omai.operator.dimensions import (
     FORCE,
     LENGTH,
     MAGNETIC_MOMENT,
+    VOLUME,
 )
 
 register_symbol_dimensions({
@@ -40,4 +41,7 @@ register_symbol_dimensions({
     # Cubic lattice parameter, a length (the relax_cubic_lattice_parameter
     # formula stays a dimensional SKIP because V is unregistered).
     r"a_{\mathrm{lat}}": LENGTH,
+    # Volume per atom, a volume (the relax_volume_per_atom formula stays a
+    # dimensional SKIP because V is unregistered).
+    r"v_{\mathrm{at}}": VOLUME,
 })

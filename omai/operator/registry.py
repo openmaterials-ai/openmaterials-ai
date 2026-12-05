@@ -95,8 +95,8 @@ def index_kind_signature(indices: tuple[str, ...]) -> tuple[str, ...]:
 QUANTITY_TAGS: dict[str, str] = {
     "potential": "Born-Oppenheimer potential of the material (opaque in Phase 1).",
     "structure": "Atomic structure: cell, species, and positions (opaque in Phase 1).",
-    "total_energy": "DFT total energy of the converged Kohn-Sham ground state, per simulation cell.",
-    "forces": "Per-atom Hellmann-Feynman forces on the nuclei in the ground state.",
+    "total_energy": "Total energy of a Structure under a Potential, per simulation cell: the converged Kohn-Sham ground state under a DFT setup, one evaluation under a fitted potential. Values compare only under one Potential.",
+    "forces": "Per-atom forces -dE_tot/dR on the nuclei: Hellmann-Feynman forces in a DFT code, the gradient of the fitted energy under a fitted potential.",
     "stress": "Cell-averaged macroscopic stress tensor of the ground state (pressure convention).",
     "elastic_constants": "Rank-4 Cartesian elastic stiffness tensor C_{alpha,beta,gamma,delta}, the second strain derivative of the energy density (Voigt 6x6 is a representation packing).",
     "bulk_modulus": "Isotropic bulk modulus K, the Voigt average resistance to uniform (hydrostatic) compression from the elastic tensor.",
@@ -112,6 +112,7 @@ QUANTITY_TAGS: dict[str, str] = {
     "magnetic_moment": "Per-site magnetic moment of the spin-polarized ground state, in Bohr magnetons.",
     "band_gap": "Electronic band gap of the ground state, the Kohn-Sham eigenvalue gap (eV).",
     "cubic_lattice_parameter": "Lattice parameter of a cubic crystal (space groups 195 to 230), the edge of its conventional cubic cell; LENGTH (A). At the temperature and pressure of the conditions. A static-lattice relaxation gives it without zero-point motion or thermal expansion, which a measured value includes. Undefined for a lattice that is not cubic.",
+    "volume_per_atom": "Volume per atom of a cell, V_cell / N; VOLUME (A^3 per atom). Defined for any cell and any crystal symmetry, at the temperature and pressure of the conditions. A static-lattice relaxation gives it without zero-point motion or thermal expansion, which a measured value includes. Not MolarVolume, which is per mole of the phonopy primitive or unit cell.",
     "electronic_dos": "Electronic density of states g(E) = sum_nk delta(E - E_nk): a 1-D array of states per unit energy, binned in electron energy E. EMPHATICALLY NOT the PhononDOS g(omega): different physics, different axis (electron energy E in eV vs phonon frequency omega in THz), and a different dimension (inverse energy vs inverse frequency); kept apart by the electronic_dos quantity tag and the distinct dimension. Gauge-invariant (a spectral density over Kohn-Sham eigenvalues).",
     "pressure": "Mechanical pressure P = trace(stress)/3, positive under compression (the stress pressure convention).",
     "temperature": "Thermodynamic temperature at which the calculation is evaluated.",

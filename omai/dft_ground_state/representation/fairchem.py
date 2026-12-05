@@ -43,7 +43,7 @@ from omai.representation.adapter import (
     OperatorRepresentationSpec,
     SpaceRepresentationSpec,
 )
-from omai.dft_ground_state.operator.edges import solve_ground_state
+from omai.dft_ground_state.operator.edges import evaluate_potential_energy
 from omai.dft_ground_state.operator.nodes import (
     FORCES,
     STRESS,
@@ -154,11 +154,11 @@ FAIRCHEM_STRESS = SpaceRepresentationSpec(
 
 
 # ---------------------------------------------------------------------------
-# Operator-level spec (diagnostic: how a fairchem checkpoint realizes the solve)
+# Operator-level spec (diagnostic: how a fairchem checkpoint realizes the energy)
 # ---------------------------------------------------------------------------
 
-FAIRCHEM_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
-    operator=solve_ground_state,
+FAIRCHEM_EVALUATE_POTENTIAL_ENERGY = OperatorRepresentationSpec(
+    operator=evaluate_potential_energy,
     representation_name="fairchem",
     discretization_choices={
         "model_name": (
@@ -178,7 +178,8 @@ FAIRCHEM_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
         ),
     },
     notes=(
-        "A fairchem checkpoint realizes solve_ground_state as a single forward "
+        "A fairchem checkpoint realizes evaluate_potential_energy (method "
+        "mlip_inference), not the Kohn-Sham solve_ground_state, as a single forward "
         "pass of a trained network under a chosen task_name. Unlike QE there is "
         "no k-mesh / smearing / conv_thr; the discretization of THIS operator is "
         "the model choice (model_name, task_name, is_fine_tuned). CRITICAL: "

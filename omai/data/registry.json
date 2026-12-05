@@ -15,7 +15,16 @@
   },
   "ase": {
    "aliases": [],
-   "releases": []
+   "releases": [
+    {
+     "commit": "6c965f46a9449cbea275a6cc11fefb82da7df4bf",
+     "license_source": "https://gitlab.com/ase/ase/-/tree/3.26.0 (LICENSE, GNU Lesser General Public License version 2.1 or any later version; COPYING.LESSER, the LGPL 2.1 text; pyproject.toml license LGPL-2.1-or-later)",
+     "released": "2025-08-12",
+     "spdx": "LGPL-2.1-or-later",
+     "tag": "3.26.0",
+     "version": "3.26.0"
+    }
+   ]
   },
   "diffcsp": {
    "aliases": [],
@@ -86,7 +95,16 @@
   },
   "mace": {
    "aliases": [],
-   "releases": []
+   "releases": [
+    {
+     "commit": "e37c8583a8b1b586e5888fa6dca86e8f591e2606",
+     "license_source": "https://github.com/ACEsuit/mace/tree/v0.3.17 (LICENSE.md, MIT License, Copyright (c) 2022 ACEsuit/mace)",
+     "released": "2026-10-27",
+     "spdx": "MIT",
+     "tag": "v0.3.17",
+     "version": "0.3.17"
+    }
+   ]
   },
   "mat-diffusion-analysis": {
    "aliases": [],
@@ -278,9 +296,11 @@
  },
  "model": {
   "52a93e90596829c57d54eef091de6215f1fac7ca15d57eac7568ddfdda26adfb": "models/si-tersoff.json",
-  "75168ece02e840e4a32644f982b78d43cba697f5b64b4c8134ab66c7a8c28be1": "models/nep89-20250409.json"
+  "75168ece02e840e4a32644f982b78d43cba697f5b64b4c8134ab66c7a8c28be1": "models/nep89-20250409.json",
+  "75428afe3a1d7d8062e19bcaabd5c433623cabf308242ec9fb493e38604fb638": "models/mace-mpa-0-medium.json"
  },
  "model_labels": {
+  "mace-mpa-0-medium": "75428afe3a1d7d8062e19bcaabd5c433623cabf308242ec9fb493e38604fb638",
   "nep89_20250409": "75168ece02e840e4a32644f982b78d43cba697f5b64b4c8134ab66c7a8c28be1"
  }
 }

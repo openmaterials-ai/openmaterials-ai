@@ -46,7 +46,7 @@ from omai.representation.adapter import (
     OperatorRepresentationSpec,
     SpaceRepresentationSpec,
 )
-from omai.dft_ground_state.operator.edges import solve_ground_state
+from omai.dft_ground_state.operator.edges import evaluate_potential_energy
 from omai.dft_ground_state.operator.nodes import (
     FORCES,
     MAGNETIC_MOMENT_STATE,
@@ -186,11 +186,11 @@ MATGL_MAGNETIC_MOMENT = SpaceRepresentationSpec(
 
 
 # ---------------------------------------------------------------------------
-# Operator-level spec (diagnostic: how a matgl checkpoint realizes the solve)
+# Operator-level spec (diagnostic: how a matgl checkpoint realizes the energy)
 # ---------------------------------------------------------------------------
 
-MATGL_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
-    operator=solve_ground_state,
+MATGL_EVALUATE_POTENTIAL_ENERGY = OperatorRepresentationSpec(
+    operator=evaluate_potential_energy,
     representation_name="matgl",
     discretization_choices={
         "model_name": (
@@ -209,7 +209,8 @@ MATGL_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
         ),
     },
     notes=(
-        "A matgl PES checkpoint realizes solve_ground_state as a single "
+        "A matgl PES checkpoint realizes evaluate_potential_energy (method "
+        "mlip_inference), not the Kohn-Sham solve_ground_state, as a single "
         "forward/backward pass of a trained graph network: energy head plus its "
         "gradient forces and virial stress. head is NONE (single-task PES); the "
         "functional is fixed by model_name. Unlike QE there is no k-mesh / "

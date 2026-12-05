@@ -38,4 +38,6 @@ register_space_symbols({
     "PotentialVirialFitError": {r"\epsilon_W"},
     # Static-lattice cubic lattice parameter (relax_cubic_lattice_parameter).
     "CubicLatticeParameter": {r"a_{\mathrm{lat}}"},
+    # Static-lattice volume per atom (relax_volume_per_atom).
+    "VolumePerAtom": {r"v_{\mathrm{at}}"},
 })

@@ -56,7 +56,7 @@ def test_dft_nodes_are_structure_energy_forces_stress_moments():
     assert [s.name for s in NODES] == [
         "Structure", "TotalEnergy", "Forces", "Stress", "MagneticMoment",
         "BandGap", "PotentialEnergyFitError", "PotentialForceFitError",
-        "PotentialVirialFitError", "CubicLatticeParameter"]
+        "PotentialVirialFitError", "CubicLatticeParameter", "VolumePerAtom"]
 
 
 def test_dft_edges_are_the_ground_state_operators():
@@ -70,7 +70,8 @@ def test_dft_edges_are_the_ground_state_operators():
         "compute_band_gap", "compute_potential_energy_fit_error",
         "compute_potential_force_fit_error",
         "compute_potential_virial_fit_error",
-        "relax_cubic_lattice_parameter"]
+        "relax_cubic_lattice_parameter", "relax_volume_per_atom",
+        "evaluate_potential_energy"]
 
 
 def test_structure_is_imported_from_shared_primitives():
@@ -228,15 +229,22 @@ def test_dft_representation_package_discovery_finds_the_specs():
         "Structure", "TotalEnergy", "Stress", "MagneticMoment"}
     assert by_rep_op["pymatgen"] == {"compute_magnetic_moments"}
     # The three MLIP representations: each grounds Potential + TotalEnergy/Forces/Stress;
-    # matgl additionally carries the CHGNet MagneticMoment head.
+    # matgl additionally carries the CHGNet MagneticMoment head, and mace the
+    # two relaxed-cell nodes of its variable-cell relaxation (2026-12-05).
     assert by_rep_space["mace"] == {
-        "Potential", "TotalEnergy", "Forces", "Stress"}
+        "Potential", "TotalEnergy", "Forces", "Stress",
+        "CubicLatticeParameter", "VolumePerAtom"}
     assert by_rep_space["fairchem"] == {
         "Potential", "TotalEnergy", "Forces", "Stress"}
     assert by_rep_space["matgl"] == {
         "Potential", "TotalEnergy", "Forces", "Stress", "MagneticMoment"}
-    for rep in ("mace", "matgl", "fairchem"):
-        assert by_rep_op[rep] == {"solve_ground_state"}, rep
+    # A fitted potential's energy is evaluate_potential_energy (mlip_inference),
+    # never the Kohn-Sham solve_ground_state.
+    for rep in ("matgl", "fairchem"):
+        assert by_rep_op[rep] == {"evaluate_potential_energy"}, rep
+    assert by_rep_op["mace"] == {
+        "evaluate_potential_energy", "relax_cubic_lattice_parameter",
+        "relax_volume_per_atom"}
     # vasp (2026-07-09, atomate2/VASP scan): six space specs (the four QE
     # grounds plus MagneticMoment and the new electronic BandGap) and four
     # operator specs (the SCF solve, the band-gap read, and the force/stress
@@ -264,11 +272,12 @@ def test_dft_representation_package_discovery_finds_the_specs():
         "PotentialEnergyFitError", "PotentialForceFitError",
         "PotentialVirialFitError"}
     assert "gpumd" not in by_rep_op
-    # 9 (qe 5 + pymatgen 4) + mace 4 + matgl 5 + fairchem 4 + vasp 7 + mp-api 3
-    # + ase 1 + gpumd 3 = 36 space specs; 3 (qe 2, pymatgen 1 operator) + 3 MLIP
-    # + 4 vasp = 10 operator specs (mp-api, ase and gpumd add none).
-    assert len(space_specs) == 36, [a for a, _ in space_specs]
-    assert len(op_specs) == 10, [a for a, _ in op_specs]
+    # 9 (qe 5 + pymatgen 4) + mace 6 + matgl 5 + fairchem 4 + vasp 7 + mp-api 3
+    # + ase 1 + gpumd 3 = 38 space specs; 3 (qe 2, pymatgen 1 operator) + 3 MLIP
+    # energy + 2 mace relaxation + 4 vasp = 12 operator specs (mp-api, ase and
+    # gpumd add none).
+    assert len(space_specs) == 38, [a for a, _ in space_specs]
+    assert len(op_specs) == 12, [a for a, _ in op_specs]
 
 
 def test_qe_ground_state_units_are_the_declared_ones():
@@ -440,7 +449,8 @@ def test_build_codes_has_the_three_mlip_representations_with_node_coverage():
     from omai.map_data import build_codes
 
     codes = build_codes(DOMAINS)
-    assert set(codes["mace"]) == {"Potential", "TotalEnergy", "Forces", "Stress"}
+    assert set(codes["mace"]) == {"Potential", "TotalEnergy", "Forces", "Stress",
+                                  "CubicLatticeParameter", "VolumePerAtom"}
     assert set(codes["fairchem"]) == {
         "Potential", "TotalEnergy", "Forces", "Stress"}
     assert set(codes["matgl"]) == {

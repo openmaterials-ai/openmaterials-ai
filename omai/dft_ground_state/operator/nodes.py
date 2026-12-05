@@ -29,6 +29,11 @@ three angles) in a standard setting. That is a different quantity, deferred
 until a workflow records it, and it would join as its own node rather than as
 labels on this one.
 
+VolumePerAtom (quantity tag volume_per_atom, VOLUME in A^3 per atom, scalar)
+is the cell volume over the atom count, defined for any cell: a crystal of any
+symmetry, a supercell, a defect cell or an amorphous cell. It is the general
+relaxed-cell quantity a variable-cell relaxation records beside the cubic one.
+
 Deferred v1 candidates (from the QE scan's seven new-node set), each with why:
 
   * ChargeDensity: an observable in principle (Hohenberg-Kohn), but needs a
@@ -81,6 +86,7 @@ from omai.operator.dimensions import (
     FORCE,
     LENGTH,
     MAGNETIC_MOMENT,
+    VOLUME,
 )
 from omai.operator.space import Field, ObservableSpace, Space
 
@@ -93,11 +99,15 @@ TOTAL_ENERGY = ObservableSpace(
     fields=(Field("E_tot", ENERGY, indices=()),),
     tier="Ground state",
     description=(
-        "DFT total energy E_tot of the converged Kohn-Sham self-consistent "
-        "ground state, for a Structure under a chosen Potential. Extensive: "
-        "one scalar per simulation cell, the conditions carrying the cell. "
-        "The pw.x '!' stdout line and the XML total_energy element are the QE "
-        "artifacts."
+        "Total energy E_tot of a Structure under a chosen Potential. Under a "
+        "DFT setup it is the energy of the converged Kohn-Sham self-consistent "
+        "ground state (solve_ground_state). Under a fitted potential it is one "
+        "evaluation of that potential (evaluate_potential_energy), with no "
+        "electronic self-consistency. The energy zero belongs to the "
+        "Potential, so two values compare only under one Potential, as a "
+        "difference. Extensive: one scalar per simulation cell, the "
+        "conditions carrying the cell. The pw.x '!' stdout line and the XML "
+        "total_energy element are the QE artifacts."
     ),
 )
 
@@ -106,10 +116,13 @@ FORCES = ObservableSpace(
     fields=(Field("F", FORCE, indices=("i", "alpha")),),
     tier="Ground state",
     description=(
-        "Per-atom Cartesian force F_{i,alpha} on the nuclei in the ground "
-        "state, the Hellmann-Feynman derivative -dE_tot/dR of the total "
-        "energy with respect to atomic positions (plus Pulay / core "
-        "corrections in a pseudopotential code). Vanishes at a relaxed "
+        "Per-atom Cartesian force F_{i,alpha} = -dE_tot/dR on the nuclei, the "
+        "derivative of the total energy with respect to atomic positions. In "
+        "a DFT code it is the Hellmann-Feynman force of the ground state (plus "
+        "Pulay / core corrections in a pseudopotential code). Under a fitted "
+        "potential it is the gradient of the fitted energy, by analytic or "
+        "automatic differentiation. "
+        "Vanishes at a relaxed "
         "equilibrium; the finite-displacement route to force constants "
         "differentiates these."
     ),
@@ -185,6 +198,28 @@ CUBIC_LATTICE_PARAMETER = ObservableSpace(
     ),
 )
 
+VOLUME_PER_ATOM = ObservableSpace(
+    name="VolumePerAtom",
+    fields=(Field("v_at", VOLUME, indices=()),),
+    tier="Ground state",
+    description=(
+        "Volume per atom v_at = V_cell / N: the volume of the cell divided by "
+        "the number of atoms in it, one scalar in A^3 per atom, at the "
+        "temperature and pressure the conditions carry. Defined for any cell: "
+        "a crystal of any symmetry, a supercell, a defect cell or an "
+        "amorphous cell, and the same for any choice of cell of one crystal. "
+        "A static-lattice relaxation (relax_volume_per_atom) gives the value "
+        "with the nuclei at rest: no zero-point motion and no thermal "
+        "expansion, which a measured value includes. Two related nodes keep "
+        "their own basis: MolarVolume is per mole of the phonopy primitive or "
+        "unit cell, V_m = N_A v_at n with n the atoms in that cell, a basis its "
+        "heat-capacity identity relies on, and CellVolume is a parameter of "
+        "one Structure value, never standalone evidence. For a cubic crystal "
+        "CubicLatticeParameter gives a_lat^3 = v_at N_conv, with N_conv the "
+        "atoms in the conventional cubic cell."
+    ),
+)
+
 # Held-out errors of a fitted potential against the three reference labels
 # above, one node per label (one dimension and one value per node).
 _FIT_SCOPE = (
@@ -256,4 +291,5 @@ NODES: tuple[Space, ...] = (
     POTENTIAL_FORCE_FIT_ERROR,
     POTENTIAL_VIRIAL_FIT_ERROR,
     CUBIC_LATTICE_PARAMETER,
+    VOLUME_PER_ATOM,
 )

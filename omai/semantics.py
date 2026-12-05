@@ -57,7 +57,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "periodic-dft-electronic-structure-calculation": (
         "TotalEnergy", "solve_ground_state",
     ),
-    "structure-relaxation": ("Structure", "solve_ground_state"),
+    "structure-relaxation": ("Structure", "relax_volume_per_atom"),
     "elastic-constant-calculation": ("ElasticConstants", "compute_elastic_constants"),
     "crystal-polarization-calculation": ("BornCharges",),
     "force-field-parameterization": ("Potential",),
@@ -160,11 +160,16 @@ ALIASES: dict[str, tuple[str, ...]] = {
         "MolecularReactionEnthalpy", "compute_molecular_reaction_enthalpy",
     ),
     # Static-lattice cubic lattice parameter of a variable-cell relaxation.
-    # Only cubic surface labels: a lattice that is not cubic has no node yet.
+    # Only cubic surface labels: a lattice that is not cubic has no lattice
+    # node; its relaxed cell is recorded as VolumePerAtom.
     "cubic-lattice-parameter": (
         "CubicLatticeParameter", "relax_cubic_lattice_parameter",
     ),
     "cubic-lattice-constant": ("CubicLatticeParameter",),
+    # Static-lattice volume per atom of a variable-cell relaxation, any cell.
+    "volume-per-atom": ("VolumePerAtom", "relax_volume_per_atom"),
+    # The energy of a fitted potential at a structure (no SCF).
+    "mlip-energy": ("evaluate_potential_energy",),
     # NO-HOME markers live in the alignment files, not here: an alias
     # must point at something that exists (the gate below enforces it).
 }

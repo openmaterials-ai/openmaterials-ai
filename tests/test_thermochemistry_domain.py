@@ -379,7 +379,8 @@ def test_map_has_one_hundred_nodes_and_fifteen_tiers():
     # thermochemistry nodes, the two Cp variants among them (Molecular, no new tier).
     # +1 for MigrationPrefactor[method=harmonic_tst] (Diffusion, no new tier).
     # +1 for CubicLatticeParameter (Ground state, no new tier).
-    assert len(g["nodes"]) == 143
+    # +1 for VolumePerAtom (Ground state, no new tier).
+    assert len(g["nodes"]) == 144
     assert len(g["tiers"]) == 18
 
 

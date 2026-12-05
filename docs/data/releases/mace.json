@@ -1,0 +1,13 @@
+{
+  "aliases": [],
+  "releases": [
+    {
+      "commit": "e37c8583a8b1b586e5888fa6dca86e8f591e2606",
+      "license_source": "https://github.com/ACEsuit/mace/tree/v0.3.17 (LICENSE.md, MIT License, Copyright (c) 2022 ACEsuit/mace)",
+      "released": "2026-10-27",
+      "spdx": "MIT",
+      "tag": "v0.3.17",
+      "version": "0.3.17"
+    }
+  ]
+}

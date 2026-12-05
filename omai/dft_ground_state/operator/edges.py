@@ -1,6 +1,6 @@
 r"""Operators (edges) of the DFT ground-state domain.
 
-Ten edges, all implicit (is_executable_in_sympy_override=False): the
+Twelve edges, all implicit (is_executable_in_sympy_override=False): the
 Kohn-Sham SCF solve, the two response derivatives (Hellmann-Feynman forces,
 cell stress) a DFT engine reports alongside the energy, the
 finite-displacement route from Forces to the second-order force constants
@@ -14,7 +14,13 @@ of a fitted potential against the reference labels TotalEnergy, Forces and
 Stress (compute_potential_{energy,force,virial}_fit_error, one label each),
 and the static-lattice cubic lattice parameter a variable-cell relaxation
 reaches (relax_cubic_lattice_parameter, added 2026-11-20, the same
-(Structure, Potential) signature as the SCF solve).
+(Structure, Potential) signature as the SCF solve). Added 2026-12-05: the
+energy of a fitted potential evaluated at a structure
+(evaluate_potential_energy, method mlip_inference, the machine-learned
+counterpart of the SCF solve, so a fitted-potential energy never claims a
+Kohn-Sham SCF), and the static-lattice volume per atom of a variable-cell
+relaxation (relax_volume_per_atom). The relaxation edges name no electronic
+method: a^{relax} and v^{relax}_{at} hold for any Potential, DFT or fitted.
 
 Symbol choices are deliberately distinct from the thermal domain's globals to
 avoid collisions in the shared dimension / vocabulary registries: E_{tot} and
@@ -39,6 +45,7 @@ from omai.dft_ground_state.operator.nodes import (
     STRESS,
     STRUCTURE,
     TOTAL_ENERGY,
+    VOLUME_PER_ATOM,
 )
 from omai.thermal_transport.operator.nodes import FORCE_CONSTANTS_2, POTENTIAL
 
@@ -86,7 +93,13 @@ _N = sp.Symbol("N", positive=True, integer=True)
 # registered dimensionless symbol, and a_0 reads as the Bohr radius) and the
 # opaque variable-cell relaxation producing it.
 _a_lat = sp.Symbol(r"a_{\mathrm{lat}}")
-_a_relax = sp.Function(r"a^{relax}_{KS}")
+_a_relax = sp.Function(r"a^{relax}")
+# Energy of a fitted (machine-learned) potential at a structure, and the
+# static-lattice volume per atom (v_{\mathrm{at}}: bare V is the potential
+# argument and V_{cell} the global cell volume) with its opaque relaxation.
+_E_MLIP = sp.Function(r"E_{MLIP}")
+_v_at = sp.Symbol(r"v_{\mathrm{at}}")
+_v_relax = sp.Function(r"v^{relax}_{\mathrm{at}}")
 
 
 # ---------------------------------------------------------------------------
@@ -117,12 +130,15 @@ compute_forces_hf = Operator(
     formula=sp.Eq(_F_at[_i, _alpha], -sp.Derivative(_E_tot, _R_at[_i, _alpha])),
     is_executable_in_sympy_override=False,
     description=(
-        "Hellmann-Feynman forces F^{at}_{i,alpha} = -dE_tot/dR^{at}_{i,alpha}: "
-        "the derivative of the ground-state total energy with respect to "
-        "atomic positions. In a pseudopotential plane-wave code the bare "
-        "Hellmann-Feynman term carries Pulay / non-local corrections; QE "
-        "reports the corrected total. Implicit (derivative of the SCF "
-        "functional), so not sympy-executable."
+        "Forces F^{at}_{i,alpha} = -dE_tot/dR^{at}_{i,alpha}: the derivative "
+        "of the total energy with respect to atomic positions. In a Kohn-Sham "
+        "code it is the Hellmann-Feynman force on the SCF functional, and in a "
+        "pseudopotential plane-wave code the bare Hellmann-Feynman term "
+        "carries Pulay / non-local corrections; QE reports the corrected "
+        "total. Under a fitted potential it is the gradient of the fitted "
+        "energy (evaluate_potential_energy), by analytic or automatic "
+        "differentiation. "
+        "Implicit, so not sympy-executable."
     ),
 )
 
@@ -216,7 +232,7 @@ relax_cubic_lattice_parameter = Operator(
     formula=sp.Eq(_a_lat, _a_relax(_S, _V_sym)),
     is_executable_in_sympy_override=False,
     description=(
-        "Static-lattice cubic lattice parameter a_lat = a^relax_KS[S, V]: "
+        "Static-lattice cubic lattice parameter a_lat = a^relax[S, V]: "
         "the conventional cubic edge of the cell at which a variable-cell "
         "relaxation of the Structure S under the Potential V stops, with the "
         "forces and the stress relaxed to the run's thresholds at the target "
@@ -228,9 +244,64 @@ relax_cubic_lattice_parameter = Operator(
         "minimum: a cubic cell that a lower symmetry would lower in enthalpy "
         "still stops cubic. A value is recorded only when the relaxation "
         "converged and the final structure is cubic by a symmetry analysis "
-        "at a stated tolerance. The same (S, V) signature as "
+        "at a stated tolerance. The conventional cell is taken from that "
+        "analysis, a_lat = (V_cell N_conv / N_cell)^(1/3) with N_conv and "
+        "N_cell the atom counts of the conventional and the relaxed cell, so a "
+        "supercell gives the same a_lat as its primitive cell. The Potential "
+        "may be a DFT setup or a fitted potential: the relaxation names no "
+        "electronic method. The same (S, V) signature as "
         "solve_ground_state. Opaque (an external relaxation), so not "
         "sympy-executable, and the dimensional gate skips it."
+    ),
+)
+
+relax_volume_per_atom = Operator(
+    name="relax_volume_per_atom",
+    inputs=(STRUCTURE, POTENTIAL),
+    outputs=(VOLUME_PER_ATOM,),
+    schemes={"method": "variable_cell_relaxation"},
+    formula=sp.Eq(_v_at, _v_relax(_S, _V_sym)),
+    is_executable_in_sympy_override=False,
+    description=(
+        "Static-lattice volume per atom v_at = v^relax_at[S, V]: the volume "
+        "of the cell at which a variable-cell relaxation of the Structure S "
+        "under the Potential V stops, over its atom count, with the forces "
+        "and the stress relaxed to the run's thresholds at the target "
+        "pressure P the conditions carry (0 unless stated). The nuclei are at "
+        "rest, so no zero-point motion and no thermal expansion enter. The "
+        "result is a stationary point of the enthalpy E_tot + P V within the "
+        "symmetry the run keeps, and need not be a minimum. A value is "
+        "recorded only when the relaxation converged, and only when the cell "
+        "was free to change: a relaxation of the atoms at fixed cell returns "
+        "the staged volume and records none. Any crystal symmetry, any cell. "
+        "The Potential may be a DFT setup or a fitted potential. The same "
+        "(S, V) signature as relax_cubic_lattice_parameter. Opaque (an "
+        "external relaxation), so not sympy-executable, and the dimensional "
+        "gate skips it."
+    ),
+)
+
+evaluate_potential_energy = Operator(
+    name="evaluate_potential_energy",
+    inputs=(STRUCTURE, POTENTIAL),
+    outputs=(TOTAL_ENERGY,),
+    schemes={"method": "mlip_inference"},
+    formula=sp.Eq(_E_tot, _E_MLIP(_S, _V_sym)),
+    is_executable_in_sympy_override=False,
+    description=(
+        "Energy of a fitted potential E_tot = E_MLIP[S, V]: one evaluation of "
+        "a machine-learned interatomic potential V at the Structure S, with no "
+        "electronic self-consistency. It is the fitted counterpart of "
+        "solve_ground_state, kept on its own edge so that a fitted-potential "
+        "energy never claims a Kohn-Sham SCF. The energy zero is set by the "
+        "model's training references (the functional, the code and any "
+        "corrections of its training labels), so values on this edge compare "
+        "only between runs of one model, as energy differences, and never "
+        "with solve_ground_state energies or with corrected database "
+        "energies. Forces and stress follow from the same evaluation through "
+        "compute_forces_hf and compute_stress_cell. Opaque (a trained "
+        "network), so not sympy-executable, and the dimensional gate skips "
+        "it."
     ),
 )
 
@@ -305,4 +376,6 @@ EDGES: tuple[Operator, ...] = (
     compute_potential_force_fit_error,
     compute_potential_virial_fit_error,
     relax_cubic_lattice_parameter,
+    relax_volume_per_atom,
+    evaluate_potential_energy,
 )

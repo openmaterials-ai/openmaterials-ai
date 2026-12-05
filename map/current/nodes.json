@@ -1452,6 +1452,26 @@
   },
   "uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135"
  },
+ "71cc8579d8972cd4f05e9a0da469010c047918ac7aa063815328d3d29c9a21b3": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "L^3",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "volume_per_atom"
+  },
+  "meta": {
+   "description": "Volume per atom v_at = V_cell / N: the volume of the cell divided by the number of atoms in it, one scalar in A^3 per atom, at the temperature and pressure the conditions carry. Defined for any cell: a crystal of any symmetry, a supercell, a defect cell or an amorphous cell, and the same for any choice of cell of one crystal. A static-lattice relaxation (relax_volume_per_atom) gives the value with the nuclei at rest: no zero-point motion and no thermal expansion, which a measured value includes. Two related nodes keep their own basis: MolarVolume is per mole of the phonopy primitive or unit cell, V_m = N_A v_at n with n the atoms in that cell, a basis its heat-capacity identity relies on, and CellVolume is a parameter of one Structure value, never standalone evidence. For a cubic crystal CubicLatticeParameter gives a_lat^3 = v_at N_conv, with N_conv the atoms in the conventional cubic cell.",
+   "name": "VolumePerAtom",
+   "symbol": "v_{\\mathrm{at}}",
+   "tier": "Ground state"
+  },
+  "uid": "71cc8579d8972cd4f05e9a0da469010c047918ac7aa063815328d3d29c9a21b3"
+ },
  "72bddad977642e53ed5cc05d9eec037d77a96a2c3232db16f5f4b4eaaff0b971": {
   "identity": {
    "fields": [
@@ -1927,7 +1947,7 @@
    "quantity": "forces"
   },
   "meta": {
-   "description": "Per-atom Cartesian force F_{i,alpha} on the nuclei in the ground state, the Hellmann-Feynman derivative -dE_tot/dR of the total energy with respect to atomic positions (plus Pulay / core corrections in a pseudopotential code). Vanishes at a relaxed equilibrium; the finite-displacement route to force constants differentiates these.",
+   "description": "Per-atom Cartesian force F_{i,alpha} = -dE_tot/dR on the nuclei, the derivative of the total energy with respect to atomic positions. In a DFT code it is the Hellmann-Feynman force of the ground state (plus Pulay / core corrections in a pseudopotential code). Under a fitted potential it is the gradient of the fitted energy, by analytic or automatic differentiation. Vanishes at a relaxed equilibrium; the finite-displacement route to force constants differentiates these.",
    "name": "Forces",
    "symbol": "F^{at}",
    "tier": "Ground state"
@@ -2580,7 +2600,7 @@
    "quantity": "total_energy"
   },
   "meta": {
-   "description": "DFT total energy E_tot of the converged Kohn-Sham self-consistent ground state, for a Structure under a chosen Potential. Extensive: one scalar per simulation cell, the conditions carrying the cell. The pw.x '!' stdout line and the XML total_energy element are the QE artifacts.",
+   "description": "Total energy E_tot of a Structure under a chosen Potential. Under a DFT setup it is the energy of the converged Kohn-Sham self-consistent ground state (solve_ground_state). Under a fitted potential it is one evaluation of that potential (evaluate_potential_energy), with no electronic self-consistency. The energy zero belongs to the Potential, so two values compare only under one Potential, as a difference. Extensive: one scalar per simulation cell, the conditions carrying the cell. The pw.x '!' stdout line and the XML total_energy element are the QE artifacts.",
    "name": "TotalEnergy",
    "symbol": "E_{tot}",
    "tier": "Ground state"

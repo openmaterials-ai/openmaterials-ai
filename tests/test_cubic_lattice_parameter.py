@@ -38,7 +38,11 @@ _ROOT = Path(__file__).resolve().parents[1]
 NAME = "CubicLatticeParameter"
 EDGE = "relax_cubic_lattice_parameter"
 NODE_UID = "34444dc03b4b725e45b32fd46add68944be9111c6cc51a1d5ee4b2382c695962"
-EDGE_UID = "87e9751ce081b5e0946062840a2316664290c7942bcdf8e05415e94cf9e2e3f7"
+# Record 394 added the edge with the formula a^{relax}_{KS}(S, V). Records 395
+# and 396 (2026-12-05) superseded it by a^{relax}(S, V), which names no
+# electronic method, so a fitted potential realizes the same edge.
+EDGE_UID_V1 = "87e9751ce081b5e0946062840a2316664290c7942bcdf8e05415e94cf9e2e3f7"
+EDGE_UID = "c596b8896445a051d242a72d6699986203969966b2e70ecdb601f3fc6ae8c33e"
 SYMBOL = r"a_{\mathrm{lat}}"
 
 
@@ -65,8 +69,10 @@ def test_every_base_uid_is_unchanged_and_the_new_uids_are_pinned():
     edges = {o.name: edge_id(o, node_id) for d in DOMAINS for o in d.edges}
     assert {n: nodes.get(n) for n in base["nodes"]} == base["nodes"]
     assert {e: edges.get(e) for e in base["edges"]} == base["edges"]
-    assert set(nodes) - set(base["nodes"]) == {NAME}
-    assert set(edges) - set(base["edges"]) == {EDGE}
+    # The MACE relaxation records of 2026-12-05 add VolumePerAtom and two edges.
+    assert set(nodes) - set(base["nodes"]) == {NAME, "VolumePerAtom"}
+    assert set(edges) - set(base["edges"]) == {
+        EDGE, "relax_volume_per_atom", "evaluate_potential_energy"}
     assert nodes[NAME] == NODE_UID and edges[EDGE] == EDGE_UID
 
 
@@ -115,17 +121,12 @@ def test_store_records_393_and_394_add_the_node_and_edge_and_pass_the_gates():
     assert len(lines) >= 394
     assert [(r["seq"], r["op"]) for r in recs] == [(393, "add_node"), (394, "add_edge")]
     assert recs[0]["payload"]["uid"] == NODE_UID
-    assert recs[1]["payload"]["uid"] == EDGE_UID
+    assert recs[1]["payload"]["uid"] == EDGE_UID_V1
 
-    records = [
-        {"op": "add_node", "payload": {"uid": node_id(CUBIC_LATTICE_PARAMETER),
-                                       "identity": node_identity(CUBIC_LATTICE_PARAMETER),
-                                       "meta": {"name": NAME}}},
-        {"op": "add_edge", "payload": {"uid": edge_id(relax_cubic_lattice_parameter, node_id),
-                                       "identity": edge_identity(relax_cubic_lattice_parameter, node_id),
-                                       "meta": {"name": EDGE,
-                                                "schemes": relax_cubic_lattice_parameter.schemes}}},
-    ]
+    # Gate the two records as the log holds them. Record 394's edge was
+    # superseded by records 395 and 396; the live edge is gated in
+    # tests/test_mace_relaxations.py.
+    records = [{"op": r["op"], "payload": r["payload"]} for r in recs]
     current = {"nodes": {}, "edges": {}}
     for s in (STRUCTURE, POTENTIAL):
         current["nodes"][node_id(s)] = {"uid": node_id(s), "identity": node_identity(s), "meta": {}}
