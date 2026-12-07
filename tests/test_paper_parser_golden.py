@@ -82,7 +82,11 @@ def score_run(result, expected: dict) -> dict:
     recall = n_recovered / n_expected if n_expected else 0.0
 
     # Every recovered known must be flagged DUPLICATE (already on the map).
-    all_recovered_dup = all(r["duplicate"] for r in recovered if r["recovered"])
+    # An entry marked expect_duplicate false prints a value the map has since
+    # corrected (Ge 60.2 in the frozen PDF, 60 committed), so it is recovered
+    # but not flagged DUPLICATE.
+    all_recovered_dup = all(r["duplicate"] for r in recovered
+                            if r["recovered"] and r["expected"].get("expect_duplicate", True))
 
     # Zero hallucinated quotes surviving: by construction, VALIDATE kills any
     # claim whose quote is not verbatim in the corpus, so no surviving claim can
