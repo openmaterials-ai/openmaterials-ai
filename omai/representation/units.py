@@ -321,7 +321,7 @@ PER_CM3 = Unit("per_cm3", NUMBER_DENSITY, 1e6)
 M2_PER_S = Unit("m2_per_s", DIFFUSIVITY, 1.0, si_scale=1.0)
 MM2_PER_S = Unit("mm2_per_s", DIFFUSIVITY, 1e-6)
 # Self-diffusion coefficients from molecular dynamics are usually quoted in
-# cm^2/s (Rahman, Phys. Rev. 136, A405 (1964)); 1 cm^2/s = 1e-4 m^2/s.
+# cm^2/s (Rahman, Phys. Rev. 136, A405 (1964)). 1 cm^2/s = 1e-4 m^2/s.
 CM2_PER_S = Unit("cm2_per_s", DIFFUSIVITY, 1e-4)
 
 
