@@ -6,6 +6,10 @@ mapped to those operators can draw it. The authored seeds carry the reviewed
 node and operator uids: a re-minted identity stops the build until a person
 reviews the plot again.
 
+A reference names a figure of a paper, the copy it was checked on, its PDF
+page and the opening words of its caption, checked with
+``python -m omai.paper_parser.figures`` before it is committed.
+
 Regenerate: ``python -m omai.plot_bindings``. Check: ``--check``.
 """
 from __future__ import annotations
@@ -14,6 +18,7 @@ import argparse
 import copy
 import json
 import math
+import re
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
@@ -130,6 +135,17 @@ def _check_operators(seed: dict, nodes: set[str], operators: dict, quantities: d
                 raise ValueError(f"{seed['id']}: {op['id']} neither reads nor writes {node}")
 
 
+def _check_references(seed: dict) -> None:
+    """A reference quotes the opening of its caption, as figures.py checks it on the copy."""
+    from omai.paper_parser.figures import MAX_QUOTE_WORDS, MIN_QUOTE_WORDS
+
+    for ref in seed.get("references", []):
+        words = len(re.findall(r"\w+", ref["quote"]))
+        if not MIN_QUOTE_WORDS <= words <= MAX_QUOTE_WORDS:
+            raise ValueError(f"{seed['id']}: quote of {ref['copy']} needs {MIN_QUOTE_WORDS} to "
+                             f"{MAX_QUOTE_WORDS} words, it has {words}")
+
+
 def build_plot_bindings(seeds: dict | None = None) -> dict:
     """Resolve authored seeds against the live map."""
     from omai.formula_bindings import catalog_inventory
@@ -151,6 +167,7 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
             raise ValueError(f"{seed['id']}: reduce belongs on the y axis")
         _check_shape(seed, x, y, x_free, y_free, x_unit, y_unit)
         _check_operators(seed, {x["node"], y["node"]}, operators, quantities)
+        _check_references(seed)
         plots.append({**seed, "x": x, "y": y})
     if len({p["id"] for p in plots}) != len(plots):
         raise ValueError("duplicate plot id")
