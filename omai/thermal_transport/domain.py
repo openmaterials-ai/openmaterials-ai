@@ -95,6 +95,7 @@ SYMBOLS = {
     "PotentialOfMeanForce": r"F(s)",
     "PotentialUncertaintyExceedance[method=committee_force_spread]": r"f_{\sigma}",
     "MeanPotentialEnergy": r"\langle U\rangle/N",
+    "RadialDistributionFunction": r"g(r)",
     "PhononTransmission": r"\mathcal{T}(\omega)",
     "ThermalConductance[transport_model=landauer]": r"\mathcal{G}_{\mathrm{L}}",
 }

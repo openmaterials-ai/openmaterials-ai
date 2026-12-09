@@ -21,11 +21,11 @@ from omai.thermal_transport.operator import (
 
 
 def test_node_count():
-    assert len(NODES) == 56
+    assert len(NODES) == 57
 
 
 def test_edge_count():
-    assert len(EDGES) == 57
+    assert len(EDGES) == 58
 
 
 def test_cumulative_kappa_parameterised():

@@ -1104,6 +1104,27 @@
   },
   "uid": "46112f04a2831058c99b74c42a6daa0484ff1bcd14fce01c08deec4b05ffe73b"
  },
+ "4acdd5f39587b60da2ca4d470f65e66b6ddf6491a1a1e35f070ac1bfc33a6bb2": {
+  "identity": {
+   "formula": "Equality(Indexed(IndexedBase(Symbol('g')), Symbol('r_{bin}', positive=True)), Mul(Rational(1, 4), Pow(pi, Integer(-1)), Pow(Symbol('N', positive=True, integer=True), Integer(-1)), Pow(Symbol('N_s', positive=True, integer=True), Integer(-1)), Symbol('V_{cell}', positive=True), Pow(Symbol('r_{bin}', positive=True), Integer(-2)), Pow(Add(Symbol('N', positive=True, integer=True), Integer(-1)), Integer(-1)), Sum(Function('\\\\delta')(Add(Symbol('r_{bin}', positive=True), Mul(Integer(-1), Function('d')(Symbol('i', integer=True), Symbol('j', integer=True), Symbol('m', integer=True))))), Tuple(Symbol('j', integer=True), Integer(1), Symbol('N', positive=True, integer=True)), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N', positive=True, integer=True)), Tuple(Symbol('m', integer=True), Integer(1), Symbol('N_s', positive=True, integer=True)))))",
+   "inputs": [
+    "12cde23e9a333fdd03313c4cdbd82d51033f9bb3bd505466a8db5360faf166b4"
+   ],
+   "output": "6235271039243a85df643740765e022464b8e928a915a5721b4c1501c9e020b8",
+   "outputs": [
+    "6235271039243a85df643740765e022464b8e928a915a5721b4c1501c9e020b8"
+   ],
+   "schemes": {}
+  },
+  "meta": {
+   "description": "Radial distribution function from the N_s sampled frames of a Trajectory: g(r) = V / (N (N-1) N_s) sum_m sum_i sum_{j != i} delta(r - d_ij(m)) / (4 pi r^2), with d_ij(m) the distance between atoms i and j in frame m, binned in r. The formula takes one cell volume, so it holds at fixed cell (NVT or NVE). In an NPT run the volume V(m) of each frame goes inside the frame sum. Valid for r below half the shortest perpendicular width of the cell. Frames from equilibration are discarded. The delta and the distance are not sympy-executable, so the dimensional gate skips the formula.",
+   "formula_latex": "{g}_{r_{bin}} = \\frac{V_{cell} \\sum_{\\substack{1 \\leq j \\leq N\\\\1 \\leq i \\leq N\\\\1 \\leq m \\leq N_{s}}} \\delta{\\left(r_{bin} - d{\\left(i,j,m \\right)} \\right)}}{4 \\pi N N_{s} r_{bin}^{2} \\left(N - 1\\right)}",
+   "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('g')), Symbol('r_{bin}', positive=True)), Mul(Rational(1, 4), Pow(pi, Integer(-1)), Pow(Symbol('N', positive=True, integer=True), Integer(-1)), Pow(Symbol('N_s', positive=True, integer=True), Integer(-1)), Symbol('V_{cell}', positive=True), Pow(Symbol('r_{bin}', positive=True), Integer(-2)), Pow(Add(Symbol('N', positive=True, integer=True), Integer(-1)), Integer(-1)), Sum(Function('\\\\delta')(Add(Symbol('r_{bin}', positive=True), Mul(Integer(-1), Function('d')(Symbol('i', integer=True), Symbol('j', integer=True), Symbol('m', integer=True))))), Tuple(Symbol('j', integer=True), Integer(1), Symbol('N', positive=True, integer=True)), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N', positive=True, integer=True)), Tuple(Symbol('m', integer=True), Integer(1), Symbol('N_s', positive=True, integer=True)))))",
+   "name": "compute_rdf",
+   "schemes": {}
+  },
+  "uid": "4acdd5f39587b60da2ca4d470f65e66b6ddf6491a1a1e35f070ac1bfc33a6bb2"
+ },
  "4e11a6ef1474661ab6ea320a5c99e8774edbe32b5a4dcdb13d97fda4b108995e": {
   "identity": {
    "formula": "Equality(Symbol('\\\\alpha_V'), Function('\\\\alpha^{qha}')(Symbol('G_{qha}')))",

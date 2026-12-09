@@ -26,6 +26,7 @@ Scope added in P2 of phase 2 (MD primitives):
   * HeatCurrentACF (`fix ave/correlate` over heat-flux components).
   * VelocityAutocorrelation (`compute vacf` + `fix ave/time`).
   * MeanSquaredDisplacement (`compute msd`).
+  * RadialDistributionFunction (`compute rdf`).
   * All six MD-driver operations.
 
 Scope added in P3 of phase 2 (MD-based κ paths):
@@ -51,6 +52,7 @@ References:
     pipeline.
   * https://docs.lammps.org/compute_vacf.html; velocity autocorrelation.
   * https://docs.lammps.org/compute_msd.html; mean-squared displacement.
+  * https://docs.lammps.org/compute_rdf.html (radial distribution function).
   * https://docs.lammps.org/fix_ave_correlate.html; direct time-correlation.
 """
 
@@ -61,6 +63,7 @@ from omai.thermal_transport.operator.edges import (
     autocorrelate_heat_current,
     compute_heat_current,
     compute_msd,
+    compute_rdf,
     compute_velocity_autocorrelation,
     contract_kappa_green_kubo,
     contract_kappa_hnemd,
@@ -74,6 +77,7 @@ from omai.thermal_transport.operator.nodes import (
     HEAT_CURRENT_ACF,
     MEAN_SQUARED_DISPLACEMENT,
     POTENTIAL,
+    RADIAL_DISTRIBUTION_FUNCTION,
     TEMPERATURE_STATE,
     THERMAL_CONDUCTIVITY_GREEN_KUBO,
     THERMAL_CONDUCTIVITY_NEMD,
@@ -370,6 +374,37 @@ LAMMPS_COMPUTE_MSD = OperatorRepresentationSpec(
         "`compute msd` operates on unwrapped coordinates internally; "
         "the compute tracks atoms across PBC unwrap automatically, so "
         "the user need not dump `xu yu zu` if MSD is the only output."
+    ),
+)
+
+
+LAMMPS_RADIAL_DISTRIBUTION_FUNCTION = SpaceRepresentationSpec(
+    space=RADIAL_DISTRIBUTION_FUNCTION,
+    representation_name="lammps",
+    code_api={
+        "g": "compute <id> all rdf <Nbin>  +  fix <id> all ave/time <Nevery> <Nrepeat> <Nfreq> c_<id>[*] mode vector"
+    },
+    notes=(
+        "LAMMPS-native g(r) via `compute rdf`. Column 1 of the global array "
+        "is the bin centre r and column 2 is g(r) for all pairs. Pairs are "
+        "found through the neighbor list, so the largest r is the force "
+        "cutoff unless the `cutoff` keyword extends it, which needs ghost "
+        "atoms communicated out to the new cutoff plus the skin. Pairs that "
+        "special_bonds excludes are left out, so in a bonded system g(r) "
+        "misses them. `fix ave/time` with `mode vector` averages the array "
+        "over frames. `compute rdf` uses the box volume at each call."
+    ),
+)
+
+
+LAMMPS_COMPUTE_RDF = OperatorRepresentationSpec(
+    operator=compute_rdf,
+    representation_name="lammps",
+    notes=(
+        "`compute rdf` bins the distance of every pair within the neighbor "
+        "cutoff that special_bonds does not exclude, ghost atoms of the "
+        "periodic images included. Below half the shortest "
+        "perpendicular cell width this is the node's g(r)."
     ),
 )
 

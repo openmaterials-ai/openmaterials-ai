@@ -78,6 +78,7 @@ from omai.thermal_transport.operator.nodes import (
     POTENTIAL_UNCERTAINTY_EXCEEDANCE,
     # Canonical mean potential energy of classical MD
     MEAN_POTENTIAL_ENERGY,
+    RADIAL_DISTRIBUTION_FUNCTION,
 )
 
 
@@ -1995,6 +1996,47 @@ sample_mean_potential_energy = Operator(
     ),
 )
 
+# ---------------------------------------------------------------------------
+# Radial distribution function of an MD run. d(i, j, m) is the distance
+# between atoms i and j in frame m. The j = i terms put weight only at r = 0,
+# so the double sum runs over all pairs for r > 0. V_{cell} and N draw the
+# CellVolume and AtomCount links.
+# ---------------------------------------------------------------------------
+
+_g_rdf = sp.IndexedBase("g")
+_r_bin = sp.Symbol("r_{bin}", positive=True)
+_d_pair = sp.Function("d")
+
+compute_rdf = Operator(
+    name="compute_rdf",
+    inputs=(TRAJECTORY,),
+    outputs=(RADIAL_DISTRIBUTION_FUNCTION,),
+    formula=sp.Eq(
+        _g_rdf[_r_bin],
+        _V_cell
+        * sp.Sum(
+            sp.Sum(
+                sp.Sum(_delta(_r_bin - _d_pair(_i, _j, _m_frame)), (_j, 1, _N_atoms)),
+                (_i, 1, _N_atoms),
+            ),
+            (_m_frame, 1, _N_s),
+        )
+        / (_N_atoms * (_N_atoms - 1) * _N_s * 4 * sp.pi * _r_bin**2),
+    ),
+    is_executable_in_sympy_override=False,
+    description=(
+        "Radial distribution function from the N_s sampled frames of a "
+        "Trajectory: g(r) = V / (N (N-1) N_s) sum_m sum_i sum_{j != i} "
+        "delta(r - d_ij(m)) / (4 pi r^2), with d_ij(m) the distance between "
+        "atoms i and j in frame m, binned in r. The formula takes one cell "
+        "volume, so it holds at fixed cell (NVT or NVE). In an NPT run the "
+        "volume V(m) of each frame goes inside the frame sum. Valid for r "
+        "below half the shortest perpendicular width of the cell. Frames from equilibration "
+        "are discarded. The delta and the distance are not sympy-executable, "
+        "so the dimensional gate skips the formula."
+    ),
+)
+
 
 EDGES: tuple[Operator, ...] = (
     provide_potential,
@@ -2062,4 +2104,6 @@ EDGES: tuple[Operator, ...] = (
     compute_potential_uncertainty_exceedance,
     # Canonical mean potential energy of classical MD
     sample_mean_potential_energy,
+    # Pair structure of an MD run (lammps_md, Rahman 1964)
+    compute_rdf,
 )

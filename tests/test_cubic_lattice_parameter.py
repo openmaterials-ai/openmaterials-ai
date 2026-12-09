@@ -70,9 +70,11 @@ def test_every_base_uid_is_unchanged_and_the_new_uids_are_pinned():
     assert {n: nodes.get(n) for n in base["nodes"]} == base["nodes"]
     assert {e: edges.get(e) for e in base["edges"]} == base["edges"]
     # The MACE relaxation records of 2026-12-05 add VolumePerAtom and two edges.
-    assert set(nodes) - set(base["nodes"]) == {NAME, "VolumePerAtom"}
+    # Records 404-405 of 2026-12-09 add RadialDistributionFunction and compute_rdf.
+    assert set(nodes) - set(base["nodes"]) == {
+        NAME, "VolumePerAtom", "RadialDistributionFunction"}
     assert set(edges) - set(base["edges"]) == {
-        EDGE, "relax_volume_per_atom", "evaluate_potential_energy"}
+        EDGE, "relax_volume_per_atom", "evaluate_potential_energy", "compute_rdf"}
     assert nodes[NAME] == NODE_UID and edges[EDGE] == EDGE_UID
 
 

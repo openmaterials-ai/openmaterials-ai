@@ -380,7 +380,8 @@ def test_map_has_one_hundred_nodes_and_fifteen_tiers():
     # +1 for MigrationPrefactor[method=harmonic_tst] (Diffusion, no new tier).
     # +1 for CubicLatticeParameter (Ground state, no new tier).
     # +1 for VolumePerAtom (Ground state, no new tier).
-    assert len(g["nodes"]) == 144
+    # +1 for RadialDistributionFunction (Molecular dynamics, no new tier).
+    assert len(g["nodes"]) == 145
     assert len(g["tiers"]) == 18
 
 

@@ -1000,6 +1000,29 @@ MEAN_POTENTIAL_ENERGY = ObservableSpace(
 )
 
 
+RADIAL_DISTRIBUTION_FUNCTION = ObservableSpace(
+    name="RadialDistributionFunction",
+    fields=(Field("g", DIMENSIONLESS, indices=("r_bin",)),),
+    description=(
+        "Total radial distribution function of an N-atom periodic cell over "
+        "all atom pairs: g(r) = < V / (N (N-1)) sum_i sum_{j != i} "
+        "delta(r - r_ij) > / (4 pi r^2), averaged over the sampled frames, "
+        "with r_ij the distance between atoms i and j. In an NPT run V is "
+        "the volume of each frame, inside the average. g is dimensionless "
+        "and tends to 1 at large r in a homogeneous liquid, to within "
+        "O(1/N) of 1 in a finite cell. The minimum-image distance gives g only for r below "
+        "half the shortest perpendicular width of the cell. A code that "
+        "counts every periodic image within its cutoff gives the same g "
+        "there. This is the convention of Rahman, Phys. Rev. 136, A405 "
+        "(1964). It is not R(r) = 4 pi r^2 rho g(r), nor the reduced pair "
+        "distribution 4 pi r rho (g(r) - 1) that Keen calls D(r) and Egami "
+        "and Billinge call G(r). Distinct from a partial g_ab(r) "
+        "between two species and from the structure factor S(q)."
+    ),
+    tier="Molecular dynamics",
+)
+
+
 NODES: tuple[Space, ...] = (
     POTENTIAL,
     TEMPERATURE_STATE,
@@ -1066,4 +1089,6 @@ NODES: tuple[Space, ...] = (
     POTENTIAL_UNCERTAINTY_EXCEEDANCE,
     # Canonical mean potential energy per atom of classical MD
     MEAN_POTENTIAL_ENERGY,
+    # Pair structure of an MD run (lammps_md, Rahman 1964)
+    RADIAL_DISTRIBUTION_FUNCTION,
 )

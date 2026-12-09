@@ -169,9 +169,10 @@ def test_no_node_uid_collisions_at_105_nodes():
     # MolecularReactionEnthalpy (Molecular tier). 142 with
     # MigrationPrefactor[method=harmonic_tst] (Diffusion tier). 143 with
     # CubicLatticeParameter (Ground state tier). 144 with VolumePerAtom
-    # (Ground state tier). The count includes the three parameter nodes.
+    # (Ground state tier). 145 with RadialDistributionFunction (Molecular
+    # dynamics tier). The count includes the three parameter nodes.
     g = build_graph_dict(DOMAINS)
-    assert len(g["nodes"]) == 144
+    assert len(g["nodes"]) == 145
     uids = [n["uid"] for n in g["nodes"]]
     assert len(set(uids)) == len(uids), "node uid collision"
 
@@ -273,7 +274,7 @@ def test_build_codes_lammps_grows_to_12_including_elastic_pressure_density():
     from omai.map_data import build_codes
 
     lammps = build_codes(DOMAINS)["lammps"]
-    assert len(lammps) == 12
+    assert len(lammps) == 13  # 12 plus RadialDistributionFunction
     for name in ("ElasticConstants", "Pressure", "MassDensity"):
         assert name in lammps, f"lammps coverage missing {name}"
 

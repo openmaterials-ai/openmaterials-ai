@@ -1367,6 +1367,28 @@
   },
   "uid": "6052fe7e6aa8d2116b369886bffe59b04859f21145640184d24dfd96fbb60513"
  },
+ "6235271039243a85df643740765e022464b8e928a915a5721b4c1501c9e020b8": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "1",
+     "indices": [
+      "pair_distance_bin"
+     ]
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "radial_distribution_function"
+  },
+  "meta": {
+   "description": "Total radial distribution function of an N-atom periodic cell over all atom pairs: g(r) = < V / (N (N-1)) sum_i sum_{j != i} delta(r - r_ij) > / (4 pi r^2), averaged over the sampled frames, with r_ij the distance between atoms i and j. In an NPT run V is the volume of each frame, inside the average. g is dimensionless and tends to 1 at large r in a homogeneous liquid, to within O(1/N) of 1 in a finite cell. The minimum-image distance gives g only for r below half the shortest perpendicular width of the cell. A code that counts every periodic image within its cutoff gives the same g there. This is the convention of Rahman, Phys. Rev. 136, A405 (1964). It is not R(r) = 4 pi r^2 rho g(r), nor the reduced pair distribution 4 pi r rho (g(r) - 1) that Keen calls D(r) and Egami and Billinge call G(r). Distinct from a partial g_ab(r) between two species and from the structure factor S(q).",
+   "name": "RadialDistributionFunction",
+   "symbol": "g(r)",
+   "tier": "Molecular dynamics"
+  },
+  "uid": "6235271039243a85df643740765e022464b8e928a915a5721b4c1501c9e020b8"
+ },
  "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0": {
   "identity": {
    "fields": [

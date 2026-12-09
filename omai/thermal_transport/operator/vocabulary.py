@@ -195,4 +195,7 @@ register_space_symbols({
     # frame configurations R_m read off the Trajectory. N is a constant, V a
     # Function.
     "MeanPotentialEnergy": {r"\bar{U}", "N_s", "R"},
+    # The radial distribution function g over its pair-distance bin r_{bin},
+    # averaged over N_s frames. The pair distance d is a Function.
+    "RadialDistributionFunction": {"g", "r_{bin}", "N_s"},
 })

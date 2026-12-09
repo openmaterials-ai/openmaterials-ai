@@ -110,7 +110,7 @@ def test_qe_and_lammps_coverage_counts(tmp_path):
         assert len(doc["covers"]) == len(codes[rep]), \
             f"{rep} covers {len(doc['covers'])}, live build_codes says {len(codes[rep])}"
     assert len(codes["qe"]) == 15
-    assert len(codes["lammps"]) == 12
+    assert len(codes["lammps"]) == 13
 
 
 def test_index_covers_sorted_by_node(tmp_path):

@@ -48,6 +48,11 @@ INDEX_KINDS: dict[str, str] = {
     "E_dos": "energy_bin",
     "omega_bin": "omega_bin",
     "mfp_bin": "mfp_bin",
+    # The pair-distance axis of a radial distribution function g(r): bins of
+    # the distance between two atoms. A distinct kind from a position bin
+    # along one cell axis (an NEMD temperature profile), which is a different
+    # axis.
+    "r_bin": "pair_distance_bin",
     # CALPHAD (thermochemistry) axes. `c` is the species/component axis of the
     # chemical potentials (one MU per non-vacancy component); `p` is the phase
     # axis of the equilibrium assemblage (one NP per stable phase). New kinds:
@@ -148,6 +153,7 @@ QUANTITY_TAGS: dict[str, str] = {
     "heat_current_acf": "Time-correlation tensor of the MD heat current (Green-Kubo integrand).",
     "velocity_autocorrelation": "Atom-and-time-averaged velocity autocorrelation function.",
     "mean_squared_displacement": "Atom-and-time-averaged mean squared displacement (diffusion probe).",
+    "radial_distribution_function": "Total radial distribution function g(r) of an atomistic cell over all atom pairs, sampled by molecular dynamics. Dimensionless, it tends to 1 at large r in a homogeneous liquid. A partial g_ab(r) between two species is a different quantity.",
     "diffusivity": "Self-diffusion coefficient from the Einstein relation.",
     "participation_ratio": "Per-mode Bell/Dean inverse participation ratio PR_qnu = 1/(N_atoms sum_i a_i^2) with a_i the cartesian-summed squared eigenvector amplitude on atom i; dimensionless, range 1/N (localized) to 1 (extended); the harmonic-side localization diagnostic of the amorphous/QHGK branch (Phys. Rev. B 53, 11469).",
     "modal_diffusivity": "Per-mode heat-mode diffusivity D_qnu of the QHGK / Allen-Feldman picture (mm^2/s, L^2 T^-1), the mode-resolved decomposition of kappa_QHGK from the flux-operator overlap. Shares the L^2 T^-1 dimension with the mass-transport diffusivity but is a DIFFERENT quantity (per-mode heat vs scalar Einstein mass diffusion), kept apart by this own tag and name.",

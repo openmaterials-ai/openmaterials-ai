@@ -141,6 +141,11 @@ ALIASES: dict[str, tuple[str, ...]] = {
     ),
     "average-potential-energy": ("MeanPotentialEnergy",),
     "nvt-potential-energy": ("MeanPotentialEnergy",),
+    # Pair structure of an MD run.
+    "radial-distribution-function": (
+        "RadialDistributionFunction", "compute_rdf",
+    ),
+    "rdf": ("RadialDistributionFunction",),
     # Gas-phase molecular thermochemistry.
     "ideal-gas-heat-capacity": (
         "IdealGasMolarHeatCapacityP", "rrho_ideal_gas_heat_capacity",
