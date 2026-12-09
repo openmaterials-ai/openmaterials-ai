@@ -6,6 +6,11 @@ mapped to those operators can draw it. The authored seeds carry the reviewed
 node and operator uids: a re-minted identity stops the build until a person
 reviews the plot again.
 
+A reference names a figure of a paper, the copy it was checked on with its
+sha256, its PDF page and the opening words of its caption. A person runs
+``python -m omai.paper_parser.figures`` on that copy before committing it.
+The build checks only the quote's length.
+
 Regenerate: ``python -m omai.plot_bindings``. Check: ``--check``.
 """
 from __future__ import annotations
@@ -130,6 +135,19 @@ def _check_operators(seed: dict, nodes: set[str], operators: dict, quantities: d
                 raise ValueError(f"{seed['id']}: {op['id']} neither reads nor writes {node}")
 
 
+def _check_references(seed: dict) -> None:
+    """Quote length only. Figure, page and quote were checked by hand on the copy."""
+    if not seed.get("references"):
+        return
+    from omai.paper_parser.figures import MAX_QUOTE_WORDS, MIN_QUOTE_WORDS, quote_words
+
+    for ref in seed["references"]:
+        words = quote_words(ref["quote"])
+        if not MIN_QUOTE_WORDS <= words <= MAX_QUOTE_WORDS:
+            raise ValueError(f"{seed['id']}: quote of {ref['copy']} needs {MIN_QUOTE_WORDS} to "
+                             f"{MAX_QUOTE_WORDS} words, it has {words}")
+
+
 def build_plot_bindings(seeds: dict | None = None) -> dict:
     """Resolve authored seeds against the live map."""
     from omai.formula_bindings import catalog_inventory
@@ -151,6 +169,7 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
             raise ValueError(f"{seed['id']}: reduce belongs on the y axis")
         _check_shape(seed, x, y, x_free, y_free, x_unit, y_unit)
         _check_operators(seed, {x["node"], y["node"]}, operators, quantities)
+        _check_references(seed)
         plots.append({**seed, "x": x, "y": y})
     if len({p["id"] for p in plots}) != len(plots):
         raise ValueError("duplicate plot id")

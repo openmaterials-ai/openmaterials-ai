@@ -153,3 +153,20 @@ def test_lookup_by_node_and_operator():
     rows = plot_bindings_for("TotalEnergy")
     rows[0]["x"]["unit"] = "changed"
     assert plot_bindings_for("TotalEnergy")[0]["x"]["unit"] == "angstrom_cubed"
+
+
+def test_references_quote_the_caption_opening(inventory, built):
+    cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
+    assert cited == {"dft.energy-volume": [],
+                     "phonon.cumulative-kappa-mfp": [],
+                     "phonon.dos": ["arXiv:1506.08498v1"]}
+    seeds = _seed(inventory, "phonon.dos")
+    seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
+    with pytest.raises(ValueError, match="it has 3"):
+        build_plot_bindings(seeds)
+    seeds["plots"][0]["references"][0]["quote"] = "word " * 26
+    with pytest.raises(ValueError, match="it has 26"):
+        build_plot_bindings(seeds)
+    seeds["plots"][0]["references"][0]["figure"] = "1a"
+    with pytest.raises(jsonschema.ValidationError):
+        build_plot_bindings(seeds)

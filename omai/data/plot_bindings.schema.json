@@ -167,6 +167,55 @@
         "why": {
           "type": "string",
           "minLength": 1
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cite",
+        "doi",
+        "copy",
+        "copy_sha256",
+        "figure",
+        "pdf_page",
+        "quote"
+      ],
+      "properties": {
+        "cite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "doi": {
+          "type": "string",
+          "pattern": "^10\\.\\d{4,9}/\\S+$"
+        },
+        "copy": {
+          "type": "string",
+          "pattern": "^arXiv:\\d{4}\\.\\d{4,5}v\\d+$"
+        },
+        "figure": {
+          "type": "string",
+          "pattern": "^S?[1-9]\\d*$"
+        },
+        "pdf_page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "copy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       }
     }

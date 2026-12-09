@@ -100,7 +100,18 @@
         "dimension": "inverse_frequency"
       },
       "style": "line",
-      "why": "Weight at imaginary frequency shows a dynamical instability, and the band edges and gaps bound which three-phonon processes conserve energy."
+      "why": "Weight at imaginary frequency shows a dynamical instability, and the band edges and gaps bound which three-phonon processes conserve energy.",
+      "references": [
+        {
+          "cite": "Togo and Tanaka, Scripta Mater. 108, 1-5 (2015)",
+          "doi": "10.1016/j.scriptamat.2015.07.021",
+          "copy": "arXiv:1506.08498v1",
+          "copy_sha256": "9a844031f768892ee3e0b3df1da26780891887c5807e0a62f0f4d3c0051a1724",
+          "figure": "1",
+          "pdf_page": 2,
+          "quote": "(color online) Phonon band structure and DOS of Al."
+        }
+      ]
     }
   ]
 }
