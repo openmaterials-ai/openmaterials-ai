@@ -42,6 +42,14 @@ def test_schema_accepts_built_and_rejects_unknown_keys(built):
         validate_plot_bindings(bad)
 
 
+@pytest.mark.parametrize("drop", ["dimension", "index_kind"])
+def test_published_axes_carry_built_keys(built, drop):
+    bad = copy.deepcopy(built)
+    next(p for p in bad["plots"] if "index" in p["x"])["x"].pop(drop)
+    with pytest.raises(ValueError, match="not a built axis"):
+        validate_plot_bindings(bad)
+
+
 def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     """One seed with edits; a changed node or operator takes its live uid."""
     seeds = copy.deepcopy(_SEEDS)
@@ -85,6 +93,9 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     ("dft.energy-volume", {"x__node": "Temperature", "x__unit": "kelvin"},
      "neither reads nor writes Temperature"),
     ("dft.energy-volume", {"x__node": "TotalEnergy", "x__unit": "ev"}, "two scalars"),
+    ("dft.energy-volume", {"x__field": "bogus"}, "scalar parameter with no fields"),
+    ("dft.energy-volume", {"x__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}},
+     "scalar parameter with no fields"),
 ])
 def test_seed_errors_name_the_fault(inventory, plot_id, edits, message):
     with pytest.raises(ValueError, match=message):

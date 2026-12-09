@@ -89,6 +89,8 @@ def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict):
             raise ValueError(f"{where}: mean_diagonal takes two cartesian indices")
         free = tuple(i for i in indices if i not in reduced)
     else:
+        if "field" in axis or "reduce" in axis:
+            raise ValueError(f"{where} is a scalar parameter with no fields")
         if unit.dimension.name != quantity["parameter"]:
             raise ValueError(f"{where}: unit {unit.name} is not {quantity['parameter']}")
         dimension, free = unit.dimension, ()
@@ -158,7 +160,12 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
 
 
 def validate_plot_bindings(payload: dict) -> None:
+    """Schema, plus the keys a build adds and the seeds lack."""
     jsonschema.Draft202012Validator(_read_resource("plot_bindings.schema.json")).validate(payload)
+    for plot in payload["plots"]:
+        for axis in (plot["x"], plot["y"]):
+            if "dimension" not in axis or ("index" in axis) != ("index_kind" in axis):
+                raise ValueError(f"{plot['id']}: {axis['node']} is not a built axis")
 
 
 @lru_cache(maxsize=1)
