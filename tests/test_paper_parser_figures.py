@@ -26,6 +26,7 @@ def test_markers_found_and_body_references_skipped():
              "Figure 1.2: A decimal label.\nExtended Data Fig. 5 | Not a main figure."]
     found = [(c.figure, c.pdf_page) for c in find_captions(pages)]
     assert found == [("2", 1), ("2", 2), ("3", 2), ("4", 3), ("S2", 3)]
+    assert [c.figure for c in find_captions(["FIG. 02. Leading zero."])] == ["2"]
 
 
 def test_opening_words_verify_with_their_page():
@@ -41,8 +42,9 @@ def test_opening_words_verify_with_their_page():
     (2, "Body text after the caption continues", "opens with"),  # body after it
     (2, "The DOS in Fig. 2 shows", "opens with"),                # body before it
     (3, "Effect of different choices of smearing", "no caption of figure 3"),
-    (2, "Phonon density of", "not 5 to"),
-    (2, "word " * (MAX_QUOTE_WORDS + 1), "not 5 to"),
+    (2, "Phonon density of", "it has 3"),
+    (2, "( a ) , .", "it has 1"),
+    (2, "word " * (MAX_QUOTE_WORDS + 1), "5 to 25 words"),
 ])
 def test_quotes_that_fail(figure, quote, reason):
     check = check_figure_quote([APS], figure, quote)
@@ -79,3 +81,10 @@ def test_cli_exit_codes(monkeypatch, capsys):
                             FileNotFoundError("PDF not found: p.pdf")))
     assert figures.main(["p.pdf", "--figure", "2", "--quote", "a b c d e"]) == 2
     assert capsys.readouterr().err.startswith("error: PDF not found")
+
+    class PdfStreamError(Exception):  # pypdf's read errors are not OSError
+        pass
+
+    monkeypatch.setattr("omai.paper_parser.ingest.read_pdf",
+                        lambda path: (_ for _ in ()).throw(PdfStreamError("Stream has ended")))
+    assert figures.main(["p.pdf", "--figure", "2", "--quote", "a b c d e"]) == 2

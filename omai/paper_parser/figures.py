@@ -28,7 +28,7 @@ MAX_QUOTE_WORDS = 25  # captions are copyrighted, so the commons keeps a short q
 # A marker opens a line: "FIG. 2." (APS), "Fig. 2 |" (Nature), "Figure 2:", "FIG. S2."
 # The separator must not start a decimal label such as "Figure 1.2:".
 _CAPTION = re.compile(
-    r"(?m)^[ \t ]*(?:FIG\.?|Fig\.?|FIGURE|Figure)[ \t ]*(S?\d+)[ \t ]*"
+    r"(?m)^[ \t ]*(?:FIG\.?|Fig\.?|FIGURE|Figure)[ \t ]*(S?)0*(\d+)[ \t ]*"
     r"[.:|│｜](?!\d)")
 _LABEL = re.compile(r"^(S?)0*(\d+)$")
 
@@ -56,7 +56,8 @@ def find_captions(pages: Sequence[str]) -> list[Caption]:
         starts = list(_CAPTION.finditer(text))
         for i, match in enumerate(starts):
             end = starts[i + 1].start() if i + 1 < len(starts) else len(text)
-            out.append(Caption(match.group(1), number, text[match.end():end].strip()))
+            out.append(Caption(match.group(1) + match.group(2), number,
+                               text[match.end():end].strip()))
     return out
 
 
@@ -71,10 +72,10 @@ def check_figure_quote(pages: Sequence[str], figure: str | int, quote: str) -> F
     if label is None:
         raise ValueError(f"figure label {figure!r} is not N or SN")
     figure = label.group(1) + label.group(2)
-    words = len(quote.split())
+    words = len(re.findall(r"\w+", quote))
     if not MIN_QUOTE_WORDS <= words <= MAX_QUOTE_WORDS:
-        return FigureCheck(False, figure, None, f"quote has {words} words, "
-                           f"not {MIN_QUOTE_WORDS} to {MAX_QUOTE_WORDS}")
+        return FigureCheck(False, figure, None, f"the quote needs {MIN_QUOTE_WORDS} to "
+                           f"{MAX_QUOTE_WORDS} words, it has {words}")
     captions = [c for c in find_captions(pages) if c.figure == figure]
     candidates = [{"pdf_page": c.pdf_page, "opening": c.text[:160]} for c in captions]
     if not captions:
@@ -88,7 +89,7 @@ def check_figure_quote(pages: Sequence[str], figure: str | int, quote: str) -> F
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Exit 0 when verified, 1 when not, 2 when the PDF cannot be read."""
+    """Exit 0 when verified, 1 when not, 2 on a bad label or a PDF that cannot be read."""
     parser = argparse.ArgumentParser(prog="python -m omai.paper_parser.figures",
                                      description=__doc__.splitlines()[0])
     parser.add_argument("pdf")
@@ -100,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
 
         pages = read_pdf(args.pdf).pages
         check = check_figure_quote(pages, args.figure, args.quote)
-    except (OSError, ValueError, ImportError) as exc:
+    except Exception as exc:  # pypdf's read errors share no narrower base with OSError
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(asdict(check), indent=2, ensure_ascii=False))
