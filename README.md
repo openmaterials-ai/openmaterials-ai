@@ -481,6 +481,8 @@ bundles one minimal lineage per claim clearing the apply bar, with
 as its plain paper view; each member's id equals the id the applied instance
 would carry, so sharing before applying and applying then sharing agree.
 
+`python -m omai.paper_parser.figures <pdf> --figure 3 --quote "..."` checks that a quote of at most 25 words lies in the caption of that figure and prints its page. It needs no API key. It reads captions only, not axis labels, and a quote should be the caption's opening words: the extracted text does not mark where a caption ends, so the check looks 1500 characters past the marker.
+
 ## Run the tests
 
 ```bash
