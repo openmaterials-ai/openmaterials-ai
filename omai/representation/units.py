@@ -48,6 +48,7 @@ from omai.operator.dimensions import (
     THERMAL_CONDUCTIVITY,
     POWER_FACTOR,
     THERMAL_EXPANSIVITY,
+    TIME,
     VOLTAGE,
     VOLUME,
     VOLUME_PER_MOLE,
@@ -319,6 +320,18 @@ PER_CM3 = Unit("per_cm3", NUMBER_DENSITY, 1e6)
 # quantity (kept apart by name / tag, never by unit).
 M2_PER_S = Unit("m2_per_s", DIFFUSIVITY, 1.0, si_scale=1.0)
 MM2_PER_S = Unit("mm2_per_s", DIFFUSIVITY, 1e-6)
+# Self-diffusion coefficients from molecular dynamics are usually quoted in
+# cm^2/s (Rahman, Phys. Rev. 136, A405 (1964)); 1 cm^2/s = 1e-4 m^2/s.
+CM2_PER_S = Unit("cm2_per_s", DIFFUSIVITY, 1e-4)
+
+
+# Canonical time unit: picosecond, the reciprocal of the canonical linear_THz
+# (1 ps x 1 THz = 1), so a lag time pairs with a frequency without a factor.
+# TIME has the exponents of INVERSE_FREQUENCY, whose canonical per_linear_THz
+# carries the same si_scale, so dimension_si_scale agrees whichever it finds.
+# The femtosecond is the usual molecular-dynamics timestep unit.
+PICOSECOND = Unit("picosecond", TIME, 1.0, si_scale=1e-12)
+FEMTOSECOND = Unit("femtosecond", TIME, 1e-3)
 
 
 UNITS: dict[str, Unit] = {
@@ -382,6 +395,9 @@ UNITS: dict[str, Unit] = {
         PER_CM3,
         M2_PER_S,
         MM2_PER_S,
+        CM2_PER_S,
+        PICOSECOND,
+        FEMTOSECOND,
     ]
 }
 
