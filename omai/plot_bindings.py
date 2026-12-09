@@ -93,12 +93,14 @@ def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict):
             raise ValueError(f"{where}: unit {unit.name} is not {quantity['parameter']}")
         dimension, free = unit.dimension, ()
     if unit.dimension != dimension:
-        raise ValueError(f"{where}: unit {unit.name} is {unit.dimension.name}, not {dimension.name}")
+        raise ValueError(f"{where}: unit {unit.name} is {unit.dimension.name}, "
+                         f"not {dimension.name}")
     out["dimension"] = unit.dimension.name
     return out, unit, free
 
 
-def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple, x_unit, y_unit) -> None:
+def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
+                 x_unit, y_unit) -> None:
     where = seed["id"]
     if seed["relation"] == "field":
         if "index" not in x or x["node"] != y["node"] or y_free != (x["index"],):
@@ -117,7 +119,8 @@ def _check_operators(seed: dict, nodes: set[str], operators: dict, quantities: d
         if row is None:
             raise ValueError(f"{seed['id']}: {op['id']} is not an operator")
         if op["uid"] != row["uid"]:
-            raise ValueError(f"{seed['id']}: reviewed operator uid of {op['id']} is stale; re-review required")
+            raise ValueError(f"{seed['id']}: reviewed operator uid of {op['id']} is stale; "
+                             "re-review required")
         touched = set(row["inputs"]) | set(row["outputs"])
         for node in nodes:
             via = _PARAMETER_SOURCE if quantities[node]["parameter"] is not None else node
@@ -184,7 +187,8 @@ def _text(payload: dict) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check committed files without writing")
+    parser.add_argument("--check", action="store_true",
+                        help="check committed files without writing")
     args = parser.parse_args()
     payload = build_plot_bindings()
     for rel in _OUTPUTS:

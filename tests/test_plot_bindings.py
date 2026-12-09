@@ -71,16 +71,19 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     ("phonon.dos", {"x__unit": "states/THz"}, "is not registered"),
     ("phonon.dos", {"x__unit": "angular_THz"}, "takes per_angular_THz"),
     ("phonon.dos", {"x__unit": "inverse_cm"}, "takes per_inverse_cm"),
-    ("phonon.dos", {"x__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}}, "belongs on the y axis"),
+    ("phonon.dos", {"x__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}},
+     "belongs on the y axis"),
     ("phonon.cumulative-kappa-mfp", {"x__index": "mfp"}, "not a continuous axis"),
     ("phonon.cumulative-kappa-mfp", {"x__index": "omega"}, "carries no index"),
     ("phonon.cumulative-kappa-mfp", {"y__reduce": None}, "one free index"),
-    ("phonon.cumulative-kappa-mfp", {"y__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "mfp_bin"]}},
+    ("phonon.cumulative-kappa-mfp",
+     {"y__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "mfp_bin"]}},
      "two cartesian indices"),
     ("dft.energy-volume", {"relation": "field"}, "one free index"),
     ("dft.energy-volume", {"x__unit": "angstrom"}, "is not volume"),
     ("dft.energy-volume", {"operators": ["compute_dos"]}, "neither reads nor writes"),
-    ("dft.energy-volume", {"x__node": "Temperature", "x__unit": "kelvin"}, "neither reads nor writes Temperature"),
+    ("dft.energy-volume", {"x__node": "Temperature", "x__unit": "kelvin"},
+     "neither reads nor writes Temperature"),
     ("dft.energy-volume", {"x__node": "TotalEnergy", "x__unit": "ev"}, "two scalars"),
 ])
 def test_seed_errors_name_the_fault(inventory, plot_id, edits, message):
@@ -105,8 +108,8 @@ def test_a_moved_uid_needs_review(inventory, edit):
 ])
 def test_schema_guards_the_seeds(inventory, path, value):
     with pytest.raises(jsonschema.ValidationError):
-        build_plot_bindings(_seed(inventory, "phonon.cumulative-kappa-mfp" if "reduce" in path else "phonon.dos",
-                                  **{path: value}))
+        plot_id = "phonon.cumulative-kappa-mfp" if "reduce" in path else "phonon.dos"
+        build_plot_bindings(_seed(inventory, plot_id, **{path: value}))
 
 
 def test_building_bindings_moves_no_identity():
