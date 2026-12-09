@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OMAI plot bindings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plots"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "plots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plot"
+      }
+    }
+  },
+  "$defs": {
+    "uid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "node_uid",
+        "label",
+        "unit",
+        "scale"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "minLength": 1
+        },
+        "node_uid": {
+          "$ref": "#/$defs/uid"
+        },
+        "index": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reduce": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "indices"
+          ],
+          "properties": {
+            "rule": {
+              "enum": [
+                "mean_diagonal"
+              ]
+            },
+            "indices": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scale": {
+          "enum": [
+            "linear",
+            "log"
+          ]
+        }
+      },
+      "not": {
+        "required": [
+          "index",
+          "field"
+        ]
+      }
+    },
+    "plot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "operators",
+        "relation",
+        "x",
+        "y",
+        "style",
+        "why"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "uid"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "uid": {
+                "$ref": "#/$defs/uid"
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "relation": {
+          "enum": [
+            "field",
+            "sweep"
+          ]
+        },
+        "x": {
+          "$ref": "#/$defs/axis"
+        },
+        "y": {
+          "$ref": "#/$defs/axis"
+        },
+        "style": {
+          "enum": [
+            "line",
+            "markers",
+            "line+markers"
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

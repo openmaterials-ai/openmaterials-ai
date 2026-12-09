@@ -71,6 +71,13 @@ with tempfile.TemporaryDirectory() as sim_dir:
     assert json.loads(open(path).read())["unregistered"] == declared
 print("installed wheel ok: record_simulation")
 
+# Plot bindings are package resources too.
+from omai.plot_bindings import plot_bindings_for
+
+assert [row["id"] for row in plot_bindings_for("PhononDOS", kind="node")] == ["phonon.dos"], \
+    "installed wheel lost its plot bindings"
+print("installed wheel ok: plot_bindings")
+
 # Current formula correspondences are package resources: they must not
 # disappear when the source checkout's docs/data directory is absent.
 from omai.formula_bindings import (

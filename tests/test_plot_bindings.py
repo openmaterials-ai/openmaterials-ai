@@ -1,0 +1,155 @@
+"""Plot bindings resolve against the live map and stay outside its identities."""
+from __future__ import annotations
+
+import copy
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import jsonschema
+import pytest
+
+from omai.formula_bindings import catalog_inventory
+from omai.plot_bindings import build_plot_bindings, plot_bindings_for, validate_plot_bindings
+
+_ROOT = Path(__file__).resolve().parents[1]
+_SEEDS = json.loads((_ROOT / "omai/data/plot_binding_seeds.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def built() -> dict:
+    return build_plot_bindings()
+
+
+@pytest.fixture(scope="module")
+def inventory() -> dict:
+    inv = catalog_inventory()
+    return {"node": {r["id"]: r["uid"] for r in inv["nodes"]},
+            "operator": {r["id"]: r["uid"] for r in inv["operators"]}}
+
+
+@pytest.mark.parametrize("rel", ["omai/data/plot_bindings.json", "docs/data/plot_bindings.json"])
+def test_committed_files_match_the_live_map(built, rel):
+    assert json.loads((_ROOT / rel).read_text()) == built
+
+
+def test_schema_accepts_built_and_rejects_unknown_keys(built):
+    validate_plot_bindings(built)
+    bad = copy.deepcopy(built)
+    bad["plots"][0]["x"]["colour"] = "red"
+    with pytest.raises(jsonschema.ValidationError):
+        validate_plot_bindings(bad)
+
+
+@pytest.mark.parametrize("drop", ["dimension", "index_kind"])
+def test_published_axes_carry_built_keys(built, drop):
+    bad = copy.deepcopy(built)
+    next(p for p in bad["plots"] if "index" in p["x"])["x"].pop(drop)
+    with pytest.raises(ValueError, match="not a built axis"):
+        validate_plot_bindings(bad)
+
+
+def _seed(inventory: dict, plot_id: str, **edits) -> dict:
+    """One seed with edits; a changed node or operator takes its live uid."""
+    seeds = copy.deepcopy(_SEEDS)
+    plot = next(p for p in seeds["plots"] if p["id"] == plot_id)
+    for path, value in edits.items():
+        if path == "operators":
+            value = [{"id": op, "uid": inventory["operator"].get(op, "0" * 64)} for op in value]
+        target = plot
+        *head, last = path.split("__")
+        for key in head:
+            target = target[key]
+        if value is None:
+            target.pop(last)
+        else:
+            target[last] = value
+        if last == "node":
+            target["node_uid"] = inventory["node"].get(value, "0" * 64)
+    seeds["plots"] = [plot]
+    return seeds
+
+
+@pytest.mark.parametrize("plot_id, edits, message", [
+    ("phonon.dos", {"operators": ["compute_phonon_dos"]}, "is not an operator"),
+    ("phonon.dos", {"operators": ["solve_ground_state"]}, "neither reads nor writes PhononDOS"),
+    ("phonon.dos", {"x__node": "PhononDensity", "y__node": "PhononDensity"}, "is not a map node"),
+    ("phonon.dos", {"y__unit": "linear_THz"}, "not inverse_frequency"),
+    ("phonon.dos", {"x__unit": "states/THz"}, "is not registered"),
+    ("phonon.dos", {"x__unit": "angular_THz"}, "takes per_angular_THz"),
+    ("phonon.dos", {"x__unit": "inverse_cm"}, "takes per_inverse_cm"),
+    ("phonon.dos", {"x__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}},
+     "belongs on the y axis"),
+    ("phonon.cumulative-kappa-mfp", {"x__index": "mfp"}, "not a continuous axis"),
+    ("phonon.cumulative-kappa-mfp", {"x__index": "omega"}, "carries no index"),
+    ("phonon.cumulative-kappa-mfp", {"y__reduce": None}, "one free index"),
+    ("phonon.cumulative-kappa-mfp",
+     {"y__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "mfp_bin"]}},
+     "two cartesian indices"),
+    ("dft.energy-volume", {"relation": "field"}, "one free index"),
+    ("dft.energy-volume", {"x__unit": "angstrom"}, "is not volume"),
+    ("dft.energy-volume", {"operators": ["compute_dos"]}, "neither reads nor writes"),
+    ("dft.energy-volume", {"x__node": "Temperature", "x__unit": "kelvin"},
+     "neither reads nor writes Temperature"),
+    ("dft.energy-volume", {"x__node": "TotalEnergy", "x__unit": "ev"}, "two scalars"),
+    ("dft.energy-volume", {"x__field": "bogus"}, "scalar parameter with no fields"),
+    ("dft.energy-volume", {"x__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}},
+     "scalar parameter with no fields"),
+])
+def test_seed_errors_name_the_fault(inventory, plot_id, edits, message):
+    with pytest.raises(ValueError, match=message):
+        build_plot_bindings(_seed(inventory, plot_id, **edits))
+
+
+@pytest.mark.parametrize("edit", ["node", "operator"])
+def test_a_moved_uid_needs_review(inventory, edit):
+    seeds = _seed(inventory, "phonon.dos")
+    if edit == "node":
+        seeds["plots"][0]["y"]["node_uid"] = "0" * 64
+    else:
+        seeds["plots"][0]["operators"][0]["uid"] = "0" * 64
+    with pytest.raises(ValueError, match="re-review required"):
+        build_plot_bindings(seeds)
+
+
+@pytest.mark.parametrize("path, value", [
+    ("y__reduce__rule", "sum"), ("relation", "histogram"), ("why", None),
+    ("operators", ["compute_dos", "compute_dos"]),
+])
+def test_schema_guards_the_seeds(inventory, path, value):
+    with pytest.raises(jsonschema.ValidationError):
+        plot_id = "phonon.cumulative-kappa-mfp" if "reduce" in path else "phonon.dos"
+        build_plot_bindings(_seed(inventory, plot_id, **{path: value}))
+
+
+def test_building_bindings_moves_no_identity():
+    probe = """
+import hashlib, json
+from omai.lineages import format_rules_version
+from omai.map_data import DOMAINS, build_graph_dict
+def digest():
+    return hashlib.sha256(json.dumps([build_graph_dict(DOMAINS), format_rules_version()],
+                                     sort_keys=True).encode()).hexdigest()
+before = digest()
+from omai.plot_bindings import build_plot_bindings
+build_plot_bindings()
+assert digest() == before
+"""
+    subprocess.run([sys.executable, "-c", probe], cwd=_ROOT, check=True)
+
+
+def test_no_identity_code_reads_plot_bindings():
+    readers = [p.relative_to(_ROOT).as_posix() for p in (_ROOT / "omai").rglob("*.py")
+               if p.name != "plot_bindings.py" and "plot_bindings" in p.read_text(encoding="utf-8")]
+    assert readers == []
+
+
+def test_lookup_by_node_and_operator():
+    assert [p["id"] for p in plot_bindings_for("PhononDOS", kind="node")] == ["phonon.dos"]
+    assert [p["id"] for p in plot_bindings_for("compute_dos", kind="edge")] == ["phonon.dos"]
+    assert [p["id"] for p in plot_bindings_for("CellVolume")] == ["dft.energy-volume"]
+    assert plot_bindings_for("PhononDOS", kind="operator") == []
+    rows = plot_bindings_for("TotalEnergy")
+    rows[0]["x"]["unit"] = "changed"
+    assert plot_bindings_for("TotalEnergy")[0]["x"]["unit"] == "angstrom_cubed"

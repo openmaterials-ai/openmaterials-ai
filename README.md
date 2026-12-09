@@ -238,6 +238,10 @@ reverse lookup does not assert a mathematical inverse.
 
 These proofs do not validate numerical implementations or justify converting arbitrary tensors to scalars.
 
+## Plots bound to operators
+
+`omai/data/plot_bindings.json` names the axes of a plot the literature draws for an operator: each axis is a map node or one of its continuous indices, with a registered unit and a scale. `python -m omai.plot_bindings --check` resolves the authored `plot_binding_seeds.json` against the live map. It tests each unit's dimension against its quantity, the unit of a density against the unit of its axis, and that each operator reads or writes the plotted quantities. The seeds carry the reviewed node and operator uids, so a re-minted identity stops the build until the plot is reviewed again. Which plots are worth binding is a reviewed choice, not a check. No identity reads the file, so adding a plot moves no hash. `plot_bindings_for(id, kind=...)` returns the plots of a node or an operator, and the site serves the same file at `docs/data/plot_bindings.json`.
+
 ## A slice of the map, as Mermaid
 
 Any sub-map exports as a Mermaid flowchart (`python -m omai.mermaid <node>`),
