@@ -158,8 +158,8 @@ def test_lookup_by_node_and_operator():
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
     assert cited == {"dft.energy-volume": [],
-                     "phonon.cumulative-kappa-mfp": [],
-                     "phonon.dos": ["arXiv:1506.08498v1"]}
+                     "phonon.cumulative-kappa-mfp": ["arXiv:1107.5288v1"],
+                     "phonon.dos": ["arXiv:1506.08498v1", "arXiv:1107.5288v1"]}
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
