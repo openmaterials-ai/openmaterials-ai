@@ -33,6 +33,11 @@ _CAPTION = re.compile(
 _LABEL = re.compile(r"^(S?)0*(\d+)$")
 
 
+def quote_words(quote: str) -> int:
+    """Word tokens in a quote; punctuation does not count."""
+    return len(re.findall(r"\w+", quote))
+
+
 @dataclass(frozen=True)
 class Caption:
     figure: str
@@ -72,7 +77,7 @@ def check_figure_quote(pages: Sequence[str], figure: str | int, quote: str) -> F
     if label is None:
         raise ValueError(f"figure label {figure!r} is not N or SN")
     figure = label.group(1) + label.group(2)
-    words = len(re.findall(r"\w+", quote))
+    words = quote_words(quote)
     if not MIN_QUOTE_WORDS <= words <= MAX_QUOTE_WORDS:
         return FigureCheck(False, figure, None, f"the quote needs {MIN_QUOTE_WORDS} to "
                            f"{MAX_QUOTE_WORDS} words, it has {words}")

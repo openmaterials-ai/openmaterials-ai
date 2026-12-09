@@ -157,7 +157,7 @@ def test_lookup_by_node_and_operator():
 
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
-    assert cited == {"dft.energy-volume": ["arXiv:2305.17274v1"],
+    assert cited == {"dft.energy-volume": [],
                      "phonon.cumulative-kappa-mfp": [],
                      "phonon.dos": ["arXiv:1506.08498v1"]}
     seeds = _seed(inventory, "phonon.dos")

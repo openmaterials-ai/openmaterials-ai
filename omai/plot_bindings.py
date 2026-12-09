@@ -6,9 +6,10 @@ mapped to those operators can draw it. The authored seeds carry the reviewed
 node and operator uids: a re-minted identity stops the build until a person
 reviews the plot again.
 
-A reference names a figure of a paper, the copy it was checked on, its PDF
-page and the opening words of its caption, checked with
-``python -m omai.paper_parser.figures`` before it is committed.
+A reference names a figure of a paper, the copy it was checked on with its
+sha256, its PDF page and the opening words of its caption. A person runs
+``python -m omai.paper_parser.figures`` on that copy before committing it.
+The build checks only the quote's length.
 
 Regenerate: ``python -m omai.plot_bindings``. Check: ``--check``.
 """
@@ -18,7 +19,6 @@ import argparse
 import copy
 import json
 import math
-import re
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
@@ -136,11 +136,13 @@ def _check_operators(seed: dict, nodes: set[str], operators: dict, quantities: d
 
 
 def _check_references(seed: dict) -> None:
-    """A reference quotes the opening of its caption, as figures.py checks it on the copy."""
-    from omai.paper_parser.figures import MAX_QUOTE_WORDS, MIN_QUOTE_WORDS
+    """Quote length only. Figure, page and quote were checked by hand on the copy."""
+    if not seed.get("references"):
+        return
+    from omai.paper_parser.figures import MAX_QUOTE_WORDS, MIN_QUOTE_WORDS, quote_words
 
-    for ref in seed.get("references", []):
-        words = len(re.findall(r"\w+", ref["quote"]))
+    for ref in seed["references"]:
+        words = quote_words(ref["quote"])
         if not MIN_QUOTE_WORDS <= words <= MAX_QUOTE_WORDS:
             raise ValueError(f"{seed['id']}: quote of {ref['copy']} needs {MIN_QUOTE_WORDS} to "
                              f"{MAX_QUOTE_WORDS} words, it has {words}")
