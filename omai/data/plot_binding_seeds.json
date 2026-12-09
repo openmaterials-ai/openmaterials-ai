@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "plots": [
+    {
+      "id": "phonon.dos",
+      "title": "Phonon density of states",
+      "operators": ["compute_dos", "fourier_to_dos"],
+      "relation": "field",
+      "x": {"node": "PhononDOS", "index": "omega", "label": "Frequency", "unit": "linear_THz", "scale": "linear"},
+      "y": {"node": "PhononDOS", "field": "g", "label": "Density of states", "unit": "per_linear_THz", "scale": "linear"},
+      "style": "line",
+      "why": "Weight at imaginary frequency shows a dynamical instability, and a gap between acoustic and optical bands removes three-phonon channels."
+    },
+    {
+      "id": "phonon.cumulative-kappa-mfp",
+      "title": "Cumulative thermal conductivity against phonon mean free path",
+      "operators": ["contract_cumulative_kappa[wrt=mfp]"],
+      "relation": "field",
+      "x": {"node": "CumulativeKappa[wrt=mfp]", "index": "mfp_bin", "label": "Mean free path", "unit": "angstrom", "scale": "log"},
+      "y": {"node": "CumulativeKappa[wrt=mfp]", "field": "kappa_cum", "reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}, "label": "Cumulative thermal conductivity", "unit": "W_per_m_per_K", "scale": "linear"},
+      "style": "line",
+      "why": "The mean free paths that carry the heat set how much a film or grain of a given size lowers the conductivity."
+    },
+    {
+      "id": "dft.energy-volume",
+      "title": "Total energy against cell volume",
+      "operators": ["compute_bulk_modulus_eos"],
+      "relation": "sweep",
+      "x": {"node": "CellVolume", "label": "Cell volume", "unit": "angstrom_cubed", "scale": "linear"},
+      "y": {"node": "TotalEnergy", "field": "E_tot", "label": "Total energy", "unit": "ev", "scale": "linear"},
+      "style": "line+markers",
+      "why": "A fit of E(V) gives the equilibrium volume, the bulk modulus B0 and its pressure derivative."
+    }
+  ]
+}
