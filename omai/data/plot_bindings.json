@@ -61,26 +61,22 @@
             "beta"
           ]
         },
-        "label": "Cumulative thermal conductivity",
+        "label": "Cumulative thermal conductivity, mean of the diagonal",
         "unit": "W_per_m_per_K",
         "scale": "linear",
         "node_uid": "b6a79d756cf45fc64a3a07feb9e46c7372f398b3ee54806bf1c9903d8a42039f",
         "dimension": "thermal_conductivity"
       },
       "style": "line",
-      "why": "The mean free paths that carry the heat set how much a film or grain of a given size lowers the conductivity."
+      "why": "In a crystal with an isotropic conductivity, the mean free paths that carry the heat set how much a film or grain of a given size lowers it."
     },
     {
       "id": "phonon.dos",
-      "title": "Phonon density of states",
+      "title": "Phonon density of states from harmonic frequencies",
       "operators": [
         {
           "id": "compute_dos",
           "uid": "c42288d9daf6b41adc999cb7f35f8dc0d46478006f253df31c7aedf2605783bc"
-        },
-        {
-          "id": "fourier_to_dos",
-          "uid": "c142a31f3e5f89612d68319b4c2186372bf15592f88b09a1f2cc1356564428c0"
         }
       ],
       "relation": "field",
@@ -104,7 +100,7 @@
         "dimension": "inverse_frequency"
       },
       "style": "line",
-      "why": "Weight at imaginary frequency shows a dynamical instability, and a gap between acoustic and optical bands removes three-phonon channels."
+      "why": "Weight at imaginary frequency shows a dynamical instability, and the band edges and gaps bound which three-phonon processes conserve energy."
     }
   ]
 }
