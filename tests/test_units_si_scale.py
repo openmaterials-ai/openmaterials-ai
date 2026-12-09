@@ -38,3 +38,13 @@ def test_dimension_si_scale_raises_for_dimension_without_scale():
     from omai.operator.dimensions import OPAQUE
     with pytest.raises(ValueError, match="no canonical unit"):
         dimension_si_scale(OPAQUE)
+
+
+def test_time_pairs_with_frequency_and_md_diffusivity_converts():
+    from omai.operator.dimensions import TIME
+    from omai.representation.units import conversion_factor
+
+    # 1 ps x 1 THz = 1: the canonical time is the reciprocal of linear_THz.
+    assert dimension_si_scale(TIME) * dimension_si_scale(FREQUENCY) == 1.0
+    assert conversion_factor("femtosecond", "picosecond") == 1e-3
+    assert conversion_factor("cm2_per_s", "m2_per_s") == 1e-4

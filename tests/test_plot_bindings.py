@@ -96,6 +96,9 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     ("dft.energy-volume", {"x__field": "bogus"}, "scalar parameter with no fields"),
     ("dft.energy-volume", {"x__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}},
      "scalar parameter with no fields"),
+    ("md.msd", {"x__unit": "angstrom"}, "not time"),
+    ("md.msd", {"x__index": "t"}, "carries no index"),
+    ("md.msd", {"y__unit": "angstrom"}, "not length_squared"),
 ])
 def test_seed_errors_name_the_fault(inventory, plot_id, edits, message):
     with pytest.raises(ValueError, match=message):
@@ -150,6 +153,7 @@ def test_lookup_by_node_and_operator():
     assert [p["id"] for p in plot_bindings_for("compute_dos", kind="edge")] == ["phonon.dos"]
     assert [p["id"] for p in plot_bindings_for("CellVolume")] == ["dft.energy-volume"]
     assert plot_bindings_for("PhononDOS", kind="operator") == []
+    assert [p["id"] for p in plot_bindings_for("compute_msd", kind="edge")] == ["md.msd"]
     rows = plot_bindings_for("TotalEnergy")
     rows[0]["x"]["unit"] = "changed"
     assert plot_bindings_for("TotalEnergy")[0]["x"]["unit"] == "angstrom_cubed"
@@ -157,7 +161,7 @@ def test_lookup_by_node_and_operator():
 
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
-    assert cited == {"dft.energy-volume": [],
+    assert cited == {"dft.energy-volume": [], "md.msd": [],
                      "phonon.cumulative-kappa-mfp": [],
                      "phonon.dos": ["arXiv:1506.08498v1"]}
     seeds = _seed(inventory, "phonon.dos")

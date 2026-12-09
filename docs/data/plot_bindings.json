@@ -32,6 +32,38 @@
       "why": "A fit of E(V) gives the equilibrium volume, the bulk modulus B0 and its pressure derivative."
     },
     {
+      "id": "md.msd",
+      "title": "Mean squared displacement against lag time",
+      "operators": [
+        {
+          "id": "compute_msd",
+          "uid": "ce9b639e5b88ed7e27cd2e0c879c620c582b0435d01365ea1dc35eb3fafdeeaa"
+        }
+      ],
+      "relation": "field",
+      "x": {
+        "node": "MeanSquaredDisplacement",
+        "index": "tau",
+        "label": "Lag time",
+        "unit": "picosecond",
+        "scale": "linear",
+        "node_uid": "28ebe96bc049a92e4318fd5242778f30e5647531d0a2b39c5891546329c8bca0",
+        "index_kind": "lag",
+        "dimension": "time"
+      },
+      "y": {
+        "node": "MeanSquaredDisplacement",
+        "field": "M",
+        "label": "Mean squared displacement",
+        "unit": "angstrom_squared",
+        "scale": "linear",
+        "node_uid": "28ebe96bc049a92e4318fd5242778f30e5647531d0a2b39c5891546329c8bca0",
+        "dimension": "length_squared"
+      },
+      "style": "line",
+      "why": "compute_msd sums the three Cartesian components, so the slope of the linear regime is 6 D, the self-diffusion coefficient of contract_diffusivity. The lag is a frame offset drawn in time, so a record stores the frame interval."
+    },
+    {
       "id": "phonon.cumulative-kappa-mfp",
       "title": "Cumulative thermal conductivity against phonon mean free path",
       "operators": [
