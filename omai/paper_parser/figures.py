@@ -1,9 +1,13 @@
-"""Figure captions in a paper's text, and quote checks against them.
+"""Figure captions in a paper's text, and checks of a caption's opening words.
 
-A plot reference names a figure, its page and a short quote of its caption.
-The quote must appear in that figure's caption in the PDF's extracted text,
-with the same normalization as every other parser quote. Axis labels are not
-checked: a PDF text layer holds them for some figures and not others.
+A plot reference names a figure and quotes the opening words of its caption.
+The quote must follow that figure's caption marker in the PDF's extracted text,
+with the parser's quote normalization. Axis labels are not read.
+
+Limits. A body sentence that ends in "Fig. 2." and wraps to the start of a
+line reads as a caption, so every candidate is printed for a person to judge.
+Captions with no punctuation after the number ("Fig. 2 Title") and Extended
+Data figures are not found.
 
 CLI: ``python -m omai.paper_parser.figures <pdf> --figure 3 --quote "..."``.
 """
@@ -12,80 +16,94 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from dataclasses import asdict, dataclass
+import sys
+from dataclasses import asdict, dataclass, field
 from typing import Sequence
 
-from .validate import quote_verified
+from .validate import normalize_quote
 
-MAX_QUOTE_WORDS = 25  # a caption is copyrighted text; the commons keeps a short quote
-# Extracted text does not mark where a caption ends, so a quote must fall within
-# this many characters after the marker. Quote the caption's opening words.
-CAPTION_WINDOW = 1500
+MIN_QUOTE_WORDS = 5
+MAX_QUOTE_WORDS = 25  # captions are copyrighted, so the commons keeps a short quote
 
-# A caption opens a line with its marker and a number followed by punctuation:
-# "FIG. 2." (APS), "Fig. 2 |" (Nature), "Figure 2:" or "Fig. 3." (Elsevier).
-# A body reference ("Fig. 2 shows") has no punctuation after the number.
-_CAPTION = re.compile(r"(?m)^[ \t]*(?:FIG\.|Fig\.|FIGURE|Figure)[ \t]*(\d+)[ \t]*[.:|]")
+# A marker opens a line: "FIG. 2." (APS), "Fig. 2 |" (Nature), "Figure 2:", "FIG. S2."
+# The separator must not start a decimal label such as "Figure 1.2:".
+_CAPTION = re.compile(
+    r"(?m)^[ \t ]*(?:FIG\.?|Fig\.?|FIGURE|Figure)[ \t ]*(S?\d+)[ \t ]*"
+    r"[.:|│｜](?!\d)")
+_LABEL = re.compile(r"^(S?)0*(\d+)$")
 
 
 @dataclass(frozen=True)
 class Caption:
     figure: str
-    page: int  # 1-indexed
-    text: str  # from the marker, at most CAPTION_WINDOW characters, to the next caption
+    pdf_page: int  # 1-indexed page of the PDF file, not the journal's printed number
+    text: str      # after the marker, up to the next marker or the page end
 
 
 @dataclass(frozen=True)
 class FigureCheck:
     verified: bool
     figure: str
-    page: int | None
+    pdf_page: int | None
     reason: str
+    candidates: list[dict] = field(default_factory=list)  # every caption of the figure
 
 
 def find_captions(pages: Sequence[str]) -> list[Caption]:
-    """Every caption in reading order. A caption does not run across a page break."""
+    """Every caption marker in reading order. A caption does not run across a page break."""
     out = []
     for number, text in enumerate(pages, start=1):
         starts = list(_CAPTION.finditer(text))
         for i, match in enumerate(starts):
             end = starts[i + 1].start() if i + 1 < len(starts) else len(text)
-            end = min(end, match.start() + CAPTION_WINDOW)
-            out.append(Caption(match.group(1), number, text[match.start():end].strip()))
+            out.append(Caption(match.group(1), number, text[match.end():end].strip()))
     return out
 
 
+def _opens_with(text: str, quote: str) -> bool:
+    head, needle = normalize_quote(text), normalize_quote(quote)
+    return head.startswith(needle) or head.replace(" ", "").startswith(needle.replace(" ", ""))
+
+
 def check_figure_quote(pages: Sequence[str], figure: str | int, quote: str) -> FigureCheck:
-    """Verified when the quote is in a caption of that figure; the page is that caption's."""
-    figure = str(figure)
+    """Verified when a caption of the figure opens with the quote."""
+    label = _LABEL.match(str(figure).strip())
+    if label is None:
+        raise ValueError(f"figure label {figure!r} is not N or SN")
+    figure = label.group(1) + label.group(2)
     words = len(quote.split())
-    if not words:
-        return FigureCheck(False, figure, None, "empty quote")
-    if words > MAX_QUOTE_WORDS:
-        return FigureCheck(False, figure, None,
-                           f"quote has {words} words, more than {MAX_QUOTE_WORDS}")
+    if not MIN_QUOTE_WORDS <= words <= MAX_QUOTE_WORDS:
+        return FigureCheck(False, figure, None, f"quote has {words} words, "
+                           f"not {MIN_QUOTE_WORDS} to {MAX_QUOTE_WORDS}")
     captions = [c for c in find_captions(pages) if c.figure == figure]
+    candidates = [{"pdf_page": c.pdf_page, "opening": c.text[:160]} for c in captions]
     if not captions:
         return FigureCheck(False, figure, None, f"no caption of figure {figure} in the text")
     for caption in captions:
-        if quote_verified(quote, caption.text):
-            return FigureCheck(True, figure, caption.page, "quote is in the caption")
-    pages_seen = ", ".join(str(c.page) for c in captions)
-    return FigureCheck(False, figure, None, f"quote is not in the caption of figure {figure} "
-                                            f"(page {pages_seen})")
+        if _opens_with(caption.text, quote):
+            return FigureCheck(True, figure, caption.pdf_page,
+                               "a caption of the figure opens with the quote", candidates)
+    return FigureCheck(False, figure, None,
+                       f"no caption of figure {figure} opens with the quote", candidates)
 
 
 def main(argv: list[str] | None = None) -> int:
-    from .ingest import read_pdf
-
+    """Exit 0 when verified, 1 when not, 2 when the PDF cannot be read."""
     parser = argparse.ArgumentParser(prog="python -m omai.paper_parser.figures",
                                      description=__doc__.splitlines()[0])
     parser.add_argument("pdf")
     parser.add_argument("--figure", required=True)
     parser.add_argument("--quote", required=True)
     args = parser.parse_args(argv)
-    check = check_figure_quote(read_pdf(args.pdf).pages, args.figure, args.quote)
-    print(json.dumps(asdict(check)))
+    try:
+        from .ingest import read_pdf
+
+        pages = read_pdf(args.pdf).pages
+        check = check_figure_quote(pages, args.figure, args.quote)
+    except (OSError, ValueError, ImportError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(asdict(check), indent=2, ensure_ascii=False))
     return 0 if check.verified else 1
 
 
