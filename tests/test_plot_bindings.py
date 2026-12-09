@@ -164,6 +164,9 @@ def test_references_quote_the_caption_opening(inventory, built):
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
         build_plot_bindings(seeds)
+    seeds["plots"][0]["references"][0]["quote"] = "word " * 26
+    with pytest.raises(ValueError, match="it has 26"):
+        build_plot_bindings(seeds)
     seeds["plots"][0]["references"][0]["figure"] = "1a"
     with pytest.raises(jsonschema.ValidationError):
         build_plot_bindings(seeds)
