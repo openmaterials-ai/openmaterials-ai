@@ -7,7 +7,9 @@ surface as unit factors, convention mismatches, and discretization choice
 mismatches.
 
 References to the kaldo API (https://nanotheorygroup.github.io/kaldo/):
-  * Phonons.bandwidth:     the linewidth Gamma_qν, in angular THz
+  * Phonons.anharmonic_bandwidth: the three-phonon linewidth Gamma_qν, in angular THz
+  * Phonons.bandwidth:     the total, adding the isotopic width when
+    include_isotopes=True
   * Phonons.heat_capacity: per-mode c_qν(T), in J/K
   * Phonons(third_bandwidth=σ): broadening parameter, half-width-style
 
@@ -122,7 +124,10 @@ KALDO_LINEWIDTH = SpaceRepresentationSpec(
         "linewidth Gamma = 2 Im Sigma (factor of 2 from the linewidth-vs-self-energy "
         "convention). It is the three-phonon part only. Phonons.bandwidth adds "
         "Phonons.isotopic_bandwidth when include_isotopes=True, so it is the "
-        "total channel, not this one (kaldo 2.2.1 and 2.3.0, phonons.py)."
+        "total channel, not this one (kaldo 2.2.1 and 2.3.0, phonons.py). With "
+        "storage='memory', reading Phonons.bandwidth adds the isotopic width into "
+        "the cached anharmonic array in place, and every Conductivity solve reads "
+        "it. Read anharmonic_bandwidth first, or keep the default formatted storage."
     ),
 )
 
@@ -752,14 +757,16 @@ KALDO_BOUNDARY_LINEWIDTH = SpaceRepresentationSpec(
         "Gamma": "linewidth_2x_imag_self_energy",
     },
     code_api={
-        "Gamma": "Conductivity(length=...).bandwidth + 2|v_α|/L_α (inline)"
+        "Gamma": "Phonons.bandwidth + 2|v_α|/L_α inside Conductivity(length=...) (inline)"
     },
     notes=(
         "kaldo applies McKelvey-Schockley boundary scattering inline inside "
-        "Conductivity.calculate_mfp_inverse: when `finite_length_method='ms'` "
-        "and a length L is supplied, the bandwidth (a rate) is incremented by 2|v_α|/L_α "
-        "per direction α. No separate boundary-Γ array is exposed; the "
-        "value is consumed directly by the LBTE solve."
+        "Conductivity: when `finite_length_method='ms'` and a length L is "
+        "supplied, the bandwidth (a rate) is incremented by 2|v_α|/L_α per "
+        "direction α. method='inverse' adds it in calculate_mfp_inverse. "
+        "method='rta' and 'sc' add it in mfp_matthiessen, where the terms of "
+        "the three directions accumulate. No separate boundary-Γ array is "
+        "exposed. The solve consumes the value directly."
     ),
 )
 

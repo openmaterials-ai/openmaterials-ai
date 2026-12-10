@@ -24,7 +24,7 @@ Conventions this module pins down:
   * d3_lw.x writes the HWHM Gamma, the imaginary part of the bubble
     self-energy, in cm^-1: tau = 1/(2 Gamma_ang) = 1/(4 pi c Gamma), Gamma
     the cm^-1 value and Gamma_ang = 2 pi c Gamma. The canonical
-    imag_self_energy normalization (phono3py's gamma); kaldo's bandwidth and
+    imag_self_energy normalization (phono3py's gamma); kaldo's anharmonic_bandwidth and
     ShengBTE's w_anharmonic carry twice it, 2 Gamma_ang in rad/ps.
   * With delta_approx='gauss', and always in cgp, the delta is
     f_gauss(x, s) = exp(-(x/s)^2) / (s sqrt(pi)) (thermal2/functions.f90):
@@ -98,7 +98,7 @@ QE_D3Q_LINEWIDTH = SpaceRepresentationSpec(
     observable_units={"Gamma": "inverse_cm"},
     # Canonical imag_self_energy: thermal2 writes the HWHM, no factor of 2.
     code_api={"Gamma": "d3_lw.x calculation='lw imag' ($prefix_T$T_s$sigma.out), cm^-1, "
-                       "first block. With isotopic_disorder or casimir_scattering on, "
+                       "second block, after the frequencies. With isotopic_disorder or casimir_scattering on, "
                        "lw - lw_iso - lw_cas"},
     notes=(
         "Three-phonon linewidth per mode, in cm^-1, along a q path or on a "

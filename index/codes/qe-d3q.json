@@ -18,7 +18,7 @@
   {
    "node": "Linewidth[channel=anharmonic_3ph]",
    "uid": "f52d161ad0be284c121c6fd10fe403c922aaa59646746c12719622004da5fa3a",
-   "api": "d3_lw.x calculation='lw imag' ($prefix_T$T_s$sigma.out), cm^-1",
+   "api": "d3_lw.x calculation='lw imag' ($prefix_T$T_s$sigma.out), cm^-1, second block, after the frequencies. With isotopic_disorder or casimir_scattering on, lw - lw_iso - lw_cas",
    "unit": "inverse_cm"
   },
   {

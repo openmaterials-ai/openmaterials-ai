@@ -72,13 +72,13 @@
   {
    "node": "Linewidth[channel=anharmonic_3ph]",
    "uid": "f52d161ad0be284c121c6fd10fe403c922aaa59646746c12719622004da5fa3a",
-   "api": "Phonons.bandwidth",
+   "api": "Phonons.anharmonic_bandwidth",
    "unit": "angular_THz"
   },
   {
    "node": "Linewidth[channel=boundary]",
    "uid": "81288248a2b40f0abfe78b058ffa4025a0312324e8af26b801017b9a0971961e",
-   "api": "Conductivity(length=...).bandwidth + 2|v_\u03b1|/L_\u03b1 (inline)",
+   "api": "Phonons.bandwidth + 2|v_\u03b1|/L_\u03b1 inside Conductivity(length=...) (inline)",
    "unit": "angular_THz"
   },
   {
