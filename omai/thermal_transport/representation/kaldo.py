@@ -125,9 +125,12 @@ KALDO_LINEWIDTH = SpaceRepresentationSpec(
         "convention). It is the three-phonon part only. Phonons.bandwidth adds "
         "Phonons.isotopic_bandwidth when include_isotopes=True, so it is the "
         "total channel, not this one (kaldo 2.2.1 and 2.3.0, phonons.py). With "
-        "storage='memory', reading Phonons.bandwidth adds the isotopic width into "
-        "the cached anharmonic array in place, and every Conductivity solve reads "
-        "it. Read anharmonic_bandwidth first, or keep the default formatted storage."
+        "storage='memory', the cached anharmonic array is changed in place: a "
+        "read of Phonons.bandwidth adds the isotopic width when "
+        "include_isotopes=True, and a finite-length Conductivity(method='inverse') "
+        "solve adds the boundary rate even with isotopes off. A reference taken "
+        "earlier changes with it. Store np.copy(Phonons.anharmonic_bandwidth) "
+        "before anything reads bandwidth, or keep the default formatted storage."
     ),
 )
 

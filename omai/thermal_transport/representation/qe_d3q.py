@@ -105,7 +105,7 @@ QE_D3Q_LINEWIDTH = SpaceRepresentationSpec(
         "grid. The thermal2 manual defines it as the HWHM, the imaginary "
         "part of the bubble self-energy: tau = 1/(2 Gamma_ang) = "
         "1/(4 pi c Gamma), Gamma the cm^-1 value; phono3py's gamma. kaldo's "
-        "bandwidth and ShengBTE's w_anharmonic are 2 Gamma_ang in rad/ps. One "
+        "anharmonic_bandwidth and ShengBTE's w_anharmonic are 2 Gamma_ang in rad/ps. One "
         "output file per (temperature, smearing) configuration. The linewidth "
         "block (3*nat columns, one per mode) is the anharmonic_3ph value only "
         "with isotopic_disorder and casimir_scattering at their .false. "
