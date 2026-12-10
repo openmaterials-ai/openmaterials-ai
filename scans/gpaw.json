@@ -8,6 +8,8 @@
       "repo": "https://gitlab.com/gpaw/gpaw",
       "tag": "26.11.0",
       "commit": "f32716db9aa83a2c433e150dfadf19a114a7a832",
+      "commit_date": "2026-11-30",
+      "commit_url": "https://gitlab.com/gpaw/gpaw/-/commit/f32716db9aa83a2c433e150dfadf19a114a7a832",
       "spdx": "GPL-3.0-or-later",
       "license_evidence": "LICENSE lines 1-4 (GNU GPL version 3 or any later version) and pyproject.toml line 10 (license = 'GPL-3.0-or-later')"
     }
@@ -33,8 +35,8 @@
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV per cell",
-        "api": "atoms.get_potential_energy() via gpaw.GPAW (gpaw/new/ase_interface.py:292,366)"
+        "native_unit": "eV per cell, relative to the PAW setup reference atoms. Add calc.get_reference_energy() (ase_interface.py:492-493) for the all-electron total energy",
+        "api": "atoms.get_potential_energy() via gpaw.GPAW (gpaw/new/ase_interface.py:292-297,366)"
       },
       {
         "node_id": "Forces",
@@ -42,7 +44,7 @@
         "tier": "Ground state",
         "unit": "eV_per_A",
         "native_unit": "eV/A",
-        "api": "atoms.get_forces() via gpaw.GPAW (gpaw/new/ase_interface.py:300,367)"
+        "api": "atoms.get_forces() via gpaw.GPAW (gpaw/new/ase_interface.py:300-301,367)"
       },
       {
         "node_id": "Stress",
@@ -50,7 +52,7 @@
         "tier": "Ground state",
         "unit": "eV_per_A3",
         "native_unit": "tensile-positive ASE Voigt 6-vector in eV/A^3 (PW mode, gpaw/new/pw/stress.py:20-69)",
-        "api": "atoms.get_stress() via gpaw.GPAW (ase_interface.py:304,367; negate by -1 for map compression-positive Stress)"
+        "api": "atoms.get_stress() via gpaw.GPAW (ase_interface.py:304,367, negate by -1 for map compression-positive Stress)"
       },
       {
         "node_id": "BandGap",
@@ -66,7 +68,7 @@
         "tier": "Ground state",
         "unit": "mu_B",
         "native_unit": "mu_B per atom",
-        "api": "atoms.get_magnetic_moments() via gpaw.GPAW (gpaw/new/ase_interface.py:313,368)"
+        "api": "atoms.get_magnetic_moments() via gpaw.GPAW (gpaw/new/ase_interface.py:313-314,368)"
       }
     ]
   }

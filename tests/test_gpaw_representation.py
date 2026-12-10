@@ -43,8 +43,9 @@ def test_gpaw_credits_brief_and_anchors():
     assert briefs.validate(briefs.load("gpaw")) == []
     assert "pw/stress.py:20-69" in GPAW_STRESS.code_api["sigma"]
     assert "tensile-positive" in GPAW_STRESS.code_api["sigma"]
-    assert "ase_interface.py:300,367" in GPAW_FORCES.code_api["F"]
-    assert "ase_interface.py:292,366" in GPAW_TOTAL_ENERGY.code_api["E_tot"]
+    assert "ase_interface.py:300-301,367" in GPAW_FORCES.code_api["F"]
+    assert "ase_interface.py:292-297,366" in GPAW_TOTAL_ENERGY.code_api["E_tot"]
+    assert "get_reference_energy()" in GPAW_TOTAL_ENERGY.notes
     assert "ase_interface.py:409-410" in GPAW_BAND_GAP.code_api["E_gap"]
 
 

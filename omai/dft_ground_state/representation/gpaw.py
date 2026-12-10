@@ -15,17 +15,29 @@ operator specs with zero new nodes and zero map identity churn:
   BandGap          calc.get_homo_lumo() / ase.dft.bandgap (ase_interface.py:409)  eV -> eV
   MagneticMoment   atoms.get_magnetic_moments() (gpaw/new/ase_interface.py:313)   mu_B -> mu_B
 
-Convention traps pinned by this module:
-  * Stress sign and mode restriction: atoms.get_stress() returns ASE
-    tensile-positive Voigt-6 stress in eV/A^3 (implemented for plane-wave mode
-    in gpaw/new/pw/stress.py:20-69), opposite to the map's compression-positive
-    Stress (-1 factor).
-  * Extrapolated vs free energy: atoms.get_potential_energy(force_consistent=False)
-    returns the T -> 0 extrapolated energy, whereas force_consistent=True
-    returns the free energy consistent with forces and stress under smearing.
-  * PAW setups provenance: record the gpaw-setups release version (for example
-    gpaw-setups-24.11.0, GPL-3.0-or-later) and XC functional, because absolute
-    energies depend on the PAW dataset zero.
+Conventions pinned by this module:
+  * Energy reference. GPAW reports energies relative to the reference atoms
+    of its PAW setups. calc.get_reference_energy() returns setups.Eref in eV
+    (gpaw/new/ase_interface.py:492-493), the sum of the all-electron energies
+    of the isolated setup atoms (gpaw/setup.py:942,1337-1341). The
+    all-electron total energy is atoms.get_potential_energy() plus that
+    reference. Energy differences at fixed composition and setups do not
+    depend on it.
+  * Extrapolated and free energy. atoms.get_potential_energy() returns the
+    energy extrapolated to zero smearing, the free energy plus the
+    extrapolation term (gpaw/new/energies.py:47-48). With
+    force_consistent=True it returns the free energy, which is the one
+    consistent with forces and stress (ase_interface.py:292-297).
+  * Stress sign and mode. atoms.get_stress() returns ASE tensile-positive
+    Voigt-6 stress in eV/A^3. The analytic stress is the plane-wave code in
+    gpaw/new/pw/stress.py:20-69. The map's Stress is compression-positive, so
+    the served value is atoms.get_stress() times -1.
+  * Magnetic moments. atoms.get_magnetic_moments() returns signed collinear
+    site moments in mu_B (ase_interface.py:313-314). A non-collinear run
+    returns vectors through get_non_collinear_magnetic_moments()
+    (ase_interface.py:321-324), which this spec does not map.
+  * Provenance records the gpaw-setups release and the XC functional,
+    because the reference energy depends on the setups.
 """
 
 from __future__ import annotations
@@ -69,14 +81,18 @@ GPAW_TOTAL_ENERGY = SpaceRepresentationSpec(
     representation_name="gpaw",
     observable_units={"E_tot": "ev"},
     code_api={
-        "E_tot": "atoms.get_potential_energy() via gpaw.GPAW (gpaw/new/ase_interface.py:292,366; eV per cell)",
+        "E_tot": "atoms.get_potential_energy() via gpaw.GPAW (gpaw/new/ase_interface.py:292-297,366, eV per cell, relative to the PAW reference atoms)",
     },
     notes=(
-        "Converged PAW Kohn-Sham total energy in eV per simulation cell "
-        "(gpaw/new/ase_interface.py:292,366). Under finite smearing, "
-        "force_consistent=False extrapolates to T -> 0 whereas "
-        "force_consistent=True returns the free energy consistent with forces. "
-        "Never subtract energies across different PAW setup releases or DFT codes."
+        "Converged PAW Kohn-Sham energy in eV per simulation cell, relative "
+        "to the reference atoms of the PAW setups "
+        "(gpaw/new/ase_interface.py:292-297,366). The all-electron total "
+        "energy is this value plus calc.get_reference_energy() "
+        "(ase_interface.py:492-493). Under finite smearing the default "
+        "returns the energy extrapolated to zero width (gpaw/new/energies.py:47-48), "
+        "and force_consistent=True returns the free energy that is consistent "
+        "with forces. Never subtract energies from different setup releases "
+        "or DFT codes."
     ),
 )
 
@@ -86,7 +102,7 @@ GPAW_FORCES = SpaceRepresentationSpec(
     representation_name="gpaw",
     observable_units={"F": "eV_per_A"},
     code_api={
-        "F": "atoms.get_forces() via gpaw.GPAW (gpaw/new/ase_interface.py:300,367; eV/A)",
+        "F": "atoms.get_forces() via gpaw.GPAW (gpaw/new/ase_interface.py:300-301,367, eV/A)",
     },
     notes=(
         "Per-atom Cartesian Hellmann-Feynman plus PAW Pulay forces in eV/A "
@@ -100,13 +116,13 @@ GPAW_STRESS = SpaceRepresentationSpec(
     representation_name="gpaw",
     observable_units={"sigma": "eV_per_A3"},
     code_api={
-        "sigma": "atoms.get_stress() via gpaw.GPAW in plane-wave mode (gpaw/new/ase_interface.py:304,367 and gpaw/new/pw/stress.py:20-69; tensile-positive ASE Voigt 6-vector in eV/A^3; negate by -1 for map compression-positive Stress)",
+        "sigma": "atoms.get_stress() via gpaw.GPAW in plane-wave mode (gpaw/new/ase_interface.py:304,367 and gpaw/new/pw/stress.py:20-69, tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)",
     },
     notes=(
         "Cell-averaged stress in eV/A^3 in ASE Voigt order (xx, yy, zz, yz, "
         "xz, xy), computed in plane-wave mode by gpaw/new/pw/stress.py:20-69. "
-        "ASE stress is tensile-positive, opposite to the map's "
-        "compression-positive Stress (-1 factor)."
+        "ASE stress is tensile-positive. The map's Stress is "
+        "compression-positive, so the served value is the GPAW value times -1."
     ),
 )
 
@@ -132,11 +148,14 @@ GPAW_MAGNETIC_MOMENT = SpaceRepresentationSpec(
     representation_name="gpaw",
     observable_units={"m": "mu_B"},
     code_api={
-        "m": "atoms.get_magnetic_moments() via gpaw.GPAW (gpaw/new/ase_interface.py:313,368; signed collinear PAW moments in mu_B)",
+        "m": "atoms.get_magnetic_moments() via gpaw.GPAW (gpaw/new/ase_interface.py:313-314,368, signed collinear PAW moments in mu_B)",
     },
     notes=(
-        "Per-atom collinear magnetic moments in Bohr magnetons (mu_B) from "
-        "spin-polarized GPAW calculations (gpaw/new/ase_interface.py:313,368)."
+        "Signed per-atom collinear magnetic moments in Bohr magnetons (mu_B) "
+        "from spin-polarized GPAW calculations (gpaw/new/ase_interface.py:313-314,368). "
+        "The sign carries the FM or AFM order. A non-collinear run gives "
+        "vectors through get_non_collinear_magnetic_moments() "
+        "(ase_interface.py:321-324), which this spec does not map."
     ),
 )
 

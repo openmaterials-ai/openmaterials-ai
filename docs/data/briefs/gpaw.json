@@ -11,7 +11,7 @@
     {
       "glyph": "pressure",
       "title": "Plane-wave stress in ASE convention",
-      "text": "gpaw/new/pw/stress.py computes PW stress in tensile-positive ASE Voigt eV/A^3 (negate by -1 for map Stress) (GPAW stress.py; GPAW ase_interface.py)."
+      "text": "gpaw/new/pw/stress.py computes plane-wave stress, returned in tensile-positive ASE Voigt eV/A^3. Map Stress is its negation (GPAW stress.py; GPAW ase_interface.py)."
     },
     {
       "glyph": "orbital",
@@ -102,11 +102,11 @@
   "detail": [
     {
       "heading": "Projector-augmented wave DFT in Python and ASE",
-      "text": "GPAW (26.11.0, GPL-3.0-or-later) implements projector-augmented wave DFT with plane waves, real-space finite-difference grids, and LCAO bases directly through ASE (Mortensen 2024; GPAW LICENSE; GPAW pyproject.toml; GPAW README.rst)."
+      "text": "GPAW (26.11.0, GPL-3.0-or-later) implements projector-augmented wave DFT with plane waves, real-space finite-difference grids, and LCAO bases directly through ASE (Mortensen 2024; GPAW LICENSE; GPAW pyproject.toml; GPAW README.rst). Energies are reported relative to the reference atoms of the PAW setups, and calc.get_reference_energy() gives that reference (GPAW ase_interface.py)."
     },
     {
       "heading": "Stress convention and map coverage",
-      "text": "In gpaw/new/pw/stress.py and gpaw/new/ase_interface.py, plane-wave stress is returned in ASE tensile-positive Voigt eV/A^3 (negate by -1 for map compression-positive Stress), while get_homo_lumo() converts eigenvalues from Hartree to eV (GPAW stress.py; GPAW ase_interface.py). GPAW reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new map identities."
+      "text": "In gpaw/new/pw/stress.py and gpaw/new/ase_interface.py, plane-wave stress is returned in ASE tensile-positive Voigt eV/A^3. Map compression-positive Stress is its negation, and get_homo_lumo() converts eigenvalues from Hartree to eV (GPAW stress.py; GPAW ase_interface.py). GPAW reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new map identities."
     }
   ]
 }
