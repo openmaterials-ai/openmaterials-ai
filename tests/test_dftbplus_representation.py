@@ -85,3 +85,63 @@ def test_dftbplus_applications_follow_the_abstracts():
     # neither abstract names stress tensors, and the 2025 review covers DFTB extensions
     assert "stress" not in texts["Hourahine 2020"]
     assert "xTB" not in texts["Hourahine 2025"]
+
+
+def test_dftbplus_forces_need_print_forces_not_calculate_forces():
+    from omai.dft_ground_state.representation.dftbplus import (
+        DFTBPLUS_COMPUTE_FORCES_HF,
+        DFTBPLUS_FORCES,
+        DFTBPLUS_STRESS,
+    )
+
+    # 26.1 reads Analysis { PrintForces } (parser.F90:5700). CalculateForces
+    # halts unless an old ParserVersion converts it (oldcompat.F90:915-919).
+    brief = briefs.load("dftbplus")
+    workflow = " ".join(w["text"] for w in brief["workflow"])
+    assert "CalculateForces" not in workflow
+    assert "PrintForces" in workflow
+    assert "PrintForces" in DFTBPLUS_FORCES.notes
+    assert "PrintForces" in DFTBPLUS_STRESS.notes
+    choice = DFTBPLUS_COMPUTE_FORCES_HF.discretization_choices["scc_tolerance"]
+    assert "CalculateForces" not in choice and "PrintForces" in choice
+
+
+def test_dftbplus_stress_served_from_static_runs_only():
+    from omai.dft_ground_state.representation.dftbplus import DFTBPLUS_STRESS
+
+    # mainio.F90:3793-3797 is the MD writer, which adds the ionic kinetic
+    # stress (main.F90:8156). It is not a source of the served Stress.
+    assert "3793" not in DFTBPLUS_STRESS.code_api["sigma"]
+    assert "3794" not in DFTBPLUS_STRESS.code_api["sigma"]
+    assert "static run" in DFTBPLUS_STRESS.code_api["sigma"]
+    assert "main.F90:8156" in DFTBPLUS_STRESS.notes
+    assert "not during MD" not in DFTBPLUS_STRESS.notes
+
+
+def test_dftbplus_ground_state_conditions_separate_xtb_and_defaults():
+    from omai.dft_ground_state.representation.dftbplus import (
+        DFTBPLUS_SOLVE_GROUND_STATE,
+    )
+
+    choices = DFTBPLUS_SOLVE_GROUND_STATE.discretization_choices
+    assert "xTB" in choices["hamiltonian_and_method"]
+    assert "version" in choices["hamiltonian_and_method"]
+    assert "Yes or No" in choices["scc_and_kpoints"]
+    assert "300 K" in choices["filling_and_temperature"]
+    for model in ("SlaterKirkwood", "LennardJones", "DftD3", "SimpleDftD3", "DftD4", "TS", "MBD"):
+        assert model in choices["dispersion_and_third_order"], model
+    assert "periodic ground-state" not in DFTBPLUS_SOLVE_GROUND_STATE.notes
+
+
+def test_dftbplus_brief_keeps_stress_to_periodic_cells_and_forces_to_one_unit():
+    brief = briefs.load("dftbplus")
+    assert "molecules (" not in brief["hero"]["text"]
+    assert "periodic cells" in brief["hero"]["text"]
+    assert "for periodic cells, stress" in brief["claim"]
+    titles = [f["title"] for f in brief["features"]]
+    assert not any(t.startswith("Dual-unit") for t in titles)
+    # default Differentiation is FiniteDiff (parser.F90:3663-3670)
+    rendered = brief["claim"] + brief["hero"]["text"]
+    assert "nalytical" not in rendered
+    licence = next(f for f in brief["features"] if f["title"].startswith("LGPL"))
+    assert "dftb.org" in licence["text"]

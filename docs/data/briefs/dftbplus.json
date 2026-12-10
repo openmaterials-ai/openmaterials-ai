@@ -1,11 +1,11 @@
 {
   "key": "dftbplus",
   "headline": "DFTB+: density-functional tight-binding quantum simulation suite",
-  "claim": "An LGPL-3.0-or-later Fortran electronic structure package implementing SCC-DFTB, extended tight binding, and analytical forces and stress for periodic and molecular systems.",
+  "claim": "An LGPL-3.0-or-later Fortran package implementing SCC-DFTB and extended tight binding for periodic and molecular systems, with forces and, for periodic cells, stress.",
   "hero": {
     "glyph": "orbital",
     "title": "Tight-binding electronic structure",
-    "text": "DFTB+ evaluates self-consistent-charge DFTB total energies, analytical forces, and compression-positive stress tensors for periodic crystals and molecules (Hourahine 2025; DFTB+ main.F90)."
+    "text": "DFTB+ evaluates self-consistent-charge DFTB total energies and forces for crystals and molecules, and compression-positive stress tensors for periodic cells (DFTB+ main.F90)."
   },
   "features": [
     {
@@ -15,18 +15,18 @@
     },
     {
       "glyph": "crystal",
-      "title": "Dual-unit energy and force output",
-      "text": "mainio.F90 prints Total energy in Hartree and eV, the free energies under smearing, and Total Forces in Hartree/bohr (DFTB+ mainio.F90; DFTB+ constants.F90)."
+      "title": "Energies in Ha and eV, forces in Ha/bohr",
+      "text": "mainio.F90 prints Total energy in Hartree and eV, the free energies under smearing, and, with PrintForces, Total Forces in Hartree/bohr (DFTB+ mainio.F90)."
     },
     {
       "glyph": "atoms",
       "title": "Slater-Koster parameterization sets",
-      "text": "SCC-DFTB Hamiltonian and repulsive terms depend on the chosen Slater-Koster set and per-species MaxAngularMomentum (Hourahine 2020)."
+      "text": "Hamiltonian, overlap and repulsive tables come from the chosen Slater-Koster set (Hourahine 2020). MaxAngularMomentum sets each species' shells (DFTB+ parser.F90)."
     },
     {
       "glyph": "layers",
       "title": "LGPL-3.0-or-later open-source license",
-      "text": "DFTB+ 26.1 is distributed under LGPL-3.0-or-later per LICENSE, CITATION.cff, and COPYING.LESSER (DFTB+ LICENSE; DFTB+ CITATION.cff)."
+      "text": "DFTB+ 26.1 is LGPL-3.0-or-later (DFTB+ LICENSE). Slater-Koster sets come from dftb.org under their own terms, and users cite each set's paper (DFTB+ README.rst)."
     }
   ],
   "facts": [
@@ -47,8 +47,8 @@
       "text": "Specify GenFormat geometry, Slater-Koster paths, MaxAngularMomentum, and k-mesh."
     },
     {
-      "title": "Enable SCC and stress",
-      "text": "Set SCC = Yes and CalculateForces = Yes. Stress needs a periodic geometry."
+      "title": "Enable SCC and forces",
+      "text": "Set SCC = Yes and Analysis { PrintForces = Yes }. Stress needs a periodic cell."
     },
     {
       "title": "Run dftb+",
@@ -56,7 +56,7 @@
     },
     {
       "title": "Parse detailed.out",
-      "text": "Read the Total energy line, Total Forces (Ha/bohr) and the stress tensor."
+      "text": "Read Total energy, Total Forces (Ha/bohr) and, from a static run, the stress."
     }
   ],
   "applications": [
@@ -105,6 +105,14 @@
     {
       "label": "DFTB+ LICENSE",
       "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/LICENSE"
+    },
+    {
+      "label": "DFTB+ parser.F90",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/src/dftbp/dftbplus/parser.F90"
+    },
+    {
+      "label": "DFTB+ README.rst",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/README.rst"
     }
   ],
   "detail": [

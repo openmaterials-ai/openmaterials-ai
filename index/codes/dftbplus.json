@@ -6,19 +6,19 @@
   {
    "node": "Forces",
    "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
-   "api": "detailed.out 'Total Forces' block (-derivs in Hartree/bohr, src/dftbp/dftbplus/mainio.F90:3703-3708), served in eV/A",
+   "api": "detailed.out 'Total Forces' block (-derivs in Hartree/bohr, src/dftbp/dftbplus/mainio.F90:3703-3708, needs Analysis { PrintForces = Yes }), served in eV/A",
    "unit": "eV_per_A"
   },
   {
    "node": "Stress",
    "uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
-   "api": "detailed.out 'Total stress tensor' 3x3 block in Hartree/bohr^3 (src/dftbp/dftbplus/mainio.F90:3710-3714,3794-3797, compression-positive per main.F90:7753-7754), converted to GPa without negation",
+   "api": "detailed.out 'Total stress tensor' 3x3 block in Hartree/bohr^3 from a static run (src/dftbp/dftbplus/mainio.F90:3709-3714, compression-positive per main.F90:7753-7754), converted to GPa without negation",
    "unit": "GPa"
   },
   {
    "node": "Structure",
    "uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
-   "api": "dftb_in.hsd Geometry = GenFormat (periodic 'S' Cartesian or 'F' fractional Angstrom with lattice vectors)",
+   "api": "dftb_in.hsd Geometry = GenFormat type C (cluster, Cartesian Angstrom), S (periodic, Cartesian Angstrom) or F (periodic, fractional coordinates), with lattice vectors in Angstrom",
    "unit": null
   },
   {
