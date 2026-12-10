@@ -1,0 +1,129 @@
+{
+  "key": "pyscf",
+  "headline": "PySCF: open-source Python quantum chemistry with GPU4PySCF on GPUs",
+  "claim": "An Apache-2.0 electronic structure framework in Python with C integral kernels and GPU DFT via GPU4PySCF.",
+  "hero": {
+    "glyph": "gpu",
+    "title": "Molecular quantum chemistry on GPUs",
+    "text": "PySCF implements Hartree-Fock, DFT, MP2, coupled cluster and CASSCF in Python (Sun 2020). .to_gpu() moves a density-fitted DFT object to GPU4PySCF for SCF, gradients and Hessians on CUDA GPUs (GPU4PySCF README)."
+  },
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Python API with C integral kernels",
+      "text": "Gaussian integrals run in the libcint C library. The solvers are Python objects that a script combines into DFT, geometry optimization and Hessian runs (Sun 2020)."
+    },
+    {
+      "glyph": "gpu",
+      "title": "CUDA acceleration via GPU4PySCF",
+      "text": "GPU4PySCF runs RKS, UKS, analytical gradients, Hessians and TDDFT on GPUs of compute capability 7.0 and up via CuPy and cuTENSOR (GPU4PySCF README; GPU4PySCF FEATURES)."
+    },
+    {
+      "glyph": "orbital",
+      "title": "Functionals through Libxc and XCFun",
+      "text": "PySCF implements no density functionals itself. It evaluates them through the external Libxc and XCFun libraries, which DFT users cite as well (PySCF README)."
+    },
+    {
+      "glyph": "layers",
+      "title": "Apache-2.0 open-source licensing",
+      "text": "Both pyscf and gpu4pyscf are released under Apache-2.0, so every method can be read and rebuilt from source (PySCF LICENSE; GPU4PySCF LICENSE)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "24.58x",
+      "label": "Taxol B3LYP SCF, A100 vs 32-core Q-Chem 6.1",
+      "source": "GPU4PySCF README"
+    },
+    {
+      "value": "30.27x",
+      "label": "Mg-Porphin wB97m-v SCF, A100 vs 32-core Q-Chem",
+      "source": "GPU4PySCF README"
+    },
+    {
+      "value": "~168 atoms",
+      "label": "density fitting, def2-tzvpd, CPU-memory bound",
+      "source": "GPU4PySCF README"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Build Mole object",
+      "text": "Define coordinates, charge, spin and Gaussian basis via pyscf.M()."
+    },
+    {
+      "title": "Select DFT and GPU",
+      "text": "Construct RKS or UKS with .density_fit().to_gpu() and chosen xc functional."
+    },
+    {
+      "title": "Converge SCF",
+      "text": "Call mf.kernel() for total energy (Hartree) and frontier MO eigenvalues."
+    },
+    {
+      "title": "Gradients and Hessian",
+      "text": "mf.Gradients().kernel() gives dE/dR = -F. harmonic_analysis(mol, hess) gives the modes."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "molecule",
+      "title": "Hybrid DFT on drug molecules",
+      "text": "GPU4PySCF v0.6.0 density-fitted B3LYP/def2-TZVPP SCF on one A100-80G ran 15.34x faster than Q-Chem 6.1 on 32 CPU cores for Penicillin V (42 atoms) and 24.58x for Taxol (113 atoms).",
+      "source": "GPU4PySCF README"
+    },
+    {
+      "glyph": "orbital",
+      "title": "Range-separated DFT on Mg-Porphin",
+      "text": "On 37-atom Mg-Porphin with def2-TZVPP and a (99,590) grid, GPU4PySCF SCF on one A100-80G ran 20.53x faster than 32-core Q-Chem 6.1 for B3LYP and 30.27x for wB97m-v.",
+      "source": "GPU4PySCF README"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Sun 2020",
+      "doi": "10.1063/5.0006074"
+    },
+    {
+      "label": "PySCF README",
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/README.md"
+    },
+    {
+      "label": "PySCF grad/rhf.py",
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/pyscf/grad/rhf.py"
+    },
+    {
+      "label": "PySCF hessian/thermo.py",
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/pyscf/hessian/thermo.py"
+    },
+    {
+      "label": "PySCF LICENSE",
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/LICENSE"
+    },
+    {
+      "label": "GPU4PySCF README",
+      "url": "https://github.com/pyscf/gpu4pyscf/blob/24902ae62e8512a43b944c344f82f2c1e279292e/README.md"
+    },
+    {
+      "label": "GPU4PySCF FEATURES",
+      "url": "https://github.com/pyscf/gpu4pyscf/blob/24902ae62e8512a43b944c344f82f2c1e279292e/FEATURES"
+    },
+    {
+      "label": "GPU4PySCF LICENSE",
+      "url": "https://github.com/pyscf/gpu4pyscf/blob/24902ae62e8512a43b944c344f82f2c1e279292e/LICENSE"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Electronic structure and Python design",
+      "text": "PySCF builds quantum chemistry from Python objects backed by the libcint C integral library (Sun 2020). A molecular run returns the total energy in Hartree and the analytic energy gradient in Hartree per bohr (PySCF grad/rhf.py). harmonic_analysis turns the eigenvalues of the mass-weighted Hessian, squared angular frequencies, into harmonic wavenumbers in inverse cm (PySCF hessian/thermo.py). Libxc and XCFun evaluate the density functionals (PySCF README)."
+    },
+    {
+      "heading": "GPU4PySCF CUDA acceleration",
+      "text": "Calling .density_fit().to_gpu() moves a PySCF RKS or UKS object onto a CUDA GPU of compute capability 7.0 or higher, with CuPy and cuTENSOR (GPU4PySCF README; GPU4PySCF FEATURES). On one A100-80G, density-fitted B3LYP/def2-TZVPP SCF ran 13.11x to 24.58x faster than Q-Chem 6.1 on 32 CPU cores, from Vitamin C (20 atoms) to Taxol (113 atoms). The timings cover the SCF only."
+    },
+    {
+      "heading": "Licensing and map coverage",
+      "text": "Both pyscf/pyscf and pyscf/gpu4pyscf are released under Apache-2.0 (PySCF LICENSE; GPU4PySCF LICENSE). In OpenMaterials, PySCF maps onto seven existing nodes across Ground state, Molecular and Stability (TotalEnergy, Forces, HOMOLUMOGap, BondDissociationEnergy, MolecularFrequency, ReactionBarrier and ReactionEnergy). Its energies sit on the per-molecule Gaussian-basis energy zero, all-electron or with an effective core potential. Its reaction energies are electronic, with no zero-point or thermal correction."
+    }
+  ]
+}

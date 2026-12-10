@@ -376,6 +376,18 @@ CODE_CREDITS: dict[str, dict] = {
         "orcaforum / FACCTs (no open-source license file exists)",
         "url": "https://www.faccts.de/orca/",
     },
+    "pyscf": {
+        "name": "PySCF",
+        "citation": "Q. Sun, M. R. Hermes, X. Wu, et al., The Python simulations "
+        "of chemistry framework: 10 years of an open-source quantum chemistry "
+        "project, J. Chem. Phys. 165, 102502 (2026)",
+        "doi": "10.1063/5.0337441",
+        "license": "Apache-2.0",
+        "license_source": "pyscf/pyscf LICENSE (commit dc78c7b13b43, read "
+        "2026-12-09) and pyscf/gpu4pyscf LICENSE (commit 24902ae62e85, "
+        "identical Apache-2.0 blob 261eeb9e)",
+        "url": "https://pyscf.org",
+    },
     # --- AtomisticSkills skill representations (cite the AtomisticSkills paper) ---------
     "mat-elasticity": {
         "name": "AtomisticSkills mat-elasticity",
