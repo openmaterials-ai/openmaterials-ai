@@ -1070,3 +1070,25 @@ def test_to_float_still_refuses_non_numerals():
     assert _to_float("") is None
     assert _to_float(None) is None
     assert _to_float("6 mm (QM)") is None
+
+
+def test_raise_zlib_limit_reaches_the_limit_pypdf_reads():
+    """pypdf 6.18.0 and later read Configuration.zlib_maximum_output_length
+    and ignore filters.ZLIB_MAX_OUTPUT_LENGTH. The raised limit must be the
+    one decompression reads, and a smaller request must not lower it."""
+    import contextvars
+
+    pypdf = pytest.importorskip("pypdf")
+    from omai.paper_parser.ingest import raise_zlib_limit
+
+    def check():
+        assert raise_zlib_limit(300_000_000) == 300_000_000
+        assert raise_zlib_limit(1_000) == 300_000_000
+        if hasattr(pypdf, "get_configuration"):
+            assert pypdf.get_configuration().zlib_maximum_output_length == 300_000_000
+        else:
+            import pypdf.filters as f
+            assert f.ZLIB_MAX_OUTPUT_LENGTH == 300_000_000
+
+    # A copied context keeps the configuration change out of other tests.
+    contextvars.copy_context().run(check)

@@ -25,6 +25,31 @@ class Ingested:
                                         # verified and will be quote-killed
 
 
+ZLIB_LIMIT = 300_000_000
+
+
+def raise_zlib_limit(limit: int) -> int:
+    """Raise pypdf's per-stream zlib output limit to at least `limit` bytes.
+
+    pypdf 6.18.0 moved the limit to Configuration.zlib_maximum_output_length.
+    From that release on, decompression reads the configuration, and the
+    module constant filters.ZLIB_MAX_OUTPUT_LENGTH is kept but ignored.
+    Older releases read only the constant. The new value holds for the rest
+    of the current execution context, as the constant did. Returns the limit
+    now in force.
+    """
+    try:
+        from pypdf import get_configuration, overwrite_configuration
+    except ImportError:
+        import pypdf.filters as _f
+
+        _f.ZLIB_MAX_OUTPUT_LENGTH = max(_f.ZLIB_MAX_OUTPUT_LENGTH, limit)
+        return _f.ZLIB_MAX_OUTPUT_LENGTH
+    current = get_configuration().zlib_maximum_output_length
+    return overwrite_configuration(
+        zlib_maximum_output_length=max(current, limit)).zlib_maximum_output_length
+
+
 def read_pdf(pdf_path: str | Path) -> Ingested:
     """Read a PDF into base64 bytes and per-page extracted text.
 
@@ -43,13 +68,12 @@ def read_pdf(pdf_path: str | Path) -> Ingested:
     pdf_b64 = base64.standard_b64encode(data).decode("ascii")
 
     from pypdf import PdfReader
-    import pypdf.filters as _f
 
     # pypdf guards zlib decompression at 75MB per stream; real arXiv papers
     # exceed it with giant vector figures (page 6 of a 55-page paper wanted
     # ~76MB, live 2026-07-12). Quadruple the guard; the per-page isolation
     # below remains the fallback for genuinely malformed streams.
-    _f.ZLIB_MAX_OUTPUT_LENGTH = max(_f.ZLIB_MAX_OUTPUT_LENGTH, 300_000_000)
+    raise_zlib_limit(ZLIB_LIMIT)
 
     reader = PdfReader(str(path))
     pages_l: list[str] = []
