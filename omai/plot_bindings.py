@@ -149,6 +149,8 @@ def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
                 or INDEX_KINDS[y["series"]] != "branch"):
             raise ValueError(f"{where}: a band plot draws one node along a q path, one line "
                              "per branch")
+        if x["scale"] != "linear":
+            raise ValueError(f"{where}: a band plot's path coordinate is linear")
         if y.get("requires") != {"q_layout": "path"}:
             raise ValueError(f"{where}: a band plot requires a q path on its y node")
     elif "index" in x or x_free or y_free or x["node"] == y["node"]:

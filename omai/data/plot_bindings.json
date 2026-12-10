@@ -342,7 +342,7 @@
         "dimension": "frequency"
       },
       "style": "line",
-      "why": "The branches omega(q) along straight lines between high-symmetry points. The slopes of the acoustic branches at Gamma are the sound velocities, flat branches carry little heat, and a branch below zero, the sign codes give an imaginary frequency, shows a dynamical instability. The path coordinate is the cumulative Cartesian length of the steps between the record's q points, so segments keep their true length ratio, and a break between segments is marked, not joined. Lines follow frequency order at each q, so two branches that cross are drawn as touching."
+      "why": "The branches omega(q) along straight lines between high-symmetry points. Near the zone centre the slopes of the acoustic branches are proportional to the sound velocities. In the particle picture flat branches carry little heat. Codes give an imaginary frequency a negative sign, so a branch below zero shows a dynamical instability, unless it is numerical noise next to the zone centre. The path coordinate is the Cartesian length of the steps between consecutive q points within each segment, so segments keep their true length ratio. It does not advance across a break between segments, and a break is marked, not joined. Lines follow frequency order at each q, so two branches that cross are drawn as touching."
     },
     {
       "id": "phonon.dos",
@@ -702,7 +702,7 @@
         "dimension": "frequency"
       },
       "style": "markers",
-      "why": "Gamma = Im Sigma of three-phonon scattering along the same path as the dispersion, the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The acoustic widths go to zero at Gamma, so the axis is linear. One figure holds one temperature and one smearing. Points sit in frequency order at each q, so a point follows its branch only away from crossings."
+      "why": "Gamma = Im Sigma of three-phonon scattering at the q points of a path, the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The acoustic widths go to zero at the zone centre, so the axis is linear. The q points come from the linewidth calculation and need not be those of the dispersion. One figure holds one temperature and one smearing. Points sit in frequency order at each q, so a point follows its branch only away from crossings."
     },
     {
       "id": "phonon.linewidth-frequency",

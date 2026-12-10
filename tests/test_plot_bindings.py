@@ -343,6 +343,7 @@ def test_band_plots_draw_one_node_along_a_q_path(built):
     (lambda p: p["y"].pop("requires"), "requires a q path"),
     (lambda p: p["x"].update(requires={"q_layout": "path"}), "on the y axis"),
     (lambda p: p.update(relation="field"), "not a continuous axis"),
+    (lambda p: p["x"].update(scale="log"), "path coordinate is linear"),
 ])
 def test_band_shape_is_checked(inventory, edit, match):
     seeds = _seed(inventory, "phonon.dispersion")
