@@ -1,8 +1,8 @@
 # almaBTE Representation Scan (`scans/almabte.md`)
 
-Upstream source is official release `almabte-v1.3.2.tar.gz` (`https://almabte.bitbucket.io/downloads/almabte-v1.3.2.tar.gz`, SHA-256 `06b072a35725d63c87b8705dad3101328c8eb4ab026b0da83797bc251ae2034d`).
+Upstream source is official release `almabte-v1.3.2.tar.gz` (`https://almabte.bitbucket.io/downloads/almabte-v1.3.2.tar.gz`, SHA-256 `06b072a35725d63c87b8705dad3101328c8eb4ab026b0da83797bc251ae2034d`, newest file dated 2018-10-19).
 
-License is `Apache-2.0` per `LICENSE` and `NOTICE` (`Copyright 2015-2018 The ALMA Project Developers`; bundled third-party dependencies in `external/` carry MPL-2.0, MIT, and BSD-3-Clause notices).
+License is `Apache-2.0` per `LICENSE`, `NOTICE` (`Copyright 2015-2018 The ALMA Project Developers`) and the header of each source file. The bundled code in `external/` is Eigen (primarily MPL-2.0, with some BSD and LGPL-2.1 files per `COPYING.README`), base-n and randutils (MIT), and spglib 1.9.4 and gmock 1.7.0 (BSD-3-Clause).
 
 Primary citation is J. Carrete et al., *Comput. Phys. Commun.* 220, 351-362 (2017), `doi:10.1016/j.cpc.2017.06.023`.
 

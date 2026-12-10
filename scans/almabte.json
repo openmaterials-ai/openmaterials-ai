@@ -9,7 +9,8 @@
       "tag": "v1.3.2",
       "sha256": "06b072a35725d63c87b8705dad3101328c8eb4ab026b0da83797bc251ae2034d",
       "spdx": "Apache-2.0",
-      "license_evidence": "LICENSE (Apache-2.0) and NOTICE (Copyright 2015-2018 The ALMA Project Developers) inside almabte-v1.3.2.tar.gz; bundled third-party licenses in external/ (Eigen MPL-2.0, base-n MIT, spglib BSD-3-Clause, gmock BSD-3-Clause)"
+      "license_evidence": "LICENSE (Apache-2.0), NOTICE (Copyright 2015-2018 The ALMA Project Developers) and the Apache-2.0 header of each source file inside almabte-v1.3.2.tar.gz. Bundled code in external/: Eigen (primarily MPL-2.0, some BSD and LGPL-2.1 files per COPYING.README), base-n and randutils (MIT), spglib 1.9.4 and gmock 1.7.0 (BSD-3-Clause).",
+      "release_file_date": "2018-10-19 (newest file mtime in the tarball)"
     }
   ],
   "primary_citation": {

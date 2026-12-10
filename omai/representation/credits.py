@@ -79,9 +79,11 @@ CODE_CREDITS: dict[str, dict] = {
         "license": "Apache-2.0",
         "license_source": "official release almabte-v1.3.2.tar.gz "
         "(SHA-256 06b072a35725d63c87b8705dad3101328c8eb4ab026b0da83797bc251ae2034d): "
-        "LICENSE (Apache-2.0) and NOTICE (Copyright 2015-2018 The ALMA Project "
-        "Developers); bundled external/ deps carry MPL-2.0 (Eigen), MIT (base-n), "
-        "and BSD-3-Clause (spglib, gmock)",
+        "LICENSE (Apache License 2.0), NOTICE (Copyright 2015-2018 The ALMA "
+        "Project Developers) and the Apache-2.0 header of each source file. "
+        "Bundled external/ code: Eigen (primarily MPL-2.0, some BSD and "
+        "LGPL-2.1 files per COPYING.README), base-n and randutils (MIT), "
+        "spglib 1.9.4 and gmock 1.7.0 (BSD-3-Clause)",
         "url": "https://almabte.bitbucket.io",
     },
     "phonopy": {
