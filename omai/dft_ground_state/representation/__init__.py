@@ -149,6 +149,16 @@ from omai.dft_ground_state.representation.nequip import (
     NEQUIP_TOTAL_ENERGY,
 )
 
+from omai.dft_ground_state.representation.dftbplus import (
+    DFTBPLUS_COMPUTE_FORCES_HF,
+    DFTBPLUS_COMPUTE_STRESS_CELL,
+    DFTBPLUS_FORCES,
+    DFTBPLUS_SOLVE_GROUND_STATE,
+    DFTBPLUS_STRESS,
+    DFTBPLUS_STRUCTURE,
+    DFTBPLUS_TOTAL_ENERGY,
+)
+
 __all__ = [
     "QE_FORCES",
     "QE_SOLVE_GROUND_STATE",
@@ -250,4 +260,11 @@ __all__ = [
     "NEQUIP_SOLVE_GROUND_STATE",
     "NEQUIP_STRESS",
     "NEQUIP_TOTAL_ENERGY",
+    "DFTBPLUS_COMPUTE_FORCES_HF",
+    "DFTBPLUS_COMPUTE_STRESS_CELL",
+    "DFTBPLUS_FORCES",
+    "DFTBPLUS_SOLVE_GROUND_STATE",
+    "DFTBPLUS_STRESS",
+    "DFTBPLUS_STRUCTURE",
+    "DFTBPLUS_TOTAL_ENERGY",
 ]
