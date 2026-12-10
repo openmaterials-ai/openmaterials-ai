@@ -6,13 +6,13 @@
   {
    "node": "Forces",
    "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
-   "api": "atoms.get_forces() via SevenNetCalculator (conservative autograd -dE/dr in sevenn/nn/force_output.py:50,100, eV/A)",
+   "api": "atoms.get_forces() via SevenNetCalculator (conservative F_i = -dE/dr_i from edge gradients in ForceStressOutputFromEdge, sevenn/nn/force_output.py:177-195, built at model_build.py:615, eV/A)",
    "unit": "eV_per_A"
   },
   {
    "node": "Potential",
    "uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
-   "api": "sevenn.calculator.SevenNetCalculator(model=..., modal=..., device=...) (sevenn/calculator.py:20-181)",
+   "api": "sevenn.calculator.SevenNetCalculator(model=..., modal=..., device=...) (sevenn/calculator.py:20-233), or SevenNetD3Calculator (calculator.py:236-314) for added D3",
    "unit": null
   },
   {

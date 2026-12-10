@@ -308,7 +308,10 @@ CODE_CREDITS: dict[str, dict] = {
         "Algorithm for Graph Neural Network Interatomic Potentials in "
         "Molecular Dynamics Simulations, J. Chem. Theory Comput. 20, "
         "4857-4868 (2024). Multi-fidelity: J. Kim et al., J. Am. Chem. Soc. "
-        "147, 1042-1054 (2025), doi:10.1021/jacs.4c14455",
+        "147, 1042-1054 (2025), doi:10.1021/jacs.4c14455. SevenNet-Omni: J. Kim "
+        "et al., Optimizing Cross-Domain Transfer for Universal Machine "
+        "Learning Interatomic Potentials, Nat. Commun. 17, 3432 (2026), "
+        "doi:10.1038/s41467-026-70195-8",
         "doi": "10.1021/acs.jctc.4c00190",
         "license": "MIT",
         "license_source": "MDIL-SNU/SevenNet tag v0.13.0 (commit "

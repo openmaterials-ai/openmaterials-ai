@@ -44,7 +44,7 @@ def test_sevennet_credits_brief_and_anchors():
     assert "(2025), doi:10.1021/jacs.4c14455" in CODE_CREDITS["sevennet"]["citation"]
     assert "[0,1,2,4,5,3]" in SEVENNET_STRESS.code_api["sigma"]
     assert "tensile-positive" in SEVENNET_STRESS.code_api["sigma"]
-    assert "force_output.py:50,100" in SEVENNET_FORCES.code_api["F"]
+    assert "force_output.py:177-195" in SEVENNET_FORCES.code_api["F"]
     assert "calculator.py:194,205-206" in SEVENNET_TOTAL_ENERGY.code_api["E_tot"]
 
 
@@ -67,5 +67,28 @@ def test_sevennet_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
 def test_sevennet_stress_needs_a_periodic_cell():
     from omai.dft_ground_state.representation.sevennet import SEVENNET_STRESS
 
-    assert "periodic cell" in SEVENNET_STRESS.notes
-    assert "force_output.py:103-108" in SEVENNET_STRESS.notes
+    assert "all three directions" in SEVENNET_STRESS.notes
+    assert "force_output.py:227-234" in SEVENNET_STRESS.notes
+    assert "dataload.py:121" in SEVENNET_STRESS.notes
+
+
+def test_sevennet_modal_dispersion_and_precision():
+    from omai.dft_ground_state.representation.sevennet import (
+        SEVENNET_POTENTIAL,
+        SEVENNET_SOLVE_GROUND_STATE,
+        SEVENNET_TOTAL_ENERGY,
+    )
+
+    assert "float64" not in SEVENNET_SOLVE_GROUND_STATE.discretization_choices["precision"]
+    assert "SevenNetD3Calculator" in SEVENNET_TOTAL_ENERGY.notes
+    assert "odac23" in SEVENNET_TOTAL_ENERGY.notes
+    assert "7net-0" in SEVENNET_POTENTIAL.notes
+    brief = briefs.load("sevennet")
+    texts = [brief["hero"]["text"]] + [x["text"] for x in brief["features"] + brief["applications"] + brief["detail"]]
+    # the modal selects a training data set, not always a functional
+    assert not any("data set and functional" in t for t in texts)
+    # SevenNet-MF-ompa (v0.11.0, 2025-03) postdates Kim 2025 (online 2024-12-17)
+    for t in texts:
+        for sentence in t.split(". "):
+            if "MF-ompa" in sentence:
+                assert "Kim 2025" not in sentence, sentence

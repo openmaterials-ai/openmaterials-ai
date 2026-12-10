@@ -31,7 +31,7 @@
         "tier": "Sources",
         "unit": null,
         "native_unit": "PyTorch checkpoint",
-        "api": "sevenn.calculator.SevenNetCalculator(model=..., modal=...) (sevenn/calculator.py:20-181)"
+        "api": "sevenn.calculator.SevenNetCalculator(model=..., modal=...) (sevenn/calculator.py:20-233), or SevenNetD3Calculator (calculator.py:236-314)"
       },
       {
         "node_id": "TotalEnergy",
@@ -47,14 +47,14 @@
         "tier": "Ground state",
         "unit": "eV_per_A",
         "native_unit": "eV/A",
-        "api": "atoms.get_forces() via SevenNetCalculator (conservative -dE/dr, sevenn/nn/force_output.py:50,100)"
+        "api": "atoms.get_forces() via SevenNetCalculator (conservative F_i = -dE/dr_i from edge gradients, ForceStressOutputFromEdge, sevenn/nn/force_output.py:177-195)"
       },
       {
         "node_id": "Stress",
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "eV_per_A3",
-        "native_unit": "KEY.PRED_STRESS is compression-positive -(1/V) dE/d(eps) in (xx,yy,zz,xy,yz,zx) order (force_output.py:105-125,236-237), SevenNetCalculator negates and permutes [[0,1,2,4,5,3]] to tensile-positive ASE Voigt eV/A^3 (calculator.py:198-202)",
+        "native_unit": "KEY.PRED_STRESS is compression-positive -(1/V) dE/d(eps) in (xx,yy,zz,xy,yz,zx) order (ForceStressOutputFromEdge, force_output.py:197-237), SevenNetCalculator negates and permutes [[0,1,2,4,5,3]] to tensile-positive ASE Voigt eV/A^3 (calculator.py:198-202). Served only when atoms.pbc is True in all three directions",
         "api": "atoms.get_stress() via SevenNetCalculator (tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)"
       }
     ]
