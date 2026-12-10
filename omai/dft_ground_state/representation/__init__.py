@@ -126,6 +126,19 @@ from omai.dft_ground_state.representation.sevennet import (
     SEVENNET_TOTAL_ENERGY,
 )
 
+from omai.dft_ground_state.representation.gpaw import (
+    GPAW_BAND_GAP,
+    GPAW_COMPUTE_BAND_GAP,
+    GPAW_COMPUTE_FORCES_HF,
+    GPAW_COMPUTE_STRESS_CELL,
+    GPAW_FORCES,
+    GPAW_MAGNETIC_MOMENT,
+    GPAW_SOLVE_GROUND_STATE,
+    GPAW_STRESS,
+    GPAW_STRUCTURE,
+    GPAW_TOTAL_ENERGY,
+)
+
 __all__ = [
     "QE_FORCES",
     "QE_SOLVE_GROUND_STATE",
@@ -210,4 +223,14 @@ __all__ = [
     "SEVENNET_SOLVE_GROUND_STATE",
     "SEVENNET_STRESS",
     "SEVENNET_TOTAL_ENERGY",
+    "GPAW_BAND_GAP",
+    "GPAW_COMPUTE_BAND_GAP",
+    "GPAW_COMPUTE_FORCES_HF",
+    "GPAW_COMPUTE_STRESS_CELL",
+    "GPAW_FORCES",
+    "GPAW_MAGNETIC_MOMENT",
+    "GPAW_SOLVE_GROUND_STATE",
+    "GPAW_STRESS",
+    "GPAW_STRUCTURE",
+    "GPAW_TOTAL_ENERGY",
 ]

@@ -1,0 +1,116 @@
+{
+  "key": "gpaw",
+  "headline": "GPAW: PAW electronic structure DFT in Python and ASE",
+  "claim": "A GPL-3.0-or-later Python and C electronic structure package implementing projector-augmented wave DFT with plane waves, real-space grids, and LCAO bases.",
+  "hero": {
+    "glyph": "orbital",
+    "title": "PAW DFT integrated with ASE",
+    "text": "GPAW evaluates Kohn-Sham energies, forces, plane-wave stresses, band gaps, and collinear magnetic moments through its ASE calculator (Mortensen 2024; GPAW ase_interface.py)."
+  },
+  "features": [
+    {
+      "glyph": "pressure",
+      "title": "Plane-wave stress in ASE convention",
+      "text": "pw/stress.py computes the stress, and calculation.py returns it in eV/A^3 Voigt order with the ASE sign. Map Stress is its negation (GPAW stress.py; GPAW calculation.py)."
+    },
+    {
+      "glyph": "orbital",
+      "title": "PW, FD, and LCAO basis modes",
+      "text": "GPAW uses plane waves, atom-centered basis functions, or real-space uniform grids combined with multigrid methods (GPAW README.rst)."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Band gaps and PAW magnetic moments",
+      "text": "get_homo_lumo() returns eigenvalues scaled from Hartree to eV, and get_magnetic_moments() gives site moments in mu_B for spin-polarized runs (GPAW ase_interface.py)."
+    },
+    {
+      "glyph": "layers",
+      "title": "GPL-3.0-or-later open-source license",
+      "text": "GPAW 26.11.0 is distributed under GPL-3.0-or-later per LICENSE and pyproject.toml (GPAW LICENSE; GPAW pyproject.toml)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "GPL-3.0+",
+      "label": "license in LICENSE and pyproject.toml",
+      "source": "GPAW LICENSE"
+    },
+    {
+      "value": "eV/A^3",
+      "label": "PW stress in ASE Voigt order",
+      "source": "GPAW calculation.py"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Build ASE Atoms",
+      "text": "Construct periodic ase.Atoms and choose PW, FD, or LCAO mode."
+    },
+    {
+      "title": "Attach GPAW calc",
+      "text": "Configure ecut, kpts, smearing width, and the pinned setups release."
+    },
+    {
+      "title": "Converge SCF",
+      "text": "Run get_potential_energy, get_forces and get_magnetic_moments, and get_stress in PW mode."
+    },
+    {
+      "title": "Normalize stress sign",
+      "text": "Negate the ASE stress for map Stress. Serve the default extrapolated energy."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "orbital",
+      "title": "Modern Python PAW electronic structure",
+      "text": "Mortensen et al. (2024) review GPAW: PAW DFT on real-space grids, plane waves and atomic orbitals, GW and BSE excitations, real-time TDDFT, and GPU acceleration via CuPy.",
+      "source": "Mortensen 2024"
+    },
+    {
+      "glyph": "crystal",
+      "title": "ASE calculator properties",
+      "text": "GPAW's ASE calculator implements energy, free_energy, forces, stress (PW mode only), dipole, magmom, and magmoms.",
+      "source": "GPAW ase_interface.py"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Mortensen 2024",
+      "doi": "10.1063/5.0182685"
+    },
+    {
+      "label": "GPAW LICENSE",
+      "url": "https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/LICENSE"
+    },
+    {
+      "label": "GPAW pyproject.toml",
+      "url": "https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/pyproject.toml"
+    },
+    {
+      "label": "GPAW README.rst",
+      "url": "https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/README.rst"
+    },
+    {
+      "label": "GPAW ase_interface.py",
+      "url": "https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/ase_interface.py"
+    },
+    {
+      "label": "GPAW stress.py",
+      "url": "https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/pw/stress.py"
+    },
+    {
+      "label": "GPAW calculation.py",
+      "url": "https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/calculation.py"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Projector-augmented wave DFT in Python and ASE",
+      "text": "GPAW (26.11.0, GPL-3.0-or-later) implements projector-augmented wave DFT with plane waves, real-space finite-difference grids, and LCAO bases directly through ASE (Mortensen 2024; GPAW LICENSE; GPAW pyproject.toml; GPAW README.rst). Energies are reported relative to the reference atoms of the PAW setups, and calc.get_reference_energy() gives that reference (GPAW ase_interface.py). The band gap is taken with ase.dft.bandgap from the eigenvalues and Fermi level of the run's IBZ k-points, which GPAW's ASE calculator returns in eV (GPAW ase_interface.py)."
+    },
+    {
+      "heading": "Stress convention and map coverage",
+      "text": "In gpaw/new/pw/stress.py the plane-wave stress is computed in Hartree atomic units, and gpaw/new/calculation.py converts it to eV/A^3 in ASE Voigt order (GPAW stress.py; GPAW calculation.py). ASE stress is tensile-positive, so map compression-positive Stress is its negation. GPAW reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new map identities."
+    }
+  ]
+}

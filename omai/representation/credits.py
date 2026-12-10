@@ -221,6 +221,20 @@ CODE_CREDITS: dict[str, dict] = {
         "line 5 SPDX-License-Identifier: GPL-2.0-or-later (v2026.2 commit 67b5da876dd6)",
         "url": "https://www.cp2k.org",
     },
+    "gpaw": {
+        "name": "GPAW",
+        "citation": "J. J. Mortensen, A. H. Larsen, M. Kuisma, et al., "
+        "GPAW: An open Python package for electronic structure calculations, "
+        "J. Chem. Phys. 160, 092503 (2024)",
+        "doi": "10.1063/5.0182685",
+        "license": "GPL-3.0-or-later",
+        "license_source": "gitlab.com/gpaw/gpaw tag 26.11.0 (commit "
+        "f32716db9aa83a2c433e150dfadf19a114a7a832, 2026-11-30, "
+        "https://gitlab.com/gpaw/gpaw/-/commit/f32716db9aa83a2c433e150dfadf19a114a7a832): "
+        "LICENSE lines 1-4 (GPL "
+        "version 3 or later) and pyproject.toml line 10 (GPL-3.0-or-later)",
+        "url": "https://gpaw.readthedocs.io",
+    },
     # --- machine-learned interatomic potentials (driven via AtomisticSkills) -
     "mace": {
         "name": "MACE",

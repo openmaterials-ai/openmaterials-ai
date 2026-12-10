@@ -297,12 +297,20 @@ def test_dft_representation_package_discovery_finds_the_specs():
     # Ground state and Sources nodes plus 1 ground-state operator spec.
     assert by_rep_space["sevennet"] == {"Potential", "TotalEnergy", "Forces", "Stress"}
     assert by_rep_op["sevennet"] == {"solve_ground_state"}
+    # gpaw (2026-12-10): real-space, plane-wave and LCAO PAW Kohn-Sham DFT reusing
+    # 6 existing Ground state and Sources nodes plus 4 ground-state operator specs.
+    assert by_rep_space["gpaw"] == {
+        "Structure", "TotalEnergy", "Forces", "Stress", "BandGap", "MagneticMoment",
+    }
+    assert by_rep_op["gpaw"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell", "compute_band_gap",
+    }
     # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 + deepmd-kit 4
-    # + sevennet 4 = 64 space specs;
+    # + sevennet 4 + gpaw 6 = 70 space specs;
     # 2 (qe, pymatgen operator) + 3 MLIP + 4 vasp + 1 allegro + 4 cp2k + 4 abinit + 1 chgnet
-    # + 1 deepmd-kit + 1 sevennet = 21 operator specs.
-    assert len(space_specs) == 64, [a for a, _ in space_specs]
-    assert len(op_specs) == 21, [a for a, _ in op_specs]
+    # + 1 deepmd-kit + 1 sevennet + 4 gpaw = 25 operator specs.
+    assert len(space_specs) == 70, [a for a, _ in space_specs]
+    assert len(op_specs) == 25, [a for a, _ in op_specs]
 
 
 def test_qe_ground_state_units_are_the_declared_ones():
