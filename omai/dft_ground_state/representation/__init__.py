@@ -90,6 +90,13 @@ from omai.dft_ground_state.representation.cp2k import (
     CP2K_STRUCTURE,
     CP2K_TOTAL_ENERGY,
 )
+from omai.dft_ground_state.representation.deepmd_kit import (
+    DEEPMD_KIT_FORCES,
+    DEEPMD_KIT_POTENTIAL,
+    DEEPMD_KIT_SOLVE_GROUND_STATE,
+    DEEPMD_KIT_STRESS,
+    DEEPMD_KIT_TOTAL_ENERGY,
+)
 
 from omai.dft_ground_state.representation.abinit import (
     ABINIT_BAND_GAP,
@@ -185,4 +192,9 @@ __all__ = [
     "CHGNET_SOLVE_GROUND_STATE",
     "CHGNET_STRESS",
     "CHGNET_TOTAL_ENERGY",
+    "DEEPMD_KIT_FORCES",
+    "DEEPMD_KIT_POTENTIAL",
+    "DEEPMD_KIT_SOLVE_GROUND_STATE",
+    "DEEPMD_KIT_STRESS",
+    "DEEPMD_KIT_TOTAL_ENERGY",
 ]

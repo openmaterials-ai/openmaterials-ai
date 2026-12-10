@@ -281,6 +281,22 @@ CODE_CREDITS: dict[str, dict] = {
         "against citation.cff and Crossref.",
         "url": "https://github.com/CederGroupHub/chgnet",
     },
+    "deepmd-kit": {
+        "name": "DeePMD-kit",
+        "citation": "J. Zeng et al., DeePMD-kit v3: A Multiple-Backend "
+        "Framework for Machine Learning Potentials, J. Chem. Theory Comput. "
+        "21, 4375-4385 (2025). Earlier releases: J. Zeng et al., J. Chem. "
+        "Phys. 159, 054801 (2023), doi:10.1063/5.0155600; H. Wang et al., "
+        "Comput. Phys. Commun. 228, 178-184 (2018), "
+        "doi:10.1016/j.cpc.2018.03.016",
+        "doi": "10.1021/acs.jctc.5c00340",
+        "license": "LGPL-3.0-or-later",
+        "license_source": "deepmodeling/deepmd-kit tag v3.2.1 (commit "
+        "0df487b8fe5be2328edb57756d0575df280e554b): LICENSE (GNU LGPL v3), "
+        "pyproject.toml line 19 (LGPL-3.0-or-later), README.md lines 286-287, "
+        "and SPDX-License-Identifier: LGPL-3.0-or-later in deepmd/calculator.py:1",
+        "url": "https://github.com/deepmodeling/deepmd-kit",
+    },
     "fairchem": {
         "name": "fairchem",
         "citation": "B. M. Wood, M. Dzamba, X. Fu, et al., UMA: A Family of "

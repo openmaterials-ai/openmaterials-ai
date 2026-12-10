@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "code": "deepmd-kit",
+  "display_name": "DeePMD-kit",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://github.com/deepmodeling/deepmd-kit",
+      "tag": "v3.2.1",
+      "commit": "0df487b8fe5be2328edb57756d0575df280e554b",
+      "spdx": "LGPL-3.0-or-later",
+      "license_evidence": "LICENSE (GNU LGPL v3), pyproject.toml line 19 (LGPL-3.0-or-later), README.md lines 286-287, and SPDX-License-Identifier: LGPL-3.0-or-later in deepmd/calculator.py:1"
+    }
+  ],
+  "primary_citation": {
+    "citation": "J. Zeng et al., DeePMD-kit v3: A Multiple-Backend Framework for Machine Learning Potentials, J. Chem. Theory Comput. 21, 4375-4385 (2025), doi:10.1021/acs.jctc.5c00340",
+    "doi": "10.1021/acs.jctc.5c00340",
+    "companion_dois": [
+      "10.1063/5.0155600",
+      "10.1016/j.cpc.2018.03.016"
+    ]
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "Potential",
+        "node_uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "Deep Potential model artifact (.pt/.pth/.pb)",
+        "api": "deepmd.calculator.DP(model=..., head=...) (deepmd/calculator.py:138-214)"
+      },
+      {
+        "node_id": "TotalEnergy",
+        "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+        "tier": "Ground state",
+        "unit": "ev",
+        "native_unit": "eV per cell",
+        "api": "atoms.get_potential_energy() via deepmd.calculator.DP (deepmd/calculator.py:348-350)"
+      },
+      {
+        "node_id": "Forces",
+        "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+        "tier": "Ground state",
+        "unit": "eV_per_A",
+        "native_unit": "eV/A",
+        "api": "atoms.get_forces() via deepmd.calculator.DP (deepmd/calculator.py:351)"
+      },
+      {
+        "node_id": "Stress",
+        "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
+        "tier": "Ground state",
+        "unit": "eV_per_A3",
+        "native_unit": "DeepPot.eval() returns 3x3 virial in eV; DP computes tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt [0,4,8,5,2,1] (deepmd/calculator.py:356-364)",
+        "api": "atoms.get_stress() via deepmd.calculator.DP (tensile-positive ASE Voigt 6-vector in eV/A^3; negate by -1 for map compression-positive Stress)"
+      }
+    ]
+  }
+}
