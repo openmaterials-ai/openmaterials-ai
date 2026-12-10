@@ -278,8 +278,11 @@ CODE_CREDITS: dict[str, dict] = {
         "doi": "10.1063/5.0005077",
         "license": "GPL-3.0-only",
         "license_source": "gitlab.com/siesta-project/siesta tag 5.4.2 (commit "
-        "e486d12067b96ff688179f0496d0ec21b6fae0ab): COPYING (GNU GPL Version 3) "
-        "and Src/siesta.F lines 3-5 referencing COPYING",
+        "e486d12067b96ff688179f0496d0ec21b6fae0ab, 2025-12-16, "
+        "https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab): "
+        "COPYING lines 1-2 (GNU GPL Version 3 text) and Src/siesta.F lines 3-5, "
+        "which name the GNU General Public License and point to COPYING "
+        "without a version number or an or-later clause",
         "url": "https://siesta-project.org",
     },
     # --- machine-learned interatomic potentials (driven via AtomisticSkills) -

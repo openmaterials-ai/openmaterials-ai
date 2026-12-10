@@ -1,7 +1,7 @@
 {
   "key": "siesta",
   "headline": "SIESTA: numerical atomic-orbital Kohn-Sham DFT suite",
-  "claim": "A GPL-3.0-only Fortran electronic structure package using strictly localized numerical atomic orbitals and norm-conserving pseudopotentials for periodic DFT.",
+  "claim": "A GPL-licensed Fortran electronic structure package using strictly localized numerical atomic orbitals and norm-conserving pseudopotentials for periodic DFT.",
   "hero": {
     "glyph": "orbital",
     "title": "Localized numerical atomic-orbital DFT",
@@ -25,8 +25,8 @@
     },
     {
       "glyph": "layers",
-      "title": "GPL-3.0-only open-source license",
-      "text": "SIESTA 5.4.2 is distributed under GPL-3.0-only per COPYING and source headers in Src/siesta.F (SIESTA COPYING; SIESTA siesta.F)."
+      "title": "GNU GPL version 3 license",
+      "text": "SIESTA 5.4.2 ships the GNU GPL version 3 text in COPYING, and its source headers name the GPL and point to that file (SIESTA COPYING; SIESTA siesta.F)."
     }
   ],
   "facts": [
@@ -98,11 +98,11 @@
   "detail": [
     {
       "heading": "Numerical atomic-orbital DFT and pseudopotential pairing",
-      "text": "SIESTA (5.4.2, GPL-3.0-only) performs Kohn-Sham DFT with strictly localized numerical atomic orbitals and norm-conserving .psf or .psml pseudopotentials (Garcia 2020; Soler 2002; SIESTA COPYING; SIESTA siesta.F)."
+      "text": "SIESTA 5.4.2 (GNU GPL, version 3 text in COPYING) performs Kohn-Sham DFT with strictly localized numerical atomic orbitals and norm-conserving .psf or .psml pseudopotentials (Garcia 2020; Soler 2002; SIESTA COPYING; SIESTA siesta.F)."
     },
     {
       "heading": "Stress sign convention and map coverage",
-      "text": "In Src/write_subs.F, SIESTA prints 'siesta: Total =' in eV, 'siesta: Atomic forces (eV/Ang):' in eV/A, and 'siesta: Stress tensor (static) (eV/Ang**3):' alongside Psol = -((stress(1,1)+stress(2,2)+stress(3,3))/3), confirming that printed stress is tensile-positive and must be negated by -1 for map compression-positive Stress (SIESTA write_subs.F). SIESTA reuses four existing map nodes (Structure, TotalEnergy, Forces, and Stress) with zero new map identities."
+      "text": "In Src/write_subs.F, SIESTA prints 'siesta: Total =' in eV, 'siesta: Atomic forces (eV/Ang):' in eV/A, and 'siesta: Stress tensor (static) (eV/Ang**3):' alongside Psol = -((stress(1,1)+stress(2,2)+stress(3,3))/3). The printed stress is therefore tensile-positive, and map compression-positive Stress is its negation (SIESTA write_subs.F). The printed Total includes the ionic kinetic energy, which is zero outside MD. SIESTA reuses four existing map nodes (Structure, TotalEnergy, Forces, and Stress) with zero new map identities."
     }
   ]
 }

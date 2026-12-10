@@ -8,8 +8,10 @@
       "repo": "https://gitlab.com/siesta-project/siesta",
       "tag": "5.4.2",
       "commit": "e486d12067b96ff688179f0496d0ec21b6fae0ab",
+      "commit_date": "2025-12-16",
+      "commit_url": "https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab",
       "spdx": "GPL-3.0-only",
-      "license_evidence": "COPYING (GNU General Public License Version 3) and Src/siesta.F lines 3-5 referencing COPYING"
+      "license_evidence": "COPYING lines 1-2 (GNU GPL Version 3 text). Src/siesta.F lines 3-5 name the GNU General Public License and point to COPYING, without a version number or an or-later clause."
     }
   ],
   "primary_citation": {
@@ -36,7 +38,7 @@
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV per cell",
+        "native_unit": "eV. 'siesta: Total =' is (Etot + Ekinion)/eV (write_subs.F:627), so subtract the printed Ekinion (line 625) in MD",
         "api": "stdout 'siesta: Total =' ((Etot+Ekinion)/eV, Src/write_subs.F:627)"
       },
       {
@@ -52,7 +54,7 @@
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "eV_per_A3",
-        "native_unit": "tensile-positive eV/Ang^3 (Psol = -Tr(stress)/3 in Src/write_subs.F:151,251); negate by -1 for map compression-positive Stress",
+        "native_unit": "tensile-positive eV/Ang^3 (Psol = -Tr(stress)/3 in Src/write_subs.F:151,251), negate by -1 for map compression-positive Stress",
         "api": "stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block (Src/write_subs.F:149-153,230-252)"
       }
     ]

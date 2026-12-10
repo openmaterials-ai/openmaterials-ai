@@ -14,16 +14,22 @@ identity churn:
   Forces           stdout 'siesta: Atomic forces (eV/Ang):' (write_subs.F:781)    eV/A -> eV/A
   Stress           stdout 'siesta: Stress tensor (static) (eV/Ang**3):' (:149)    tensile eV/A^3 -> eV/A^3
 
-Convention traps pinned by this module:
-  * Tensile-positive stress printout: Src/write_subs.F:149-153,230-252 prints
-    'siesta: Stress tensor (static) (eV/Ang**3):' as stress * Ang**3 / eV and
-    defines pressure as Psol = -((stress(1,1)+stress(2,2)+stress(3,3))/3.0_dp)
-    (lines 151, 251). Thus printed SIESTA stress is tensile-positive (matching
-    ASE, opposite to QE/VASP/DFTB+). Negate printed SIESTA stress by -1 to
-    match the map's compression-positive Stress.
-  * Pseudopotential / XC pairing: record norm-conserving pseudopotential files
-    (.psf / .psml) and their SHA-256 checksums paired with matching XC.functional
-    and XC.authors, plus PAO.BasisSize (SZ/DZ/DZP) and MeshCutoff (Ry).
+Conventions pinned by this module:
+  * Stress sign. Src/write_subs.F prints 'siesta: Stress tensor (static)
+    (eV/Ang**3):' as stress * Ang**3 / eV and sets the pressure to
+    Psol = -((stress(1,1) + stress(2,2) + stress(3,3))/3.0_dp)
+    (lines 149-153 and 228-252). The printed stress is therefore
+    tensile-positive, as in ASE and opposite to QE, VASP and DFTB+. The map's
+    Stress is compression-positive, so the served value is the printed stress
+    times -1.
+  * Ionic kinetic energy. The printed 'Total', 'Etot' and 'FreeEng' all
+    include Ekinion (write_subs.F:360-361,625-627). Ekinion is zero in a
+    static or relaxation run. In molecular dynamics, subtract the printed
+    'Ekinion' to get the potential energy.
+  * Pseudopotentials and basis. Provenance records the norm-conserving
+    pseudopotential files (.psf or .psml) with their SHA-256, the matching
+    XC.functional and XC.authors, PAO.BasisSize (SZ, DZ, DZP) and
+    MeshCutoff (Ry).
 """
 
 from __future__ import annotations
@@ -65,13 +71,16 @@ SIESTA_TOTAL_ENERGY = SpaceRepresentationSpec(
     representation_name="siesta",
     observable_units={"E_tot": "ev"},
     code_api={
-        "E_tot": "stdout 'siesta: Total =' scalar ((Etot + Ekinion)/eV, Src/write_subs.F:627), eV per cell",
+        "E_tot": "stdout 'siesta: Total =' scalar ((Etot + Ekinion)/eV, Src/write_subs.F:627) minus 'siesta: Ekinion =' (write_subs.F:625), eV per cell",
     },
     notes=(
-        "Converged Kohn-Sham total energy per simulation cell printed as "
-        "'siesta: Total =' in eV (Src/write_subs.F:627). Extensive on the "
-        "chosen norm-conserving pseudopotential and numerical atomic orbital "
-        "basis zero; never subtract across different pseudopotentials or codes."
+        "Converged Kohn-Sham total energy per simulation cell in eV. SIESTA "
+        "prints 'siesta: Total =' as (Etot + Ekinion)/eV (Src/write_subs.F:627). "
+        "Ekinion, the ionic kinetic energy, is zero in static and relaxation "
+        "runs and is printed on line 625 for subtraction in MD. The value "
+        "depends on the pseudopotentials and the numerical atomic orbital "
+        "basis. Never subtract energies from different pseudopotentials or "
+        "codes."
     ),
 )
 
@@ -95,15 +104,16 @@ SIESTA_STRESS = SpaceRepresentationSpec(
     representation_name="siesta",
     observable_units={"sigma": "eV_per_A3"},
     code_api={
-        "sigma": "stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block (Src/write_subs.F:149-153,230-252; tensile-positive since Psol = -Tr(stress)/3 at lines 151,251; negate by -1 for map compression-positive Stress)",
+        "sigma": "stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block (Src/write_subs.F:149-153,228-252, tensile-positive since Psol = -Tr(stress)/3 at lines 151,251, negate by -1 for map compression-positive Stress)",
     },
     notes=(
-        "Cell-averaged stress in eV/A^3. SIGN VERIFIED: Src/write_subs.F:149-153 "
-        "and 230-252 print 'siesta: Stress tensor (static) (eV/Ang**3):' and "
+        "Cell-averaged stress in eV/A^3. Src/write_subs.F:149-153 "
+        "and 228-252 print 'siesta: Stress tensor (static) (eV/Ang**3):' and "
         "compute static pressure as Psol = -((stress(1,1) + stress(2,2) + "
         "stress(3,3))/3.0_dp) (lines 151, 251). Therefore SIESTA's printed "
-        "stress tensor is tensile-positive; negate by -1 to match the map's "
-        "compression-positive Stress."
+        "stress tensor is tensile-positive. The map's Stress is "
+        "compression-positive, so the served value is the printed stress "
+        "times -1."
     ),
 )
 
