@@ -11,12 +11,12 @@
     {
       "glyph": "gpu",
       "title": "Heterogeneous CPU and GPU offload",
-      "text": "SIMD CPUs and GPU nonbonded offload (Abraham 2015), plus GPU PME (GROMACS 2018 Notes), CUDA bonded (GROMACS 2019 Notes), and GPU update (GROMACS 2020 Notes)."
+      "text": "It uses SIMD CPU kernels and GPU nonbonded offload (Abraham 2015). PME (GROMACS 2018 Notes), bonded (GROMACS 2019 Notes) and update (GROMACS 2020 Notes) run on CUDA GPUs."
     },
     {
       "glyph": "ensemble",
       "title": "Single binary run input (.tpr)",
-      "text": "gmx grompp checks coordinates, topology, and .mdp settings into one binary .tpr input run by gmx mdrun (gmx grompp manual; gmx mdrun manual)."
+      "text": "gmx grompp checks coordinates, topology, and .mdp settings and writes one binary .tpr input run by gmx mdrun (gmx grompp manual; gmx mdrun manual)."
     },
     {
       "glyph": "diffusion",
@@ -69,8 +69,8 @@
     {
       "glyph": "diffusion",
       "title": "Mean squared displacement from trajectories",
-      "text": "gmx msd computes the mean squared displacement of selected atom groups from a trajectory and removes periodic boundary jumps between frames.",
-      "source": "gmx msd manual"
+      "text": "gmx msd computes the mean squared displacement of selected atom groups from a trajectory (gmx msd manual) and removes periodic boundary jumps between frames (GROMACS msd.cpp).",
+      "source": "GROMACS msd.cpp"
     }
   ],
   "sources": [
@@ -133,6 +133,10 @@
     {
       "label": "gmx velacc manual",
       "url": "https://manual.gromacs.org/2026.4/onlinehelp/gmx-velacc.html"
+    },
+    {
+      "label": "GROMACS msd.cpp",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/src/gromacs/trajectoryanalysis/modules/msd.cpp"
     }
   ],
   "detail": [
