@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allegro | OpenMaterials</title>
+<meta name="description" content="6 quantities on the OpenMaterials map. Allegro on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/allegro/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="Allegro | OpenMaterials">
+<meta property="og:description" content="6 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/allegro/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/allegro.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Allegro: 6 quantities on the OpenMaterials map. 6 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+
+  .info { --info-pad: 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); overflow: hidden; }
+  .info-head { padding: var(--info-pad) var(--info-pad) 12px; border-bottom: 1px solid var(--line); }
+  .info-eyebrow { margin: 0 0 6px; font: 500 11px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .info-title { margin: 0; font: 450 26px/30px var(--font-serif); letter-spacing: -0.014em; max-width: none; }
+  .info-claim { margin: 8px 0 0; font-size: 16px; line-height: 23px; color: var(--ink-2); max-width: none; }
+  .info-zones { display: grid; grid-template-columns: 1fr; }
+  .info-zone { padding: var(--info-pad); }
+  .info-zone-b { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-top: 1px solid var(--line); }
+  .info-zone h3, .info-flow h3 { margin: 0 0 12px; font: 500 11.5px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .info-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .info-panel { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .info-panel .glyph { flex: none; width: 44px; height: 44px; color: var(--ink-2); }
+  .info-panel .glyph .a { stroke: var(--accent); }
+  .info-panel .glyph rect.a, .info-panel .glyph circle.a, .info-panel .glyph path.f, .info-panel .glyph rect.f, .info-panel .glyph circle.f, .info-panel .glyph ellipse.f { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .info-panel .glyph circle.a, .info-panel .glyph rect.a { fill: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .info-panel h4 { margin: 0 0 2px; font: 500 15px/20px var(--font-serif); }
+  .info-panel p { margin: 0; font-size: 13.5px; line-height: 19px; max-width: none; }
+  .info-hero { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .info-hero .glyph { width: 88px; height: 88px; }
+  .info-hero h4 { font-size: 19px; line-height: 24px; }
+  .info-hero p { font-size: 15px; line-height: 21px; }
+  .info-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .info-facts li { display: flex; flex-direction: column; max-width: none; }
+  .info-value { font: 400 30px/34px var(--font-mono); color: var(--accent); letter-spacing: -0.02em; }
+  .info-label { font-size: 13px; line-height: 18px; }
+  .info-src { font: 400 11px/16px var(--font-mono); color: var(--ink-2); text-decoration: none; }
+  a.info-src:hover { color: var(--ink); text-decoration: underline; }
+  .info-cite { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+  .info-cite:hover { text-decoration-color: currentColor; }
+  .info-flow { padding: var(--info-pad); border-top: 1px solid var(--line); }
+  .info-flow ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .info-flow li { position: relative; max-width: none; padding-top: 24px; counter-increment: step; }
+  .info-flow li::before { content: counter(step, decimal-leading-zero); position: absolute; top: 0; left: 0; font: 500 11px/16px var(--font-mono); color: var(--accent); }
+  .info-flow li::after { content: ""; position: absolute; top: 7px; left: 26px; right: 0; border-top: 1px solid var(--line); }
+  .info-flow h4 { margin: 0 0 2px; font: 500 14px/20px var(--font-serif); }
+  .info-flow p { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--ink-2); max-width: none; overflow-wrap: anywhere; }
+  .info-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px var(--info-pad); border-top: 1px solid var(--line); font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .info-url { font-family: var(--font-mono); }
+  @media (min-width: 700px) { .info-zones { grid-template-columns: 3fr 2fr; } .info-zone-b { border-top: 0; border-left: 1px solid var(--line); } }
+
+  /* the poster: a fixed 1920 x 1080 canvas, always light */
+  .info.poster { --info-pad: 36px; position: relative; width: 1920px; height: 1080px; border: 0; border-radius: 0; color-scheme: light; background: #FBFAF6; color: #1C1A17; display: grid; grid-template-rows: auto 1fr auto auto; }
+  .info.poster .info-head { padding: 40px 56px 22px; }
+  .info.poster .info-eyebrow { font-size: 16px; line-height: 22px; margin-bottom: 10px; }
+  .info.poster .info-title { font-size: 54px; line-height: 60px; }
+  .info.poster .info-claim { font-size: 25px; line-height: 34px; margin-top: 12px; }
+  .info.poster .info-zones { grid-template-columns: 3fr 2fr; min-height: 0; }
+  .info.poster .info-zone { padding: 24px 56px; overflow: hidden; }
+  .info.poster .info-zone-b { border-top: 0; border-left: 1px solid var(--line); }
+  .info.poster .info-zone h3, .info.poster .info-flow h3 { font-size: 15px; line-height: 20px; margin-bottom: 18px; }
+  .info.poster .info-panels { grid-template-columns: repeat(2, 1fr); gap: 18px 32px; }
+  .info.poster.n5 .info-zone-a .info-panels { grid-template-columns: repeat(3, 1fr); gap: 18px 28px; }
+  .info.poster .info-zone-b .info-panels { grid-template-columns: 1fr; gap: 18px; }
+  .info.poster .info-panel .glyph { width: 60px; height: 60px; }
+  .info.poster .info-panel h4 { font-size: 22px; line-height: 27px; margin-bottom: 4px; }
+  .info.poster .info-panel p { font-size: 17.5px; line-height: 24px; }
+  .info.poster.n5 .info-zone-a .info-panel p { font-size: 16.5px; line-height: 22px; }
+  .info.poster .info-hero { margin-bottom: 20px; padding-bottom: 20px; }
+  .info.poster .info-hero .glyph { width: 140px; height: 140px; }
+  .info.poster .info-hero h4 { font-size: 30px; line-height: 36px; }
+  .info.poster .info-hero p { font-size: 21px; line-height: 29px; }
+  .info.poster .info-facts { grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+  .info.poster .info-value { font-size: 36px; line-height: 42px; white-space: nowrap; }
+  .info.poster .info-label { font-size: 17px; line-height: 23px; }
+  .info.poster .info-src { font-size: 14px; line-height: 20px; }
+  .info.poster .info-cite { text-decoration: none; }
+  .info.poster .info-flow { padding: 20px 56px 24px; overflow: hidden; }
+  .info.poster .info-flow ol { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+  .info.poster .info-flow li { padding-top: 30px; }
+  .info.poster .info-flow li::before { font-size: 15px; line-height: 20px; }
+  .info.poster .info-flow li::after { top: 9px; left: 36px; }
+  .info.poster .info-flow h4 { font-size: 21px; line-height: 27px; }
+  .info.poster .info-flow p { font-size: 17px; line-height: 23px; }
+  .info.poster .info-foot { padding: 18px 56px 26px; font-size: 17px; line-height: 24px; }
+
+  /* the social card: a fixed 1200 x 630 canvas, always light */
+  .info.card { --info-pad: 28px; width: 1200px; height: 630px; border: 0; border-radius: 0; color-scheme: light; background: #FBFAF6; color: #1C1A17; display: grid; grid-template-rows: auto 1fr auto; }
+  .info.card .info-head { padding: 36px 48px 20px; }
+  .info.card .info-eyebrow { font-size: 14px; line-height: 20px; margin-bottom: 10px; }
+  .info.card .info-title { font-size: 44px; line-height: 50px; }
+  .info.card .info-claim { font-size: 21px; line-height: 29px; margin-top: 10px; }
+  .info.card .info-zones { grid-template-columns: 3fr 2fr; min-height: 0; }
+  .info.card .info-zone { padding: 24px 48px; overflow: hidden; }
+  .info.card .info-zone-b { border-top: 0; border-left: 1px solid var(--line); }
+  .info.card .info-hero { margin: 0; padding: 0; border: 0; }
+  .info.card .info-hero .glyph { width: 120px; height: 120px; }
+  .info.card .info-hero h4 { font-size: 27px; line-height: 33px; }
+  .info.card .info-hero p { font-size: 18px; line-height: 25px; }
+  .info.card .info-facts { grid-template-columns: 1fr; gap: 10px; margin: 0; }
+  .info.card .info-facts li { flex-direction: row; align-items: baseline; gap: 12px; }
+  .info.card .info-value { font-size: 30px; line-height: 36px; white-space: nowrap; min-width: 150px; }
+  .info.card .info-label { font-size: 15px; line-height: 20px; }
+  .info.card .info-src { display: none; }
+  .info.card .info-foot { padding: 14px 48px 20px; font-size: 15px; line-height: 22px; }
+
+  .submap { margin: 16px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .submap-svg { display: block; max-width: none; font-family: var(--font-serif); }
+  .submap-svg a { text-decoration: none; }
+  .submap-svg.fit { width: 100%; height: auto; }
+  .sm-col { fill: var(--surface); stroke: var(--line); }
+  .sm-tier { font: 500 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; fill: var(--ink-2); }
+  .sm-edge { fill: none; stroke: var(--edge); stroke-width: 1.4; opacity: .8; }
+  .sm-head { fill: var(--edge); }
+  .sm-node rect { fill: var(--page); stroke: var(--accent); stroke-width: 1.4; }
+  .sm-node.sm-hid rect { stroke-dasharray: 4 3; }
+  .sm-node.sm-ctx rect { stroke: var(--line); }
+  .sm-node.sm-ctx .sm-name, .sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+  .sm-node:hover rect, .sm-node:focus rect { fill: var(--surface-2); }
+  .sm-name { font-size: 13px; fill: var(--ink); }
+  .sm-sym { font: 400 12px var(--font-mono); fill: var(--accent); }
+  .sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+
+  /* a code's landing page: the infographic first, then the record (generated by omai/code_pages.py) */
+  .info-figure { margin: 0 0 8px; }
+  .info-figure figcaption, .submap-figure figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  .info-figure figcaption a, .submap-figure figcaption a { color: var(--ink); }
+  .submap-figure { margin: 16px 0 24px; }
+  .submap-figure details { flex-basis: 100%; margin-top: 4px; }
+  .submap-figure summary { cursor: pointer; }
+  .submap-figure pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius, 6px); background: var(--surface); font: 400 12px/18px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; line-height: 20px; }
+  .code-links a { color: var(--ink); }
+  .serves { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .serves li { max-width: none; }
+  .serves a { text-decoration: none; }
+  .bib-node { display: block; font: 400 13px/20px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  .bib-api, .bib-unit { display: block; font: 400 12px/16px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .bib-cite { margin: 12px 0 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
+  .bib-cite-for { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+  .refs { padding-left: 20px; }
+  .refs li { margin: 8px 0; max-width: none; font-size: 14px; line-height: 20px; }
+  .refs cite { font-style: italic; }
+  .refs a { color: var(--ink); overflow-wrap: anywhere; }
+  table.releases { border-collapse: collapse; margin-top: 12px; font-size: 14px; line-height: 20px; }
+  table.releases th, table.releases td { padding: 6px 16px 6px 0; text-align: left; border-bottom: 1px solid var(--line); }
+  .empty { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>Allegro</h1>
+    <p class="lede">6 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#infographic">At a glance</a><a href="#about">What Allegro is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <figure class="gsec info-figure" id="infographic"><div class="info n4" data-code="allegro"><header class="info-head"><p class="info-eyebrow">openmaterials.ai / codes / Allegro</p><h2 class="info-title">Allegro: strictly local E(3)-equivariant GPU machine learning potentials</h2><p class="info-claim">An MIT-licensed NequIP extension implementing strictly local E(3)-equivariant interatomic potentials with CUDA CuEquivariance or Triton acceleration.</p></header><div class="info-zones"><section class="info-zone info-zone-a"><h3>What it is and how it works</h3><div class="info-panel info-hero"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18 L32 24"/><path d="M14 18 L32 40"/><path d="M14 32 L32 24"/><path d="M14 32 L32 40"/><path d="M14 46 L32 24"/><path d="M14 46 L32 40"/><path d="M32 24 L50 32"/><path d="M32 40 L50 32"/><circle cx="14" cy="18" r="3.2" class="f"/><circle cx="14" cy="32" r="3.2" class="f"/><circle cx="14" cy="46" r="3.2" class="f"/><circle cx="32" cy="24" r="3.6" class="a"/><circle cx="32" cy="40" r="3.6" class="a"/><circle cx="50" cy="32" r="4" class="f"/></svg><div><h4>Strictly local E(3)-equivariant MLIP</h4><p>Allegro predicts energies and conservative forces from strictly local equivariant pair features without multi-hop message passing (<a class="info-cite" href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">Musaelian 2023</a>). NequIP derives stresses from strain (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/reference/conventions.md" rel="noopener">NequIP conventions</a>).</p></div></div><div class="info-panels"><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="28" height="28" rx="3" class="f"/><rect x="26" y="26" width="12" height="12" rx="1" class="a"/><path d="M24 18 v-6 M32 18 v-6 M40 18 v-6 M24 46 v6 M32 46 v6 M40 46 v6 M18 24 h-6 M18 32 h-6 M18 40 h-6 M46 24 h6 M46 32 h6 M46 40 h6"/></svg><div><h4>CuEquivariance or Triton GPU kernels</h4><p>Allegro supports mutually exclusive CuEquivariance or custom Triton kernels for training and inference (<a class="info-cite" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md" rel="noopener">Allegro README</a>) and AOTInductor export (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/nequip/scripts/compile.py" rel="noopener">NequIP compile.py</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 46 L30 20 L50 30 L36 48 L14 46"/><path d="M30 20 L36 48"/><path d="M50 30 L56 14"/><circle cx="14" cy="46" r="3.5" class="f"/><circle cx="50" cy="30" r="3.5" class="f"/><circle cx="36" cy="48" r="3.5" class="f"/><circle cx="56" cy="14" r="3.5" class="f"/><circle cx="30" cy="20" r="5" class="a"/></svg><div><h4>Strict locality for parallel scaling</h4><p>Features depend only on neighbors inside r_max, fitting LAMMPS multi-GPU decomposition (<a class="info-cite" href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">Musaelian 2023</a>) via the pair_allegro plugin (<a class="info-cite" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md" rel="noopener">Allegro README</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 52 H54 M12 52 V12"/><circle cx="18" cy="44" r="2.4" class="f"/><circle cx="24" cy="38" r="2.4" class="f"/><circle cx="30" cy="34" r="2.4" class="f"/><circle cx="36" cy="26" r="2.4" class="f"/><circle cx="42" cy="24" r="2.4" class="f"/><circle cx="48" cy="16" r="2.4" class="f"/><path class="a" d="M14 48 C26 42 36 30 54 14"/></svg><div><h4>Autograd forces, stress, and test RMSE</h4><p>Forces are -grad E by autograd (<a class="info-cite" href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">Musaelian 2023</a>). NequIP derives stress from strain (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/reference/conventions.md" rel="noopener">NequIP conventions</a>). Test runs report energy and force RMSE (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/configuration/metrics.md" rel="noopener">NequIP metrics</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24 L32 14 L54 24 L32 34 Z" class="f"/><path d="M10 32 L32 42 L54 32"/><path class="a" d="M10 40 L32 50 L54 40"/></svg><div><h4>MIT open-source NequIP extension</h4><p>Both mir-group/allegro and mir-group/nequip carry the MIT license (<a class="info-cite" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/LICENSE" rel="noopener">Allegro LICENSE</a>; <a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/LICENSE" rel="noopener">NequIP LICENSE</a>) and install from PyPI as nequip-allegro (<a class="info-cite" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md" rel="noopener">Allegro README</a>).</p></div></div></div></section><section class="info-zone info-zone-b"><h3>What people do with it</h3><ul class="info-facts"><li><span class="info-value">MIT</span><span class="info-label">open-source license for allegro and nequip</span><a class="info-src" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/LICENSE" rel="noopener">Allegro LICENSE</a></li><li><span class="info-value">E(3)</span><span class="info-label">equivariant local pair-feature architecture</span><a class="info-src" href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">Musaelian 2023</a></li></ul><div class="info-panels"><div class="info-panel info-app"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 44 L32 22 L44 44 Z"/><path d="M32 22 L32 10"/><path d="M20 44 L10 52"/><path d="M44 44 L54 52"/><circle cx="32" cy="10" r="3.5" class="f"/><circle cx="10" cy="52" r="3.5" class="f"/><circle cx="54" cy="52" r="3.5" class="f"/><circle cx="20" cy="44" r="4.5" class="f"/><circle cx="44" cy="44" r="4.5" class="f"/><circle cx="32" cy="22" r="5" class="a"/></svg><div><h4>Amorphous Li3PO4 and 100M-atom Ag dynamics</h4><p>Allegro MD matched ab initio structural and kinetic properties of amorphous Li3PO4 and ran a 100,640,512-atom Ag cell on 128 A100 GPUs at 1.539 ns/day (5 fs step). <a class="info-src" href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">Musaelian 2023</a></p></div></div><div class="info-panel info-app"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="28" height="28" rx="3" class="f"/><rect x="26" y="26" width="12" height="12" rx="1" class="a"/><path d="M24 18 v-6 M32 18 v-6 M40 18 v-6 M24 46 v6 M32 46 v6 M40 46 v6 M18 24 h-6 M18 32 h-6 M18 40 h-6 M46 24 h6 M46 32 h6 M46 40 h6"/></svg><div><h4>Multi-GPU LAMMPS dynamics with pair_allegro</h4><p>The pair_allegro plugin (mir-group/pair_nequip_allegro) runs Allegro models in LAMMPS with Kokkos acceleration, MPI, and parallel multi-GPU execution. <a class="info-src" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md" rel="noopener">Allegro README</a></p></div></div></div></section></div><section class="info-flow"><h3>How it is used</h3><ol><li><h4>Prepare DFT dataset</h4><p>Provide labelled energies, forces, and stresses in extxyz or ASE format.</p></li><li><h4>Train Allegro model</h4><p>Run nequip-train with an Allegro YAML config specifying r_max and l_max.</p></li><li><h4>Compile for GPU</h4><p>Run nequip-compile --mode aotinductor --target ase to export .nequip.pt2.</p></li><li><h4>Evaluate or run MD</h4><p>Use nequip.integrations.ase.NequIPCalculator in ASE or pair_allegro in LAMMPS.</p></li></ol></section><footer class="info-foot"><span>Sources: <a class="info-src" href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">Musaelian 2023</a>, <a class="info-src" href="https://doi.org/10.1039/D5DD00423C" rel="noopener">Tan 2026</a>, <a class="info-src" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md" rel="noopener">Allegro README</a>, <a class="info-src" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/LICENSE" rel="noopener">Allegro LICENSE</a>, <a class="info-src" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/LICENSE" rel="noopener">NequIP LICENSE</a>, <a class="info-src" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/CITATION.cff" rel="noopener">NequIP CITATION.cff</a>, <a class="info-src" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/reference/conventions.md" rel="noopener">NequIP conventions</a>, <a class="info-src" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/api/ase.rst" rel="noopener">NequIP ase.rst</a>, <a class="info-src" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/configuration/metrics.md" rel="noopener">NequIP metrics</a>, <a class="info-src" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/nequip/scripts/compile.py" rel="noopener">NequIP compile.py</a>.</span><span class="info-url">https://openmaterials.ai/codes/allegro/</span></footer></div><figcaption><span>What Allegro is, how it works and what it is used for, from the sources the figure lists.</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/allegro.png" download>Download the poster (PNG, 1920 x 1080)</a></figcaption></figure>
+
+      <section class="gsec" id="about">
+        <h2>What Allegro is</h2>
+        <p>Allegro has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 6 quantities, listed below.</p>
+        <p class="code-links"><a href="https://github.com/mir-group/allegro" rel="noopener">Repository</a><a href="../../map/#code=allegro">On the map</a><a href="../">All codes</a><span>License: MIT</span></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Strictly local E(3)-equivariant architecture</h3><p>Allegro replaces multi-hop message passing with iterative tensor products over strictly local pair embeddings within radial cutoff r_max, deriving conservative forces as F_i = -grad_i E (Musaelian 2023). Inside NequIP (Tan 2026), stress is computed from the strain derivative with tensile-positive sign convention (NequIP conventions). Trained checkpoints compile via nequip-compile --mode aotinductor --target ase (NequIP compile.py) and load in ASE via nequip.integrations.ase.NequIPCalculator (NequIP ase.rst).</p><h3>NequIP integration and map coverage</h3><p>Distributed on PyPI as nequip-allegro under MIT, Allegro supports mutually exclusive CuEquivariance or custom Triton kernels to speed up training and inference (Allegro README; Allegro LICENSE; NequIP LICENSE; NequIP CITATION.cff). A NequIP test run reports per-atom energy and force RMSE on a held-out test split in dataset units (NequIP metrics). In OpenMaterials, Allegro reuses six existing Ground state and Sources nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities.</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>6 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 513 350" width="513" height="350" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C510 66 510 128 476 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C522 66 522 252 476 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 190 292 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C516 66 516 190 476 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 314 292 314" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 128 C522 128 522 314 476 314" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Potential" class="sm-node"><title>Potential: Potential</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Potential</text><text class="sm-sym" x="36" y="80">V</text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Total energy</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Forces</text><text class="sm-sym" x="304" y="142">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=PotentialEnergyFitError" class="sm-node"><title>Potential energy fit error: PotentialEnergyFitError</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Potential energy fit error</text><text class="sm-sym" x="304" y="204">ε<tspan baseline-shift="sub" font-size="75%">E</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="228" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="248">Stress</text><text class="sm-sym" x="304" y="266">σ</text></a><a href="../../map/#node=PotentialForceFitError" class="sm-node"><title>Potential force fit error: PotentialForceFitError</title><rect x="292" y="290" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="310">Potential force fit error</text><text class="sm-sym" x="304" y="328">ε<tspan baseline-shift="sub" font-size="75%">F</tspan></text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=allegro">Open the full map</a><a href="https://openmaterials.ai/m/eed72c1585c4/8000000000000073">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/eed72c1585c4/8000000000000073?embed=1&quot; title=&quot;Allegro on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-api">atoms.get_forces() via nequip.integrations.ase.NequIPCalculator (conservative autograd -dE/dr, eV/A)</span><span class="bib-unit">eV_per_A</span></li><li><a href="../../map/#node=Potential"><span class="bib-node">Potential</span></a><span class="bib-api">nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=&#x27;cuda&#x27;) with nequip-compile &lt;ckpt&gt; &lt;out&gt;.nequip.pt2 --mode aotinductor --target ase --device cuda</span></li><li><a href="../../map/#node=PotentialEnergyFitError"><span class="bib-node">PotentialEnergyFitError</span></a><span class="bib-api">nequip-train (run: [train, test] or [test]) EnergyForceMetrics / EnergyForceStressMetrics: test0_epoch/per_atom_energy_rmse (eV/atom)</span><span class="bib-unit">ev_per_atom</span></li><li><a href="../../map/#node=PotentialForceFitError"><span class="bib-node">PotentialForceFitError</span></a><span class="bib-api">nequip-train (run: [train, test] or [test]) EnergyForceMetrics / EnergyForceStressMetrics: test0_epoch/forces_rmse (eV/A)</span><span class="bib-unit">eV_per_A</span></li><li><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-api">atoms.get_stress() via nequip.integrations.ase.NequIPCalculator (ASE Voigt 6-vector, eV/A^3)</span><span class="bib-unit">eV_per_A3</span></li><li><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-api">atoms.get_potential_energy() via nequip.integrations.ase.NequIPCalculator (eV per cell)</span><span class="bib-unit">ev</span></li></ul>
+      </section>
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">A. Musaelian, S. Batzner, A. Johansson, L. Sun, C. J. Owen, M. Kornbluth, and B. Kozinsky, Learning local equivariant representations for large-scale atomistic dynamics, Nat. Commun. 14, 579 (2023). Framework paper: C. W. Tan et al., High-performance training and inference for deep equivariant interatomic potentials, Digital Discovery (2026), doi:10.1039/D5DD00423C</p><p><a href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">doi.org/10.1038/s41467-023-36329-y</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
