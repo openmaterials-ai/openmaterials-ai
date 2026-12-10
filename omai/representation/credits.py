@@ -411,7 +411,7 @@ CODE_CREDITS: dict[str, dict] = {
         "license_source": "wannier-developers/wannier90 tag v4.0.4 (commit "
         "3738c0cc953e177a495ea5001ff0f098097712fc): CITATION.cff line 16 "
         "(license: LGPL-2.1-or-later), LICENSE (GNU LGPL v2.1), README.md "
-        "lines 46 and 107, and src/postw90/boltzwann.F90 lines 7-8",
+        "lines 46 and 107, and src/postw90/boltzwann.F90 lines 5-9 (version 2.1 or any later version)",
         "url": "https://www.wannier.org",
     },
     # --- materials / structure & configuration -------------------------------

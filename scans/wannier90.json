@@ -8,8 +8,10 @@
       "repo": "https://github.com/wannier-developers/wannier90",
       "tag": "v4.0.4",
       "commit": "3738c0cc953e177a495ea5001ff0f098097712fc",
+      "commit_date": "2026-11-26",
+      "commit_url": "https://github.com/wannier-developers/wannier90/commit/3738c0cc953e177a495ea5001ff0f098097712fc",
       "spdx": "LGPL-2.1-or-later",
-      "license_evidence": "CITATION.cff line 16 (license: LGPL-2.1-or-later), LICENSE (GNU LGPL v2.1), README.md lines 46 and 107, and src/postw90/boltzwann.F90 lines 7-8"
+      "license_evidence": "CITATION.cff line 16 (license: LGPL-2.1-or-later), LICENSE (GNU LGPL v2.1), README.md lines 46 and 107, and src/postw90/boltzwann.F90 lines 5-9 (version 2.1 or any later version)"
     }
   ],
   "primary_citation": {
@@ -44,7 +46,7 @@
         "node_uid": "960b38ae04ecc9fbaacb02d9ae832f15e84b8cac0563e7f6a62ddf32c61d725c",
         "tier": "Electronic transport",
         "unit": "W_per_m_per_K",
-        "native_unit": "W/(m*K); kappa_e = K - S*sigma*S*T from _kappa.dat (Onsager K), _seebeck.dat, and _elcond.dat",
+        "native_unit": "W/(m*K), kappa_e = K - S*sigma*S*T from _kappa.dat (Onsager K), _seebeck.dat, and _elcond.dat",
         "api": "kappa_e = K - S * sigma * S * T from postw90 seedname_kappa.dat, _seebeck.dat, _elcond.dat (boltzwann.md:60-71, boltzwann.F90:675-683)"
       }
     ]

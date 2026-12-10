@@ -62,14 +62,14 @@
   "applications": [
     {
       "glyph": "orbital",
-      "title": "Community Wannier90 capabilities",
-      "text": "Pizzi et al. (2020) document Wannier90 community extensions including disentanglement, Berry curvature, optical responses, and postw90 transport modules.",
+      "title": "Wannier90 as a community code",
+      "text": "Pizzi et al. (2020) describe the Wannier90 v3.0 additions: symmetry-adapted and selectively localised Wannier functions, SCDM projections, shift currents and the Berry-curvature dipole.",
       "source": "Pizzi 2020"
     },
     {
       "glyph": "wave",
       "title": "Thermoelectric transport via BoltzWann",
-      "text": "Pizzi et al. (2014) introduce BoltzWann to compute electrical conductivity, Seebeck, and electronic thermal transport tensors from Wannier-interpolated bands.",
+      "text": "Pizzi et al. (2014) introduce BoltzWann, which solves the Boltzmann equations in the constant relaxation-time approximation on Wannier-interpolated bands, tested on CoSb3.",
       "source": "Pizzi 2014"
     }
   ],
@@ -102,7 +102,7 @@
   "detail": [
     {
       "heading": "Wannier functions and BoltzWann transport",
-      "text": "Wannier90 (v4.0.4, LGPL-2.1-or-later) constructs maximally-localised Wannier functions and evaluates dense band-interpolated properties in postw90.x, including BoltzWann thermoelectric transport tensors (Pizzi 2020; Pizzi 2014; Wannier90 CITATION.cff; Wannier90 LICENSE)."
+      "text": "Wannier90 v4.0.4 is distributed under LGPL-2.1-or-later (Wannier90 CITATION.cff; Wannier90 LICENSE). It constructs maximally-localised Wannier functions and evaluates band-interpolated properties in postw90.x (Pizzi 2020). BoltzWann, the postw90 module for thermoelectric transport tensors, is from Pizzi 2014."
     },
     {
       "heading": "Onsager reduction, tensor layouts, and map coverage",
