@@ -390,14 +390,16 @@ CODE_CREDITS: dict[str, dict] = {
     },
     "gromacs": {
         "name": "GROMACS",
-        "citation": "M. J. Abraham, T. Murtola, R. Schulz, S. Pall, J. C. Smith, "
+        "citation": "M. Abraham, A. Alekseenko, et al., GROMACS 2026.4 source code, "
+        "Zenodo (2026), doi:10.5281/zenodo.23102386. Research paper: "
+        "M. J. Abraham, T. Murtola, R. Schulz, S. Pall, J. C. Smith, "
         "B. Hess, and E. Lindahl, GROMACS: High performance molecular simulations "
         "through multi-level parallelism from laptops to supercomputers, "
-        "SoftwareX 1-2, 19-25 (2015)",
-        "doi": "10.1016/j.softx.2015.06.001",
+        "SoftwareX 1-2, 19-25 (2015), doi:10.1016/j.softx.2015.06.001",
+        "doi": "10.5281/zenodo.23102386",
         "license": "LGPL-2.1-or-later",
-        "license_source": "gromacs/gromacs COPYING and src/programs/gmx.cpp header "
-        "(v2026.4 commit 6c69f720aa73, LGPL version 2.1 or any later version)",
+        "license_source": "gromacs/gromacs CITATION.cff, COPYING, and src/programs/gmx.cpp "
+        "header (v2026.4 commit 6c69f720aa73, LGPL version 2.1 or any later version)",
         "url": "https://www.gromacs.org",
     },
     # --- AtomisticSkills skill representations (cite the AtomisticSkills paper) ---------

@@ -39,7 +39,8 @@ def test_gromacs_credits_are_lgpl21_and_cited():
     cr = CODE_CREDITS["gromacs"]
     assert cr["name"] == "GROMACS"
     assert cr["license"] == "LGPL-2.1-or-later"
-    assert cr["doi"] == "10.1016/j.softx.2015.06.001"
+    assert cr["doi"] == "10.5281/zenodo.23102386"
+    assert "GROMACS 2026.4" in cr["citation"]
     assert "Abraham" in cr["citation"]
     assert cr["url"] == "https://www.gromacs.org"
 

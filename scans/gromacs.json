@@ -6,15 +6,17 @@
   "upstream_sources": [
     {
       "repo": "https://github.com/gromacs/gromacs",
+      "canonical_repo": "https://gitlab.com/gromacs/gromacs",
       "tag": "v2026.4",
       "commit": "6c69f720aa7378fddfee67f99d51aff21ccfb0a2",
       "spdx": "LGPL-2.1-or-later",
-      "license_evidence": "COPYING (LGPL-2.1) and src/programs/gmx.cpp header ('version 2.1 of the License, or (at your option) any later version')"
+      "license_evidence": "CITATION.cff (license: LGPL-2.1-or-later), COPYING (LGPL-2.1), and src/programs/gmx.cpp header ('version 2.1 of the License, or (at your option) any later version')"
     }
   ],
   "primary_citation": {
-    "citation": "M. J. Abraham, T. Murtola, R. Schulz, S. Pall, J. C. Smith, B. Hess, and E. Lindahl, GROMACS: High performance molecular simulations through multi-level parallelism from laptops to supercomputers, SoftwareX 1-2, 19-25 (2015)",
-    "doi": "10.1016/j.softx.2015.06.001"
+    "citation": "M. Abraham, A. Alekseenko, et al., GROMACS 2026.4 source code, Zenodo (2026), doi:10.5281/zenodo.23102386. Research paper: M. J. Abraham, T. Murtola, R. Schulz, S. Pall, J. C. Smith, B. Hess, and E. Lindahl, SoftwareX 1-2, 19-25 (2015), doi:10.1016/j.softx.2015.06.001",
+    "doi": "10.5281/zenodo.23102386",
+    "paper_doi": "10.1016/j.softx.2015.06.001"
   },
   "non_duplication_audit": {
     "new_nodes_added": 0,
@@ -34,7 +36,7 @@
         "tier": "Ground state",
         "unit": "ev",
         "native_unit": "kJ/mol",
-        "api": "gmx energy -f ener.edr ('Total Energy' / 'Potential')"
+        "api": "gmx energy -f ener.edr ('Potential')"
       },
       {
         "node_id": "Temperature",
@@ -58,7 +60,7 @@
         "tier": "Mechanics",
         "unit": "kg_per_m3",
         "native_unit": "kg/m^3",
-        "api": "gmx energy -f ener.edr ('Density')"
+        "api": "gmx energy -f ener.edr ('Density', dynamic box only)"
       },
       {
         "node_id": "Trajectory",
@@ -66,7 +68,7 @@
         "tier": "Molecular dynamics",
         "unit": null,
         "native_unit": "nm, ps",
-        "api": "gmx mdrun -x traj.xtc -o traj.trr"
+        "api": "gmx mdrun -x traj.xtc (nstxout-compressed > 0) / -o traj.trr (nstxout/nstvout > 0)"
       },
       {
         "node_id": "MeanSquaredDisplacement",
@@ -74,15 +76,15 @@
         "tier": "Molecular dynamics",
         "unit": null,
         "native_unit": "nm^2",
-        "api": "gmx msd -f traj.xtc -s topol.tpr -o msd.xvg"
+        "api": "gmx msd -f traj.xtc -s topol.tpr -sel <group> -o msd.xvg"
       },
       {
         "node_id": "VelocityAutocorrelation",
         "node_uid": "f8b092359048e5130d56697ca9504bb4740b875aca685a8f760316bfb5e9a661",
         "tier": "Molecular dynamics",
         "unit": null,
-        "native_unit": "nm^2/ps^2",
-        "api": "gmx velacc -f traj.trr -s topol.tpr -o vac.xvg"
+        "native_unit": "dimensionless C(t)/C(0) by default (nm^2/ps^2 with -nonormalize)",
+        "api": "gmx velacc -f traj.trr -s topol.tpr -nonormalize -o vac.xvg"
       }
     ]
   }
