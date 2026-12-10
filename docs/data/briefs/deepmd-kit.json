@@ -1,0 +1,120 @@
+{
+  "key": "deepmd-kit",
+  "headline": "DeePMD-kit: multi-backend Deep Potential MLIP package",
+  "claim": "An LGPL-3.0-or-later multi-backend package for training and running Deep Potential and DPA machine-learning interatomic potentials in ASE and MD engines.",
+  "hero": {
+    "glyph": "gpu",
+    "title": "Multi-backend Deep Potential suite",
+    "text": "DeePMD-kit trains and evaluates Deep Potential and DPA models. Version 3 supports TensorFlow, PyTorch, JAX and PaddlePaddle backends (Zeng 2025), with ASE access through the DP calculator (DeePMD calculator.py)."
+  },
+  "features": [
+    {
+      "glyph": "pressure",
+      "title": "Virial to tensile stress conversion",
+      "text": "For an energy fitting on a periodic cell, DP.calculate forms tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt order (DeePMD calculator.py)."
+    },
+    {
+      "glyph": "layers",
+      "title": "Multi-backend framework",
+      "text": "v3 supports TensorFlow, PyTorch, JAX and PaddlePaddle (Zeng 2025). Paddle shipped in v3.1 and the charge_spin input in v3.2 (DeePMD v3.1.0a0; DeePMD v3.2.0b0)."
+    },
+    {
+      "glyph": "atoms",
+      "title": "Charge, spin and frame inputs",
+      "text": "DP.calculate forwards atoms.info fparam, aparam and charge_spin to DeepPot.eval. Only a model trained with them uses them (DeePMD calculator.py; DeePMD v3.2.0b0)."
+    },
+    {
+      "glyph": "code",
+      "title": "LGPL-3.0-or-later open-source license",
+      "text": "DeePMD-kit v3.2.1 is licensed under LGPL-3.0-or-later per LICENSE, pyproject.toml, README.md, and source SPDX headers (DeePMD LICENSE; DeePMD pyproject.toml)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "LGPL-3.0+",
+      "label": "license in LICENSE and pyproject.toml",
+      "source": "DeePMD LICENSE"
+    },
+    {
+      "value": "eV/A^3",
+      "label": "symmetrized ASE Voigt stress in DP",
+      "source": "DeePMD calculator.py"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Load Deep Potential",
+      "text": "Instantiate deepmd.calculator.DP with a pinned model and head. Hash the file evaluated."
+    },
+    {
+      "title": "Attach ASE Atoms",
+      "text": "Set fparam, aparam or charge_spin in atoms.info if the model was trained with them."
+    },
+    {
+      "title": "Evaluate E, F, virial",
+      "text": "Run DeepPot.eval through DP for E and F. Stress needs an energy fitting and periodic cell."
+    },
+    {
+      "title": "Normalize stress sign",
+      "text": "Negate tensile-positive ASE stress to match map compression-positive Stress."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "gpu",
+      "title": "Multi-backend Deep Potential v3",
+      "text": "Zeng et al. (2025) describe DeePMD-kit v3, a framework with TensorFlow, PyTorch, JAX and PaddlePaddle backends that also integrates other MLP packages.",
+      "source": "Zeng 2025"
+    },
+    {
+      "glyph": "crystal",
+      "title": "Many-body potential energy surfaces",
+      "text": "Wang et al. (2018) and Zeng et al. (2023) establish DeePMD-kit for fitting ab initio energies, forces, and virials to drive large-scale molecular dynamics.",
+      "source": "Zeng 2023"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Zeng 2025",
+      "doi": "10.1021/acs.jctc.5c00340"
+    },
+    {
+      "label": "Zeng 2023",
+      "doi": "10.1063/5.0155600"
+    },
+    {
+      "label": "Wang 2018",
+      "doi": "10.1016/j.cpc.2018.03.016"
+    },
+    {
+      "label": "DeePMD LICENSE",
+      "url": "https://github.com/deepmodeling/deepmd-kit/blob/0df487b8fe5be2328edb57756d0575df280e554b/LICENSE"
+    },
+    {
+      "label": "DeePMD pyproject.toml",
+      "url": "https://github.com/deepmodeling/deepmd-kit/blob/0df487b8fe5be2328edb57756d0575df280e554b/pyproject.toml"
+    },
+    {
+      "label": "DeePMD calculator.py",
+      "url": "https://github.com/deepmodeling/deepmd-kit/blob/0df487b8fe5be2328edb57756d0575df280e554b/deepmd/calculator.py"
+    },
+    {
+      "label": "DeePMD v3.1.0a0",
+      "url": "https://github.com/deepmodeling/deepmd-kit/releases/tag/v3.1.0a0"
+    },
+    {
+      "label": "DeePMD v3.2.0b0",
+      "url": "https://github.com/deepmodeling/deepmd-kit/releases/tag/v3.2.0b0"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Multi-backend Deep Potential framework",
+      "text": "DeePMD-kit (v3.2.1, LGPL-3.0-or-later) trains and runs Deep Potential interatomic models (Wang 2018; Zeng 2023; DeePMD LICENSE; DeePMD pyproject.toml). Version 3 supports TensorFlow, PyTorch, JAX and PaddlePaddle backends (Zeng 2025) but not every model runs on all of them. The Paddle backend shipped in v3.1.0a0 and the separate charge_spin input in v3.2.0b0 (DeePMD v3.1.0a0; DeePMD v3.2.0b0). A multi-task checkpoint selects one training data set through head. Separately, a model trained with fparam, aparam or charge_spin takes them from atoms.info (DeePMD calculator.py). E_tot carries the DFT reference of the training data and compares directly only with energies computed the same way."
+    },
+    {
+      "heading": "Virial-to-stress convention and map coverage",
+      "text": "In deepmd/calculator.py, DeepPot.eval() returns (e, f, v) with a 3x3 virial in eV. DP.calculate() converts it to symmetrized tensile-positive stress = -0.5 * (virial + virial.T) / V in eV/A^3 packed into ASE Voigt order [0, 4, 8, 5, 2, 1] (DeePMD calculator.py). Map compression-positive Stress negates atoms.get_stress(). DeePMD-kit reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with zero new map identities. Forces are -dE/dr only for an energy fitting. A direct_force_ener fitting predicts them directly and yields a NaN virial, so it serves no Stress. Stress also requires a periodic cell."
+    }
+  ]
+}
