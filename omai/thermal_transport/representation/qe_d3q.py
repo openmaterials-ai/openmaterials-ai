@@ -97,7 +97,9 @@ QE_D3Q_LINEWIDTH = SpaceRepresentationSpec(
     representation_name="qe-d3q",
     observable_units={"Gamma": "inverse_cm"},
     # Canonical imag_self_energy: thermal2 writes the HWHM, no factor of 2.
-    code_api={"Gamma": "d3_lw.x calculation='lw imag' ($prefix_T$T_s$sigma.out), cm^-1"},
+    code_api={"Gamma": "d3_lw.x calculation='lw imag' ($prefix_T$T_s$sigma.out), cm^-1, "
+                       "first block. With isotopic_disorder or casimir_scattering on, "
+                       "lw - lw_iso - lw_cas"},
     notes=(
         "Three-phonon linewidth per mode, in cm^-1, along a q path or on a "
         "grid. The thermal2 manual defines it as the HWHM, the imaginary "

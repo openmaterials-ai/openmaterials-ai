@@ -116,11 +116,13 @@ KALDO_LINEWIDTH = SpaceRepresentationSpec(
     observable_normalizations={
         "Gamma": "linewidth_2x_imag_self_energy",
     },
-    code_api={"Gamma": "Phonons.bandwidth"},
+    code_api={"Gamma": "Phonons.anharmonic_bandwidth"},
     notes=(
-        "Phonons.bandwidth array is in angular THz, defined as the linewidth "
-        "Gamma = 2 Im Sigma (factor of 2 from the linewidth-vs-self-energy "
-        "convention)."
+        "Phonons.anharmonic_bandwidth array is in angular THz, defined as the "
+        "linewidth Gamma = 2 Im Sigma (factor of 2 from the linewidth-vs-self-energy "
+        "convention). It is the three-phonon part only. Phonons.bandwidth adds "
+        "Phonons.isotopic_bandwidth when include_isotopes=True, so it is the "
+        "total channel, not this one (kaldo 2.2.1 and 2.3.0, phonons.py)."
     ),
 )
 
