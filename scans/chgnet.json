@@ -35,7 +35,7 @@
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV per cell via CHGNetCalculator (eV/atom in predict_structure when is_intensive=True, including AtomRef composition energy). MPtrj checkpoints include the composition- and +U-dependent MaterialsProject2020Compatibility corrections (README.md:220-223), so apply them to a VASP or QE energy before comparison",
+        "native_unit": "eV per cell via CHGNetCalculator (eV/atom in predict_structure when is_intensive=True, including AtomRef composition energy). MPtrj checkpoints include the composition- and +U-dependent MaterialsProject2020Compatibility corrections (README.md:220-223). Only a VASP MPRelaxSet PAW energy with MP2020 applied compares absolutely, and other codes compare through energy differences",
         "api": "atoms.get_potential_energy() via CHGNetCalculator (chgnet/model/dynamics.py:166-178)"
       },
       {

@@ -4,7 +4,7 @@ Upstream source is `CederGroupHub/chgnet` tag `v0.4.2` at commit `8d04abc467630b
 
 License is `BSD-3-Clause-LBNL` per `LICENSE` lines 1-44 (University of California / Lawrence Berkeley National Laboratory Modified BSD 3-Clause) and `pyproject.toml:8` (`Modified BSD`). In-repo checkpoints under `chgnet/pretrained/` carry no per-file notice and ship under the repository `LICENSE`.
 
-Primary citation is B. Deng et al., *Nature Machine Intelligence* 5, 1031-1041 (2023), `doi:10.1038/s42256-023-00716-3` (verified against `citation.cff` and Crossref). That paper covers MPtrj pretraining and the 0.2.0 weights. The 0.3.0 weights date from 2023-10-22 (`chgnet/pretrained/0.3.0/README.md`). The `r2scan` weights date from 2025-09-21 and are described in X. Huang et al., *npj Computational Materials* 11, 313 (2025), `doi:10.1038/s41524-025-01796-y` (`chgnet/pretrained/r2scan/README.md`). Users of MPtrj-trained weights agree to the Materials Project terms of use (`README.md:237`).
+Primary citation is B. Deng et al., *Nature Machine Intelligence* 5, 1031-1041 (2023), `doi:10.1038/s42256-023-00716-3` (verified against `citation.cff` and Crossref). That paper covers MPtrj pretraining and the 0.2.0 weights. The 0.3.0 weights date from 2023-10-22 (`chgnet/pretrained/0.3.0/README.md`). The `r2scan` weights date from 2025-09-21 and are described in X. Huang et al., *npj Computational Materials* 11, 313 (2025), `doi:10.1038/s41524-025-01796-y` (`chgnet/pretrained/r2scan/README.md`). `README.md:237` asks users of the MPtrj dataset, on which the 0.3.0 and 0.2.0 weights are trained, to follow the Materials Project terms of use.
 
 Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/graph.json`, and `docs/data/version.json` are unchanged).
 
@@ -19,7 +19,7 @@ Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/gra
 
 ## Energy reference
 
-The MPtrj checkpoints (0.3.0, 0.2.0) are trained on GGA/GGA+U energies corrected with `MaterialsProject2020Compatibility` (`README.md:220-223`). The corrections are per-atom anion terms and GGA+U terms that depend on composition, oxide type and the +U setting. They are not a constant energy zero. CHGNet `E_tot` includes them, so apply `MaterialsProject2020Compatibility` to a VASP or QE energy before comparing it with CHGNet. Absolute energies agree only for the MPRelaxSet PAW settings. Other codes compare through energy differences. Never subtract energies from different checkpoints.
+The MPtrj checkpoints (0.3.0, 0.2.0) are trained on GGA/GGA+U energies corrected with `MaterialsProject2020Compatibility` (`README.md:220-223`). The corrections are per-atom anion terms and GGA+U terms that depend on composition, oxide type and the +U setting. They are not a constant energy zero. CHGNet `E_tot` includes them. `MaterialsProject2020Compatibility` puts a VASP energy computed with the MPRelaxSet PAW settings on the CHGNet scale, and only those absolute energies are comparable. Other codes, QE included, compare with CHGNet through energy differences. Never subtract energies from different checkpoints.
 
 ## Unmapped output
 

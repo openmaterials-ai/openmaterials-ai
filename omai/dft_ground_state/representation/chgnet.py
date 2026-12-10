@@ -94,8 +94,9 @@ CHGNET_POTENTIAL = SpaceRepresentationSpec(
         "2025-09-21 and are 0.3.0 fine-tuned on MP-r2SCAN "
         "(chgnet/pretrained/r2scan/README.md). Runs with r2scan cite "
         "X. Huang et al., npj Computational Materials 11, 313 (2025), "
-        "doi:10.1038/s41524-025-01796-y. Users of MPtrj-trained weights agree "
-        "to the Materials Project terms of use (README.md:237)."
+        "doi:10.1038/s41524-025-01796-y. README.md:237 asks users of the "
+        "MPtrj dataset, on which the 0.3.0 and 0.2.0 weights are trained, to "
+        "follow the Materials Project terms of use."
     ),
 )
 
@@ -121,10 +122,11 @@ CHGNET_TOTAL_ENERGY = SpaceRepresentationSpec(
         "on composition, oxide type and the +U setting. They are not a constant "
         "energy zero. CHGNet E_tot therefore includes the MP2020 corrections "
         "and is not a raw Kohn-Sham total energy. "
-        "Apply MaterialsProject2020Compatibility to a VASP or QE energy before "
-        "comparing it with CHGNet. Absolute energies agree only for the "
-        "MPRelaxSet PAW settings, and other codes compare through energy "
-        "differences. The r2scan checkpoint is trained on MP-r2SCAN energies. "
+        "MaterialsProject2020Compatibility puts a VASP energy computed with "
+        "the MPRelaxSet PAW settings on the CHGNet scale. Only those absolute "
+        "energies are comparable. Other codes, QE included, compare with "
+        "CHGNet through energy differences. The r2scan checkpoint is trained "
+        "on MP-r2SCAN energies. "
         "Never subtract energies from different checkpoints."
     ),
 )
