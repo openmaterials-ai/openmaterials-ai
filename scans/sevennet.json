@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "code": "sevennet",
+  "display_name": "SevenNet",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://github.com/MDIL-SNU/SevenNet",
+      "tag": "v0.13.0",
+      "commit": "3a7552c28b95cacd63040122128671cdf8f1cda8",
+      "commit_date": "2026-06-19",
+      "commit_url": "https://github.com/MDIL-SNU/SevenNet/commit/3a7552c28b95cacd63040122128671cdf8f1cda8",
+      "spdx": "MIT",
+      "license_evidence": "LICENSE lines 1-21 (MIT License, Copyright 2024 Yutack Park), pyproject.toml line 13 (license file) and line 17 (MIT classifier)"
+    }
+  ],
+  "primary_citation": {
+    "citation": "Y. Park, J. Kim, S. Hwang, and S. Han, Scalable Parallel Algorithm for Graph Neural Network Interatomic Potentials in Molecular Dynamics Simulations, J. Chem. Theory Comput. 20, 4857-4868 (2024), doi:10.1021/acs.jctc.4c00190",
+    "doi": "10.1021/acs.jctc.4c00190",
+    "companion_dois": [
+      "10.1021/jacs.4c14455"
+    ]
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "Potential",
+        "node_uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "PyTorch checkpoint",
+        "api": "sevenn.calculator.SevenNetCalculator(model=..., modal=...) (sevenn/calculator.py:20-233), or SevenNetD3Calculator (calculator.py:236-314)"
+      },
+      {
+        "node_id": "TotalEnergy",
+        "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+        "tier": "Ground state",
+        "unit": "ev",
+        "native_unit": "eV per cell",
+        "api": "atoms.get_potential_energy() via SevenNetCalculator (sevenn/calculator.py:194,205-206)"
+      },
+      {
+        "node_id": "Forces",
+        "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+        "tier": "Ground state",
+        "unit": "eV_per_A",
+        "native_unit": "eV/A",
+        "api": "atoms.get_forces() via SevenNetCalculator (conservative F_i = -dE/dr_i from edge gradients, ForceStressOutputFromEdge, sevenn/nn/force_output.py:177-195)"
+      },
+      {
+        "node_id": "Stress",
+        "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
+        "tier": "Ground state",
+        "unit": "eV_per_A3",
+        "native_unit": "KEY.PRED_STRESS is compression-positive -(1/V) dE/d(eps) in (xx,yy,zz,xy,yz,zx) order (ForceStressOutputFromEdge, force_output.py:197-237), SevenNetCalculator negates and permutes [[0,1,2,4,5,3]] to tensile-positive ASE Voigt eV/A^3 (calculator.py:198-202). Served only when atoms.pbc is True in all three directions",
+        "api": "atoms.get_stress() via SevenNetCalculator (tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)"
+      }
+    ]
+  }
+}

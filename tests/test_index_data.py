@@ -71,7 +71,7 @@ def test_write_index_emits_one_file_per_representation(tmp_path):
     # suffixing, because '-' < '.').
     assert set(files) == {f"{r}.json" for r in reps}
     assert len(files) == len(reps)
-    assert len(files) == 42  # 41 with chgnet (2026-12-10), 42 with deepmd-kit (2026-12-10)
+    assert len(files) == 43  # 42 with deepmd-kit (2026-12-10), 43 with sevennet (2026-12-10)
 
 
 def test_each_index_entry_uid_matches_live_node_id(tmp_path):

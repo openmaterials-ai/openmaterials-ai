@@ -118,6 +118,14 @@ from omai.dft_ground_state.representation.chgnet import (
     CHGNET_TOTAL_ENERGY,
 )
 
+from omai.dft_ground_state.representation.sevennet import (
+    SEVENNET_FORCES,
+    SEVENNET_POTENTIAL,
+    SEVENNET_SOLVE_GROUND_STATE,
+    SEVENNET_STRESS,
+    SEVENNET_TOTAL_ENERGY,
+)
+
 __all__ = [
     "QE_FORCES",
     "QE_SOLVE_GROUND_STATE",
@@ -197,4 +205,9 @@ __all__ = [
     "DEEPMD_KIT_SOLVE_GROUND_STATE",
     "DEEPMD_KIT_STRESS",
     "DEEPMD_KIT_TOTAL_ENERGY",
+    "SEVENNET_FORCES",
+    "SEVENNET_POTENTIAL",
+    "SEVENNET_SOLVE_GROUND_STATE",
+    "SEVENNET_STRESS",
+    "SEVENNET_TOTAL_ENERGY",
 ]

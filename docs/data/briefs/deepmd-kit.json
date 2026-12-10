@@ -44,7 +44,7 @@
   "workflow": [
     {
       "title": "Load Deep Potential",
-      "text": "Instantiate deepmd.calculator.DP with a pinned model and head. Hash the file evaluated."
+      "text": "Load DP with a pinned model and, for a multi-task model, its head. Hash that file."
     },
     {
       "title": "Attach ASE Atoms",
