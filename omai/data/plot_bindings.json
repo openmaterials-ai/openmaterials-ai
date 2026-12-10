@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "plots": [
     {
       "id": "device.vset-barrier",
@@ -327,6 +327,42 @@
       },
       "style": "line",
       "why": "The frequency range over which the curve rises carries the heat. Where the acoustic and optical branches do not overlap in frequency, it separates their shares. It ends at the conductivity of the full solution of the linearized BTE. The mean of the diagonal hides the anisotropy of a non-cubic crystal."
+    },
+    {
+      "id": "phonon.dispersion",
+      "title": "Phonon dispersion along a path between high-symmetry points",
+      "operators": [
+        {
+          "id": "compute_dispersion",
+          "uid": "1ab7a3aee9b25b786739afcd517b909e4fdf091c768ab4ecbea007e53633be92"
+        }
+      ],
+      "relation": "band",
+      "x": {
+        "node": "Frequency",
+        "index": "q",
+        "label": "Wave vector along the path",
+        "unit": "dimensionless",
+        "scale": "linear",
+        "node_uid": "fa262448f625b62f5a8c6934518bb8ddc5d3a5a5ce69203b3e2f6b10b21cc4b8",
+        "index_kind": "qpoint",
+        "dimension": "dimensionless"
+      },
+      "y": {
+        "node": "Frequency",
+        "field": "omega",
+        "series": "nu",
+        "requires": {
+          "q_layout": "path"
+        },
+        "label": "Frequency",
+        "unit": "linear_THz",
+        "scale": "linear",
+        "node_uid": "fa262448f625b62f5a8c6934518bb8ddc5d3a5a5ce69203b3e2f6b10b21cc4b8",
+        "dimension": "frequency"
+      },
+      "style": "line",
+      "why": "The branches omega(q) along straight lines between high-symmetry points. Near the zone centre the slopes of the acoustic branches are proportional to the sound velocities. In the particle picture flat branches carry little heat. Codes give an imaginary frequency a negative sign, so a branch below zero shows a dynamical instability, unless it is numerical noise next to the zone centre. The path coordinate is the Cartesian length of the steps between consecutive q points within each segment, so segments keep their true length ratio. It does not advance across a break between segments, and a break is marked, not joined. Lines follow frequency order at each q, so two branches that cross are drawn as touching."
     },
     {
       "id": "phonon.dos",
@@ -691,6 +727,42 @@
           "quote": "(Color online) Thermal conductivity of pure Si crystal from Eq. (17) versus temperature."
         }
       ]
+    },
+    {
+      "id": "phonon.linewidth",
+      "title": "Three-phonon linewidth along a path between high-symmetry points",
+      "operators": [
+        {
+          "id": "compute_linewidth[channel=anharmonic_3ph]",
+          "uid": "bed23822fc14b9f811e9d35b8361d56e0e38a34327b9e5b2c4e7f5aad6eebb72"
+        }
+      ],
+      "relation": "band",
+      "x": {
+        "node": "Linewidth[channel=anharmonic_3ph]",
+        "index": "q",
+        "label": "Wave vector along the path",
+        "unit": "dimensionless",
+        "scale": "linear",
+        "node_uid": "f52d161ad0be284c121c6fd10fe403c922aaa59646746c12719622004da5fa3a",
+        "index_kind": "qpoint",
+        "dimension": "dimensionless"
+      },
+      "y": {
+        "node": "Linewidth[channel=anharmonic_3ph]",
+        "field": "Gamma",
+        "series": "nu",
+        "requires": {
+          "q_layout": "path"
+        },
+        "label": "Three-phonon linewidth, half width at half maximum",
+        "unit": "linear_THz",
+        "scale": "linear",
+        "node_uid": "f52d161ad0be284c121c6fd10fe403c922aaa59646746c12719622004da5fa3a",
+        "dimension": "frequency"
+      },
+      "style": "markers",
+      "why": "Gamma = Im Sigma of three-phonon scattering at the q points of a path, the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The acoustic widths go to zero at the zone centre, so the axis is linear. The q points come from the linewidth calculation and need not be those of the dispersion. One figure holds one temperature and one smearing. Points sit in frequency order at each q, so a point follows its branch only away from crossings."
     },
     {
       "id": "phonon.linewidth-frequency",
