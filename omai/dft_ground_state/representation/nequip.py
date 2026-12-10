@@ -8,15 +8,15 @@ new nodes and zero map identity churn:
 
   operator Space            NequIP API                                                     native -> served
   ------------------------  -------------------------------------------------------------  ----------------
-  Potential                 nequip.integrations.ase.NequIPCalculator.from_compiled_model() compiled model
+  Potential                 NequIPCalculator.from_compiled_model() (integrations/mixins.py:25-78) compiled model
   TotalEnergy               atoms.get_potential_energy() (nequip/integrations/ase.py:112)  dataset -> eV
-  Forces                    atoms.get_forces() (nequip/nn/grad_output.py:224-229)          dataset -> eV/A
-  Stress                    atoms.get_stress() (nequip/nn/grad_output.py:249-268, ase:140) tensile -> eV/A^3
+  Forces                    atoms.get_forces() (nequip/nn/grad_output.py:217-229)          dataset -> eV/A
+  Stress                    atoms.get_stress() (nequip/nn/grad_output.py:238-268, ase:140) tensile -> eV/A^3
   PotentialEnergyFitError   EnergyForceMetrics / EnergyForceStressMetrics per_atom E RMSE  dataset -> eV/atom
   PotentialForceFitError    EnergyForceMetrics / EnergyForceStressMetrics forces RMSE      dataset -> eV/A
 
 Conventions pinned by this module:
-  * Units come from the data set. NequIPCalculator (nequip/integrations/ase.py:44-64)
+  * Units come from the data set. NequIPCalculator (nequip/integrations/ase.py:44-45,64-65)
     converts outputs only by energy_units_to_eV and length_units_to_A, both
     1.0 by default. Training labels in eV and Angstrom need no factor.
     Otherwise the factors are recorded and applied.
@@ -26,6 +26,20 @@ Conventions pinned by this module:
     (ase.py:134-141) converts the 3x3 stress with full_3x3_to_voigt_6_stress
     to ASE Voigt order (xx, yy, zz, yz, xz, xy). The map's Stress is
     compression-positive, so the served value is atoms.get_stress() times -1.
+  * Stress needs a cell periodic in all three directions. from_ase always
+    passes the ASE cell, zeros when there is none (nequip/data/ase.py:146-165).
+    A zero-volume cell gives NaN stress (grad_output.py:251-264). With a cell
+    and any non-periodic direction, for example a molecule in a box or a
+    slab, the virial is divided by the full box volume and has no bulk
+    meaning. Stress is served only when atoms.pbc is True in all three
+    directions.
+  * Provenance hashes the file actually evaluated. from_compiled_model loads
+    the compiled artifact at compile_path (mixins.py:52-54), a .nequip.pt2
+    from --mode aotinductor --target ase or a .nequip.pth from --mode
+    torchscript. Provenance records the SHA-256 of that file, the checkpoint
+    it was compiled from, model_dtype (float32 or float64), allow_tf32
+    (float32 only, nequip/model/utils.py:164-165) and
+    chemical_species_to_atom_type_map.
   * NequIP and Allegro. NequIP uses multi-hop E(3)-equivariant message
     passing (NequIPGNNModel, Batzner 2022). Allegro is strictly local and is
     built on the same framework (Tan 2026).
@@ -50,7 +64,7 @@ from omai.representation.adapter import (
 _UNIT_CONDITION = (
     "NequIP outputs and metrics inherit the physical units of the training "
     "dataset. NequIPCalculator converts only through energy_units_to_eV and "
-    "length_units_to_A (both default 1.0 in nequip/integrations/ase.py:44-64), "
+    "length_units_to_A (both default 1.0 in nequip/integrations/ase.py:44-45,64-65), "
     "so training labels must be in eV and Angstrom or those scale factors must "
     "be recorded and applied."
 )
@@ -70,16 +84,20 @@ NEQUIP_POTENTIAL = SpaceRepresentationSpec(
     space=POTENTIAL,
     representation_name="nequip",
     code_api={
-        "potential": "nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=...) (nequip/integrations/ase.py:13-101)",
+        "potential": "nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=...) (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-101)",
     },
     notes=(
         "A trained and compiled NequIP E(3)-equivariant message-passing "
         "interatomic potential (NequIPGNNModel) compiled via nequip-compile "
         "(--mode aotinductor for .nequip.pt2 or --mode torchscript for "
         ".nequip.pth) and loaded via NequIPCalculator.from_compiled_model. "
-        "Record checkpoint SHA-256 (or nequip.net model id and version if "
-        "using a foundation model), r_max, l_max, num_layers, parity, training "
-        "dataset and functional, and float32 vs float64 precision."
+        "Provenance records the SHA-256 of the compiled file actually loaded "
+        "(compile_path, mixins.py:52-54) and of the checkpoint it was compiled "
+        "from, or the nequip.net model id and version for a foundation model, "
+        "plus r_max, l_max, num_layers, parity, the training data set and "
+        "functional, model_dtype (float32 or float64), allow_tf32 (float32 "
+        "only, nequip/model/utils.py:164-165) and "
+        "chemical_species_to_atom_type_map."
     ),
 )
 
@@ -108,11 +126,11 @@ NEQUIP_FORCES = SpaceRepresentationSpec(
     representation_name="nequip",
     observable_units={"F": "eV_per_A"},
     code_api={
-        "F": "atoms.get_forces() via NequIPCalculator (conservative autograd -dE/dr in nequip/nn/grad_output.py:224-229, ase.py:129-133, eV/A)",
+        "F": "atoms.get_forces() via NequIPCalculator (conservative autograd -dE/dr in nequip/nn/grad_output.py:217-229, ase.py:129-133, eV/A)",
     },
     notes=(
         "Per-atom Cartesian forces F = -dE/dr in eV/A computed by PyTorch "
-        "autograd in nequip/nn/grad_output.py:224-229, so forces are "
+        "autograd in nequip/nn/grad_output.py:217-229, so forces are "
         "conservative. " + _UNIT_CONDITION
     ),
 )
@@ -123,16 +141,20 @@ NEQUIP_STRESS = SpaceRepresentationSpec(
     representation_name="nequip",
     observable_units={"sigma": "eV_per_A3"},
     code_api={
-        "sigma": "atoms.get_stress() via NequIPCalculator (nequip/nn/grad_output.py:249-275 and ase.py:134-141, tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)",
+        "sigma": "atoms.get_stress() via NequIPCalculator (nequip/nn/grad_output.py:238-268,275 and ase.py:134-141, tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)",
     },
     notes=(
         "Cell-averaged stress in eV/A^3 in ASE Voigt order (xx, yy, zz, yz, "
-        "xz, xy). nequip/nn/grad_output.py:249-275 computes "
+        "xz, xy). nequip/nn/grad_output.py:238-268 computes "
         "tensile-positive stress = +(1/V) dE/d(displacement) and defines "
         "virial = -stress * V (line 275). NequIPCalculator (ase.py:134-141) "
         "converts the 3x3 stress via full_3x3_to_voigt_6_stress. The map's "
         "Stress is compression-positive, so the served value is the NequIP "
-        "value times -1. " + _UNIT_CONDITION
+        "value times -1. Served only when atoms.pbc is True in all three "
+        "directions. from_ase always passes the cell (nequip/data/ase.py:146-165). "
+        "A zero-volume cell gives NaN stress (grad_output.py:251-264), and a "
+        "cell with any non-periodic direction divides the virial by the box "
+        "volume, which has no bulk meaning. " + _UNIT_CONDITION
     ),
 )
 
@@ -164,16 +186,18 @@ NEQUIP_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
     representation_name="nequip",
     discretization_choices={
         "checkpoint_sha256": (
-            "SHA-256 of the trained NequIP checkpoint (or nequip.net model id "
-            "and version) fixing the PES and training reference functional."
+            "SHA-256 of the compiled file loaded and of its source checkpoint "
+            "(or nequip.net model id and version), fixing the PES and the "
+            "training reference functional."
         ),
         "r_max_l_max_and_layers": (
             "Radial cutoff r_max (Angstrom), rotation order l_max, parity, "
             "and message-passing layer count num_layers."
         ),
         "unit_scale_and_precision": (
-            "NequIPCalculator energy_units_to_eV, length_units_to_A, and "
-            "float32 vs float64 model precision."
+            "NequIPCalculator energy_units_to_eV and length_units_to_A, "
+            "model_dtype float32 or float64 (nequip/model/nequip_models.py:131), "
+            "and allow_tf32."
         ),
     },
     notes=(

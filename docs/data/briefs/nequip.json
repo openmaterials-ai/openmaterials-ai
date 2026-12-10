@@ -26,7 +26,7 @@
     {
       "glyph": "layers",
       "title": "MIT open-source software license",
-      "text": "NequIP v0.19.2 is distributed under the MIT License per LICENSE, CITATION.cff, and pyproject.toml (NequIP LICENSE; NequIP CITATION.cff)."
+      "text": "NequIP v0.19.2 is distributed under the MIT License per LICENSE and CITATION.cff (NequIP LICENSE; NequIP CITATION.cff)."
     }
   ],
   "facts": [
@@ -48,11 +48,11 @@
     },
     {
       "title": "Compile for inference",
-      "text": "Run nequip-compile to build a compiled artifact for ASE or LAMMPS."
+      "text": "Run nequip-compile, with --target ase for an AOTInductor file used in ASE."
     },
     {
       "title": "Evaluate in ASE",
-      "text": "Load with NequIPCalculator.from_compiled_model and query E, F, and stress."
+      "text": "Load with from_compiled_model. Query stress only on a fully periodic cell."
     },
     {
       "title": "Normalize conventions",
@@ -63,13 +63,13 @@
     {
       "glyph": "gpu",
       "title": "Compiled equivariant inference",
-      "text": "Tan et al. (2026) overhaul the NequIP framework for distributed training and add the first PyTorch AOTInductor inference path for MLIPs, speeding MD by up to 18x.",
+      "text": "Tan et al. (2026) redesign NequIP for distributed training and PyTorch 2.0 compilation. AOT Inductor inference and optimized Allegro kernels speed up MD by factors of 5 to 18.",
       "source": "Tan 2026"
     },
     {
       "glyph": "atoms",
       "title": "Data-efficient molecular and solid PES",
-      "text": "Batzner et al. (2022) demonstrate that E(3)-equivariant message passing reaches accurate force predictions on molecules and periodic solids with far fewer DFT frames.",
+      "text": "Batzner et al. (2022) show that E(3)-equivariant convolutions outperform existing models on molecules and materials with up to three orders of magnitude fewer training data.",
       "source": "Batzner 2022"
     }
   ],
@@ -106,7 +106,7 @@
     },
     {
       "heading": "Units, stress convention, and map coverage",
-      "text": "In nequip/nn/grad_output.py, ForceStressOutput computes forces = -dE/dr, tensile-positive stress = +(1/V) dE/d(displacement), and virial = -stress * V, while NequIPCalculator in nequip/integrations/ase.py converts stress to ASE Voigt order and scales only by energy_units_to_eV and length_units_to_A (NequIP grad_output.py; NequIP ase.py). Map compression-positive Stress negates atoms.get_stress(). NequIP reuses six existing map nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities."
+      "text": "In nequip/nn/grad_output.py, ForceStressOutput computes forces = -dE/dr, tensile-positive stress = +(1/V) dE/d(displacement), and virial = -stress * V, while NequIPCalculator in nequip/integrations/ase.py converts stress to ASE Voigt order and scales only by energy_units_to_eV and length_units_to_A (NequIP grad_output.py; NequIP ase.py). Map compression-positive Stress negates atoms.get_stress() and is served only for a cell periodic in all three directions. NequIP reuses six existing map nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities."
     }
   ]
 }

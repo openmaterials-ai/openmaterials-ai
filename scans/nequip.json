@@ -31,7 +31,7 @@
         "tier": "Sources",
         "unit": null,
         "native_unit": "Compiled NequIP model (.nequip.pt2 or .nequip.pth)",
-        "api": "nequip.integrations.ase.NequIPCalculator.from_compiled_model() (nequip/integrations/ase.py:13-101)"
+        "api": "nequip.integrations.ase.NequIPCalculator.from_compiled_model() (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-101)"
       },
       {
         "node_id": "TotalEnergy",
@@ -47,14 +47,14 @@
         "tier": "Ground state",
         "unit": "eV_per_A",
         "native_unit": "training dataset units scaled by energy_units_to_eV / length_units_to_A",
-        "api": "atoms.get_forces() via NequIPCalculator (conservative -dE/dr, nequip/nn/grad_output.py:224-229, ase.py:129-133)"
+        "api": "atoms.get_forces() via NequIPCalculator (conservative -dE/dr, nequip/nn/grad_output.py:217-229, ase.py:129-133)"
       },
       {
         "node_id": "Stress",
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "eV_per_A3",
-        "native_unit": "tensile-positive +(1/V) dE/d(displacement) (grad_output.py:249-275), converted to ASE Voigt via full_3x3_to_voigt_6_stress (ase.py:140)",
+        "native_unit": "tensile-positive +(1/V) dE/d(displacement) (grad_output.py:238-268,275), converted to ASE Voigt via full_3x3_to_voigt_6_stress (ase.py:140). Served only when atoms.pbc is True in all three directions (zero-volume cell gives NaN, grad_output.py:251-264)",
         "api": "atoms.get_stress() via NequIPCalculator (tensile-positive ASE Voigt 6-vector, negate by -1 for map compression-positive Stress)"
       },
       {

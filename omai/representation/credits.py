@@ -270,7 +270,10 @@ CODE_CREDITS: dict[str, dict] = {
         "doi:10.1039/D5DD00423C. Architecture paper: S. Batzner, A. Musaelian, "
         "L. Sun, M. Geiger, J. P. Mailoa, M. Kornbluth, N. Molinari, T. E. "
         "Smidt, and B. Kozinsky, Nat. Commun. 13, 2453 (2022), "
-        "doi:10.1038/s41467-022-29939-5",
+        "doi:10.1038/s41467-022-29939-5. nequip.net foundation potentials: "
+        "S. R. Kavanagh, C. W. Tan, M. Wang, et al., Fast and Accurate "
+        "Equivariant Foundation Models for Atomistic Simulation, "
+        "arXiv:2607.28461 (2026), doi:10.48550/arXiv.2607.28461",
         "doi": "10.1039/D5DD00423C",
         "license": "MIT",
         "license_source": "mir-group/nequip tag v0.19.2 (commit "

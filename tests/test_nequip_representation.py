@@ -40,9 +40,9 @@ def test_nequip_credits_brief_and_anchors():
     assert cr["license"] == "MIT"
     assert cr["doi"] == "10.1039/D5DD00423C"
     assert briefs.validate(briefs.load("nequip")) == []
-    assert "grad_output.py:249-275" in NEQUIP_STRESS.code_api["sigma"]
+    assert "grad_output.py:238-268,275" in NEQUIP_STRESS.code_api["sigma"]
     assert "tensile-positive" in NEQUIP_STRESS.code_api["sigma"]
-    assert "grad_output.py:224-229" in NEQUIP_FORCES.code_api["F"]
+    assert "grad_output.py:217-229" in NEQUIP_FORCES.code_api["F"]
     assert "ase.py:111-120" in NEQUIP_TOTAL_ENERGY.code_api["E_tot"]
 
 
@@ -60,3 +60,27 @@ def test_nequip_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
         assert uid_by_id[nid] == row["node_uid"], nid
         assert EXPECTED_UNITS[nid] == row["unit"], nid
     assert scanned_ids == set(EXPECTED_UNITS)
+
+
+def test_nequip_stress_needs_a_fully_periodic_cell():
+    from omai.dft_ground_state.representation.nequip import NEQUIP_STRESS
+
+    assert "all three" in NEQUIP_STRESS.notes
+    assert "grad_output.py:251-264" in NEQUIP_STRESS.notes
+    assert "data/ase.py:146-165" in NEQUIP_STRESS.notes
+
+
+def test_nequip_hashes_the_compiled_file_loaded():
+    from omai.dft_ground_state.representation.nequip import NEQUIP_POTENTIAL
+
+    assert "compiled file actually loaded" in NEQUIP_POTENTIAL.notes
+    assert "mixins.py:25-78" in NEQUIP_POTENTIAL.code_api["potential"]
+    assert "float32 vs float64" not in NEQUIP_POTENTIAL.notes
+
+
+def test_nequip_tan_application_follows_the_abstract():
+    brief = briefs.load("nequip")
+    (app,) = [a for a in brief["applications"] if a["source"] == "Tan 2026"]
+    # the abstract credits the 5-18x speed-up to AOT Inductor and Allegro kernels together
+    assert "first" not in app["text"]
+    assert "Allegro kernels" in app["text"]
