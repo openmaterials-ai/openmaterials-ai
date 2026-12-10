@@ -56,9 +56,9 @@ Conventions pinned by this module:
     the Filling method and temperature.
   * Energy reference. The DFTB energy is a tight-binding model energy whose
     reference is fixed by the Slater-Koster set, for example pbc-0-3 or
-    3ob-3-1. Slater-Koster sets are not part of DFTB+. They come from
-    dftb.org under their own terms, and DFTB+ asks users to cite each set's
-    reference publication (README.rst:95-98,127-128). Provenance records the
+    3ob-3-1. Slater-Koster sets are not part of DFTB+. They are
+    downloaded from dftb.org, and DFTB+ asks users to cite each set's
+    reference publication (README.rst:96-100,127-128). Provenance records the
     set name and version, per-species MaxAngularMomentum and the SHA-256 of
     the SK files.
   * Derivatives. The force and stress expressions are analytic, but by
@@ -196,7 +196,8 @@ DFTBPLUS_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
             "with SCCTolerance, and the KPointsAndWeights mesh."
         ),
         "filling_and_temperature": (
-            "Filling method (Fermi or MethfesselPaxton) and Temperature, "
+            "Filling method (Fermi, Gaussian or MethfesselPaxton, parser.F90:2673) "
+            "and Temperature, "
             "default 0 for DFTB and 300 K for xTB (parser.F90:6002-6007)."
         ),
         "dispersion_and_third_order": (

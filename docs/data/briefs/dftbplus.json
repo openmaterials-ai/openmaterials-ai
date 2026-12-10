@@ -26,7 +26,7 @@
     {
       "glyph": "layers",
       "title": "LGPL-3.0-or-later open-source license",
-      "text": "DFTB+ 26.1 is LGPL-3.0-or-later (DFTB+ LICENSE). Slater-Koster sets come from dftb.org under their own terms, and users cite each set's paper (DFTB+ README.rst)."
+      "text": "DFTB+ 26.1 is LGPL-3.0-or-later (DFTB+ LICENSE). Slater-Koster sets are downloaded from dftb.org, and users cite each set's reference publication (DFTB+ README.rst)."
     }
   ],
   "facts": [

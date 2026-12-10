@@ -145,3 +145,14 @@ def test_dftbplus_brief_keeps_stress_to_periodic_cells_and_forces_to_one_unit():
     assert "nalytical" not in rendered
     licence = next(f for f in brief["features"] if f["title"].startswith("LGPL"))
     assert "dftb.org" in licence["text"]
+
+
+def test_dftbplus_slater_koster_text_and_gaussian_filling():
+    from omai.dft_ground_state.representation.dftbplus import (
+        DFTBPLUS_SOLVE_GROUND_STATE,
+    )
+
+    licence = next(f for f in briefs.load("dftbplus")["features"] if f["title"].startswith("LGPL"))
+    # README.rst:96-100 says where to download the sets, not their terms
+    assert "own terms" not in licence["text"]
+    assert "Gaussian" in DFTBPLUS_SOLVE_GROUND_STATE.discretization_choices["filling_and_temperature"]
