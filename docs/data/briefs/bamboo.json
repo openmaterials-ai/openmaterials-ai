@@ -1,0 +1,120 @@
+{
+  "key": "bamboo",
+  "headline": "BAMBOO: machine-learning force field for liquid electrolytes",
+  "claim": "A GPL-2.0-or-later graph equivariant transformer MLFF with neural charges, inference-time DFT-D3(CSO)-form dispersion, and a CUDA LAMMPS pair style for electrolytes.",
+  "hero": {
+    "glyph": "gpu",
+    "title": "Liquid electrolyte MLFF on CUDA GPUs",
+    "text": "Trains a graph equivariant transformer with neural charges, adds DFT-D3(CSO)-form dispersion at inference, and runs in Kokkos LAMMPS (BAMBOO bamboo_get.py; BAMBOO bamboo_base.py; BAMBOO pair_bamboo.cpp)."
+  },
+  "features": [
+    {
+      "glyph": "atoms",
+      "title": "Equivariant transformer plus dispersion",
+      "text": "Pairs an equivariant transformer with damped Coulomb terms and DFT-D3(CSO)-form dispersion, a4 = 7.75 (BAMBOO bamboo_get.py; BAMBOO bamboo_base.py; BAMBOO dftd3.py)."
+    },
+    {
+      "glyph": "gpu",
+      "title": "Compiled LAMMPS pair_bamboo style",
+      "text": "pair_style bamboo loads a TorchScript .pt checkpoint in Kokkos LAMMPS and couples to PPPM for NPT and NVT runs on CUDA GPUs (BAMBOO pair_bamboo.cpp; BAMBOO in.lammps)."
+    },
+    {
+      "glyph": "ensemble",
+      "title": "In-repo electrolyte checkpoint",
+      "text": "Commit 386ac0f (2026-03-24) adds benchmark/paper_new_disp.pt, the checkpoint behind the README benchmark table of density, viscosity and conductivity (BAMBOO README)."
+    },
+    {
+      "glyph": "layers",
+      "title": "GPL-2.0-or-later source headers",
+      "text": "Source headers grant GPL-2.0-or-later, LICENSE holds GPL v2, and README lists GPL v2 and benchmark/ checkpoints (BAMBOO LICENSE; BAMBOO pair_bamboo.cpp; BAMBOO README)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "GPL-2.0+",
+      "label": "license in the source headers",
+      "source": "BAMBOO pair_bamboo.cpp"
+    },
+    {
+      "value": "real",
+      "label": "LAMMPS unit system in benchmark/in.lammps",
+      "source": "BAMBOO in.lammps"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Prepare electrolyte box",
+      "text": "Build an atom_style full LAMMPS data box (such as benchmark/in.data)."
+    },
+    {
+      "title": "Select checkpoint",
+      "text": "Configure pair_style bamboo and pair_coeff with a pinned .pt model."
+    },
+    {
+      "title": "Run NPT and NVT",
+      "text": "Run Kokkos LAMMPS with pair_style bamboo on CUDA GPUs for NPT and NVT sampling."
+    },
+    {
+      "title": "Extract observables",
+      "text": "Read density (g/cm^3), mean potential energy (eV/atom), and MSD diffusivity."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "ensemble",
+      "title": "Solvent and LiPF6 electrolyte densities",
+      "text": "With paper_new_disp.pt, BAMBOO predicts 0.971 +- 0.003 g/mL for DEC (exp. 0.97), 1.053 +- 0.003 for DMC (exp. 1.06), and 1.238 +- 0.003 for DMC_EC|60_40|LiPF6|0.9 (exp. 1.239).",
+      "source": "BAMBOO README"
+    },
+    {
+      "glyph": "diffusion",
+      "title": "Electrolyte transport properties",
+      "text": "Gong et al. (2025) apply BAMBOO MLFF simulations to predict density, viscosity, and ionic conductivity across lithium battery liquid electrolytes.",
+      "source": "Gong 2025"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Gong 2025",
+      "doi": "10.1038/s42256-025-01009-7"
+    },
+    {
+      "label": "BAMBOO README",
+      "url": "https://github.com/bytedance/bamboo/blob/386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9/README.md"
+    },
+    {
+      "label": "BAMBOO LICENSE",
+      "url": "https://github.com/bytedance/bamboo/blob/386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9/LICENSE"
+    },
+    {
+      "label": "BAMBOO bamboo_get.py",
+      "url": "https://github.com/bytedance/bamboo/blob/386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9/models/bamboo_get.py"
+    },
+    {
+      "label": "BAMBOO bamboo_base.py",
+      "url": "https://github.com/bytedance/bamboo/blob/386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9/models/bamboo_base.py"
+    },
+    {
+      "label": "BAMBOO dftd3.py",
+      "url": "https://github.com/bytedance/bamboo/blob/386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9/models/modules/dftd3/dftd3.py"
+    },
+    {
+      "label": "BAMBOO pair_bamboo.cpp",
+      "url": "https://github.com/bytedance/bamboo/blob/386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9/pair/src/pair_bamboo.cpp"
+    },
+    {
+      "label": "BAMBOO in.lammps",
+      "url": "https://github.com/bytedance/bamboo/blob/386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9/benchmark/in.lammps"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Electrolyte MLFF architecture and Kokkos LAMMPS pair style",
+      "text": "BAMBOO trains a PyTorch graph equivariant transformer with neural charges and damped Coulomb interactions, adding a DFT-D3(CSO)-form dispersion (a4 = 7.75 in paper_new_disp.pt) at inference (BAMBOO bamboo_get.py; BAMBOO bamboo_base.py; BAMBOO dftd3.py). Compiled TorchScript checkpoints run in Kokkos LAMMPS via pair_style bamboo with PPPM electrostatics for NPT and NVT MD on CUDA GPUs (BAMBOO pair_bamboo.cpp; BAMBOO in.lammps). Source headers grant GPL-2.0-or-later, LICENSE carries the GPL v2 text, and README states GPL v2 for the repository and benchmark/ checkpoints (BAMBOO LICENSE; BAMBOO pair_bamboo.cpp; BAMBOO README)."
+    },
+    {
+      "heading": "Units and map coverage",
+      "text": "benchmark/in.lammps runs in LAMMPS units real with newton off and dumps unwrapped xu yu zu coordinates in dump_nvt.lammpstrj, while pair_bamboo.cpp checks newton pair off (BAMBOO in.lammps; BAMBOO pair_bamboo.cpp). BAMBOO reuses five existing map nodes (Potential, Structure, MassDensity, MeanPotentialEnergy, and Diffusivity) with no new map identities."
+    }
+  ]
+}
