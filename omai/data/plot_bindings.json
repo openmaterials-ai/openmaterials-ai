@@ -60,7 +60,18 @@
         "dimension": "energy"
       },
       "style": "line+markers",
-      "why": "A fit of E(V) gives the equilibrium volume, the bulk modulus B0 and its pressure derivative."
+      "why": "A fit of E(V) gives the equilibrium volume, the bulk modulus B0 and its pressure derivative.",
+      "references": [
+        {
+          "cite": "Bosoni et al., Nature Reviews Physics 6, 45-58 (2024)",
+          "doi": "10.1038/s42254-023-00655-3",
+          "copy": "arXiv:2305.17274v1",
+          "copy_sha256": "df2e808975813055ed21d70e3914a14c6a4948fcacfa9efe753bb188b9d0336f",
+          "figure": "3",
+          "pdf_page": 9,
+          "quote": "Effect of different choices of smearing on the EOS of erbium in the diamond structure computed with the QUANTUM ESPRESSO code."
+        }
+      ]
     },
     {
       "id": "electronic.dos",
@@ -362,7 +373,27 @@
         "dimension": "frequency"
       },
       "style": "line",
-      "why": "The branches omega(q) along straight lines between high-symmetry points. Near the zone centre the slopes of the acoustic branches are proportional to the sound velocities. In the particle picture flat branches carry little heat. Codes give an imaginary frequency a negative sign, so a branch below zero shows a dynamical instability, unless it is numerical noise next to the zone centre. The path coordinate is the Cartesian length of the steps between consecutive q points within each segment, so segments keep their true length ratio. It does not advance across a break between segments, and a break is marked, not joined. Lines follow frequency order at each q, so two branches that cross are drawn as touching."
+      "why": "The branches omega(q) along straight lines between high-symmetry points. Near the zone centre the slopes of the acoustic branches are proportional to the sound velocities. In the particle picture flat branches carry little heat. Codes give an imaginary frequency a negative sign, so a branch below zero shows a dynamical instability, unless it is numerical noise next to the zone centre. The path coordinate is the Cartesian length of the steps between consecutive q points within each segment, so segments keep their true length ratio. It does not advance across a break between segments, and a break is marked, not joined. Lines follow frequency order at each q, so two branches that cross are drawn as touching.",
+      "references": [
+        {
+          "cite": "Paulatto, Mauri, Lazzeri, Phys. Rev. B 87, 214303 (2013)",
+          "doi": "10.1103/PhysRevB.87.214303",
+          "copy": "arXiv:1304.2626v1",
+          "copy_sha256": "8c8649043f83d8c70e60175020bbdf63eb7f5dc9c1739f229e6c3374352ccd94",
+          "figure": "1",
+          "pdf_page": 3,
+          "quote": "(Color online) Graphite phonon dispersion. Symbols are measurements from Refs. 21 and 22."
+        },
+        {
+          "cite": "Esfarjani, Chen, Stokes, Phys. Rev. B 84, 085204 (2011)",
+          "doi": "10.1103/PhysRevB.84.085204",
+          "copy": "arXiv:1107.5288v1",
+          "copy_sha256": "14b99732caa245bc48300ac9dd3489d9b4bcded2ab6d24bb9b14e519afce419d",
+          "figure": "3",
+          "pdf_page": 19,
+          "quote": "(Color online) Phonon band structure of Si using force constants up to fifth neighbor shell."
+        }
+      ]
     },
     {
       "id": "phonon.dos",
@@ -762,7 +793,27 @@
         "dimension": "frequency"
       },
       "style": "markers",
-      "why": "Gamma = Im Sigma of three-phonon scattering at the q points of a path, the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The acoustic widths go to zero at the zone centre, so the axis is linear. The q points come from the linewidth calculation and need not be those of the dispersion. One figure holds one temperature and one smearing. Points sit in frequency order at each q, so a point follows its branch only away from crossings."
+      "why": "Gamma = Im Sigma of three-phonon scattering at the q points of a path, the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The acoustic widths go to zero at the zone centre, so the axis is linear. The q points come from the linewidth calculation and need not be those of the dispersion. One figure holds one temperature and one smearing. Points sit in frequency order at each q, so a point follows its branch only away from crossings.",
+      "references": [
+        {
+          "cite": "Paulatto, Mauri, Lazzeri, Phys. Rev. B 87, 214303 (2013)",
+          "doi": "10.1103/PhysRevB.87.214303",
+          "copy": "arXiv:1304.2626v1",
+          "copy_sha256": "8c8649043f83d8c70e60175020bbdf63eb7f5dc9c1739f229e6c3374352ccd94",
+          "figure": "3",
+          "pdf_page": 5,
+          "quote": "(Color online) Graphene anharmonic phonon broadening (FWHM) at 300 K, for each phonon branch"
+        },
+        {
+          "cite": "Togo, Chaput, Tanaka, Phys. Rev. B 91, 094306 (2015)",
+          "doi": "10.1103/PhysRevB.91.094306",
+          "copy": "arXiv:1501.00691v2",
+          "copy_sha256": "5f62cf0890fe5127407abf0d60697a4d8a95f9cb11a64e61b92471fb683e973f",
+          "figure": "3",
+          "pdf_page": 5,
+          "quote": "(color online) Phonon linewidth distributions of CuX, ZnX, and GaX of the zincblende-type structure"
+        }
+      ]
     },
     {
       "id": "phonon.linewidth-frequency",
