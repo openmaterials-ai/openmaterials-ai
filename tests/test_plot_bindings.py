@@ -124,6 +124,8 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     ("phonon.group-velocity", {"y__reduce": None}, "two per-mode fields"),
     ("phonon.group-velocity", {"y__reduce": {"rule": "norm", "indices": ["alpha", "q"]}},
      "norm takes one cartesian index"),
+    ("phonon.gruneisen", {"x__node": "HeatCapacity", "x__field": "c", "x__unit": "J_per_K"},
+     "nor reaches it on every route"),
     ("phonon.linewidth-frequency", {"operators": ["compute_isotope_scattering"]},
      "does not write Linewidth"),
     ("device.vset-barrier", {"y__node": "RetentionTime", "y__field": "tau_ret",
@@ -193,7 +195,7 @@ def test_lookup_by_node_and_operator():
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
     assert cited == {plot_id: [] for plot_id in cited} | {"phonon.dos": ["arXiv:1506.08498v1"]}
-    assert len(cited) == 18
+    assert len(cited) == 19
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
@@ -217,6 +219,9 @@ def test_path_of_a_relaxation_time_run():
     assert _ids(plot_bindings_for_path(recorded)) == {
         "primary_result": ["phonon.dos", "phonon.kappa-temperature-rta"],
         "derived_physics": ["phonon.group-velocity", "phonon.linewidth-frequency"]}
+    three_phonon = ["Frequency", "Linewidth[channel=anharmonic_3ph]"]
+    assert _ids(plot_bindings_for_path(three_phonon)) == {
+        "primary_result": ["phonon.anharmonic-linewidth-frequency"], "derived_physics": []}
     by_target = plot_bindings_for_path(recorded, targets="ThermalConductivity[bte_solver=rta]")
     assert _ids(by_target) == {
         "primary_result": ["phonon.kappa-temperature-rta"],

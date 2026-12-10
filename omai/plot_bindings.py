@@ -186,7 +186,7 @@ def _on_every_route(x: str, node: str, made: dict, seen: frozenset = frozenset()
 
 def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
                      quantities: dict) -> None:
-    """Each operator reads or writes both axes.
+    """Each operator reads or writes both axes, with two exceptions.
 
     A mode plot's operator writes y, and x is an input of it, on every route to
     one of its inputs, or made with one of them: Frequency for the total linewidth
@@ -228,9 +228,12 @@ def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
                     and any(_on_every_route(node, up, _producers(operators))
                             for up in row["inputs"])):
                 continue
-            raise ValueError(f"{seed['id']}: {op['id']} neither reads nor writes {node}"
-                             + (", nor has it upstream as a source" if seed["relation"] == "sweep"
-                                and node == x_node else ""))
+            hint = ""
+            if node == x_node and seed["relation"] == "sweep":
+                hint = ", nor has it upstream as a source"
+            elif node == x_node and seed["relation"] == "mode":
+                hint = ", nor reaches it on every route to an input or with an input"
+            raise ValueError(f"{seed['id']}: {op['id']} neither reads nor writes {node}{hint}")
 
 
 def _check_references(seed: dict) -> None:
