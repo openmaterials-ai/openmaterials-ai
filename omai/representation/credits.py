@@ -262,6 +262,22 @@ CODE_CREDITS: dict[str, dict] = {
         "and mir-group/nequip LICENSE and CITATION.cff (v0.19.2 commit 627ea6cea848, MIT)",
         "url": "https://github.com/mir-group/allegro",
     },
+    "nequip": {
+        "name": "NequIP",
+        "citation": "C. W. Tan, M. L. Descoteaux, M. Kotak, et al., "
+        "High-performance training and inference for deep equivariant "
+        "interatomic potentials, Digital Discovery (2026), "
+        "doi:10.1039/D5DD00423C. Architecture paper: S. Batzner, A. Musaelian, "
+        "L. Sun, M. Geiger, J. P. Mailoa, M. Kornbluth, N. Molinari, T. E. "
+        "Smidt, and B. Kozinsky, Nat. Commun. 13, 2453 (2022), "
+        "doi:10.1038/s41467-022-29939-5",
+        "doi": "10.1039/D5DD00423C",
+        "license": "MIT",
+        "license_source": "mir-group/nequip tag v0.19.2 (commit "
+        "627ea6cea84836117e20f15731ac841e176667c0): LICENSE lines 1-22 (MIT), "
+        "CITATION.cff line 4, and pyproject.toml line 11",
+        "url": "https://github.com/mir-group/nequip",
+    },
     "matgl": {
         "name": "MatGL",
         "citation": "C. Chen, S. P. Ong, A universal graph deep learning "
