@@ -9,13 +9,18 @@
       "tag": "v2026.2",
       "commit": "67b5da876dd6a76b8b021d5a04d1c81ba79a4c50",
       "spdx": "GPL-2.0-or-later",
-      "license_evidence": "LICENSE (GNU GPL v2) and src/start/cp2k.F line 5 ('SPDX-License-Identifier: GPL-2.0-or-later')"
+      "license_evidence": "LICENSE (GNU GPL v2 with or-later notice at lines 298-299) and src/start/cp2k.F line 5 ('SPDX-License-Identifier: GPL-2.0-or-later')"
     }
   ],
   "primary_citation": {
     "citation": "T. D. Kuhne, M. Iannuzzi, M. Del Ben, et al., CP2K: An electronic structure and molecular dynamics software package - Quickstep: Efficient and accurate electronic structure calculations, J. Chem. Phys. 152, 194103 (2020), doi:10.1063/5.0007045",
     "doi": "10.1063/5.0007045",
-    "overview_doi": "10.1002/wcms.1159"
+    "overview_doi": "10.1002/wcms.1159",
+    "additional_reviews": [
+      "10.1021/acs.jpcb.5c05851",
+      "arXiv:2607.22916"
+    ],
+    "citation_note": "cp2k.org lists three reviews (Kuhne 2020, 2026 J. Phys. Chem. B, 2026 arXiv) and asks users to cite the per-run REFERENCES output section."
   },
   "non_duplication_audit": {
     "new_nodes_added": 0,
@@ -27,7 +32,7 @@
         "tier": "Sources",
         "unit": null,
         "native_unit": "Angstrom (or Bohr)",
-        "api": "&FORCE_EVAL &SUBSYS &CELL + &COORD in cp2k.inp"
+        "api": "&FORCE_EVAL &SUBSYS &CELL (periodic) + &COORD in cp2k.inp"
       },
       {
         "node_id": "TotalEnergy",
@@ -35,7 +40,7 @@
         "tier": "Ground state",
         "unit": "ev",
         "native_unit": "Hartree",
-        "api": "ENERGY| Total FORCE_EVAL (src/force_env_methods.F:390-399)"
+        "api": "ENERGY| Total FORCE_EVAL (src/force_env_methods.F:390-399; includes -TS under smearing and dispersion when set)"
       },
       {
         "node_id": "Forces",
@@ -43,15 +48,15 @@
         "tier": "Ground state",
         "unit": "eV_per_A",
         "native_unit": "Hartree/Bohr",
-        "api": "ATOMIC FORCES in [a.u.] (&PRINT &FORCES ON)"
+        "api": "FORCES| Atomic forces [hartree/bohr] on stdout (src/force_env_utils.F:453-538, write_forces_to_screen; file route FILENAME writes ATOMIC FORCES in [a.u.])"
       },
       {
         "node_id": "Stress",
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "GPa",
-        "native_unit": "GPa (compression-positive)",
-        "api": "STRESS| Analytical stress tensor [GPa] (src/virial_methods.F:275-282)"
+        "native_unit": "bar (default) or GPa (STRESS_UNIT GPa), compression-positive",
+        "api": "STRESS| Analytical stress tensor [bar|GPa] via &FORCE_EVAL STRESS_TENSOR ANALYTICAL + &PRINT &STRESS_TENSOR ON + RUN_TYPE ENERGY_FORCE (src/virial_methods.F:275-282, src/input_cp2k_force_eval.F:395-399)"
       },
       {
         "node_id": "BandGap",
@@ -59,7 +64,7 @@
         "tier": "Ground state",
         "unit": "ev",
         "native_unit": "eV",
-        "api": "HOMO - LUMO gap [eV] (src/qs_scf_post_gpw.F:1047)"
+        "api": "HOMO - LUMO gap [eV] : on periodic Gamma-point runs without smearing (src/qs_scf_post_gpw.F:1043-1049; combined across spins under UKS)"
       },
       {
         "node_id": "MagneticMoment",

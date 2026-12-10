@@ -6,13 +6,13 @@
   {
    "node": "BandGap",
    "uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
-   "api": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1047) via &DFT &PRINT &MO_CUBES, eV",
+   "api": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1043-1049) via &DFT &PRINT &MO_CUBES (WRITE_CUBE .FALSE.) on periodic Gamma-point runs without smearing (under UKS, min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b) across both spin channels), eV",
    "unit": "ev"
   },
   {
    "node": "Forces",
    "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
-   "api": "cp2k.psmp stdout 'ATOMIC FORCES in [a.u.]' (&FORCE_EVAL &PRINT &FORCES ON), Hartree/Bohr served in eV/A",
+   "api": "cp2k.psmp stdout 'FORCES| Atomic forces [hartree/bohr]' block (src/force_env_utils.F:453-538, write_forces_to_screen; &FORCE_EVAL &PRINT &FORCES ON, default FORCE_UNIT hartree/bohr), served in eV/A",
    "unit": "eV_per_A"
   },
   {
@@ -24,13 +24,13 @@
   {
    "node": "Stress",
    "uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
-   "api": "cp2k.psmp stdout 'STRESS| Analytical stress tensor [GPa]' (src/virial_methods.F:275-282), compression-positive GPa",
+   "api": "cp2k.psmp stdout 'STRESS| Analytical stress tensor [bar]' (or '[GPa]' with STRESS_UNIT GPa) via &FORCE_EVAL STRESS_TENSOR ANALYTICAL + &PRINT &STRESS_TENSOR ON + RUN_TYPE ENERGY_FORCE (src/virial_methods.F:275-282, src/input_cp2k_force_eval.F:395-399), bar * 1e-4 served in GPa",
    "unit": "GPa"
   },
   {
    "node": "Structure",
    "uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
-   "api": "&FORCE_EVAL &SUBSYS &CELL (ABC or A/B/C) + &COORD in cp2k.inp (Angstrom by default)",
+   "api": "&FORCE_EVAL &SUBSYS &CELL (ABC or A/B/C, periodic) + &COORD in cp2k.inp (Angstrom by default)",
    "unit": null
   },
   {

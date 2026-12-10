@@ -1,7 +1,7 @@
 {
   "key": "cp2k",
   "headline": "CP2K: mixed Gaussian and plane waves DFT on CPUs and GPUs",
-  "claim": "A GPL-2.0-or-later Fortran 2008 electronic structure package implementing Quickstep GPW and GAPW DFT with MPI, OpenMP, and CUDA/HIP/OpenCL GPU acceleration.",
+  "claim": "A GPL-2.0-or-later Fortran 2008 electronic structure package implementing Quickstep GPW and GAPW DFT with MPI, multi-threading, and CUDA/HIP/OpenCL GPU acceleration.",
   "hero": {
     "glyph": "orbital",
     "title": "Quickstep GPW and GAPW DFT",
@@ -10,18 +10,18 @@
   "features": [
     {
       "glyph": "gpu",
-      "title": "MPI, OpenMP, and GPU acceleration",
+      "title": "MPI, threading, and GPU acceleration",
       "text": "CP2K runs in parallel across multi-threading, MPI, and CUDA, HIP/ROCm, or OpenCL GPU backends (CP2K README)."
     },
     {
       "glyph": "crystal",
       "title": "Mixed Gaussian and plane-wave basis",
-      "text": "Quickstep represents wavefunctions in Gaussian orbitals and electron density on plane-wave grids for GPW and GAPW DFT, MP2, RPA, and GW (CP2K README; Kuhne 2020)."
+      "text": "Quickstep expands orbitals in Gaussians and density on plane waves (GPW). GAPW adds atom-centred densities for all-electron runs (CP2K README; Kuhne 2020)."
     },
     {
       "glyph": "pressure",
       "title": "Compression-positive analytical stress",
-      "text": "write_stress_tensor scales pv_virial = -dE/d(strain) by 1/V into GPa, matching the store's compression-positive convention (CP2K force_env_methods.F; virial_methods.F)."
+      "text": "write_stress_tensor prints pv_virial/V (bar default), matching the map's Stress sign (positive is compressive) (CP2K virial_methods.F; CP2K input_cp2k_force_eval.F)."
     },
     {
       "glyph": "layers",
@@ -36,19 +36,19 @@
       "source": "CP2K cp2k.F"
     },
     {
-      "value": "Ha, GPa",
-      "label": "native energy and analytical stress units",
-      "source": "CP2K virial_methods.F"
+      "value": "Ha, bar",
+      "label": "default energy and stress units",
+      "source": "CP2K input_cp2k_force_eval.F"
     }
   ],
   "workflow": [
     {
       "title": "Define cell and kinds",
-      "text": "Specify &CELL, &COORD, Gaussian basis sets, and GTH pseudopotentials in cp2k.inp."
+      "text": "Specify periodic &CELL, &COORD, Gaussian basis sets, and GTH or GAPW setups in cp2k.inp."
     },
     {
       "title": "Configure Quickstep",
-      "text": "Set &MGRID CUTOFF, REL_CUTOFF, &XC_FUNCTIONAL, &KPOINTS, and &SCF tolerances."
+      "text": "Set &MGRID CUTOFF, REL_CUTOFF, &XC_FUNCTIONAL, &SCF tolerances, and &PRINT keys."
     },
     {
       "title": "Run cp2k.psmp",
@@ -56,7 +56,7 @@
     },
     {
       "title": "Parse ground state",
-      "text": "Read ENERGY|, ATOMIC FORCES, STRESS|, HOMO-LUMO gap, and Mulliken spin moments."
+      "text": "Read ENERGY|, FORCES|, STRESS|, Gamma-point HOMO-LUMO gap, and Mulliken spin moments."
     }
   ],
   "applications": [
@@ -99,6 +99,14 @@
       "url": "https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/force_env_methods.F"
     },
     {
+      "label": "CP2K force_env_utils.F",
+      "url": "https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/force_env_utils.F"
+    },
+    {
+      "label": "CP2K input_cp2k_force_eval.F",
+      "url": "https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/input_cp2k_force_eval.F"
+    },
+    {
       "label": "CP2K virial_methods.F",
       "url": "https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/virial_methods.F"
     },
@@ -114,11 +122,11 @@
   "detail": [
     {
       "heading": "Quickstep GPW/GAPW electronic structure",
-      "text": "CP2K is a Fortran 2008 quantum chemistry and solid-state physics suite supporting GPW and GAPW DFT, MP2, RPA, GW, tight-binding, and classical force fields with OpenMP, MPI, and CUDA/HIP/OpenCL acceleration (CP2K README; Kuhne 2020; Hutter 2014). Source files carry GPL-2.0-or-later SPDX headers (CP2K LICENSE; CP2K cp2k.F)."
+      "text": "CP2K is a Fortran 2008 quantum chemistry and solid-state physics suite supporting GPW and GAPW DFT, MP2, RPA, GW, tight-binding, and classical force fields with multi-threading, MPI, and CUDA/HIP/OpenCL acceleration (CP2K README; Kuhne 2020). src/start/cp2k.F carries the SPDX header GPL-2.0-or-later (CP2K cp2k.F)."
     },
     {
       "heading": "Output conventions and map coverage",
-      "text": "Quickstep prints total energy in Hartree (CP2K force_env_methods.F), analytical compression-positive stress in GPa (CP2K virial_methods.F), Kohn-Sham HOMO-LUMO gap in eV (CP2K qs_scf_post_gpw.F), and UKS Mulliken atomic spin moments in mu_B (CP2K population_analyses.F). In OpenMaterials, CP2K reuses six existing Ground state and Sources nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new map identities."
+      "text": "Quickstep prints total energy in Hartree (CP2K force_env_methods.F; CP2K input_cp2k_force_eval.F), stdout forces under FORCES| Atomic forces in hartree/bohr (CP2K force_env_utils.F), compression-positive stress in bar by default or GPa with STRESS_UNIT GPa (numerical pv_virial = -dE/d(strain); CP2K force_env_methods.F; CP2K virial_methods.F), periodic Gamma-point HOMO-LUMO gap without smearing in eV (CP2K qs_scf_post_gpw.F), and UKS Mulliken spin moments in mu_B (CP2K population_analyses.F). CP2K reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new identities."
     }
   ]
 }

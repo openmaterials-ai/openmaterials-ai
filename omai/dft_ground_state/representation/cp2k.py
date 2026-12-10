@@ -6,27 +6,39 @@ GPL-2.0-or-later per ``LICENSE`` and ``src/start/cp2k.F`` line 5). Reuses six
 existing map nodes across Sources and Ground state plus four ground-state
 operator specs with zero new nodes and zero map identity churn:
 
-  operator Space   CP2K input / output anchor                                   native -> served
-  ---------------  -----------------------------------------------------------  --------------------
-  Structure        &SUBSYS &CELL + &COORD in cp2k.inp                           Angstrom (or Bohr)
-  TotalEnergy      ENERGY| Total FORCE_EVAL (src/force_env_methods.F:390-399)   Hartree -> eV
-  Forces           ATOMIC FORCES in [a.u.]                                      Hartree/Bohr -> eV/A
-  Stress           STRESS| Analytical stress tensor [GPa] (virial_methods.F)    GPa (compressive +)
-  BandGap          HOMO - LUMO gap [eV] (src/qs_scf_post_gpw.F:1047)            eV -> eV
-  MagneticMoment   Mulliken Spin moment under UKS (population_analyses.F:572)   mu_B -> mu_B
+  operator Space   CP2K input / output anchor                                           native -> served
+  ---------------  -------------------------------------------------------------------  --------------------
+  Structure        &SUBSYS &CELL + &COORD in cp2k.inp (periodic)                        Angstrom (or Bohr)
+  TotalEnergy      ENERGY| Total FORCE_EVAL (src/force_env_methods.F:390-399)           Hartree -> eV
+  Forces           FORCES| Atomic forces [hartree/bohr] (src/force_env_utils.F:453-538) Hartree/Bohr -> eV/A
+  Stress           STRESS| Analytical stress tensor [bar|GPa] (virial_methods.F:275)    bar or GPa -> GPa
+  BandGap          HOMO - LUMO gap [eV] (periodic Gamma, no smearing, qs_scf_post_gpw)  eV -> eV
+  MagneticMoment   Mulliken Spin moment under UKS (population_analyses.F:572)           mu_B -> mu_B
 
 Convention traps pinned by this module:
   * TotalEnergy is printed in Hartree (1 Ha = 27.211386245988 eV, CODATA 2018)
-    and is extensive per simulation cell on a GTH pseudopotential plus Gaussian
-    basis zero. Never subtract against VASP, Quantum ESPRESSO, or all-electron
-    molecular energies.
-  * Forces are printed in Hartree/Bohr (1 Ha/a0 = 51.42206747632595 eV/A).
-  * Stress tensor in src/force_env_methods.F:929-931 and src/virial_methods.F:275-282
-    defines pv_virial = -dE/d(strain) and scales by 1/V into GPa (or bar), so
-    positive diagonal entries are compressive, matching the store's pressure
-    convention with no sign flip.
-  * BandGap from &MO_CUBES reports the Kohn-Sham HOMO-LUMO gap (eV) at the
-    evaluated k-points or Gamma point, not the quasiparticle gap.
+    and is extensive. The zero is set by the basis and the GTH pseudopotential,
+    or by the all-electron GAPW setup. With smearing the ENERGY| value is the
+    free energy including -TS (src/qs_ks_methods.F:1156), and a &VDW_POTENTIAL
+    dispersion energy is included when set.
+  * Forces on stdout (__STD_OUT__ default) are written by write_forces_to_screen
+    (src/force_env_utils.F:453-538) under header 'FORCES| Atomic forces
+    [hartree/bohr]' (FORCE_UNIT default hartree/bohr, 1 Ha/a0 = 51.42206747632595
+    eV/A). 'ATOMIC FORCES in [a.u.]' is written only by write_forces_to_file
+    (:552-620) when FILENAME points to a file.
+  * Stress tensor defaults to STRESS_UNIT bar (src/input_cp2k_force_eval.F:395-399)
+    and &FORCE_EVAL &PRINT &STRESS_TENSOR is off at default medium print level
+    (:383-385). It prints only when forces are evaluated (force_env_methods.F:447).
+    write_stress_tensor prints pv_virial/V where positive diagonal entries are
+    compressive (the numerical path builds pv_virial = -dE/d(strain) at
+    src/force_env_methods.F:924-934), matching the map's pressure convention
+    with no sign flip.
+  * BandGap from &MO_CUBES reports the Kohn-Sham HOMO-LUMO gap (eV) only for
+    periodic Gamma-point runs without smearing (skipped with k-points at
+    src/qs_scf_post_gpw.F:860-862,954-957 and skipped with smearing at
+    :1044-1048). Under UKS it prints one line per spin channel (:1043-1049),
+    so the gap is min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b). Non-periodic
+    (PERIODIC NONE) cells belong to HomoLumoGap rather than BandGap.
   * Per-atom MagneticMoment requires spin-polarized DFT (&DFT UKS .TRUE.) and
     population analysis (&PRINT &MULLIKEN ON or &HIRSHFELD ON).
 """
@@ -57,13 +69,14 @@ CP2K_STRUCTURE = SpaceRepresentationSpec(
     space=STRUCTURE,
     representation_name="cp2k",
     code_api={
-        "structure": "&FORCE_EVAL &SUBSYS &CELL (ABC or A/B/C) + &COORD in cp2k.inp (Angstrom by default)",
+        "structure": "&FORCE_EVAL &SUBSYS &CELL (ABC or A/B/C, periodic) + &COORD in cp2k.inp (Angstrom by default)",
     },
     notes=(
-        "Periodic or non-periodic atomic structure supplied in &SUBSYS &CELL and "
-        "&COORD blocks (Angstrom by default, or Bohr when UNIT bohr is set). "
+        "Periodic atomic structure in the map's sense supplied in &SUBSYS &CELL "
+        "and &COORD blocks (Angstrom by default, or Bohr when UNIT bohr is set). "
+        "Runs with PERIODIC NONE are molecular rather than periodic structures. "
         "Provenance records the cell vectors, fractional or Cartesian coordinates, "
-        "and per-kind basis set and GTH pseudopotential assignments."
+        "and per-kind basis set and GTH pseudopotential or GAPW all-electron setup."
     ),
 )
 
@@ -78,9 +91,11 @@ CP2K_TOTAL_ENERGY = SpaceRepresentationSpec(
     notes=(
         "Converged Quickstep Kohn-Sham total energy per simulation cell from "
         "src/force_env_methods.F:390-399. Native unit is Hartree "
-        "(1 Ha = 27.211386245988 eV, CODATA 2018), served in eV. Extensive on "
-        "the chosen GTH pseudopotential and Gaussian basis zero. Never subtract "
-        "against plane-wave PAW or all-electron DFT total energies."
+        "(1 Ha = 27.211386245988 eV, CODATA 2018), served in eV. Extensive. "
+        "The zero is set by the basis and the GTH pseudopotential, or by the "
+        "all-electron GAPW setup. With smearing the ENERGY| value is the free "
+        "energy including -TS (src/qs_ks_methods.F:1156), and a &VDW_POTENTIAL "
+        "dispersion energy is included when set."
     ),
 )
 
@@ -90,13 +105,16 @@ CP2K_FORCES = SpaceRepresentationSpec(
     representation_name="cp2k",
     observable_units={"F": "eV_per_A"},
     code_api={
-        "F": "cp2k.psmp stdout 'ATOMIC FORCES in [a.u.]' (&FORCE_EVAL &PRINT &FORCES ON), Hartree/Bohr served in eV/A",
+        "F": "cp2k.psmp stdout 'FORCES| Atomic forces [hartree/bohr]' block (src/force_env_utils.F:453-538, write_forces_to_screen; &FORCE_EVAL &PRINT &FORCES ON, default FORCE_UNIT hartree/bohr), served in eV/A",
     },
     notes=(
-        "Per-atom Cartesian Hellmann-Feynman plus Pulay forces printed under "
-        "ATOMIC FORCES in [a.u.] (Hartree/Bohr, 1 Ha/a0 = 51.42206747632595 eV/A), "
-        "served in eV/A. Requires RUN_TYPE ENERGY_FORCE (or GEO_OPT / MD) and "
-        "&FORCE_EVAL &PRINT &FORCES ON."
+        "Per-atom Cartesian Hellmann-Feynman plus Pulay forces written to stdout "
+        "by write_forces_to_screen (src/force_env_utils.F:453-538) under header "
+        "'FORCES| Atomic forces [hartree/bohr]' when &FORCE_EVAL &PRINT &FORCES "
+        "uses its default FILENAME __STD_OUT__ and FORCE_UNIT hartree/bohr "
+        "(1 Ha/a0 = 51.42206747632595 eV/A). Setting FILENAME <name> routes "
+        "output to write_forces_to_file (:552-620) with header 'ATOMIC FORCES "
+        "in [a.u.]'. Requires RUN_TYPE ENERGY_FORCE (or GEO_OPT / MD)."
     ),
 )
 
@@ -106,15 +124,19 @@ CP2K_STRESS = SpaceRepresentationSpec(
     representation_name="cp2k",
     observable_units={"sigma": "GPa"},
     code_api={
-        "sigma": "cp2k.psmp stdout 'STRESS| Analytical stress tensor [GPa]' (src/virial_methods.F:275-282), compression-positive GPa",
+        "sigma": "cp2k.psmp stdout 'STRESS| Analytical stress tensor [bar]' (or '[GPa]' with STRESS_UNIT GPa) via &FORCE_EVAL STRESS_TENSOR ANALYTICAL + &PRINT &STRESS_TENSOR ON + RUN_TYPE ENERGY_FORCE (src/virial_methods.F:275-282, src/input_cp2k_force_eval.F:395-399), bar * 1e-4 served in GPa",
     },
     notes=(
-        "Cell-averaged Cauchy stress tensor printed by write_stress_tensor in "
-        "src/virial_methods.F:260-295 in GPa (default unit_string). In "
-        "src/force_env_methods.F:929-931, pv_virial = -dE/d(strain), so positive "
-        "diagonal entries are compressive, matching the store's pressure "
-        "convention with no sign flip. Requires STRESS_TENSOR ANALYTICAL (or "
-        "NUMERICAL) under &FORCE_EVAL."
+        "Cell-averaged stress in the pressure convention (minus the Cauchy "
+        "stress) printed by write_stress_tensor (src/virial_methods.F:260-295). "
+        "STRESS_UNIT defaults to bar (src/input_cp2k_force_eval.F:395-399, "
+        "1 bar = 1e-4 GPa) unless STRESS_UNIT GPa is set. &FORCE_EVAL &PRINT "
+        "&STRESS_TENSOR is at high print level (off by default at medium level, "
+        ":383-385) and prints only when forces are computed (src/force_env_methods.F:447). "
+        "Positive diagonal entries are compressive (the numerical route builds "
+        "pv_virial = -dE/d(strain) at src/force_env_methods.F:924-934 and prints "
+        "'STRESS| Numerical stress tensor [...]'), matching the map's Stress sign "
+        "with no sign flip."
     ),
 )
 
@@ -124,14 +146,19 @@ CP2K_BAND_GAP = SpaceRepresentationSpec(
     representation_name="cp2k",
     observable_units={"E_gap": "ev"},
     code_api={
-        "E_gap": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1047) via &DFT &PRINT &MO_CUBES, eV",
+        "E_gap": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1043-1049) via &DFT &PRINT &MO_CUBES (WRITE_CUBE .FALSE.) on periodic Gamma-point runs without smearing (under UKS, min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b) across both spin channels), eV",
     },
     notes=(
-        "Kohn-Sham HOMO-LUMO eigenvalue gap printed in eV by "
-        "src/qs_scf_post_gpw.F:1047 when &DFT &PRINT &MO_CUBES (with NHOMO >= 1 "
-        "and NLUMO >= 1) is enabled. Zero for a metal. This is the Kohn-Sham "
-        "gap for the chosen exchange-correlation functional and k-point mesh, "
-        "not the quasiparticle gap."
+        "Kohn-Sham Gamma-point band gap in eV printed by src/qs_scf_post_gpw.F:1043-1049 "
+        "for periodic cells without smearing when &DFT &PRINT &MO_CUBES (NHOMO >= 1, "
+        "NLUMO >= 1, WRITE_CUBE .FALSE. to avoid cube I/O) is enabled. Skipped when "
+        "k-points are active (:860-862, :954-957) and skipped when smearing is active "
+        "(:1044-1048). Under spin-polarized UKS, CP2K prints one gap line per spin "
+        "channel (:1043-1049), so the served periodic gap combines both spin channels "
+        "as min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b) (or reads orbital energies from "
+        "&DFT &PRINT &MO, src/qs_mo_io.F:1538-1546). Non-periodic (PERIODIC NONE) "
+        "cells belong to HomoLumoGap rather than BandGap. This is the Kohn-Sham gap "
+        "for the chosen functional, not the quasiparticle gap."
     ),
 )
 
@@ -159,7 +186,7 @@ CP2K_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
     representation_name="cp2k",
     discretization_choices={
         "method_and_xc": "Quickstep GPW or GAPW method and exchange-correlation functional (&XC_FUNCTIONAL or Libxc).",
-        "basis_and_pseudopotential": "Gaussian basis set family (for example DZVP-MOLOPT-SR-GTH) and GTH pseudopotential per atomic kind.",
+        "basis_and_pseudopotential": "Gaussian basis set family (for example DZVP-MOLOPT-SR-GTH) and GTH pseudopotential or GAPW all-electron setup per atomic kind.",
         "mgrid_cutoffs": "finest plane-wave grid CUTOFF (Ry), REL_CUTOFF (Ry), and NGRIDS count.",
         "kpoints_and_scf": "Monkhorst-Pack k-point mesh (or Gamma-only), EPS_SCF (Ha), MAX_SCF, and OT or diagonalization solver.",
     },
@@ -185,10 +212,10 @@ CP2K_COMPUTE_STRESS_CELL = OperatorRepresentationSpec(
     operator=compute_stress_cell,
     representation_name="cp2k",
     discretization_choices={
-        "stress_tensor_mode": "STRESS_TENSOR ANALYTICAL (or NUMERICAL) under &FORCE_EVAL.",
+        "stress_tensor_mode": "STRESS_TENSOR ANALYTICAL (with &FORCE_EVAL &PRINT &STRESS_TENSOR ON and STRESS_UNIT bar or GPa).",
         "mgrid_cutoffs": "CUTOFF and REL_CUTOFF (Ry) controlling Pulay stress convergence.",
     },
-    notes="Analytical (or finite-difference) Cauchy stress tensor in GPa from Quickstep virial (compression-positive).",
+    notes="Analytical stress in the pressure convention (minus the Cauchy stress) from Quickstep virial (bar default, configurable to GPa).",
 )
 
 
@@ -196,7 +223,7 @@ CP2K_COMPUTE_BAND_GAP = OperatorRepresentationSpec(
     operator=compute_band_gap,
     representation_name="cp2k",
     discretization_choices={
-        "mo_cubes_and_kpoints": "&MO_CUBES (NHOMO, NLUMO) or &BAND_STRUCTURE k-point path with diagonalization.",
+        "mo_cubes_gamma": "Periodic Gamma-point &DFT &PRINT &MO_CUBES (NHOMO >= 1, NLUMO >= 1, WRITE_CUBE .FALSE.) without smearing, or &DFT &PRINT &MO for spin-resolved eigenvalues.",
     },
-    notes="Kohn-Sham HOMO-LUMO gap from converged Quickstep eigenvalues (src/qs_scf_post_gpw.F:1047).",
+    notes="Kohn-Sham Gamma-point band gap from converged periodic Quickstep eigenvalues without smearing (src/qs_scf_post_gpw.F:1043-1049).",
 )
