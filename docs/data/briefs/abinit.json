@@ -69,7 +69,7 @@
     {
       "glyph": "pressure",
       "title": "Elastic constants and stress tensors",
-      "text": "The ABINIT elastic tutorial differentiates ground-state stresses at plus and minus 0.01% strain and recovers the DFPT elastic constant C33 to 0.002 GPa (246.9583 against 246.9602 GPa).",
+      "text": "The ABINIT elastic tutorial differentiates stresses at plus and minus 0.01% strain and recovers the DFPT rigid-ion elastic constant C33 to 0.002 GPa (246.9583 against 246.9602 GPa).",
       "source": "ABINIT elastic.md"
     }
   ],
