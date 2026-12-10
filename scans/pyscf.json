@@ -20,13 +20,13 @@
   "citations": [
     {
       "role": "primary",
-      "citation": "Q. Sun, X. Zhang, S. Banerjee, et al., Recent developments in the PySCF program package, J. Chem. Phys. 153, 024109 (2020)",
-      "doi": "10.1063/5.0006074"
-    },
-    {
-      "role": "ten_year_review",
       "citation": "Q. Sun, M. R. Hermes, X. Wu, et al., The Python simulations of chemistry framework: 10 years of an open-source quantum chemistry project, J. Chem. Phys. 165, 102502 (2026)",
       "doi": "10.1063/5.0337441"
+    },
+    {
+      "role": "earlier_review_2020",
+      "citation": "Q. Sun, X. Zhang, S. Banerjee, et al., Recent developments in the PySCF program package, J. Chem. Phys. 153, 024109 (2020)",
+      "doi": "10.1063/5.0006074"
     },
     {
       "role": "gpu_backend",
@@ -76,13 +76,13 @@
         "node_uid": "e1270ea9a293c9107226bf831f60985f5525a0c386dca70841743bdc5d082c26",
         "unit": "inverse_cm",
         "native_unit": "cm^-1",
-        "api": "pyscf.hessian.thermo.harmonic_analysis(mol, mf.Hessian().kernel())['freq_wavenumber']"
+        "api": "pyscf.hessian.thermo.harmonic_analysis(mol, mf.Hessian().kernel(), imaginary_freq=False)['freq_wavenumber']"
       },
       {
         "node_id": "ReactionBarrier[construction=neb_mep]",
         "node_uid": "c922f2cfe105ec7d7fc5afd8eabcc0cc2e7adde25e2231272a4dd34493b4bd98",
         "unit": "ev",
-        "native_unit": "Hartree",
+        "native_unit": "eV (ASE calculator)",
         "api": "ase.mep NEB (climbing image) with pyscf.pbc.tools.pyscf_ase.PySCF as the ASE calculator, NEBTools.get_barrier()[0]"
       },
       {

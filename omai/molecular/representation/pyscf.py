@@ -12,7 +12,7 @@ and Stability with zero new nodes and zero map identity churn:
   HOMOLUMOGap                            mo_energy[lumo] - mo_energy[homo]          Hartree -> eV
   BondDissociationEnergy                 E(A) + E(B) - E(AB)                        Hartree -> eV
   MolecularFrequency                     harmonic_analysis(mol, Hessian)['freq...'] cm^-1 -> inverse_cm
-  ReactionBarrier[construction=neb_mep]  ase.mep NEB with the PySCF ASE calculator  Hartree -> eV
+  ReactionBarrier[construction=neb_mep]  ase.mep NEB with the PySCF ASE calculator  eV (calculator)
   ReactionEnergy                         sum(nu_p E_p) - sum(nu_r E_r)              Hartree -> eV
 """
 
@@ -50,7 +50,8 @@ PYSCF_TOTAL_ENERGY = SpaceRepresentationSpec(
         "all_electron; or ECP when an effective core potential is named). "
         "FORBIDDEN cross-substrate subtraction against periodic pseudopotential "
         "(QE/VASP) or MLIP totals. Required provenance: xc functional, basis, "
-        "auxbasis (density fitting), grid_level, charge, spin (2S), and CPU vs "
+        "auxbasis (density fitting), grid_level, charge, mol.spin (2S = N_alpha - N_beta, "
+        "the multiplicity minus one), and CPU vs "
         "gpu4pyscf CUDA backend."
     ),
 )
@@ -64,7 +65,7 @@ PYSCF_FORCES = SpaceRepresentationSpec(
     notes=(
         "Analytic nuclear forces F = -dE/dR from mf.nuc_grad_method().kernel() "
         "(CPU PySCF or CUDA GPU4PySCF). Native gradient is dE/dR in "
-        "Hartree/bohr; the -1 sign flip and Hartree/bohr -> eV/A conversion are "
+        "Hartree/bohr. The -1 sign flip and Hartree/bohr -> eV/A conversion are "
         "representation-layer."
     ),
 )
@@ -79,7 +80,7 @@ PYSCF_HOMO_LUMO_GAP = SpaceRepresentationSpec(
         "Frontier molecular orbital gap lumo - homo from mf.mo_energy and "
         "mf.mo_occ (for UKS, report alpha/beta or overall spin-resolved frontier "
         "gap in provenance). Native Hartree, served eV. Distinct from periodic "
-        "BandGap; strongly dependent on xc functional and basis."
+        "BandGap. It depends strongly on the xc functional and basis."
     ),
 )
 
@@ -92,7 +93,7 @@ PYSCF_BOND_DISSOCIATION_ENERGY = SpaceRepresentationSpec(
     notes=(
         "Electronic homolytic bond dissociation energy from separate converged "
         "fragment and parent calculations at identical (xc, basis, auxbasis, "
-        "grid_level); record open-shell spin multiplicity (UKS) for radical "
+        "grid_level). Record mol.spin of open-shell (UKS) radical "
         "fragments and whether BSSE or ZPE corrections are included."
     ),
 )
@@ -102,13 +103,13 @@ PYSCF_MOLECULAR_FREQUENCY = SpaceRepresentationSpec(
     space=MOLECULAR_FREQUENCY,
     representation_name="pyscf",
     observable_units={"nu_mol": "inverse_cm"},
-    code_api={"nu_mol": "pyscf.hessian.thermo.harmonic_analysis(mol, mf.Hessian().kernel())['freq_wavenumber'], cm^-1"},
+    code_api={"nu_mol": "pyscf.hessian.thermo.harmonic_analysis(mol, mf.Hessian().kernel(), imaginary_freq=False)['freq_wavenumber'], cm^-1"},
     notes=(
         "Harmonic normal-mode wavenumbers in cm^-1 (canonical inverse_cm) from "
         "analytic Hessian diagonalization (CPU PySCF or CUDA GPU4PySCF). "
-        "Imaginary modes (complex entries in PySCF harmonic_analysis) are "
-        "serialized negative cm^-1 so n_imaginary gives saddle order (0 minimum, "
-        "1 first-order TS). Spectroscopic wavenumber nu-tilde = nu/c, distinct "
+        "harmonic_analysis(..., imaginary_freq=False) returns imaginary modes as "
+        "negative cm^-1, and its freq_error counts them, the saddle order (0 "
+        "minimum, 1 first-order TS). Spectroscopic wavenumber nu-tilde = nu/c, distinct "
         "from periodic phonon Frequency."
     ),
 )
@@ -124,7 +125,8 @@ PYSCF_REACTION_BARRIER = SpaceRepresentationSpec(
         "NEB with PySCF as the ASE calculator: pyscf.pbc.tools.pyscf_ase.PySCF "
         "wraps a molecular method and returns energies and forces in eV and eV/A "
         "for atoms with pbc=False. Every image uses the same xc, basis, auxbasis "
-        "and grid_level. The barrier is the highest image minus the reactant. "
+        "and grid_level. NEBTools.get_barrier() returns the maximum of a spline "
+        "fit through the images minus the reactant energy by default (fit=True). "
         "Never mix it with periodic or MLIP energies."
     ),
 )
@@ -138,7 +140,8 @@ PYSCF_REACTION_ENERGY = SpaceRepresentationSpec(
     notes=(
         "Gas-phase reaction energy of a balanced molecular reaction from total "
         "energies at one level of theory (xc, basis, auxbasis, grid_level), as for "
-        "xtb. For a balanced reaction the elemental references of the formation "
+        "xtb, but electronic: no zero-point or thermal correction, where xtb serves "
+        "dH(298 K). For a balanced reaction the elemental references of the formation "
         "energies cancel, so the total-energy difference equals the map's "
         "formation-energy construction. PySCF does not run compute_reaction_energy, "
         "which reads FormationEnergy. The reaction, the phase and the "
@@ -150,16 +153,16 @@ PYSCF_REACTION_ENERGY = SpaceRepresentationSpec(
 
 _PYSCF_METHOD_CHOICES = {
     "functional_basis": (
-        "xc functional (via Libxc/XCFun, e.g. PBE, B3LYP, PBE0, wB97X-D, r2SCAN) "
+        "xc functional (via Libxc/XCFun, e.g. PBE, B3LYP, PBE0, wB97M-V, r2SCAN) "
         "and Gaussian basis set (e.g. def2-SVP, def2-TZVP, cc-pVTZ) plus "
         "density-fitting auxiliary basis (def2-universal-jkfit)."
     ),
     "grid_and_scf": (
         "numerical quadrature grid level (mf.grids.level), SCF convergence "
-        "threshold (conv_tol), charge, and spin multiplicity (2S)."
+        "threshold (conv_tol), charge, and mol.spin (2S, the multiplicity minus one)."
     ),
     "execution_backend": (
-        "CPU PySCF or native CUDA GPU4PySCF (float64 SCF, gradients, and "
+        "CPU PySCF or GPU4PySCF on a GPU (SCF, gradients, and "
         "analytic Hessians via CuPy/cuTENSOR)."
     ),
 }
@@ -190,5 +193,5 @@ PYSCF_COMPUTE_REACTION_BARRIER = OperatorRepresentationSpec(
     operator=compute_reaction_barrier,
     representation_name="pyscf",
     discretization_choices=_PYSCF_METHOD_CHOICES,
-    notes="Climbing-image NEB in ase.mep with the PySCF ASE calculator, highest image minus reactant.",
+    notes="Climbing-image NEB in ase.mep with the PySCF ASE calculator, barrier from NEBTools.get_barrier().",
 )

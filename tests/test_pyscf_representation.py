@@ -38,7 +38,7 @@ def test_pyscf_credits_are_apache2_and_cited():
     cr = CODE_CREDITS["pyscf"]
     assert cr["name"] == "PySCF"
     assert cr["license"] == "Apache-2.0"
-    assert cr["doi"] == "10.1063/5.0006074"
+    assert cr["doi"] == "10.1063/5.0337441"
     assert "Sun" in cr["citation"]
     assert cr["url"] == "https://pyscf.org"
     assert "gpu4pyscf" in cr["license_source"]

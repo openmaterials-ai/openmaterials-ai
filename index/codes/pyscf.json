@@ -24,7 +24,7 @@
   {
    "node": "MolecularFrequency",
    "uid": "e1270ea9a293c9107226bf831f60985f5525a0c386dca70841743bdc5d082c26",
-   "api": "pyscf.hessian.thermo.harmonic_analysis(mol, mf.Hessian().kernel())['freq_wavenumber'], cm^-1",
+   "api": "pyscf.hessian.thermo.harmonic_analysis(mol, mf.Hessian().kernel(), imaginary_freq=False)['freq_wavenumber'], cm^-1",
    "unit": "inverse_cm"
   },
   {

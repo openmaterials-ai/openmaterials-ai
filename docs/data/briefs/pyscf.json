@@ -4,45 +4,45 @@
   "claim": "An Apache-2.0 electronic structure framework in Python with C integral kernels and native CUDA DFT via GPU4PySCF.",
   "hero": {
     "glyph": "gpu",
-    "title": "Python-native quantum chemistry on GPUs",
-    "text": "PySCF implements molecular and periodic Hartree-Fock, DFT, MP2, coupled cluster and CASSCF in Python. Adding .to_gpu() runs density-fitted SCF, gradients and Hessians on CUDA GPUs (Sun 2020; GPU4PySCF README)."
+    "title": "Molecular quantum chemistry on GPUs",
+    "text": "PySCF implements Hartree-Fock, DFT, MP2, coupled cluster and CASSCF in Python (Sun 2020). .to_gpu() moves a density-fitted DFT object to GPU4PySCF for SCF, gradients and Hessians on CUDA GPUs (GPU4PySCF README)."
   },
   "features": [
     {
       "glyph": "code",
       "title": "Python API with C integral kernels",
-      "text": "Gaussian integrals run in libcint while high-level solvers stay readable Python, letting users compose DFT, geometry optimization and Hessians in scripts (Sun 2020)."
+      "text": "Gaussian integrals run in the libcint C library. The solvers are Python objects that a script combines into DFT, geometry optimization and Hessian runs (Sun 2020)."
     },
     {
       "glyph": "gpu",
-      "title": "Native CUDA acceleration via GPU4PySCF",
-      "text": "GPU4PySCF accelerates density-fitted RKS, UKS, analytical gradients, Hessians and TD-DFT on Volta and newer GPUs via CuPy and cuTENSOR (GPU4PySCF README)."
+      "title": "CUDA acceleration via GPU4PySCF",
+      "text": "GPU4PySCF runs RKS, UKS, analytical gradients, Hessians and TDDFT on GPUs of compute capability 7.0 and up via CuPy and cuTENSOR (GPU4PySCF README; GPU4PySCF FEATURES)."
     },
     {
       "glyph": "orbital",
       "title": "Functionals through Libxc and XCFun",
-      "text": "PySCF delegates exchange-correlation evaluation to Libxc and XCFun, covering LDA, GGA, meta-GGA, hybrid and range-separated functionals (PySCF README)."
+      "text": "PySCF implements no density functionals itself. It evaluates them through the external Libxc and XCFun libraries, which DFT users cite as well (PySCF README)."
     },
     {
       "glyph": "layers",
       "title": "Apache-2.0 open-source licensing",
-      "text": "Both pyscf and gpu4pyscf ship under Apache-2.0, so the source of every method can be read and rebuilt (PySCF README)."
+      "text": "Both pyscf and gpu4pyscf are released under Apache-2.0, so every method can be read and rebuilt from source (PySCF LICENSE; GPU4PySCF LICENSE)."
     }
   ],
   "facts": [
     {
       "value": "24.58x",
-      "label": "A100-80G B3LYP speedup on 113-atom Taxol",
+      "label": "Taxol B3LYP SCF, A100 vs 32-core Q-Chem 6.1",
       "source": "GPU4PySCF README"
     },
     {
       "value": "30.27x",
-      "label": "A100-80G wB97m-v speedup on Mg-Porphin",
+      "label": "Mg-Porphin wB97m-v SCF, A100 vs 32-core Q-Chem",
       "source": "GPU4PySCF README"
     },
     {
-      "value": "168 atoms",
-      "label": "approximate def2-tzvpd limit, set by CPU memory",
+      "value": "~168 atoms",
+      "label": "density fitting, def2-tzvpd, CPU-memory bound",
       "source": "GPU4PySCF README"
     }
   ],
@@ -67,14 +67,14 @@
   "applications": [
     {
       "glyph": "molecule",
-      "title": "Drug-scale hybrid DFT on A100-80G",
-      "text": "GPU4PySCF v0.6.0 density-fitted B3LYP/def2-TZVPP SCF reached 15.34x speedup on Penicillin V (42 atoms) and 24.58x on Taxol (113 atoms) over 32-core CPU Q-Chem 6.1.",
+      "title": "Hybrid DFT on drug molecules",
+      "text": "GPU4PySCF v0.6.0 density-fitted B3LYP/def2-TZVPP SCF on one A100-80G ran 15.34x faster than Q-Chem 6.1 on 32 CPU cores for Penicillin V (42 atoms) and 24.58x for Taxol (113 atoms).",
       "source": "GPU4PySCF README"
     },
     {
       "glyph": "orbital",
       "title": "Range-separated DFT on Mg-Porphin",
-      "text": "On 37-atom Mg-Porphin with def2-TZVPP and (99,590) grid, GPU4PySCF achieved 20.53x speedup for B3LYP and 30.27x for wB97m-v on a single A100-80G GPU.",
+      "text": "On 37-atom Mg-Porphin with def2-TZVPP and a (99,590) grid, GPU4PySCF SCF on one A100-80G ran 20.53x faster than 32-core Q-Chem 6.1 for B3LYP and 30.27x for wB97m-v.",
       "source": "GPU4PySCF README"
     }
   ],
@@ -85,25 +85,37 @@
     },
     {
       "label": "PySCF README",
-      "url": "https://github.com/pyscf/pyscf"
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/README.md"
+    },
+    {
+      "label": "PySCF LICENSE",
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/LICENSE"
     },
     {
       "label": "GPU4PySCF README",
-      "url": "https://github.com/pyscf/gpu4pyscf"
+      "url": "https://github.com/pyscf/gpu4pyscf/blob/24902ae62e8512a43b944c344f82f2c1e279292e/README.md"
+    },
+    {
+      "label": "GPU4PySCF FEATURES",
+      "url": "https://github.com/pyscf/gpu4pyscf/blob/24902ae62e8512a43b944c344f82f2c1e279292e/FEATURES"
+    },
+    {
+      "label": "GPU4PySCF LICENSE",
+      "url": "https://github.com/pyscf/gpu4pyscf/blob/24902ae62e8512a43b944c344f82f2c1e279292e/LICENSE"
     }
   ],
   "detail": [
     {
       "heading": "Electronic structure and Python design",
-      "text": "PySCF organizes quantum chemistry around modular Python objects backed by libcint C integral kernels (Sun 2020). Molecular calculations return total energies in Hartree, analytic gradients in Hartree per bohr, orbital energies, and Hessians in Hartree per bohr squared, whose mass-weighted eigenvalues give harmonic wavenumbers in inverse cm. Density functionals come from Libxc and XCFun rather than hardcoded tables (PySCF README)."
+      "text": "PySCF builds quantum chemistry from Python objects backed by the libcint C integral library (Sun 2020). A molecular run returns the total energy in Hartree, the analytic energy gradient in Hartree per bohr and the orbital energies. The eigenvalues of the mass-weighted Hessian are squared angular frequencies, which PySCF reports as harmonic wavenumbers in inverse cm. Libxc and XCFun evaluate the density functionals (PySCF README)."
     },
     {
       "heading": "GPU4PySCF CUDA acceleration",
-      "text": "Calling .density_fit().to_gpu() moves a PySCF RKS or UKS object onto CUDA GPUs with compute capability 7.0 or higher using CuPy and cuTENSOR (GPU4PySCF README). Benchmarks on a single A100-80G report 13.11x to 24.58x B3LYP/def2-TZVPP SCF speedups from Vitamin C (20 atoms) to Taxol (113 atoms) relative to 32-core CPU runs, with support for analytical gradients and Hessians."
+      "text": "Calling .density_fit().to_gpu() moves a PySCF RKS or UKS object onto a CUDA GPU of compute capability 7.0 or higher, with CuPy and cuTENSOR (GPU4PySCF README). On one A100-80G, density-fitted B3LYP/def2-TZVPP SCF ran 13.11x to 24.58x faster than Q-Chem 6.1 on 32 CPU cores, from Vitamin C (20 atoms) to Taxol (113 atoms). The timings cover the SCF only."
     },
     {
       "heading": "Licensing and map coverage",
-      "text": "Both pyscf/pyscf and pyscf/gpu4pyscf are licensed under Apache-2.0 (PySCF README; GPU4PySCF README). In OpenMaterials, PySCF reuses seven existing nodes across Ground state, Molecular and Stability (TotalEnergy, Forces, HOMOLUMOGap, BondDissociationEnergy, MolecularFrequency, ReactionBarrier and ReactionEnergy) with all-electron per-molecule energy provenance."
+      "text": "Both pyscf/pyscf and pyscf/gpu4pyscf are released under Apache-2.0 (PySCF LICENSE; GPU4PySCF LICENSE). In OpenMaterials, PySCF maps onto seven existing nodes across Ground state, Molecular and Stability (TotalEnergy, Forces, HOMOLUMOGap, BondDissociationEnergy, MolecularFrequency, ReactionBarrier and ReactionEnergy), all on the all-electron per-molecule energy zero. Its reaction energies are electronic, with no zero-point or thermal correction."
     }
   ]
 }

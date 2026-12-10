@@ -3,7 +3,7 @@
 Three representations: orca (proprietary molecular quantum chemistry), pyscf
 (Apache-2.0 molecular quantum chemistry with native CUDA gpu4pyscf), and openmm
 (classical force-field MD). Each attaches specs to pre-existing nodes as well as
-the molecular nodes; build_codes discovers every SpaceRepresentationSpec
+the molecular nodes. build_codes discovers every SpaceRepresentationSpec
 module-level object in this package.
 """
 
