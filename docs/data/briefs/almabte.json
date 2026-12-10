@@ -1,0 +1,96 @@
+{
+  "key": "almabte",
+  "headline": "almaBTE: space-time phonon BTE thermal transport solver",
+  "claim": "An Apache-2.0 C++ solver for bulk and nanostructured phonon Boltzmann transport computing RTA and full-BTE thermal conductivity and volumetric heat capacity.",
+  "hero": {
+    "glyph": "wave",
+    "title": "Bulk and structured phonon BTE solver",
+    "text": "almaBTE builds harmonic and anharmonic phonon properties from IFC2 and IFC3 force constants and computes RTA and full-BTE thermal conductivity via kappa_Tsweep (Carrete 2017; almaBTE release)."
+  },
+  "features": [
+    {
+      "glyph": "wave",
+      "title": "RTA and beyond-RTA phonon BTE",
+      "text": "kappa_Tsweep computes alma::calc_kappa (RTA) and alma::beyondRTA::calc_kappa (full BTE) tensors in W/(m*K) across T (Carrete 2017; almaBTE release)."
+    },
+    {
+      "glyph": "code",
+      "title": "Verified CSV header bug in v1.3.2",
+      "text": "src/kappa_Tsweep.cpp:412 prints 'kappaRTA_zz[W/m-K]kappaBTE_zz[W/m-K],' without a comma between the last two columns while numeric rows emit 13 fields (almaBTE release)."
+    },
+    {
+      "glyph": "grid",
+      "title": "Volumetric heat capacity scaling",
+      "text": "alma::calc_cv returns J/(nm^3*K) internally, and kappa_Tsweep multiplies by 1e27 to write Cbulk[J/m^3-K] matching canonical J_per_m3_per_K (almaBTE release)."
+    },
+    {
+      "glyph": "layers",
+      "title": "Apache-2.0 open-source license",
+      "text": "almaBTE v1.3.2 is distributed under Apache-2.0 with NOTICE and bundled Eigen (MPL-2.0), base-n (MIT), spglib, and gmock notices (almaBTE release)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "Apache-2.0",
+      "label": "license in LICENSE and NOTICE (v1.3.2)",
+      "source": "almaBTE release"
+    },
+    {
+      "value": "1e27",
+      "label": "nm^-3 to m^-3 factor on Cbulk in kappa_Tsweep",
+      "source": "almaBTE release"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Build .h5 via VCAbuilder",
+      "text": "Build an HDF5 phonon database from POSCAR, FORCE_CONSTANTS_2ND, and 3RD."
+    },
+    {
+      "title": "Configure kappa_Tsweep",
+      "text": "Write an XML deck selecting temperature sweep, fullBTE, and heat capacity."
+    },
+    {
+      "title": "Run kappa_Tsweep",
+      "text": "Execute MPI kappa_Tsweep to solve RTA and beyond-RTA phonon BTE."
+    },
+    {
+      "title": "Parse CSV rows safely",
+      "text": "Read W/(m*K) kappaRTA/kappaBTE and Cbulk[J/m^3-K], guarding line-412 header."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "wave",
+      "title": "Bulk and superlattice thermal transport",
+      "text": "Carrete et al. (2017) apply almaBTE to ab initio phonon thermal conductivity of bulk crystals, alloys, thin films, and superlattices.",
+      "source": "Carrete 2017"
+    },
+    {
+      "glyph": "grid",
+      "title": "Temperature sweeps of kappa and C_V",
+      "text": "kappa_Tsweep tabulates RTA and full-BTE thermal conductivity tensors alongside bulk volumetric heat capacity across arbitrary temperature grids.",
+      "source": "almaBTE release"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Carrete 2017",
+      "doi": "10.1016/j.cpc.2017.06.023"
+    },
+    {
+      "label": "almaBTE release",
+      "url": "https://almabte.bitbucket.io/downloads/almabte-v1.3.2.tar.gz"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Space-time phonon Boltzmann transport in C++",
+      "text": "almaBTE (v1.3.2, Apache-2.0) solves the ab initio phonon Boltzmann transport equation from harmonic and anharmonic force constants for bulk crystals, alloys, and layered nanostructures (Carrete 2017; almaBTE release)."
+    },
+    {
+      "heading": "CSV conventions and map coverage",
+      "text": "In src/kappa_Tsweep.cpp inside almabte-v1.3.2.tar.gz, alma::calc_kappa and alma::beyondRTA::calc_kappa output RTA and full-BTE thermal conductivity in W/(m*K) while 1e27 * alma::calc_cv writes Cbulk[J/m^3-K], and unprojected full-BTE mode carries a missing-comma header bug on line 412 between kappaRTA_zz and kappaBTE_zz (almaBTE release). almaBTE reuses three existing map nodes (VolumetricHeatCapacity, ThermalConductivity[bte_solver=rta], and ThermalConductivity[bte_solver=direct_inverse]) with zero new map identities."
+    }
+  ]
+}

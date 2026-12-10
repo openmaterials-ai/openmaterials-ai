@@ -69,6 +69,21 @@ CODE_CREDITS: dict[str, dict] = {
         "master grants version 3 or any later version (read 2026-11-18)",
         "url": "https://bitbucket.org/sousaw/shengbte",
     },
+    "almabte": {
+        "name": "almaBTE",
+        "citation": "J. Carrete, B. Vermeersch, A. Katre, A. van Roekeghem, "
+        "T. Wang, G. K. H. Madsen, and N. Mingo, almaBTE: A solver of the "
+        "space-time dependent Boltzmann transport equation for phonons in "
+        "structured materials, Comput. Phys. Commun. 220, 351-362 (2017)",
+        "doi": "10.1016/j.cpc.2017.06.023",
+        "license": "Apache-2.0",
+        "license_source": "official release almabte-v1.3.2.tar.gz "
+        "(SHA-256 06b072a35725d63c87b8705dad3101328c8eb4ab026b0da83797bc251ae2034d): "
+        "LICENSE (Apache-2.0) and NOTICE (Copyright 2015-2018 The ALMA Project "
+        "Developers); bundled external/ deps carry MPL-2.0 (Eigen), MIT (base-n), "
+        "and BSD-3-Clause (spglib, gmock)",
+        "url": "https://almabte.bitbucket.io",
+    },
     "phonopy": {
         "name": "phonopy",
         "citation": "A. Togo, L. Chaput, T. Tadano, I. Tanaka, Implementation "

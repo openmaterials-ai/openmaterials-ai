@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "code": "almabte",
+  "display_name": "almaBTE",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://almabte.bitbucket.io/downloads/almabte-v1.3.2.tar.gz",
+      "tag": "v1.3.2",
+      "sha256": "06b072a35725d63c87b8705dad3101328c8eb4ab026b0da83797bc251ae2034d",
+      "spdx": "Apache-2.0",
+      "license_evidence": "LICENSE (Apache-2.0) and NOTICE (Copyright 2015-2018 The ALMA Project Developers) inside almabte-v1.3.2.tar.gz; bundled third-party licenses in external/ (Eigen MPL-2.0, base-n MIT, spglib BSD-3-Clause, gmock BSD-3-Clause)"
+    }
+  ],
+  "primary_citation": {
+    "citation": "J. Carrete, B. Vermeersch, A. Katre, A. van Roekeghem, T. Wang, G. K. H. Madsen, and N. Mingo, almaBTE: A solver of the space-time dependent Boltzmann transport equation for phonons in structured materials, Comput. Phys. Commun. 220, 351-362 (2017), doi:10.1016/j.cpc.2017.06.023",
+    "doi": "10.1016/j.cpc.2017.06.023"
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "VolumetricHeatCapacity",
+        "node_uid": "29e324b97f31cdb7d3cd8ef6aec5668fff111fd7ee96bd19dd0426b8728c1d47",
+        "tier": "Thermodynamics",
+        "unit": "J_per_m3_per_K",
+        "native_unit": "J/(m^3*K) in CSV (1e27 * alma::calc_cv in J/(nm^3*K))",
+        "api": "kappa_Tsweep CSV Cbulk[J/m^3-K] (src/kappa_Tsweep.cpp:417,506)"
+      },
+      {
+        "node_id": "ThermalConductivity[bte_solver=rta]",
+        "node_uid": "d79d88d53266c147ea8d806cdbd30df309199469351ee13bcc9040a98745ebc4",
+        "tier": "Transport",
+        "unit": "W_per_m_per_K",
+        "native_unit": "W/(m*K)",
+        "api": "kappa_Tsweep CSV kappaRTA_*[W/m-K] (alma::calc_kappa, src/kappa_Tsweep.cpp:402,453)"
+      },
+      {
+        "node_id": "ThermalConductivity[bte_solver=direct_inverse]",
+        "node_uid": "a369d33e9643b9f8766b111cde72c44fbf34a13ae46dfab31e1afab1c2129ca9",
+        "tier": "Transport",
+        "unit": "W_per_m_per_K",
+        "native_unit": "W/(m*K)",
+        "api": "kappa_Tsweep CSV kappaBTE_*[W/m-K] (alma::beyondRTA::calc_kappa, src/kappa_Tsweep.cpp:407-412,457)"
+      }
+    ]
+  }
+}
