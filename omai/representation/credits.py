@@ -155,6 +155,25 @@ CODE_CREDITS: dict[str, dict] = {
         "grants version 2 or any later version (read 2026-11-18)",
         "url": "https://www.quantum-espresso.org",
     },
+    "abinit": {
+        "name": "ABINIT",
+        "citation": "M. J. Verstraete et al., Abinit 2025: New capabilities "
+        "for the predictive modeling of solids and nanomaterials, J. Chem. "
+        "Phys. 163, 164126 (2025), doi:10.1063/5.0288278. Also: X. Gonze et "
+        "al., Comput. Phys. Commun. 248, 107042 (2020), "
+        "doi:10.1016/j.cpc.2019.107042; A. H. Romero et al., J. Chem. Phys. "
+        "152, 124102 (2020), doi:10.1063/1.5144261",
+        "doi": "10.1063/5.0288278",
+        "license": "GPL-3.0-only (a small number of routines, e.g. NOMAD CoE "
+        "low-scaling GW and RPA, Apache-2.0)",
+        "license_source": "abinit/abinit tag 10.8.3 (commit "
+        "edbeb6602f0856ff3d74d9b7c6cec29eb01fff99): COPYING lines 1-4 grant "
+        "GNU General Public License Version 3 with a small number of routines "
+        "(e.g. NOMAD CoE low-scaling GW and RPA) under Apache-2.0; "
+        "CITATION.cff lists license GPL-3.0; README.md still carries a legacy "
+        "GPL-2.0-or-later notice",
+        "url": "https://www.abinit.org",
+    },
     "qe-d3q": {
         "name": "D3Q",
         "citation": "L. Paulatto, F. Mauri, M. Lazzeri, Anharmonic properties "

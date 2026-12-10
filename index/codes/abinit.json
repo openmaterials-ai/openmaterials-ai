@@ -1,0 +1,37 @@
+{
+ "representation": "abinit",
+ "lineage_version": "808a954e386e5aa5dbb5cc4802fe5b4ca6c5b69df03d237ee9583a54fa15e70d",
+ "map_version": "8491d0b6ad048cea62b7cdfac631632debb08a3d354bb25fb9f08191b4cedc66",
+ "covers": [
+  {
+   "node": "BandGap",
+   "uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
+   "api": "abinit log (stdout) '=== Gap info ===' block, 'Fundamental gap    = X [eV]' per spin (src/61_occeig/m_ebands.F90:3019-3021, called from src/95_drive/m_gstate.F90:1470); for nsppol = 2 the gap is min over spins of the CBM minus max over spins of the VBM, from the _EIG file or GSR.nc eigenvalues (Ha); absent for metals and occopt 9; only k-points of the SCF mesh",
+   "unit": "ev"
+  },
+  {
+   "node": "Forces",
+   "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+   "api": "abinit.abo 'cartesian forces (hartree/bohr) at end:' block (src/95_drive/m_gstate.F90:2184), also the fcart outvars echo and the ResultsGS cartesian_forces YAML (hartree/bohr; 1 Ha/bohr = 51.42206747632595 eV/A, CODATA 2018), served in eV/A",
+   "unit": "eV_per_A"
+  },
+  {
+   "node": "Stress",
+   "uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
+   "api": "abinit.abo '- sigma(i j)' rows under '-Cartesian components of stress tensor (GPa)' (src/95_drive/m_gstate.F90:2425-2439), printed as +strten * HaBohr3_GPa (29421.01576 GPa/(Ha/bohr^3), defs_basis.F90:283, CODATA 2022) and tensile-positive; the map's sigma is the negated printed value (compression-positive GPa); the bracketed Pressure is -Tr/3",
+   "unit": "GPa"
+  },
+  {
+   "node": "Structure",
+   "uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
+   "api": "abinit.abi periodic cell (acell in Bohr, rprim, ntypat, znucl, typat, xred/xcart)",
+   "unit": null
+  },
+  {
+   "node": "TotalEnergy",
+   "uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+   "api": "abinit.abo 'etotal' scalar (outvars echo and ResultsGS YAML; Hartree, 1 Ha = 27.211386245988 eV CODATA 2018), served in eV",
+   "unit": "ev"
+  }
+ ]
+}
