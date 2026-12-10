@@ -232,7 +232,7 @@ def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
             if node == x_node and seed["relation"] == "sweep":
                 hint = ", nor has it upstream as a source"
             elif node == x_node and seed["relation"] == "mode":
-                hint = ", nor reaches it on every route to an input or with an input"
+                hint = ", nor is it on every route to an input or made with one"
             raise ValueError(f"{seed['id']}: {op['id']} neither reads nor writes {node}{hint}")
 
 

@@ -125,7 +125,7 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     ("phonon.group-velocity", {"y__reduce": {"rule": "norm", "indices": ["alpha", "q"]}},
      "norm takes one cartesian index"),
     ("phonon.gruneisen", {"x__node": "HeatCapacity", "x__field": "c", "x__unit": "J_per_K"},
-     "nor reaches it on every route"),
+     "nor is it on every route"),
     ("phonon.linewidth-frequency", {"operators": ["compute_isotope_scattering"]},
      "does not write Linewidth"),
     ("device.vset-barrier", {"y__node": "RetentionTime", "y__field": "tau_ret",
