@@ -9,7 +9,7 @@ zero map identity churn:
 
   operator Space   DeePMD-kit API                                               native -> served
   ---------------  -----------------------------------------------------------  --------------------
-  Potential        deepmd.calculator.DP(model=..., head=...) (calculator:138)   opaque (.pt/.pth/.pb)
+  Potential        deepmd.calculator.DP(model=..., head=...) (calculator:138)   opaque model file
   TotalEnergy      atoms.get_potential_energy() (deepmd/calculator.py:348-350)  eV per cell -> eV
   Forces           atoms.get_forces() (deepmd/calculator.py:351)                eV/A -> eV/A
   Stress           atoms.get_stress() (deepmd/calculator.py:356-364)            tensile eV/A^3 -> eV/A^3
@@ -26,21 +26,44 @@ Conventions pinned by this module:
   * Conservative forces need an energy fitting. With fitting_net type 'ener',
     EnergyModel takes the force as the coordinate derivative of the energy
     and the virial as the cell derivative (deepmd/pt/model/model/ener_model.py:92-97).
-    With 'direct_force' or 'direct_force_ener' (deepmd/pt/model/task/ener.py:100-103)
-    the energy is not differentiable in r, and the force is the directly
-    predicted dforce (ener_model.py:98-99). Those forces are not -dE/dr, and
-    no virial is formed from the energy. The fitting type belongs in
-    provenance.
+    The only other fitting that builds an EnergyModel is 'direct_force_ener'
+    (deepmd/pt/model/model/__init__.py:442-443). A bare 'direct_force' fitting
+    raises RuntimeError there (line 451). With 'direct_force_ener' the force
+    is the directly predicted dforce (ener_model.py:98-99), which is not
+    -dE/dr. The fitting type belongs in provenance.
+  * Stress needs an 'ener' fitting and a periodic cell. A 'direct_force_ener'
+    model forms no virial (ener_model.py:98-99). DeepPot still requests one,
+    and the PyTorch DeepEval fills a missing output with NaN
+    (deepmd/pt/infer/deep_eval.py:819-827), so the stress it yields is NaN.
+    No Stress is served for a 'direct_force_ener' model. DP forms stress only
+    when atoms.pbc has a periodic direction and raises
+    PropertyNotImplementedError otherwise (calculator.py:316-319,365-366).
+    Stress is served only for a periodic cell.
   * Backends and heads. Zeng 2025 describes the v3 framework with
-    TensorFlow, PyTorch, JAX and PaddlePaddle backends. Release v3.0.0
-    shipped TensorFlow, PyTorch, JAX and the NumPy DP backend, and Paddle
-    arrived in v3.1.0a0 (2025-03-30). A multi-task model selects one
-    training data set through head, which fixes the reference DFT settings.
+    TensorFlow, PyTorch, JAX and PaddlePaddle backends. Not every model runs
+    on every backend: the v3.0.0 release table lists DPA-2 without
+    TensorFlow. Release v3.0.0 shipped TensorFlow, PyTorch, JAX and the NumPy
+    DP backend, and Paddle arrived in v3.1.0a0 (2025-03-30). At v3.2.1
+    deepmd/backend/ picks the backend from the file suffix: PyTorch (.pth,
+    .pt), PyTorch-Exportable (.pte, .pt2), TensorFlow (.pb), TensorFlow2
+    (.savedmodeltf), JAX (.hlo, .jax, .savedmodel), Paddle (.json, .pd) and
+    DPModel (.dp, .yaml, .yml), plus named pretrained models. A multi-task
+    model selects one training data set through head, which fixes the
+    reference DFT settings.
+  * The evaluated file. DP(..., freeze=True) on a .pt checkpoint exports
+    <stem>-ase_single.pt2 and evaluates that file (calculator.py:244-275).
+    freeze defaults to False (line 225). Provenance records the SHA-256 of
+    the file actually evaluated, the exported .pt2 when frozen, together
+    with the source checkpoint's SHA-256.
   * Frame conditioning. DP.calculate() passes atoms.info['fparam'],
     atoms.info['aparam'] and atoms.info['charge_spin'] to DeepPot.eval()
-    (deepmd/calculator.py:337-339). charge_spin was decoupled from fparam in
-    v3.2.0b0 (2026-06-06). Charge and spin multiplicity belong in provenance
-    for conditioned models.
+    (deepmd/calculator.py:337-339). Only a model trained with these inputs
+    uses them. charge_spin was decoupled from fparam in v3.2.0b0
+    (2026-06-06).
+  * Species. DP maps elements to model types through the model's type_map,
+    or through a caller-supplied type_dict when one is given
+    (calculator.py:284-289). A wrong type_dict mislabels species without an
+    error, so the type_map and any type_dict override belong in provenance.
 """
 
 from __future__ import annotations
@@ -65,12 +88,20 @@ DEEPMD_KIT_POTENTIAL = SpaceRepresentationSpec(
         "potential": "deepmd.calculator.DP(model=..., head=...) wrapping deepmd.infer.DeepPot (deepmd/calculator.py:138-214)",
     },
     notes=(
-        "A trained DeePMD-kit Deep Potential model (.pt/.pth PyTorch, .pb "
-        "TensorFlow, JAX, or Paddle artifact) loaded via deepmd.calculator.DP. "
-        "Provenance records the model filename and SHA-256, the backend, the "
-        "fitting_net type ('ener' or 'direct_force_ener'), the multi-task head "
-        "if any, and any charge_spin, fparam or aparam conditioning "
-        "(deepmd/calculator.py:337-339)."
+        "A trained DeePMD-kit Deep Potential model loaded via "
+        "deepmd.calculator.DP. Provenance records the filename and SHA-256 of "
+        "the file actually evaluated (the exported .pt2 under freeze=True, "
+        "calculator.py:244-275) and of its source checkpoint, the backend that "
+        "deepmd.backend selects from the suffix, the fitting_net type ('ener' "
+        "or 'direct_force_ener'), the descriptor type (se_e2_a, DPA-1, DPA-2, "
+        "DPA-3, ...), rcut, the type_map and any type_dict override "
+        "(calculator.py:284-289), the training data and its functional, the "
+        "multi-task head if any, and any charge_spin, fparam or aparam inputs "
+        "(calculator.py:337-339). Runs cite the descriptor paper listed in "
+        "CITATIONS.bib for the model used, for example DeepPot-SE (Zhang et "
+        "al., NeurIPS 31, 4436-4446 (2018)), DPA-1 (npj Comput. Mater. 10, 94 "
+        "(2024)), DPA-2 (npj Comput. Mater. 10, 293 (2024)) or DPA-3 (npj "
+        "Comput. Mater. (2026), doi:10.1038/s41524-026-02146-2)."
     ),
 )
 
@@ -106,9 +137,9 @@ DEEPMD_KIT_FORCES = SpaceRepresentationSpec(
         "Per-atom Cartesian forces in eV/A from DeepPot.eval(), stored as "
         "results['forces'] (deepmd/calculator.py:351). With an 'ener' fitting "
         "they are F = -dE/dr by automatic differentiation and are conservative "
-        "(deepmd/pt/model/model/ener_model.py:92-93). With a 'direct_force' or "
-        "'direct_force_ener' fitting they are the predicted dforce "
-        "(ener_model.py:98-99) and are not gradients of E_tot."
+        "(deepmd/pt/model/model/ener_model.py:92-93). With a 'direct_force_ener' "
+        "fitting they are the predicted dforce (ener_model.py:98-99) and are "
+        "not gradients of E_tot."
     ),
 )
 
@@ -127,9 +158,14 @@ DEEPMD_KIT_STRESS = SpaceRepresentationSpec(
         "computes stress = -0.5 * (virial + virial.T) / atoms.get_volume() "
         "(tensile-positive Cauchy stress) and packs stress.flat[[0, 4, 8, 5, "
         "2, 1]] for ASE. Negate atoms.get_stress() by -1 to match the map's "
-        "compression-positive Stress. The virial is the cell derivative of "
-        "the energy only for an 'ener' fitting "
-        "(deepmd/pt/model/model/ener_model.py:94-95)."
+        "compression-positive Stress. Only an 'ener' fitting populates this "
+        "node, with the virial as the cell derivative of the energy "
+        "(deepmd/pt/model/model/ener_model.py:94-95). A 'direct_force_ener' "
+        "model forms no virial, DeepEval fills it with NaN "
+        "(deepmd/pt/infer/deep_eval.py:819-827), and no Stress is served. DP "
+        "forms stress only for a cell with a periodic direction "
+        "(calculator.py:316-319,365-366), so Stress is served only for a "
+        "periodic cell."
     ),
 )
 
@@ -139,22 +175,25 @@ DEEPMD_KIT_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
     representation_name="deepmd-kit",
     discretization_choices={
         "model_sha256_and_backend": (
-            "Checkpoint SHA-256 and inference backend (PyTorch, TensorFlow, "
-            "JAX, or Paddle)."
+            "SHA-256 of the evaluated file (the .pt2 under freeze=True) and of "
+            "its source checkpoint, and the backend deepmd.backend selects from "
+            "the file suffix."
         ),
         "head_and_conditioning": (
-            "Multi-task head selection plus optional atoms.info charge_spin, "
-            "fparam, and aparam values (deepmd/calculator.py:337-339)."
+            "Multi-task head selection. Separately, any atoms.info charge_spin, "
+            "fparam and aparam values, used only by models trained with them "
+            "(deepmd/calculator.py:337-339)."
         ),
         "fitting_type": (
             "fitting_net type: 'ener' gives conservative forces and the virial, "
-            "'direct_force_ener' gives directly predicted forces "
+            "'direct_force_ener' gives directly predicted forces and no Stress "
             "(deepmd/pt/model/model/ener_model.py:92-99)."
         ),
         "precision": "float32 vs float64 inference precision and CPU/CUDA device.",
     },
     notes=(
         "Single evaluation of DeepPot.eval() via deepmd.calculator.DP "
-        "computing TotalEnergy, Forces, virial, and symmetrized Stress."
+        "computing TotalEnergy and Forces, plus the virial and symmetrized "
+        "Stress for an 'ener' fitting on a periodic cell."
     ),
 )

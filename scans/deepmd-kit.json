@@ -55,7 +55,7 @@
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "eV_per_A3",
-        "native_unit": "DeepPot.eval() returns 3x3 virial in eV, DP computes tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt [0,4,8,5,2,1] (deepmd/calculator.py:356-364)",
+        "native_unit": "DeepPot.eval() returns 3x3 virial in eV, DP computes tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt [0,4,8,5,2,1] (deepmd/calculator.py:356-364). Served only for an 'ener' fitting on a periodic cell: a 'direct_force_ener' model yields a NaN virial (deepmd/pt/infer/deep_eval.py:819-827)",
         "api": "atoms.get_stress() via deepmd.calculator.DP (tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)"
       }
     ]

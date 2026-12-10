@@ -288,7 +288,10 @@ CODE_CREDITS: dict[str, dict] = {
         "21, 4375-4385 (2025). Earlier releases: J. Zeng et al., J. Chem. "
         "Phys. 159, 054801 (2023), doi:10.1063/5.0155600; H. Wang et al., "
         "Comput. Phys. Commun. 228, 178-184 (2018), "
-        "doi:10.1016/j.cpc.2018.03.016",
+        "doi:10.1016/j.cpc.2018.03.016. README.md:264-266 also asks runs to "
+        "cite the method paper for the model used, listed in CITATIONS.bib, "
+        "for example DPA-2: D. Zhang et al., npj Comput. Mater. 10, 293 "
+        "(2024), doi:10.1038/s41524-024-01493-2",
         "doi": "10.1021/acs.jctc.5c00340",
         "license": "LGPL-3.0-or-later",
         "license_source": "deepmodeling/deepmd-kit tag v3.2.1 (commit "

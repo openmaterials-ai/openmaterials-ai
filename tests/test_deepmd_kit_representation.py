@@ -7,6 +7,7 @@ from pathlib import Path
 from omai import briefs
 from omai.dft_ground_state.representation.deepmd_kit import (
     DEEPMD_KIT_FORCES,
+    DEEPMD_KIT_POTENTIAL,
     DEEPMD_KIT_STRESS,
     DEEPMD_KIT_TOTAL_ENERGY,
 )
@@ -46,8 +47,34 @@ def test_deepmd_kit_credits_brief_and_anchors():
     assert "direct_force" in DEEPMD_KIT_FORCES.notes
     assert "ener_model.py:98-99" in DEEPMD_KIT_FORCES.notes
     brief = briefs.load("deepmd-kit")
-    zeng = [f["text"] for f in brief["features"] + brief["applications"] if "Zeng 2025" in f["text"] or f.get("source") == "Zeng 2025"]
-    assert zeng and not any("Paddle" in t.split("Zeng 2025")[0] for t in zeng)
+    texts = [brief["hero"]["text"]] + [x["text"] for x in brief["features"] + brief["applications"] + brief["detail"]]
+    # Zeng 2025 names all four backends. A release claim for Paddle (v3.1) cites the
+    # v3.1.0a0 notes, and the charge_spin input (v3.2) cites v3.2.0b0, never Zeng 2025.
+    for t in texts:
+        if "v3.1" in t and "Paddle" in t:
+            assert "DeePMD v3.1.0a0" in t, t
+        if "charge_spin" in t and "v3.2" in t:
+            assert "DeePMD v3.2.0b0" in t, t
+    for t in texts:
+        start = 0
+        while (i := t.find("charge_spin", start)) >= 0:
+            cite = t[t.find("(", i):t.find(")", i) + 1]
+            assert "Zeng 2025" not in cite, t
+            start = i + 1
+    for x in brief["applications"]:
+        if x.get("source") == "Zeng 2025":
+            assert "charge_spin" not in x["text"] and "Paddle shipped" not in x["text"], x["text"]
+    assert not any("runs one model on" in t for t in texts)
+
+
+def test_deepmd_kit_direct_force_stress_and_provenance():
+    for text in (DEEPMD_KIT_FORCES.notes, DEEPMD_KIT_STRESS.notes):
+        assert "'direct_force'" not in text and "direct_force_ener" in text
+    assert "deep_eval.py:819-827" in DEEPMD_KIT_STRESS.notes
+    assert "no Stress is served" in DEEPMD_KIT_STRESS.notes
+    assert "periodic cell" in DEEPMD_KIT_STRESS.notes
+    assert ".pt2" in DEEPMD_KIT_POTENTIAL.notes and "type_map" in DEEPMD_KIT_POTENTIAL.notes
+    assert "doi:10.1038/s41524-024-01493-2" in CODE_CREDITS["deepmd-kit"]["citation"]
 
 
 def test_deepmd_kit_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
