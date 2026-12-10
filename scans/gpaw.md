@@ -16,7 +16,7 @@ Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/gra
 | `TotalEnergy` | `cf5a36298543...` | `ev` | `atoms.get_potential_energy()` (`ase_interface.py:292,366`) |
 | `Forces` | `9c5a2fdedab6...` | `eV_per_A` | `atoms.get_forces()` (`ase_interface.py:300,367`) |
 | `Stress` | `183e66d4e443...` | `eV_per_A3` | `atoms.get_stress()` in PW mode (`ase_interface.py:304,367`, `pw/stress.py:20-69`, tensile-positive ASE Voigt, negate by `-1` for map compression-positive `Stress`) |
-| `BandGap` | `7164425d1695...` | `ev` | `ase.dft.bandgap.bandgap(calc)[0]`, 0 for a metal, over the IBZ k-points of the run (eigenvalues from `ase_interface.py:409-410`) |
+| `BandGap` | `7164425d1695...` | `ev` | `ase.dft.bandgap.bandgap(calc)[0]`, 0 for a metal, over the IBZ k-points of the run (eigenvalues and Fermi level from `get_eigenvalues`, `get_fermi_level`, `get_ibz_k_points` and `get_number_of_spins`, `ase_interface.py:470,399-400,501,713`) |
 | `MagneticMoment` | `1423a9b16e18...` | `mu_B` | `atoms.get_magnetic_moments()` (`ase_interface.py:313,368`) |
 
 ## Energy reference

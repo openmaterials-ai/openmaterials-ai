@@ -158,7 +158,7 @@ GPAW_BAND_GAP = SpaceRepresentationSpec(
     representation_name="gpaw",
     observable_units={"E_gap": "ev"},
     code_api={
-        "E_gap": "ase.dft.bandgap.bandgap(calc)[0] in eV, 0 for a metal, over the IBZ k-points of the run (eigenvalues from gpaw/new/ase_interface.py:409-410)",
+        "E_gap": "ase.dft.bandgap.bandgap(calc)[0] in eV, 0 for a metal, over the IBZ k-points of the run (eigenvalues and Fermi level from get_eigenvalues, get_fermi_level, get_ibz_k_points and get_number_of_spins, gpaw/new/ase_interface.py:470,399-400,501,713)",
     },
     notes=(
         "Kohn-Sham eigenvalue band gap in eV from "

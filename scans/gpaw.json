@@ -59,8 +59,8 @@
         "node_uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV (get_homo_lumo eigenvalues times Ha)",
-        "api": "ase.dft.bandgap.bandgap(calc)[0], 0 for a metal, over the IBZ k-points of the run (eigenvalues from gpaw/new/ase_interface.py:409-410)"
+        "native_unit": "eV (get_eigenvalues and get_fermi_level return eV, ase_interface.py:470,399-400)",
+        "api": "ase.dft.bandgap.bandgap(calc)[0], 0 for a metal, over the IBZ k-points of the run (eigenvalues and Fermi level from get_eigenvalues, get_fermi_level, get_ibz_k_points and get_number_of_spins, gpaw/new/ase_interface.py:470,399-400,501,713)"
       },
       {
         "node_id": "MagneticMoment",

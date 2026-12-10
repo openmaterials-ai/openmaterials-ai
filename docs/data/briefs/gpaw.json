@@ -106,11 +106,11 @@
   "detail": [
     {
       "heading": "Projector-augmented wave DFT in Python and ASE",
-      "text": "GPAW (26.11.0, GPL-3.0-or-later) implements projector-augmented wave DFT with plane waves, real-space finite-difference grids, and LCAO bases directly through ASE (Mortensen 2024; GPAW LICENSE; GPAW pyproject.toml; GPAW README.rst). Energies are reported relative to the reference atoms of the PAW setups, and calc.get_reference_energy() gives that reference (GPAW ase_interface.py)."
+      "text": "GPAW (26.11.0, GPL-3.0-or-later) implements projector-augmented wave DFT with plane waves, real-space finite-difference grids, and LCAO bases directly through ASE (Mortensen 2024; GPAW LICENSE; GPAW pyproject.toml; GPAW README.rst). Energies are reported relative to the reference atoms of the PAW setups, and calc.get_reference_energy() gives that reference (GPAW ase_interface.py). The band gap is taken with ase.dft.bandgap from the eigenvalues and Fermi level of the run's IBZ k-points, which GPAW's ASE calculator returns in eV (GPAW ase_interface.py)."
     },
     {
       "heading": "Stress convention and map coverage",
-      "text": "In gpaw/new/pw/stress.py the plane-wave stress is computed in Hartree atomic units, and gpaw/new/calculation.py converts it to eV/A^3 in ASE Voigt order (GPAW stress.py; GPAW calculation.py). ASE stress is tensile-positive, so map compression-positive Stress is its negation. The band gap comes from ase.dft.bandgap, which gives 0 for a metal. GPAW reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new map identities."
+      "text": "In gpaw/new/pw/stress.py the plane-wave stress is computed in Hartree atomic units, and gpaw/new/calculation.py converts it to eV/A^3 in ASE Voigt order (GPAW stress.py; GPAW calculation.py). ASE stress is tensile-positive, so map compression-positive Stress is its negation. GPAW reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new map identities."
     }
   ]
 }

@@ -6,7 +6,7 @@
   {
    "node": "BandGap",
    "uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
-   "api": "ase.dft.bandgap.bandgap(calc)[0] in eV, 0 for a metal, over the IBZ k-points of the run (eigenvalues from gpaw/new/ase_interface.py:409-410)",
+   "api": "ase.dft.bandgap.bandgap(calc)[0] in eV, 0 for a metal, over the IBZ k-points of the run (eigenvalues and Fermi level from get_eigenvalues, get_fermi_level, get_ibz_k_points and get_number_of_spins, gpaw/new/ase_interface.py:470,399-400,501,713)",
    "unit": "ev"
   },
   {

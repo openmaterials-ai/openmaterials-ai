@@ -46,7 +46,8 @@ def test_gpaw_credits_brief_and_anchors():
     assert "ase_interface.py:300-301,367" in GPAW_FORCES.code_api["F"]
     assert "ase_interface.py:292-297,366" in GPAW_TOTAL_ENERGY.code_api["E_tot"]
     assert "get_reference_energy()" in GPAW_TOTAL_ENERGY.notes
-    assert "ase_interface.py:409-410" in GPAW_BAND_GAP.code_api["E_gap"]
+    assert "ase_interface.py:470,399-400,501,713" in GPAW_BAND_GAP.code_api["E_gap"]
+    assert "409-410" not in GPAW_BAND_GAP.code_api["E_gap"]
 
 
 def test_gpaw_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
