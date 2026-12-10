@@ -1,0 +1,112 @@
+{
+  "key": "abinit",
+  "headline": "ABINIT: plane-wave and PAW Kohn-Sham DFT and DFPT suite",
+  "claim": "A GPL-3.0-or-later Fortran electronic structure package implementing plane-wave and PAW DFT, DFPT response functions, and many-body perturbation theory.",
+  "hero": {
+    "glyph": "orbital",
+    "title": "Plane-wave and PAW electronic structure",
+    "text": "ABINIT computes Kohn-Sham ground states, atomic forces, stress tensors, and linear-response properties using plane waves with norm-conserving or PAW datasets (Gonze 2020; ABINIT abinit.F90)."
+  },
+  "features": [
+    {
+      "glyph": "crystal",
+      "title": "Norm-conserving and PAW DFT",
+      "text": "ABINIT evaluates periodic total energies, forces, and band structures on plane-wave grids with norm-conserving pseudopotentials or PAW datasets (Gonze 2020)."
+    },
+    {
+      "glyph": "pressure",
+      "title": "Verified tensile-to-pressure stress sign",
+      "text": "m_stress.F90 defines strten = +(1/V) dE/d(eps) in Ha/Bohr^3, and ABINIT prints the negated compression-positive tensor in GPa (ABINIT m_stress.F90; ABINIT elastic.md)."
+    },
+    {
+      "glyph": "layers",
+      "title": "GPL-3.0-or-later open-source license",
+      "text": "ABINIT 10.8.3 is distributed under GPL-3.0-or-later per COPYING, with a small subset of routines licensed under Apache-2.0 (ABINIT COPYING)."
+    },
+    {
+      "glyph": "code",
+      "title": "Standard Fortran and math library build",
+      "text": "ABINIT builds with a Fortran compiler plus BLAS/LAPACK, FFT, NetCDF4, HDF5, and LibXC, with optional MPI support (ABINIT installation.md)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "GPL-3.0+",
+      "label": "license in COPYING (subset Apache-2.0)",
+      "source": "ABINIT COPYING"
+    },
+    {
+      "value": "Ha, Bohr",
+      "label": "atomic energy and length units in strten",
+      "source": "ABINIT m_stress.F90"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Prepare .abi deck",
+      "text": "Define acell, rprim, xred, ecut, ngkpt, and pseudopotentials in abinit.abi."
+    },
+    {
+      "title": "Configure SCF",
+      "text": "Set ixc, occopt, nstep, tolvrs, and optstress for ground-state convergence."
+    },
+    {
+      "title": "Run abinit",
+      "text": "Execute abinit abinit.abi with MPI/OpenMP to converge wavefunctions and forces."
+    },
+    {
+      "title": "Parse outputs",
+      "text": "Read etotal, Cartesian forces, negated GPa stress tensor, and band gap."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "crystal",
+      "title": "Ground-state DFT and DFPT properties",
+      "text": "Gonze et al. (2020) document ABINIT 9 capabilities spanning DFT ground states, DFPT phonons, elastic tensors, and GW/BSE spectroscopy.",
+      "source": "Gonze 2020"
+    },
+    {
+      "glyph": "pressure",
+      "title": "Elastic constants and stress tensors",
+      "text": "The ABINIT elastic tutorial verifies analytical stress tensors printed in GPa (compression-positive) against finite-difference strain derivatives.",
+      "source": "ABINIT elastic.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Gonze 2020",
+      "doi": "10.1016/j.cpc.2019.107042"
+    },
+    {
+      "label": "ABINIT COPYING",
+      "url": "https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/COPYING"
+    },
+    {
+      "label": "ABINIT abinit.F90",
+      "url": "https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/src/98_main/abinit.F90"
+    },
+    {
+      "label": "ABINIT m_stress.F90",
+      "url": "https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/src/67_common/m_stress.F90"
+    },
+    {
+      "label": "ABINIT elastic.md",
+      "url": "https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/doc/tutorial/elastic.md"
+    },
+    {
+      "label": "ABINIT installation.md",
+      "url": "https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/doc/installation.md"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Plane-wave and PAW ground-state calculations",
+      "text": "ABINIT is a Fortran electronic structure code implementing Kohn-Sham DFT and many-body perturbation theory with norm-conserving pseudopotentials and PAW datasets (Gonze 2020; ABINIT abinit.F90). Release 10.8.3 is licensed under GPL-3.0-or-later with a small subset of Apache-2.0 routines (ABINIT COPYING)."
+    },
+    {
+      "heading": "Stress convention and map coverage",
+      "text": "Raw ABINIT stress strten is defined as +(1/ucvol) d(Etot)/d(eps) in Hartree/Bohr^3, making positive diagonal entries tensile (ABINIT m_stress.F90), while the negated GPa printout matches the map's compression-positive Stress sign (ABINIT elastic.md). ABINIT reuses five existing map nodes (Structure, TotalEnergy, Forces, Stress, and BandGap) with zero new map identities."
+    }
+  ]
+}

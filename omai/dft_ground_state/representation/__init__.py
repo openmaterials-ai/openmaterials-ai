@@ -91,6 +91,18 @@ from omai.dft_ground_state.representation.cp2k import (
     CP2K_TOTAL_ENERGY,
 )
 
+from omai.dft_ground_state.representation.abinit import (
+    ABINIT_BAND_GAP,
+    ABINIT_COMPUTE_BAND_GAP,
+    ABINIT_COMPUTE_FORCES_HF,
+    ABINIT_COMPUTE_STRESS_CELL,
+    ABINIT_FORCES,
+    ABINIT_SOLVE_GROUND_STATE,
+    ABINIT_STRESS,
+    ABINIT_STRUCTURE,
+    ABINIT_TOTAL_ENERGY,
+)
+
 __all__ = [
     "QE_FORCES",
     "QE_SOLVE_GROUND_STATE",
@@ -151,4 +163,13 @@ __all__ = [
     "CP2K_STRESS",
     "CP2K_STRUCTURE",
     "CP2K_TOTAL_ENERGY",
+    "ABINIT_BAND_GAP",
+    "ABINIT_COMPUTE_BAND_GAP",
+    "ABINIT_COMPUTE_FORCES_HF",
+    "ABINIT_COMPUTE_STRESS_CELL",
+    "ABINIT_FORCES",
+    "ABINIT_SOLVE_GROUND_STATE",
+    "ABINIT_STRESS",
+    "ABINIT_STRUCTURE",
+    "ABINIT_TOTAL_ENERGY",
 ]

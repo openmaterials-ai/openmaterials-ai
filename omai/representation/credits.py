@@ -155,6 +155,19 @@ CODE_CREDITS: dict[str, dict] = {
         "grants version 2 or any later version (read 2026-11-18)",
         "url": "https://www.quantum-espresso.org",
     },
+    "abinit": {
+        "name": "ABINIT",
+        "citation": "X. Gonze, B. Amadon, G. Antonius, et al., The Abinit "
+        "project: Impact, environment and recent developments, Comput. Phys. "
+        "Commun. 248, 107042 (2020). Companion overview: A. H. Romero et al., "
+        "J. Chem. Phys. 152, 124102 (2020), doi:10.1063/1.5144261",
+        "doi": "10.1016/j.cpc.2019.107042",
+        "license": "GPL-3.0-or-later",
+        "license_source": "abinit/abinit COPYING at tag 10.8.3 (commit "
+        "edbeb6602f0856ff3d74d9b7c6cec29eb01fff99, GPL-3.0-or-later with a "
+        "small subset of NOMAD CoE routines under Apache-2.0)",
+        "url": "https://www.abinit.org",
+    },
     "qe-d3q": {
         "name": "D3Q",
         "citation": "L. Paulatto, F. Mauri, M. Lazzeri, Anharmonic properties "
