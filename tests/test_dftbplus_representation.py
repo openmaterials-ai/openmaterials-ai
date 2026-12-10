@@ -40,7 +40,7 @@ def test_dftbplus_credits_brief_and_anchors():
     assert briefs.validate(briefs.load("dftbplus")) == []
     assert "main.F90:7753-7754" in DFTBPLUS_STRESS.code_api["sigma"]
     assert "compression-positive" in DFTBPLUS_STRESS.code_api["sigma"]
-    assert "mainio.F90:3704-3708" in DFTBPLUS_FORCES.code_api["F"]
+    assert "mainio.F90:3703-3708" in DFTBPLUS_FORCES.code_api["F"]
     assert "mainio.F90:3534,6193" in DFTBPLUS_TOTAL_ENERGY.code_api["E_tot"]
 
 
@@ -58,3 +58,30 @@ def test_dftbplus_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
         assert uid_by_id[nid] == row["node_uid"], nid
         assert EXPECTED_UNITS[nid] == row["unit"], nid
     assert scanned_ids == set(EXPECTED_UNITS)
+
+
+def test_dftbplus_total_energy_declares_one_variant():
+    from omai.dft_ground_state.representation.dftbplus import (
+        DFTBPLUS_FORCES,
+        DFTBPLUS_TOTAL_ENERGY,
+    )
+
+    assert "are not this node" in DFTBPLUS_TOTAL_ENERGY.notes
+    assert "getenergies.F90:377" in DFTBPLUS_TOTAL_ENERGY.notes
+    assert "Force related energy" in DFTBPLUS_FORCES.notes
+
+
+def test_dftbplus_stress_scope_and_sign_anchor():
+    from omai.dft_ground_state.representation.dftbplus import DFTBPLUS_STRESS
+
+    # main.F90:7801 is the external-field term, not the general stress
+    assert "7801" not in DFTBPLUS_STRESS.code_api["sigma"]
+    assert "initprogram.F90:1532,1840,2178-2179" in DFTBPLUS_STRESS.notes
+
+
+def test_dftbplus_applications_follow_the_abstracts():
+    brief = briefs.load("dftbplus")
+    texts = {a["source"]: a["text"] for a in brief["applications"]}
+    # neither abstract names stress tensors, and the 2025 review covers DFTB extensions
+    assert "stress" not in texts["Hourahine 2020"]
+    assert "xTB" not in texts["Hourahine 2025"]

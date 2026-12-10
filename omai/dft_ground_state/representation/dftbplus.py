@@ -10,19 +10,31 @@ operator specs with zero new nodes and zero map identity churn:
   ---------------  --------------------------------------------------------------  --------------------
   Structure        dftb_in.hsd Geometry = GenFormat (S periodic / C Cartesian)     Angstrom -> opaque
   TotalEnergy      detailed.out 'Total energy' line (mainio.F90:3534,6193)         H and eV -> eV
-  Forces           detailed.out 'Total Forces' block (mainio.F90:3704-3708)        Ha/bohr -> eV/A
-  Stress           detailed.out 'Total stress tensor' (mainio.F90:3711-3714)       Ha/bohr^3 -> GPa
+  Forces           detailed.out 'Total Forces' block (mainio.F90:3703-3708)        Ha/bohr -> eV/A
+  Stress           detailed.out 'Total stress tensor' (mainio.F90:3710-3714)       Ha/bohr^3 -> GPa
 
 Conventions pinned by this module:
-  * Stress sign. src/dftbp/dftbplus/main.F90:7753-7754 sets intPressure =
-    Tr(totalStress)/3 and totalLatDeriv = -cellVol * matmul(totalStress,
-    invLatVec). main.F90:7801 forms stress = -latDerivs h^T / V. Both make
-    totalStress compression-positive, the sign of the map's Stress, so no
-    negation is needed. Atomic units (Hartree/bohr^3) convert to GPa with
-    au__pascal * 1e-9 (constants.F90:116-119).
-  * Energy under electronic smearing. detailed.out prints 'Total energy',
-    'Total Mermin free energy' (Etotal - TS) and 'Force related energy'
-    (mainio.F90:3534-3542). The conversions are Hartree__eV = 27.2113845 and
+  * Stress sign. getStress (src/dftbp/dftbplus/main.F90:7567-7756) ends with
+    intPressure = Tr(totalStress)/3 and totalLatDeriv = -cellVol *
+    matmul(totalStress, invLatVec) (lines 7753-7754). A positive pressure
+    under compression makes totalStress compression-positive, the sign of the
+    map's Stress, so no negation is needed. Atomic units (Hartree/bohr^3)
+    convert to GPa with au__pascal * 1e-9 (constants.F90:115-119).
+  * Stress scope. DFTB+ computes stress only for a periodic run with forces,
+    and not with NEGF transport, a hybrid functional or external point
+    charges (src/dftbp/dftbplus/initprogram.F90:1532,1840,2178-2179).
+    detailed.out prints 'Total stress tensor' only then, and not during MD
+    (mainio.F90:3710-3714).
+  * Energy variant. detailed.out prints four energies (mainio.F90:3534-3542):
+    'Total energy' (Etotal), 'Extrapolated to 0' (Ezero), 'Total Mermin free
+    energy' (Etotal - TS) and 'Force related energy' (EForceRelated, the
+    Gibbs free energy, the one consistent with the forces,
+    src/dftbp/dftb/energytypes.F90:126-128). TotalEnergy serves 'Total
+    energy', Etotal = Eelec + Erep + eDisp + eHalogenX, with EMermin =
+    Etotal - TS and Ezero = Etotal - TS/2 (src/dftbp/dftb/getenergies.F90:
+    377-380). The other three are different quantities and are not
+    this node. They agree with Etotal at zero electronic temperature and zero
+    external pressure. The conversions are Hartree__eV = 27.2113845 and
     Bohr__AA = 0.529177249 (src/dftbp/common/constants.F90:28,34).
   * Energy reference. The SCC-DFTB energy is a tight-binding model energy
     whose reference is fixed by the Slater-Koster set, for example pbc-0-3
@@ -71,10 +83,15 @@ DFTBPLUS_TOTAL_ENERGY = SpaceRepresentationSpec(
         "E_tot": "detailed.out 'Total energy' line in H and eV (src/dftbp/dftbplus/mainio.F90:3534,6193, Hartree__eV = 27.2113845 in constants.F90:34)",
     },
     notes=(
-        "Converged SCC-DFTB total energy per simulation cell printed in both "
-        "Hartree and eV in detailed.out (mainio.F90:3534,6193). Under finite "
-        "electronic temperature, detailed.out also reports 'Total Mermin free "
-        "energy' (Etotal - TS) and 'Force related energy' (lines 3538-3542). "
+        "Converged SCC-DFTB total energy per simulation cell, the 'Total "
+        "energy' line (Etotal) printed in Hartree and eV in detailed.out "
+        "(mainio.F90:3534,6193). Under finite electronic temperature "
+        "detailed.out also prints 'Extrapolated to 0' (Ezero), 'Total Mermin "
+        "free energy' (Etotal - TS) and 'Force related energy' (the Gibbs free "
+        "energy, consistent with the forces) at mainio.F90:3535-3542. Those "
+        "are different quantities and are not this node. Record the Filling "
+        "temperature and any Dispersion block, since Etotal = Eelec + Erep + "
+        "eDisp + eHalogenX (src/dftbp/dftb/getenergies.F90:377). "
         "It is a tight-binding model energy whose reference is fixed by the "
         "Slater-Koster set, not a DFT total energy. Never subtract energies "
         "computed with different Slater-Koster sets or codes."
@@ -87,12 +104,16 @@ DFTBPLUS_FORCES = SpaceRepresentationSpec(
     representation_name="dftbplus",
     observable_units={"F": "eV_per_A"},
     code_api={
-        "F": "detailed.out 'Total Forces' block (-derivs in Hartree/bohr, src/dftbp/dftbplus/mainio.F90:3704-3708), served in eV/A",
+        "F": "detailed.out 'Total Forces' block (-derivs in Hartree/bohr, src/dftbp/dftbplus/mainio.F90:3703-3708), served in eV/A",
     },
     notes=(
         "Per-atom Cartesian forces printed as -derivs(:, iAt) under 'Total "
         "Forces' in detailed.out in atomic units (Hartree/bohr, "
-        "mainio.F90:3704-3708; constants.F90:28,34), served in eV/A."
+        "mainio.F90:3703-3708, constants.F90:28,34), served in eV/A. They are "
+        "the derivatives of the 'Force related energy' "
+        "(src/dftbp/dftb/energytypes.F90:126-128), not of the served Etotal. "
+        "The two agree at zero electronic temperature and zero external "
+        "pressure."
     ),
 )
 
@@ -102,16 +123,19 @@ DFTBPLUS_STRESS = SpaceRepresentationSpec(
     representation_name="dftbplus",
     observable_units={"sigma": "GPa"},
     code_api={
-        "sigma": "detailed.out 'Total stress tensor' 3x3 block in Hartree/bohr^3 (src/dftbp/dftbplus/mainio.F90:3711-3714,3794-3796, compression-positive per main.F90:7753-7754,7801), converted to GPa without negation",
+        "sigma": "detailed.out 'Total stress tensor' 3x3 block in Hartree/bohr^3 (src/dftbp/dftbplus/mainio.F90:3710-3714,3794-3797, compression-positive per main.F90:7753-7754), converted to GPa without negation",
     },
     notes=(
         "Cell-averaged stress in the pressure convention (compression-positive). "
-        "src/dftbp/dftbplus/main.F90:7753-7754,7801 defines "
+        "src/dftbp/dftbplus/main.F90:7753-7754 defines "
         "intPressure = Tr(totalStress)/3 and totalLatDeriv = -cellVol * "
         "matmul(totalStress, invLatVec), so DFTB+ totalStress matches the map's "
         "compression-positive Stress sign directly without negation. Convert "
         "from atomic units (Hartree/bohr^3) to GPa via au__pascal * 1e-9 "
-        "(src/dftbp/common/constants.F90:116-119)."
+        "(src/dftbp/common/constants.F90:115-119). DFTB+ computes stress only "
+        "for a periodic run with forces, and not with NEGF, a hybrid "
+        "functional or external point charges "
+        "(src/dftbp/dftbplus/initprogram.F90:1532,1840,2178-2179)."
     ),
 )
 
@@ -153,5 +177,5 @@ DFTBPLUS_COMPUTE_STRESS_CELL = OperatorRepresentationSpec(
     discretization_choices={
         "slater_koster_and_kpoints": "Slater-Koster set and k-point mesh in periodic stress evaluation.",
     },
-    notes="Analytical compression-positive stress tensor in detailed.out (main.F90:7753-7754).",
+    notes="Analytical compression-positive stress tensor in detailed.out (main.F90:7753-7754), periodic runs with forces only.",
 )

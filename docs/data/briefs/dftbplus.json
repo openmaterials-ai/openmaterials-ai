@@ -16,12 +16,12 @@
     {
       "glyph": "crystal",
       "title": "Dual-unit energy and force output",
-      "text": "mainio.F90 prints Total energy in Hartree and eV, plus Total Mermin free energy under smearing, and Total Forces in Hartree/bohr (DFTB+ mainio.F90; DFTB+ constants.F90)."
+      "text": "mainio.F90 prints Total energy in Hartree and eV, the free energies under smearing, and Total Forces in Hartree/bohr (DFTB+ mainio.F90; DFTB+ constants.F90)."
     },
     {
       "glyph": "atoms",
       "title": "Slater-Koster parameterization sets",
-      "text": "SCC-DFTB Hamiltonian and repulsive terms depend on the chosen Slater-Koster set (such as pbc or 3ob) and per-species MaxAngularMomentum (Hourahine 2020)."
+      "text": "SCC-DFTB Hamiltonian and repulsive terms depend on the chosen Slater-Koster set and per-species MaxAngularMomentum (Hourahine 2020)."
     },
     {
       "glyph": "layers",
@@ -48,7 +48,7 @@
     },
     {
       "title": "Enable SCC and stress",
-      "text": "Set SCC = Yes and CalculateForces = Yes for analytical forces and stress."
+      "text": "Set SCC = Yes and CalculateForces = Yes. Stress needs a periodic geometry."
     },
     {
       "title": "Run dftb+",
@@ -56,20 +56,20 @@
     },
     {
       "title": "Parse detailed.out",
-      "text": "Read Total energy (eV), Total Forces (Ha/bohr), and compression-positive stress."
+      "text": "Read the Total energy line, Total Forces (Ha/bohr) and the stress tensor."
     }
   ],
   "applications": [
     {
       "glyph": "orbital",
       "title": "Recent DFTB+ quantum simulation features",
-      "text": "Hourahine et al. (2025) review the DFTB and extended tight-binding (xTB) extensions added to DFTB+ in recent years, with use cases, strengths and limitations.",
+      "text": "Hourahine et al. (2025) review the extensions of the DFTB method added to DFTB+ in recent years, with use cases, strengths and limitations.",
       "source": "Hourahine 2025"
     },
     {
       "glyph": "crystal",
-      "title": "Large-scale periodic electronic structure",
-      "text": "Hourahine et al. (2020) document DFTB+ for ground-state energies, analytical forces, stress tensors and molecular dynamics of periodic and molecular systems.",
+      "title": "Approximate DFT for large systems",
+      "text": "Hourahine et al. (2020) describe DFTB and extended tight binding in DFTB+, with hybrid functionals, excited states and NEGF transport, run standalone, as a library or over sockets.",
       "source": "Hourahine 2020"
     }
   ],
