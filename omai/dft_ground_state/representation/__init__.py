@@ -139,6 +139,16 @@ from omai.dft_ground_state.representation.gpaw import (
     GPAW_TOTAL_ENERGY,
 )
 
+from omai.dft_ground_state.representation.nequip import (
+    NEQUIP_FORCES,
+    NEQUIP_POTENTIAL,
+    NEQUIP_POTENTIAL_ENERGY_FIT_ERROR,
+    NEQUIP_POTENTIAL_FORCE_FIT_ERROR,
+    NEQUIP_SOLVE_GROUND_STATE,
+    NEQUIP_STRESS,
+    NEQUIP_TOTAL_ENERGY,
+)
+
 __all__ = [
     "QE_FORCES",
     "QE_SOLVE_GROUND_STATE",
@@ -233,4 +243,11 @@ __all__ = [
     "GPAW_STRESS",
     "GPAW_STRUCTURE",
     "GPAW_TOTAL_ENERGY",
+    "NEQUIP_FORCES",
+    "NEQUIP_POTENTIAL",
+    "NEQUIP_POTENTIAL_ENERGY_FIT_ERROR",
+    "NEQUIP_POTENTIAL_FORCE_FIT_ERROR",
+    "NEQUIP_SOLVE_GROUND_STATE",
+    "NEQUIP_STRESS",
+    "NEQUIP_TOTAL_ENERGY",
 ]
