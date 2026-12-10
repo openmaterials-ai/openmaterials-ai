@@ -256,7 +256,18 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line",
-      "why": "In a crystal with an isotropic conductivity, the mean free paths that carry the heat set how much a film or grain of a given size lowers it."
+      "why": "In a crystal with an isotropic conductivity, the mean free paths that carry the heat set how much a film or grain of a given size lowers it.",
+      "references": [
+        {
+          "cite": "Esfarjani, Chen, Stokes, Phys. Rev. B 84, 085204 (2011)",
+          "doi": "10.1103/PhysRevB.84.085204",
+          "copy": "arXiv:1107.5288v1",
+          "copy_sha256": "14b99732caa245bc48300ac9dd3489d9b4bcded2ab6d24bb9b14e519afce419d",
+          "figure": "6",
+          "pdf_page": 23,
+          "quote": "(Color online) Cumulative contributions of phonons to the thermal conductivity at 277 K from the 18x18x18 k-mesh data."
+        }
+      ]
     },
     {
       "id": "phonon.cumulative-kappa-omega",
@@ -341,6 +352,15 @@
           "figure": "1",
           "pdf_page": 2,
           "quote": "(color online) Phonon band structure and DOS of Al."
+        },
+        {
+          "cite": "Esfarjani, Chen, Stokes, Phys. Rev. B 84, 085204 (2011)",
+          "doi": "10.1103/PhysRevB.84.085204",
+          "copy": "arXiv:1107.5288v1",
+          "copy_sha256": "14b99732caa245bc48300ac9dd3489d9b4bcded2ab6d24bb9b14e519afce419d",
+          "figure": "3",
+          "pdf_page": 19,
+          "quote": "(Color online) Phonon band structure of Si using force constants up to fifth neighbor shell."
         }
       ]
     },
