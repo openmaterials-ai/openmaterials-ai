@@ -11,7 +11,8 @@ import jsonschema
 import pytest
 
 from omai.formula_bindings import catalog_inventory
-from omai.plot_bindings import build_plot_bindings, plot_bindings_for, validate_plot_bindings
+from omai.plot_bindings import (build_plot_bindings, plot_bindings_for, plot_bindings_for_path,
+                                 validate_plot_bindings)
 
 _ROOT = Path(__file__).resolve().parents[1]
 _SEEDS = json.loads((_ROOT / "omai/data/plot_binding_seeds.json").read_text())
@@ -99,6 +100,16 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     ("md.msd", {"x__unit": "angstrom"}, "not time"),
     ("md.msd", {"x__index": "t"}, "carries no index"),
     ("md.msd", {"y__unit": "angstrom"}, "not length_squared"),
+    ("electronic.dos", {"y__unit": "per_joule"}, "takes per_ev"),
+    ("phonon.kappa-temperature", {"x__node": "TotalEnergy", "x__unit": "ev"},
+     "nor has it upstream as a source"),
+    ("phonon.kappa-temperature", {"x__node": "MolarVolume", "x__unit": "m3_per_mol"},
+     "nor has it upstream as a source"),
+    ("phonon.heat-capacity-temperature", {"operators": ["contract_kappa[bte_solver=rta]"]},
+     "neither reads nor writes MolarHeatCapacity"),
+    ("device.vset-barrier", {"y__node": "RetentionTime", "y__field": "tau_ret",
+                              "y__unit": "picosecond"},
+     "neither reads nor writes RetentionTime"),
 ])
 def test_seed_errors_name_the_fault(inventory, plot_id, edits, message):
     with pytest.raises(ValueError, match=message):
@@ -161,9 +172,8 @@ def test_lookup_by_node_and_operator():
 
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
-    assert cited == {"dft.energy-volume": [], "md.msd": [],
-                     "phonon.cumulative-kappa-mfp": [],
-                     "phonon.dos": ["arXiv:1506.08498v1"]}
+    assert cited == {plot_id: [] for plot_id in cited} | {"phonon.dos": ["arXiv:1506.08498v1"]}
+    assert len(cited) == 15
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
@@ -174,3 +184,56 @@ def test_references_quote_the_caption_opening(inventory, built):
     seeds["plots"][0]["references"][0]["figure"] = "1a"
     with pytest.raises(jsonschema.ValidationError):
         build_plot_bindings(seeds)
+
+
+def _ids(result: dict) -> dict:
+    return {role: [p["id"] for p in plots] for role, plots in result.items()}
+
+
+def test_path_of_a_relaxation_time_run():
+    recorded = ["Frequency", "PhononDOS", "HeatCapacity", "GroupVelocity",
+                "Linewidth[channel=total]", "MeanFreeDisplacement[bte_solver=rta]",
+                "ThermalConductivity[bte_solver=rta]"]
+    assert _ids(plot_bindings_for_path(recorded)) == {
+        "primary_result": ["phonon.dos", "phonon.kappa-temperature-rta"],
+        "derived_physics": []}
+    by_target = plot_bindings_for_path(recorded, targets="ThermalConductivity[bte_solver=rta]")
+    assert _ids(by_target) == {"primary_result": ["phonon.kappa-temperature-rta"],
+                               "derived_physics": ["phonon.dos"]}
+
+
+def test_path_of_an_exact_solution_draws_what_it_recorded():
+    recorded = ["Frequency", "HeatCapacity", "MolarHeatCapacity",
+                "MeanFreeDisplacement[bte_solver=direct_inverse]",
+                "ThermalConductivity[bte_solver=direct_inverse]", "CumulativeKappa[wrt=mfp]"]
+    got = _ids(plot_bindings_for_path(recorded, targets=[
+        "ThermalConductivity[bte_solver=direct_inverse]"]))
+    assert got == {"primary_result": ["phonon.kappa-temperature"],
+                   "derived_physics": ["phonon.cumulative-kappa-mfp",
+                                       "phonon.heat-capacity-temperature"]}
+
+
+def test_path_by_uid_and_the_eos_plot_writes_its_target(inventory):
+    uids = [inventory["node"]["TotalEnergy"], inventory["node"]["BulkModulus"]]
+    assert _ids(plot_bindings_for_path(uids)) == {"primary_result": ["dft.energy-volume"],
+                                                  "derived_physics": []}
+    assert _ids(plot_bindings_for_path(["BulkModulus"])) == {"primary_result": [],
+                                                             "derived_physics": []}
+
+
+def test_path_names_no_code_and_returns_copies():
+    rows = plot_bindings_for_path(["MeanSquaredDisplacement", "Diffusivity"])
+    assert _ids(rows) == {"primary_result": [], "derived_physics": ["md.msd"]}
+    rows["derived_physics"][0]["x"]["unit"] = "changed"
+    again = plot_bindings_for_path(["MeanSquaredDisplacement", "Diffusivity"])
+    assert again["derived_physics"][0]["x"]["unit"] == "picosecond"
+
+
+@pytest.mark.parametrize("nodes, targets, message", [
+    (["PhononDOS", "phono3py"], None, "is not a map node"),
+    ([], None, "at least one node"),
+    (["PhononDOS"], ["ThermalConductivity"], "were not recorded"),
+])
+def test_path_errors_name_the_fault(nodes, targets, message):
+    with pytest.raises(ValueError, match=message):
+        plot_bindings_for_path(nodes, targets=targets)
