@@ -7,7 +7,6 @@ from pathlib import Path
 from omai import briefs
 from omai.dft_ground_state.representation.chgnet import (
     CHGNET_FORCES,
-    CHGNET_MAGNETIC_MOMENT,
     CHGNET_POTENTIAL,
     CHGNET_SOLVE_GROUND_STATE,
     CHGNET_STRESS,
@@ -23,15 +22,16 @@ EXPECTED_UNITS = {
     "TotalEnergy": "ev",
     "Forces": "eV_per_A",
     "Stress": "eV_per_A3",
-    "MagneticMoment": "mu_B",
 }
 
 
-def test_chgnet_representation_reuses_five_existing_nodes():
+def test_chgnet_representation_reuses_four_existing_nodes():
     codes = build_codes(DOMAINS)
     assert "chgnet" in codes
     ch = codes["chgnet"]
     assert set(ch) == set(EXPECTED_UNITS)
+    # CHGNet emits |m| (torch.abs), while MagneticMoment is the signed site moment.
+    assert "MagneticMoment" not in ch
     for node_id, expected_unit in EXPECTED_UNITS.items():
         assert ch[node_id]["unit"] == expected_unit, node_id
 
@@ -58,8 +58,12 @@ def test_chgnet_credits_brief_and_anchors():
     assert "ase.units.GPa" in CHGNET_STRESS.code_api["sigma"]
     assert "160.21766208" in CHGNET_STRESS.notes
     assert "CODATA 2014" in CHGNET_STRESS.notes
-    assert "unsigned" in CHGNET_MAGNETIC_MOMENT.code_api["m"]
-    assert "torch.abs()" in CHGNET_MAGNETIC_MOMENT.notes
+    assert "MaterialsProject2020Compatibility" in CHGNET_TOTAL_ENERGY.notes
+    assert "not a raw Kohn-Sham total energy" in CHGNET_TOTAL_ENERGY.notes
+    assert "energy zero" not in CHGNET_TOTAL_ENERGY.notes.replace("not a constant energy zero", "")
+    assert "10.1038/s41524-025-01796-y" in CHGNET_POTENTIAL.notes
+    detail = " ".join(d["text"] for d in brief["detail"])
+    assert "(Deng 2023; CHGNet README). Version 0.4.2 ships" in detail
     assert "cutoffs_and_composition_model" in CHGNET_SOLVE_GROUND_STATE.discretization_choices
 
 

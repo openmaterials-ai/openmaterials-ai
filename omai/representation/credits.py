@@ -275,7 +275,9 @@ CODE_CREDITS: dict[str, dict] = {
         "Berkeley National Laboratory Modified BSD 3-Clause text and "
         "pyproject.toml:8 states Modified BSD. In-repo checkpoints under "
         "chgnet/pretrained/ carry no per-file notice and ship under the "
-        "repository LICENSE. Citation verified against citation.cff and Crossref.",
+        "repository LICENSE. Users of the MPtrj-trained weights agree to the "
+        "Materials Project terms of use (README.md:237). Citation verified "
+        "against citation.cff and Crossref.",
         "url": "https://github.com/CederGroupHub/chgnet",
     },
     "fairchem": {

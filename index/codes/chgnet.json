@@ -10,12 +10,6 @@
    "unit": "eV_per_A"
   },
   {
-   "node": "MagneticMoment",
-   "uid": "1423a9b16e18881e4388fee44f536891a6295aaa6e0fc3775bbbe89ee480847a",
-   "api": "atoms.get_magnetic_moments() / calc.results['magmoms'] via CHGNetCalculator (chgnet/model/model.py:482-487, dynamics.py:170, unsigned per-site |m| in mu_B)",
-   "unit": "mu_B"
-  },
-  {
    "node": "Potential",
    "uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
    "api": "chgnet.model.CHGNet.load(model_name='0.3.0') wrapped by chgnet.model.dynamics.CHGNetCalculator (chgnet/model/model.py:690-744, chgnet/model/dynamics.py:58-117)",

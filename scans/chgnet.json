@@ -35,7 +35,7 @@
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV per cell via CHGNetCalculator (eV/atom in predict_structure when is_intensive=True, including AtomRef composition shift)",
+        "native_unit": "eV per cell via CHGNetCalculator (eV/atom in predict_structure when is_intensive=True, including AtomRef composition energy). MPtrj checkpoints include the composition- and +U-dependent MaterialsProject2020Compatibility corrections (README.md:220-223), so apply them to a VASP or QE energy before comparison",
         "api": "atoms.get_potential_energy() via CHGNetCalculator (chgnet/model/dynamics.py:166-178)"
       },
       {
@@ -53,15 +53,13 @@
         "unit": "eV_per_A3",
         "native_unit": "tensile-positive GPa in model.py:528-534 (* 160.21766208 CODATA 2014), scaled by ase.units.GPa to tensile-positive eV/A^3 in CHGNetCalculator (dynamics.py:69,171)",
         "api": "atoms.get_stress() via CHGNetCalculator (tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)"
-      },
-      {
-        "node_id": "MagneticMoment",
-        "node_uid": "1423a9b16e18881e4388fee44f536891a6295aaa6e0fc3775bbbe89ee480847a",
-        "tier": "Ground state",
-        "unit": "mu_B",
-        "native_unit": "unsigned |m| in mu_B (torch.abs in model.py:484 and dataset.py:180)",
-        "api": "atoms.get_magnetic_moments() / calc.results['magmoms'] via CHGNetCalculator (chgnet/model/model.py:482-487, dynamics.py:170)"
       }
     ]
-  }
+  },
+  "unmapped_outputs": [
+    {
+      "output": "site magnetic moments (results['magmoms'])",
+      "reason": "torch.abs() in model.py:482-487 and dataset.py:175-180 makes them magnitudes |m| in mu_B. The MagneticMoment node is the signed site moment that FM and AFM ordering is read from, so a magnitude would make an antiferromagnet read as ferromagnetic. A magnitude node is a separate 1b-openmaterials decision."
+    }
+  ]
 }

@@ -105,7 +105,6 @@ from omai.dft_ground_state.representation.abinit import (
 
 from omai.dft_ground_state.representation.chgnet import (
     CHGNET_FORCES,
-    CHGNET_MAGNETIC_MOMENT,
     CHGNET_POTENTIAL,
     CHGNET_SOLVE_GROUND_STATE,
     CHGNET_STRESS,
@@ -182,7 +181,6 @@ __all__ = [
     "ABINIT_STRUCTURE",
     "ABINIT_TOTAL_ENERGY",
     "CHGNET_FORCES",
-    "CHGNET_MAGNETIC_MOMENT",
     "CHGNET_POTENTIAL",
     "CHGNET_SOLVE_GROUND_STATE",
     "CHGNET_STRESS",

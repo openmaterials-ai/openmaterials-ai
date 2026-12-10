@@ -285,15 +285,13 @@ def test_dft_representation_package_discovery_finds_the_specs():
     assert by_rep_op["abinit"] == {
         "solve_ground_state", "compute_forces_hf", "compute_stress_cell", "compute_band_gap",
     }
-    # chgnet (2026-12-10): charge-informed universal MLIP reusing 5 existing
+    # chgnet (2026-12-10): charge-informed universal MLIP reusing 4 existing
     # Ground state and Sources nodes plus 1 ground-state operator spec.
-    assert by_rep_space["chgnet"] == {
-        "Potential", "TotalEnergy", "Forces", "Stress", "MagneticMoment",
-    }
+    assert by_rep_space["chgnet"] == {"Potential", "TotalEnergy", "Forces", "Stress"}
     assert by_rep_op["chgnet"] == {"solve_ground_state"}
-    # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 + abinit 5 + chgnet 5 = 57 space specs;
+    # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 = 56 space specs;
     # 2 (qe, pymatgen operator) + 3 MLIP + 4 vasp + 1 allegro + 4 cp2k + 4 abinit + 1 chgnet = 19 operator specs.
-    assert len(space_specs) == 57, [a for a, _ in space_specs]
+    assert len(space_specs) == 56, [a for a, _ in space_specs]
     assert len(op_specs) == 19, [a for a, _ in op_specs]
 
 
