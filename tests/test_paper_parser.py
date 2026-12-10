@@ -1072,7 +1072,6 @@ def test_to_float_still_refuses_non_numerals():
     assert _to_float("6 mm (QM)") is None
 
 
-
 def _fresh_pypdf_context():
     """A copied context with pypdf's default configuration. read_pdf in other
     tests leaves its raised limits in the session context."""

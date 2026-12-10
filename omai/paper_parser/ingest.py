@@ -31,11 +31,11 @@ class Ingested:
 PDF_LIMITS = {
     # zlib output per stream (default 75 MB).
     "zlib_maximum_output_length": 300_000_000,
-    # Decoding work per stream, input plus output (default 300 MB, pypdf 7.0.0
+    # Decoding work per stream, input plus output (default 300 MB, pypdf 6.20.0
     # on). Kept above the zlib limit so that limit is the one that binds.
     "stream_decoding_work_maximum_length": 400_000_000,
-    # Content-stream parsing budget in tokens (default 2 M, pypdf 7.0.0 on).
-    # A 10 MB vector content stream already exceeds the default.
+    # Content-stream parsing budget in tokens (default 2 M, pypdf 6.21.0 on).
+    # A 10 MB vector content stream of dense path data can exceed the default.
     "stream_parsing_work_maximum_count": 100_000_000,
 }
 
