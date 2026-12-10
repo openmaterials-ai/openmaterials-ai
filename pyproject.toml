@@ -25,10 +25,11 @@ dependencies = [
 
 [project.optional-dependencies]
 # The paper parser (omai/paper_parser, omai/paper_db) imports these lazily:
-# pypdf>=6.1 for PdfReader/PdfWriter and filters.ZLIB_MAX_OUTPUT_LENGTH (the
-# decompression guard raised in ingest.py), anthropic for the detect/review
-# stages. Declared so installing the parser matches the README's
-# "Parse a paper" section instead of failing on the first import.
+# pypdf>=6.1 for PdfReader/PdfWriter and the per-stream limits raised in
+# ingest.py (Configuration from 6.18.0, filters.ZLIB_MAX_OUTPUT_LENGTH
+# before), anthropic for the detect/review stages. Declared so installing the
+# parser matches the README's "Parse a paper" section instead of failing on the
+# first import.
 parser = [
     "pypdf>=6.1",
     # the MAP stage uses output_config structured outputs and detect streams
