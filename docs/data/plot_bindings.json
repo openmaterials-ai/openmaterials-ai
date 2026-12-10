@@ -217,7 +217,27 @@
         "dimension": "frequency"
       },
       "style": "markers",
-      "why": "Gamma = Im Sigma of three-phonon scattering, the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The height of the points measures how strongly a mode scatters by anharmonicity, and at fixed frequency it rises with temperature. Modes with zero width, such as the acoustic modes at the zone centre or modes below a code's frequency cutoff, are left off the log axis. Points join on q point and branch within one instance, one series per temperature, with the frequencies reused when the run records them once."
+      "why": "Gamma = Im Sigma of three-phonon scattering, the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The height of the points measures how strongly a mode scatters by anharmonicity, and at fixed frequency it rises with temperature. Modes with zero width, such as the acoustic modes at the zone centre or modes below a code's frequency cutoff, are left off the log axis. Points join on q point and branch within one instance, one series per temperature, with the frequencies reused when the run records them once.",
+      "references": [
+        {
+          "cite": "Han, Yang, Li, Feng, Ruan, Comput. Phys. Commun. 270, 108179 (2022)",
+          "doi": "10.1016/j.cpc.2021.108179",
+          "copy": "arXiv:2104.04895v1",
+          "copy_sha256": "4e817e09b17ea5b8e56b525715c183e36970731d0c06193bb24b1942816cbb8b",
+          "figure": "5",
+          "pdf_page": 14,
+          "quote": "Phonon scattering rates of BAs at 300 K (left) and 1000 K (right)."
+        },
+        {
+          "cite": "Han, Yang, Li, Feng, Ruan, Comput. Phys. Commun. 270, 108179 (2022)",
+          "doi": "10.1016/j.cpc.2021.108179",
+          "copy": "arXiv:2104.04895v1",
+          "copy_sha256": "4e817e09b17ea5b8e56b525715c183e36970731d0c06193bb24b1942816cbb8b",
+          "figure": "3",
+          "pdf_page": 12,
+          "quote": "Phonon scattering rates of Si at 1000 K (left: three-phonon, right: four-phonon)."
+        }
+      ]
     },
     {
       "id": "phonon.cumulative-kappa-mfp",
@@ -397,6 +417,15 @@
           "figure": "3",
           "pdf_page": 19,
           "quote": "(Color online) Phonon band structure of Si using force constants up to fifth neighbor shell."
+        },
+        {
+          "cite": "Togo, Chaput, Tanaka, Phys. Rev. B 91, 094306 (2015)",
+          "doi": "10.1103/PhysRevB.91.094306",
+          "copy": "arXiv:1501.00691v2",
+          "copy_sha256": "5f62cf0890fe5127407abf0d60697a4d8a95f9cb11a64e61b92471fb683e973f",
+          "figure": "8",
+          "pdf_page": 13,
+          "quote": "(color online) Linewidth distributions and phonon densities of states of the zincblende- and wurtzite-type BN, BP, and BAs."
         }
       ]
     },
@@ -628,7 +657,27 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line+markers",
-      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. Temperature-independent scattering by boundaries or isotopes flattens the curve, and four-phonon scattering, which grows about as T^2, steepens it. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean."
+      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. Temperature-independent scattering by boundaries or isotopes flattens the curve, and four-phonon scattering, which grows about as T^2, steepens it. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean.",
+      "references": [
+        {
+          "cite": "Fugallo, Lazzeri, Paulatto, Mauri, Phys. Rev. B 88, 045430 (2013)",
+          "doi": "10.1103/PhysRevB.88.045430",
+          "copy": "arXiv:1212.0470v2",
+          "copy_sha256": "add3b7080701b6477f000575d5b18c9ae87bf13891791f0df9d7209329e7f0db",
+          "figure": "3",
+          "pdf_page": 6,
+          "quote": "(Color online). Lattice thermal conductivity of isotopically enriched and naturally occurring diamond as a function of temperature."
+        },
+        {
+          "cite": "Han, Yang, Li, Feng, Ruan, Comput. Phys. Commun. 270, 108179 (2022)",
+          "doi": "10.1016/j.cpc.2021.108179",
+          "copy": "arXiv:2104.04895v1",
+          "copy_sha256": "4e817e09b17ea5b8e56b525715c183e36970731d0c06193bb24b1942816cbb8b",
+          "figure": "6",
+          "pdf_page": 15,
+          "quote": "Thermal conductivity of naturally occurring BAs. The value of scalebroad is taken as 0.1."
+        }
+      ]
     },
     {
       "id": "phonon.kappa-temperature-rta",
@@ -666,7 +715,18 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line+markers",
-      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. The relaxation time approximation treats normal processes as resistive, so it usually lies below the full solution, most in crystals with weak umklapp scattering. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean."
+      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. The relaxation time approximation treats normal processes as resistive, so it usually lies below the full solution, most in crystals with weak umklapp scattering. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean.",
+      "references": [
+        {
+          "cite": "Esfarjani, Chen, Stokes, Phys. Rev. B 84, 085204 (2011)",
+          "doi": "10.1103/PhysRevB.84.085204",
+          "copy": "arXiv:1107.5288v1",
+          "copy_sha256": "14b99732caa245bc48300ac9dd3489d9b4bcded2ab6d24bb9b14e519afce419d",
+          "figure": "7",
+          "pdf_page": 23,
+          "quote": "(Color online) Thermal conductivity of pure Si crystal from Eq. (17) versus temperature."
+        }
+      ]
     },
     {
       "id": "phonon.linewidth",
