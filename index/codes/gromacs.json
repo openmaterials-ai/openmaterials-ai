@@ -48,7 +48,7 @@
   {
    "node": "VelocityAutocorrelation",
    "uid": "f8b092359048e5130d56697ca9504bb4740b875aca685a8f760316bfb5e9a661",
-   "api": "gmx velacc -f traj.trr -s topol.tpr -nonormalize -o vac.xvg (normalized C(t)/C(0) by default, nm^2/ps^2 with -nonormalize)",
+   "api": "gmx velacc -f traj.trr -s topol.tpr -nonormalize -o vac.xvg (nm^2/ps^2, unnormalized. Without -nonormalize the output is C(t)/C(0).)",
    "unit": null
   }
  ]

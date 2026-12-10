@@ -161,7 +161,7 @@ GROMACS_VELOCITY_AUTOCORRELATION = SpaceRepresentationSpec(
     space=VELOCITY_AUTOCORRELATION,
     representation_name="gromacs",
     code_api={
-        "Cv": "gmx velacc -f traj.trr -s topol.tpr -nonormalize -o vac.xvg (normalized C(t)/C(0) by default, nm^2/ps^2 with -nonormalize)",
+        "Cv": "gmx velacc -f traj.trr -s topol.tpr -nonormalize -o vac.xvg (nm^2/ps^2, unnormalized. Without -nonormalize the output is C(t)/C(0).)",
     },
     notes=(
         "Velocity autocorrelation function computed from full-precision velocity "
