@@ -64,7 +64,7 @@
         "tier": "Ground state",
         "unit": "ev",
         "native_unit": "eV",
-        "api": "HOMO - LUMO gap [eV] : on periodic Gamma-point runs without smearing (src/qs_scf_post_gpw.F:1043-1049; combined across spins under UKS)"
+        "api": "HOMO - LUMO gap [eV] : on periodic Gamma-point supercell runs without smearing (src/qs_scf_post_gpw.F:1043-1049; under UKS, pair with 'Lowest Eigenvalues of the unoccupied subspace spin N' at :1269-1312 so HOMO_s = LUMO_s - gap_s, or use &DFT &PRINT &MO EIGENVALUES with ADDED_MOS >= 1)"
       },
       {
         "node_id": "MagneticMoment",

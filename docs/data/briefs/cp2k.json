@@ -126,7 +126,7 @@
     },
     {
       "heading": "Output conventions and map coverage",
-      "text": "Quickstep prints total energy in Hartree (CP2K force_env_methods.F; CP2K input_cp2k_force_eval.F), stdout forces under FORCES| Atomic forces in hartree/bohr (CP2K force_env_utils.F), compression-positive stress in bar by default or GPa with STRESS_UNIT GPa (numerical pv_virial = -dE/d(strain); CP2K force_env_methods.F; CP2K virial_methods.F), periodic Gamma-point HOMO-LUMO gap without smearing in eV (CP2K qs_scf_post_gpw.F), and UKS Mulliken spin moments in mu_B (CP2K population_analyses.F). CP2K reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new identities."
+      "text": "Total energy prints in Hartree (CP2K force_env_methods.F; CP2K input_cp2k_force_eval.F). Stdout forces print under FORCES| Atomic forces in hartree/bohr (CP2K force_env_utils.F). Analytical stress prints in bar by default or GPa with STRESS_UNIT GPa in the compression-positive convention (CP2K virial_methods.F; CP2K force_env_methods.F). Periodic Gamma-point HOMO-LUMO gaps print in eV without smearing (CP2K qs_scf_post_gpw.F) and equal BandGap only for a supercell folding both band edges onto Gamma. UKS Mulliken spin moments print in mu_B (CP2K population_analyses.F). CP2K reuses six existing map nodes with zero new identities."
     }
   ]
 }

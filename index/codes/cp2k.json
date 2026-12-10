@@ -6,7 +6,7 @@
   {
    "node": "BandGap",
    "uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
-   "api": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1043-1049) via &DFT &PRINT &MO_CUBES (WRITE_CUBE .FALSE.) on periodic Gamma-point runs without smearing (under UKS, min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b) across both spin channels), eV",
+   "api": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1043-1049) via &DFT &PRINT &MO_CUBES (WRITE_CUBE .FALSE.) on periodic Gamma-point runs without smearing. Under UKS, pair each spin gap with 'Lowest Eigenvalues of the unoccupied subspace spin N' (src/qs_scf_post_gpw.F:1269-1312) so HOMO_s = LUMO_s - gap_s gives min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b), or use &DFT &PRINT &MO EIGENVALUES with ADDED_MOS >= 1 (src/qs_mo_io.F:1540-1546). Units eV.",
    "unit": "ev"
   },
   {
