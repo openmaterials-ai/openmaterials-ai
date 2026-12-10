@@ -294,6 +294,22 @@ CODE_CREDITS: dict[str, dict] = {
         "(/tmp/cfgsrc/smol-0.5.7.tar.gz, BSD)",
         "url": "https://github.com/CederGroupHub/smol",
     },
+    "eon": {
+        "name": "eOn",
+        "citation": "R. Goswami, S. Chill, R. Terrell, G. Henkelman, et al., "
+        "TheochemUI/eOn (v3.7.1), Zenodo (2026), doi:10.5281/zenodo.18529495. "
+        "Methods: R. Goswami, arXiv:2510.21368 (2025); for NEB, R. Goswami, "
+        "M. Gunde and H. Jonsson, Front. Chem. 14, 1807063 (2026). "
+        "Original code paper: S. T. Chill, M. Welborn, R. Terrell, L. Zhang, "
+        "J.-C. Berthet, A. Pedersen, H. Jonsson, and G. Henkelman, "
+        "Model. Simul. Mater. Sci. Eng. 22, 055002 (2014), "
+        "doi:10.1088/0965-0393/22/5/055002",
+        "doi": "10.5281/zenodo.18529495",
+        "license": "BSD-3-Clause",
+        "license_source": "TheochemUI/eOn LICENSE and CITATION.cff "
+        "(v3.7.1 commit 74f19102dc21, BSD 3-Clause License)",
+        "url": "https://github.com/TheochemUI/eOn",
+    },
     "pymatgen-analysis-diffusion": {
         "name": "pymatgen-analysis-diffusion",
         "citation": "I.-H. Chu, Z. Deng, H. Nguyen, et al., pymatgen-analysis-"
