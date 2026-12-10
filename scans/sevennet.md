@@ -20,3 +20,5 @@ Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/gra
 ## Energy reference
 
 The model is fitted to the DFT energies of its training data, so `E_tot` carries that reference: code, functional and pseudopotentials. A multi-fidelity modal selects one data set. Never subtract energies from different checkpoints or modals.
+
+Stress is served only for a periodic cell. A non-periodic structure has zero cell volume, and `ForceStressOutput` and `ForceStressOutputFromEdge` clamp it to 1e-3 A^3 (`sevenn/nn/force_output.py:103-108,228-234`) instead of raising, so the stress returned has no physical meaning. Provenance records the SHA-256 of the checkpoint file actually loaded.

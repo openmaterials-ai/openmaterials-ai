@@ -293,11 +293,16 @@ def test_dft_representation_package_discovery_finds_the_specs():
     # Ground state and Sources nodes plus 1 ground-state operator spec.
     assert by_rep_space["deepmd-kit"] == {"Potential", "TotalEnergy", "Forces", "Stress"}
     assert by_rep_op["deepmd-kit"] == {"solve_ground_state"}
-    # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 + deepmd-kit 4 = 60 space specs;
+    # sevennet (2026-12-10): equivariant GNN MLIP reusing the same 4 existing
+    # Ground state and Sources nodes plus 1 ground-state operator spec.
+    assert by_rep_space["sevennet"] == {"Potential", "TotalEnergy", "Forces", "Stress"}
+    assert by_rep_op["sevennet"] == {"solve_ground_state"}
+    # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 + deepmd-kit 4
+    # + sevennet 4 = 64 space specs;
     # 2 (qe, pymatgen operator) + 3 MLIP + 4 vasp + 1 allegro + 4 cp2k + 4 abinit + 1 chgnet
-    # + 1 deepmd-kit = 20 operator specs.
-    assert len(space_specs) == 60, [a for a, _ in space_specs]
-    assert len(op_specs) == 20, [a for a, _ in op_specs]
+    # + 1 deepmd-kit + 1 sevennet = 21 operator specs.
+    assert len(space_specs) == 64, [a for a, _ in space_specs]
+    assert len(op_specs) == 21, [a for a, _ in op_specs]
 
 
 def test_qe_ground_state_units_are_the_declared_ones():

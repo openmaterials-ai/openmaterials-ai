@@ -62,3 +62,10 @@ def test_sevennet_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
         assert uid_by_id[nid] == row["node_uid"], nid
         assert EXPECTED_UNITS[nid] == row["unit"], nid
     assert scanned_ids == set(EXPECTED_UNITS)
+
+
+def test_sevennet_stress_needs_a_periodic_cell():
+    from omai.dft_ground_state.representation.sevennet import SEVENNET_STRESS
+
+    assert "periodic cell" in SEVENNET_STRESS.notes
+    assert "force_output.py:103-108" in SEVENNET_STRESS.notes

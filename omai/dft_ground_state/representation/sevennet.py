@@ -23,6 +23,11 @@ Conventions pinned by this module:
     is tensile-positive in ASE Voigt order (xx, yy, zz, yz, xz, xy). The
     map's Stress is compression-positive, so the served value is
     atoms.get_stress() times -1.
+  * Stress needs a periodic cell. A non-periodic structure has zero cell
+    volume, and both output modules clamp it to 1e-3 A^3
+    (force_output.py:103-108,228-234) instead of raising. The stress
+    returned is then finite but has no physical meaning. Stress is served
+    only for a periodic cell.
   * Multi-fidelity modal. A multi-fidelity model such as SevenNet-MF-ompa
     takes a modal argument (sevenn/calculator.py:160-170) that selects the
     DFT data set, and so the functional, the energy is fitted to. Provenance
@@ -54,7 +59,8 @@ SEVENNET_POTENTIAL = SpaceRepresentationSpec(
         "A trained SevenNet E(3)-equivariant graph neural network potential "
         "loaded through sevenn.calculator.SevenNetCalculator (for example "
         "SevenNet-0, SevenNet-omat, or multi-fidelity SevenNet-MF-ompa, or a "
-        "locally trained checkpoint). Record the checkpoint id or SHA-256, "
+        "locally trained checkpoint). Record the checkpoint id and the SHA-256 "
+        "of the checkpoint file actually loaded, the "
         "multi-fidelity modal (if applicable, sevenn/calculator.py:160-170), "
         "acceleration backend (standard, CuEquivariance, FlashTP, or OEQ), and "
         "device precision in provenance."
@@ -112,7 +118,10 @@ SEVENNET_STRESS = SpaceRepresentationSpec(
         "in order (xx, yy, zz, xy, yz, zx). SevenNetCalculator.output_to_results() "
         "(sevenn/calculator.py:198-202) applies -output[KEY.PRED_STRESS] and "
         "reorders [[0, 1, 2, 4, 5, 3]] to tensile-positive ASE Voigt. Negate "
-        "atoms.get_stress() by -1 to match the map's compression-positive Stress."
+        "atoms.get_stress() by -1 to match the map's compression-positive Stress. "
+        "Served only for a periodic cell. For a non-periodic structure the "
+        "zero cell volume is clamped to 1e-3 A^3 (force_output.py:103-108,"
+        "228-234), and the stress returned has no physical meaning."
     ),
 )
 
@@ -122,7 +131,7 @@ SEVENNET_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
     representation_name="sevennet",
     discretization_choices={
         "model_and_modal": (
-            "Checkpoint id or SHA-256 plus multi-fidelity modal selection "
+            "Checkpoint id and SHA-256 of the file loaded, plus multi-fidelity modal selection "
             "(sevenn/calculator.py:160-170) fixing the DFT reference functional."
         ),
         "kernel_backend": (
