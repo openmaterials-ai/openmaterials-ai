@@ -203,6 +203,20 @@ CODE_CREDITS: dict[str, dict] = {
         "(/tmp/mlipsrc/mace_torch-0.3.16-py3-none-any.whl)",
         "url": "https://github.com/ACEsuit/mace",
     },
+    "allegro": {
+        "name": "Allegro",
+        "citation": "A. Musaelian, S. Batzner, A. Johansson, L. Sun, C. J. Owen, "
+        "M. Kornbluth, and B. Kozinsky, Learning local equivariant representations "
+        "for large-scale atomistic dynamics, Nat. Commun. 14, 579 (2023). "
+        "Framework paper: C. W. Tan et al., High-performance training and "
+        "inference for deep equivariant interatomic potentials, Digital Discovery "
+        "(2026), doi:10.1039/D5DD00423C",
+        "doi": "10.1038/s41467-023-36329-y",
+        "license": "MIT",
+        "license_source": "mir-group/allegro LICENSE and README.md (v0.8.3 commit 8bd074c87645, MIT) "
+        "and mir-group/nequip LICENSE and CITATION.cff (v0.19.2 commit 627ea6cea848, MIT)",
+        "url": "https://github.com/mir-group/allegro",
+    },
     "matgl": {
         "name": "MatGL",
         "citation": "C. Chen, S. P. Ong, A universal graph deep learning "

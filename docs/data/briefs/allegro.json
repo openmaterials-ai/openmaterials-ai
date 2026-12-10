@@ -1,0 +1,128 @@
+{
+  "key": "allegro",
+  "headline": "Allegro: strictly local E(3)-equivariant GPU machine learning potentials",
+  "claim": "An MIT-licensed NequIP extension implementing strictly local E(3)-equivariant interatomic potentials with CUDA CuEquivariance or Triton acceleration.",
+  "hero": {
+    "glyph": "neural",
+    "title": "Strictly local E(3)-equivariant MLIP",
+    "text": "Allegro predicts energies and conservative forces from strictly local equivariant pair features without multi-hop message passing (Musaelian 2023). NequIP derives stresses from strain (NequIP conventions)."
+  },
+  "features": [
+    {
+      "glyph": "gpu",
+      "title": "CuEquivariance or Triton GPU kernels",
+      "text": "Allegro supports mutually exclusive CuEquivariance or custom Triton kernels for training and inference (Allegro README) and AOTInductor export (NequIP compile.py)."
+    },
+    {
+      "glyph": "network",
+      "title": "Strict locality for parallel scaling",
+      "text": "Features depend only on neighbors inside r_max, fitting LAMMPS multi-GPU decomposition (Musaelian 2023) via the pair_allegro plugin (Allegro README)."
+    },
+    {
+      "glyph": "fit-curve",
+      "title": "Autograd forces, stress, and test RMSE",
+      "text": "Forces are -grad E by autograd (Musaelian 2023). NequIP derives stress from strain (NequIP conventions). Test runs report energy and force RMSE (NequIP metrics)."
+    },
+    {
+      "glyph": "layers",
+      "title": "MIT open-source NequIP extension",
+      "text": "Both mir-group/allegro and mir-group/nequip carry the MIT license (Allegro LICENSE; NequIP LICENSE) and install from PyPI as nequip-allegro (Allegro README)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "MIT",
+      "label": "open-source license for allegro and nequip",
+      "source": "Allegro LICENSE"
+    },
+    {
+      "value": "E(3)",
+      "label": "equivariant local pair-feature architecture",
+      "source": "Musaelian 2023"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Prepare DFT dataset",
+      "text": "Provide labelled energies, forces, and stresses in extxyz or ASE format."
+    },
+    {
+      "title": "Train Allegro model",
+      "text": "Run nequip-train with an Allegro YAML config specifying r_max and l_max."
+    },
+    {
+      "title": "Compile for GPU",
+      "text": "Run nequip-compile --mode aotinductor --target ase to export .nequip.pt2."
+    },
+    {
+      "title": "Evaluate or run MD",
+      "text": "Use nequip.integrations.ase.NequIPCalculator in ASE or pair_allegro in LAMMPS."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "atoms",
+      "title": "Amorphous Li3PO4 and 100M-atom Ag dynamics",
+      "text": "Allegro MD matched ab initio structural and kinetic properties of amorphous Li3PO4 and ran a 100,640,512-atom Ag cell on 128 A100 GPUs at 1.539 ns/day (5 fs step).",
+      "source": "Musaelian 2023"
+    },
+    {
+      "glyph": "gpu",
+      "title": "Multi-GPU LAMMPS dynamics with pair_allegro",
+      "text": "The pair_allegro plugin (mir-group/pair_nequip_allegro) runs Allegro models in LAMMPS with Kokkos acceleration, MPI, and parallel multi-GPU execution.",
+      "source": "Allegro README"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Musaelian 2023",
+      "doi": "10.1038/s41467-023-36329-y"
+    },
+    {
+      "label": "Tan 2026",
+      "doi": "10.1039/D5DD00423C"
+    },
+    {
+      "label": "Allegro README",
+      "url": "https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md"
+    },
+    {
+      "label": "Allegro LICENSE",
+      "url": "https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/LICENSE"
+    },
+    {
+      "label": "NequIP LICENSE",
+      "url": "https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/LICENSE"
+    },
+    {
+      "label": "NequIP CITATION.cff",
+      "url": "https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/CITATION.cff"
+    },
+    {
+      "label": "NequIP conventions",
+      "url": "https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/reference/conventions.md"
+    },
+    {
+      "label": "NequIP ase.rst",
+      "url": "https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/api/ase.rst"
+    },
+    {
+      "label": "NequIP metrics",
+      "url": "https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/configuration/metrics.md"
+    },
+    {
+      "label": "NequIP compile.py",
+      "url": "https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/nequip/scripts/compile.py"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Strictly local E(3)-equivariant architecture",
+      "text": "Allegro replaces multi-hop message passing with iterative tensor products over strictly local pair embeddings within radial cutoff r_max, deriving conservative forces as F_i = -grad_i E (Musaelian 2023). Inside NequIP (Tan 2026), stress is computed from the strain derivative with tensile-positive sign convention (NequIP conventions). Trained checkpoints compile via nequip-compile --mode aotinductor --target ase (NequIP compile.py) and load in ASE via nequip.integrations.ase.NequIPCalculator (NequIP ase.rst)."
+    },
+    {
+      "heading": "NequIP integration and map coverage",
+      "text": "Distributed on PyPI as nequip-allegro under MIT, Allegro supports mutually exclusive CuEquivariance or custom Triton kernels to speed up training and inference (Allegro README; Allegro LICENSE; NequIP LICENSE; NequIP CITATION.cff). A NequIP test run reports per-atom energy and force RMSE on a held-out test split in dataset units (NequIP metrics). In OpenMaterials, Allegro reuses six existing Ground state and Sources nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities."
+    }
+  ]
+}

@@ -261,11 +261,18 @@ def test_dft_representation_package_discovery_finds_the_specs():
         "PotentialEnergyFitError", "PotentialForceFitError",
         "PotentialVirialFitError"}
     assert "gpumd" not in by_rep_op
+    # allegro (2026-12-10): strictly local E(3)-equivariant MLIP in NequIP;
+    # reuses Potential, TotalEnergy, Forces, Stress, and the energy and force
+    # test-split fit errors, plus solve_ground_state operator spec.
+    assert by_rep_space["allegro"] == {
+        "Potential", "TotalEnergy", "Forces", "Stress",
+        "PotentialEnergyFitError", "PotentialForceFitError"}
+    assert by_rep_op["allegro"] == {"solve_ground_state"}
     # 8 (qe 4 + pymatgen 4) + mace 4 + matgl 5 + fairchem 4 + vasp 7 + mp-api 3
-    # + ase 1 + gpumd 3 = 35 space specs; 2 (qe, pymatgen operator) + 3 MLIP +
-    # 4 vasp = 9 operator specs (mp-api, ase and gpumd add none).
-    assert len(space_specs) == 35, [a for a, _ in space_specs]
-    assert len(op_specs) == 9, [a for a, _ in op_specs]
+    # + ase 1 + gpumd 3 + allegro 6 = 41 space specs; 2 (qe, pymatgen operator)
+    # + 3 MLIP + 4 vasp + 1 allegro = 10 operator specs.
+    assert len(space_specs) == 41, [a for a, _ in space_specs]
+    assert len(op_specs) == 10, [a for a, _ in op_specs]
 
 
 def test_qe_ground_state_units_are_the_declared_ones():
