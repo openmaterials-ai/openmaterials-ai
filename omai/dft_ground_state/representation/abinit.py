@@ -2,34 +2,47 @@ r"""ABINIT (plane-wave and PAW Kohn-Sham DFT) adapter specs.
 
 Anchored in ``scans/abinit.json`` (primary source: ``abinit/abinit`` release
 ``10.8.3``, commit ``edbeb6602f0856ff3d74d9b7c6cec29eb01fff99``,
-GPL-3.0-or-later per ``COPYING`` with a small subset of Apache-2.0 routines).
+GPL-3.0-only per ``COPYING`` lines 1-4, with a small number of routines such as
+NOMAD CoE low-scaling GW and RPA under Apache-2.0).
 Reuses five existing map nodes across Sources and Ground state plus four
 ground-state operator specs with zero new nodes and zero map identity churn:
 
   operator Space   ABINIT input / output anchor                                           native -> served
   ---------------  ---------------------------------------------------------------------  --------------------
   Structure        acell + rprim + xred/xcart in abinit.abi (periodic)                    Bohr -> opaque
-  TotalEnergy      etotal in abinit.abo (src/98_main/abinit.F90)                          Hartree -> eV
-  Forces           Cartesian forces (hartree/bohr) fcart in abinit.abo                    Hartree/Bohr -> eV/A
-  Stress           Cartesian components of stress tensor (m_stress.F90:73,718)            -Ha/Bohr^3 -> GPa
-  BandGap          Minimum / Fundamental gap in abinit.abo (prteig 1, insulating k-mesh)  eV -> eV
+  TotalEnergy      etotal in abinit.abo (outvars echo and ResultsGS YAML)                 Hartree -> eV
+  Forces           'cartesian forces (hartree/bohr) at end:' (m_gstate.F90:2184)          Hartree/bohr -> eV/A
+  Stress           '- sigma(i j)' under '-Cartesian components of stress tensor (GPa)'    tensile GPa -> negated GPa
+  BandGap          abinit log (stdout) '=== Gap info ===' / 'Fundamental gap' (per spin)  eV -> eV
 
 Convention traps pinned by this module:
   * TotalEnergy is printed as etotal in Hartree (1 Ha = 27.211386245988 eV,
-    CODATA 2018) and is extensive per primitive cell on the chosen
-    pseudopotential or PAW dataset zero. With metallic smearing (occopt >= 3),
-    etotal is the smeared free energy including the entropic term.
-  * Forces are printed under Cartesian forces (hartree/bohr) (1 Ha/a0 =
-    51.42206747632595 eV/A).
+    CODATA 2018; ABINIT 10.8.3 uses CODATA 2022 Ha_eV = 27.211386245981 in
+    shared/common/src/10_defs/defs_basis.F90:245 for its own eV printouts) and
+    is extensive per simulation cell on the chosen pseudopotential or PAW
+    dataset zero. With metallic smearing (occopt >= 3), etotal is the smeared
+    free energy including the entropic term.
+  * Forces are printed under 'cartesian forces (hartree/bohr) at end:' in
+    abinit.abo (src/95_drive/m_gstate.F90:2184), also in the fcart outvars echo
+    and ResultsGS cartesian_forces YAML (1 Ha/bohr = 51.42206747632595 eV/A,
+    CODATA 2018).
   * Stress tensor in src/67_common/m_stress.F90:73,718 defines
     strten(i,j) = +(1/ucvol) d(Etot)/d(eps(i,j)) in hartree/bohr^3 (positive
-    diagonal entries are tensile). Negating strten and multiplying by
-    29421.02648438959 GPa/(Ha/Bohr^3) yields ABINIT's compression-positive
-    '-Cartesian components of stress tensor (GPa)' printout
-    (doc/tutorial/elastic.md:621), matching the map's Stress sign.
-  * BandGap maps insulating periodic Kohn-Sham eigenvalue gaps reported in eV
-    for the evaluated k-point mesh and exchange-correlation functional, not
-    quasiparticle GW gaps.
+    diagonal entries are tensile). src/95_drive/m_gstate.F90:2425-2439 prints
+    '- sigma(i j)=' under '-Cartesian components of stress tensor (GPa)' as
+    +strten * HaBohr3_GPa (tensile-positive; the leading '-' is a line prefix
+    and only the bracketed Pressure = -Tr(strten)*HaBohr3_GPa/3 is
+    compression-positive), with HaBohr3_GPa = 29421.01576 GPa/(Ha/bohr^3)
+    (shared/common/src/10_defs/defs_basis.F90:283, CODATA 2022). The map's
+    Stress is compression-positive, so the adapter negates the printed sigma
+    components.
+  * BandGap is printed only to the abinit log (stdout) in the '=== Gap info ==='
+    block via ebands%report_gap (src/95_drive/m_gstate.F90:1470,
+    src/61_occeig/m_ebands.F90:3019-3021), per spin channel, and skipped for
+    metals and occopt 9. For nsppol = 2, the material gap is min over spins of
+    the CBM minus max over spins of the VBM from _EIG or GSR.nc eigenvalues
+    (Ha). It is the Kohn-Sham gap on the SCF k-point mesh, not a quasiparticle
+    GW gap.
 """
 
 from __future__ import annotations
@@ -74,11 +87,13 @@ ABINIT_TOTAL_ENERGY = SpaceRepresentationSpec(
     representation_name="abinit",
     observable_units={"E_tot": "ev"},
     code_api={
-        "E_tot": "abinit.abo 'etotal' scalar (Hartree, 1 Ha = 27.211386245988 eV), served in eV",
+        "E_tot": "abinit.abo 'etotal' scalar (outvars echo and ResultsGS YAML; Hartree, 1 Ha = 27.211386245988 eV CODATA 2018), served in eV",
     },
     notes=(
         "Converged Kohn-Sham total energy per simulation cell printed as etotal "
-        "in abinit.abo (Hartree, served in eV). Extensive on the chosen "
+        "in abinit.abo (Hartree, served in eV using CODATA 2018; ABINIT 10.8.3 "
+        "uses CODATA 2022 Ha_eV = 27.211386245981 in defs_basis.F90:245 for "
+        "its own total_energy_eV printout). Extensive on the chosen "
         "norm-conserving pseudopotential or PAW dataset zero. Under metallic "
         "smearing (occopt >= 3), etotal includes the entropic free-energy term. "
         "Never subtract against energies computed with a different pseudopotential "
@@ -92,11 +107,13 @@ ABINIT_FORCES = SpaceRepresentationSpec(
     representation_name="abinit",
     observable_units={"F": "eV_per_A"},
     code_api={
-        "F": "abinit.abo 'Cartesian forces (hartree/bohr)' (fcart, 1 Ha/a0 = 51.42206747632595 eV/A), served in eV/A",
+        "F": "abinit.abo 'cartesian forces (hartree/bohr) at end:' block (src/95_drive/m_gstate.F90:2184), also the fcart outvars echo and the ResultsGS cartesian_forces YAML (hartree/bohr; 1 Ha/bohr = 51.42206747632595 eV/A, CODATA 2018), served in eV/A",
     },
     notes=(
-        "Per-atom Cartesian Hellmann-Feynman forces printed in Hartree/Bohr "
-        "under 'Cartesian forces (hartree/bohr)' in abinit.abo, served in eV/A."
+        "Per-atom Cartesian Hellmann-Feynman forces printed in Hartree/bohr "
+        "under 'cartesian forces (hartree/bohr) at end:' in abinit.abo "
+        "(src/95_drive/m_gstate.F90:2184), also in the fcart outvars echo and "
+        "ResultsGS cartesian_forces YAML, served in eV/A."
     ),
 )
 
@@ -106,15 +123,20 @@ ABINIT_STRESS = SpaceRepresentationSpec(
     representation_name="abinit",
     observable_units={"sigma": "GPa"},
     code_api={
-        "sigma": "abinit.abo '-Cartesian components of stress tensor (GPa)' (doc/tutorial/elastic.md:621), equal to -strten * 29421.02648438959 from src/67_common/m_stress.F90:73,718, compression-positive GPa",
+        "sigma": "abinit.abo '- sigma(i j)' rows under '-Cartesian components of stress tensor (GPa)' (src/95_drive/m_gstate.F90:2425-2439), printed as +strten * HaBohr3_GPa (29421.01576 GPa/(Ha/bohr^3), defs_basis.F90:283, CODATA 2022) and tensile-positive; the map's sigma is the negated printed value (compression-positive GPa); the bracketed Pressure is -Tr/3",
     },
     notes=(
         "Cell-averaged stress in the pressure convention (minus the Cauchy "
         "stress). In src/67_common/m_stress.F90:73,718, raw strten(i,j) = "
-        "+(1/ucvol) d(Etot)/d(eps(i,j)) is tensile-positive in Hartree/Bohr^3. "
-        "Negating strten and multiplying by 29421.02648438959 GPa/(Ha/Bohr^3) "
-        "gives ABINIT's '-Cartesian components of stress tensor (GPa)' printout, "
-        "where positive diagonal entries are compressive."
+        "+(1/ucvol) d(Etot)/d(eps(i,j)) is tensile-positive in Hartree/bohr^3. "
+        "In src/95_drive/m_gstate.F90:2425-2439, ABINIT prints '- sigma(i j)=' "
+        "under '-Cartesian components of stress tensor (GPa)' as +strten * "
+        "HaBohr3_GPa (tensile-positive; the leading '-' is a line prefix, "
+        "HaBohr3_GPa = 29421.01576 GPa/(Ha/bohr^3) per "
+        "shared/common/src/10_defs/defs_basis.F90:283, CODATA 2022), and only "
+        "the bracketed Pressure = -Tr(strten)*HaBohr3_GPa/3 is "
+        "compression-positive. Negate the printed sigma tensor to match the "
+        "map's compression-positive Stress."
     ),
 )
 
@@ -124,12 +146,15 @@ ABINIT_BAND_GAP = SpaceRepresentationSpec(
     representation_name="abinit",
     observable_units={"E_gap": "ev"},
     code_api={
-        "E_gap": "abinit.abo Kohn-Sham fundamental gap in eV (prteig 1, insulating periodic cell on evaluated ngkpt mesh)",
+        "E_gap": "abinit log (stdout) '=== Gap info ===' block, 'Fundamental gap    = X [eV]' per spin (src/61_occeig/m_ebands.F90:3019-3021, called from src/95_drive/m_gstate.F90:1470); for nsppol = 2 the gap is min over spins of the CBM minus max over spins of the VBM, from the _EIG file or GSR.nc eigenvalues (Ha); absent for metals and occopt 9; only k-points of the SCF mesh",
     },
     notes=(
-        "Periodic Kohn-Sham fundamental eigenvalue gap in eV reported for an "
-        "insulating crystal on the evaluated k-point mesh and exchange-correlation "
-        "functional. This is the Kohn-Sham gap, not the quasiparticle GW gap."
+        "Periodic Kohn-Sham fundamental eigenvalue gap in eV printed to the "
+        "abinit log (stdout) per spin channel for insulating runs and absent "
+        "for metals and occopt 9 (not written to abinit.abo). For nsppol = 2, "
+        "compute min_spin(CBM) - max_spin(VBM) from _EIG or GSR.nc eigenvalues "
+        "(Ha). Evaluated on the SCF k-point mesh and chosen exchange-correlation "
+        "functional, not a quasiparticle GW gap."
     ),
 )
 
@@ -163,7 +188,7 @@ ABINIT_COMPUTE_STRESS_CELL = OperatorRepresentationSpec(
     discretization_choices={
         "ecut_and_optstress": "Plane-wave cutoff ecut (Ha) and optstress = 1.",
     },
-    notes="Analytical stress in the pressure convention (negated from raw strten in m_stress.F90:73,718).",
+    notes="Analytical stress in the pressure convention (negated from tensile-positive strten and '- sigma(i j)' GPa printout in m_stress.F90:73,718 and m_gstate.F90:2425-2439).",
 )
 
 
@@ -171,7 +196,7 @@ ABINIT_COMPUTE_BAND_GAP = OperatorRepresentationSpec(
     operator=compute_band_gap,
     representation_name="abinit",
     discretization_choices={
-        "kpoints_and_nband": "k-point mesh ngkpt (or kptbounds path) and number of bands nband with prteig 1.",
+        "kpoints_and_nband": "k-point mesh ngkpt (or kptbounds path) and number of bands nband (with _EIG or GSR.nc eigenvalues needed for nsppol = 2).",
     },
     notes="Kohn-Sham eigenvalue gap from converged periodic ABINIT eigenvalues.",
 )

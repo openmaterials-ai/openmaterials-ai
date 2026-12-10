@@ -8,14 +8,17 @@
       "repo": "https://github.com/abinit/abinit",
       "tag": "10.8.3",
       "commit": "edbeb6602f0856ff3d74d9b7c6cec29eb01fff99",
-      "spdx": "GPL-3.0-or-later",
-      "license_evidence": "COPYING (GNU General Public License Version 3, with a small subset of NOMAD CoE routines under Apache-2.0)"
+      "spdx": "GPL-3.0-only (a small number of routines, e.g. NOMAD CoE low-scaling GW and RPA, Apache-2.0)",
+      "license_evidence": "COPYING lines 1-4 (GNU General Public License Version 3, with a small number of routines e.g. NOMAD CoE low-scaling GW and RPA under Apache-2.0); CITATION.cff lists GPL-3.0; README.md still carries a legacy GPL-2.0-or-later notice"
     }
   ],
   "primary_citation": {
-    "citation": "X. Gonze, B. Amadon, G. Antonius, et al., The Abinit project: Impact, environment and recent developments, Comput. Phys. Commun. 248, 107042 (2020), doi:10.1016/j.cpc.2019.107042",
-    "doi": "10.1016/j.cpc.2019.107042",
-    "companion_doi": "10.1063/1.5144261"
+    "citation": "M. J. Verstraete et al., Abinit 2025: New capabilities for the predictive modeling of solids and nanomaterials, J. Chem. Phys. 163, 164126 (2025), doi:10.1063/5.0288278 (requested by doc/theory/acknowledgments.md)",
+    "doi": "10.1063/5.0288278",
+    "companion_dois": [
+      "10.1016/j.cpc.2019.107042",
+      "10.1063/1.5144261"
+    ]
   },
   "non_duplication_audit": {
     "new_nodes_added": 0,
@@ -35,23 +38,23 @@
         "tier": "Ground state",
         "unit": "ev",
         "native_unit": "Hartree",
-        "api": "abinit.abo etotal scalar (Hartree -> eV)"
+        "api": "abinit.abo etotal scalar (outvars echo and ResultsGS YAML; Hartree -> eV, CODATA 2018)"
       },
       {
         "node_id": "Forces",
         "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
         "tier": "Ground state",
         "unit": "eV_per_A",
-        "native_unit": "Hartree/Bohr",
-        "api": "abinit.abo Cartesian forces (hartree/bohr) fcart"
+        "native_unit": "Hartree/bohr",
+        "api": "abinit.abo 'cartesian forces (hartree/bohr) at end:' block (src/95_drive/m_gstate.F90:2184), also fcart outvars echo and ResultsGS cartesian_forces YAML"
       },
       {
         "node_id": "Stress",
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "GPa",
-        "native_unit": "Hartree/Bohr^3 (tensile + in strten; negated to compression + GPa)",
-        "api": "abinit.abo -Cartesian components of stress tensor (GPa) (doc/tutorial/elastic.md:621; negated from m_stress.F90:73,718)"
+        "native_unit": "tensile-positive GPa (+strten * 29421.01576, defs_basis.F90:283, CODATA 2022); negated for compression-positive map Stress",
+        "api": "abinit.abo '- sigma(i j)' rows under '-Cartesian components of stress tensor (GPa)' (src/95_drive/m_gstate.F90:2425-2439), printed tensile-positive; map sigma is the negated printed value (only Pressure is -Tr/3)"
       },
       {
         "node_id": "BandGap",
@@ -59,7 +62,7 @@
         "tier": "Ground state",
         "unit": "ev",
         "native_unit": "eV",
-        "api": "abinit.abo Kohn-Sham fundamental gap in eV (prteig 1, insulating periodic cell)"
+        "api": "abinit log (stdout) '=== Gap info ===' block, 'Fundamental gap    = X [eV]' per spin (src/61_occeig/m_ebands.F90:3019-3021 via m_gstate.F90:1470); for nsppol=2 compute min_spin(CBM)-max_spin(VBM) from _EIG or GSR.nc (Ha); absent for metals and occopt 9"
       }
     ]
   }
