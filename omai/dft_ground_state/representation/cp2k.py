@@ -36,8 +36,12 @@ Convention traps pinned by this module:
   * BandGap from &MO_CUBES reports the Kohn-Sham HOMO-LUMO gap (eV) only for
     periodic Gamma-point runs without smearing (skipped with k-points at
     src/qs_scf_post_gpw.F:860-862,954-957 and skipped with smearing at
-    :1044-1048). Under UKS it prints one line per spin channel (:1043-1049),
-    so the gap is min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b). Non-periodic
+    :1044-1048). Under UKS it prints one gap line per spin channel (:1043-1049)
+    plus the 'Lowest Eigenvalues of the unoccupied subspace spin N' block
+    (make_lumo_gpw, :1269-1312), from which HOMO_s = LUMO_s - gap_s yields
+    min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b). A Gamma-point gap equals the
+    BandGap node only for a supercell whose Gamma point folds both VBM and CBM
+    k-points (a primitive Si cell overstates the indirect gap). Non-periodic
     (PERIODIC NONE) cells belong to HomoLumoGap rather than BandGap.
   * Per-atom MagneticMoment requires spin-polarized DFT (&DFT UKS .TRUE.) and
     population analysis (&PRINT &MULLIKEN ON or &HIRSHFELD ON).
@@ -146,17 +150,22 @@ CP2K_BAND_GAP = SpaceRepresentationSpec(
     representation_name="cp2k",
     observable_units={"E_gap": "ev"},
     code_api={
-        "E_gap": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1043-1049) via &DFT &PRINT &MO_CUBES (WRITE_CUBE .FALSE.) on periodic Gamma-point runs without smearing (under UKS, min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b) across both spin channels), eV",
+        "E_gap": "cp2k.psmp stdout 'HOMO - LUMO gap [eV] :' (src/qs_scf_post_gpw.F:1043-1049) via &DFT &PRINT &MO_CUBES (WRITE_CUBE .FALSE.) on periodic Gamma-point runs without smearing. Under UKS, pair each spin gap with 'Lowest Eigenvalues of the unoccupied subspace spin N' (src/qs_scf_post_gpw.F:1269-1312) so HOMO_s = LUMO_s - gap_s gives min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b), or use &DFT &PRINT &MO EIGENVALUES with ADDED_MOS >= 1 (src/qs_mo_io.F:1540-1546). Units eV.",
     },
     notes=(
         "Kohn-Sham Gamma-point band gap in eV printed by src/qs_scf_post_gpw.F:1043-1049 "
         "for periodic cells without smearing when &DFT &PRINT &MO_CUBES (NHOMO >= 1, "
         "NLUMO >= 1, WRITE_CUBE .FALSE. to avoid cube I/O) is enabled. Skipped when "
         "k-points are active (:860-862, :954-957) and skipped when smearing is active "
-        "(:1044-1048). Under spin-polarized UKS, CP2K prints one gap line per spin "
-        "channel (:1043-1049), so the served periodic gap combines both spin channels "
-        "as min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b) (or reads orbital energies from "
-        "&DFT &PRINT &MO, src/qs_mo_io.F:1538-1546). Non-periodic (PERIODIC NONE) "
+        "(:1044-1048). Under spin-polarized UKS, each per-spin gap line reports only "
+        "LUMO_s - HOMO_s, so computing min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b) "
+        "requires reading the 'Lowest Eigenvalues of the unoccupied subspace spin N' "
+        "block (make_lumo_gpw, :1269-1312) and taking HOMO_s = LUMO_s - gap_s, or "
+        "printing orbital energies with &DFT &PRINT &MO EIGENVALUES and SCF "
+        "ADDED_MOS >= 1 (src/qs_mo_io.F:1540-1546). A Gamma-point gap equals the "
+        "BandGap node only for a supercell whose Gamma point contains both the VBM "
+        "and CBM k-points (a primitive Si cell overstates its indirect gap), and "
+        "the supercell size rides with the provenance. Non-periodic (PERIODIC NONE) "
         "cells belong to HomoLumoGap rather than BandGap. This is the Kohn-Sham gap "
         "for the chosen functional, not the quasiparticle gap."
     ),
@@ -223,7 +232,13 @@ CP2K_COMPUTE_BAND_GAP = OperatorRepresentationSpec(
     operator=compute_band_gap,
     representation_name="cp2k",
     discretization_choices={
-        "mo_cubes_gamma": "Periodic Gamma-point &DFT &PRINT &MO_CUBES (NHOMO >= 1, NLUMO >= 1, WRITE_CUBE .FALSE.) without smearing, or &DFT &PRINT &MO for spin-resolved eigenvalues.",
+        "mo_cubes_gamma": "Periodic Gamma-point &DFT &PRINT &MO_CUBES (NHOMO >= 1, NLUMO >= 1, WRITE_CUBE .FALSE.) without smearing, or &DFT &PRINT &MO EIGENVALUES with ADDED_MOS >= 1 for spin-resolved eigenvalues.",
     },
-    notes="Kohn-Sham Gamma-point band gap from converged periodic Quickstep eigenvalues without smearing (src/qs_scf_post_gpw.F:1043-1049).",
+    notes=(
+        "Kohn-Sham Gamma-point band gap from converged periodic Quickstep eigenvalues "
+        "without smearing (src/qs_scf_post_gpw.F:1043-1049, :1269-1312). Equals the "
+        "BandGap node only for a supercell whose Gamma point contains both the VBM "
+        "and CBM k-points (a primitive Si cell overstates its indirect gap), with "
+        "the supercell size recorded in provenance."
+    ),
 )
