@@ -61,7 +61,7 @@
     },
     {
       "title": "Gradients and Hessian",
-      "text": "mf.Gradients().kernel() gives dE/dR = -F. harmonic_analysis of mf.Hessian().kernel() gives the modes."
+      "text": "mf.Gradients().kernel() gives dE/dR = -F. harmonic_analysis(mol, hess) gives the modes."
     }
   ],
   "applications": [
