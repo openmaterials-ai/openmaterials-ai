@@ -94,9 +94,9 @@ CHGNET_POTENTIAL = SpaceRepresentationSpec(
         "2025-09-21 and are 0.3.0 fine-tuned on MP-r2SCAN "
         "(chgnet/pretrained/r2scan/README.md). Runs with r2scan cite "
         "X. Huang et al., npj Computational Materials 11, 313 (2025), "
-        "doi:10.1038/s41524-025-01796-y. README.md:237 asks users of the "
-        "MPtrj dataset, on which the 0.3.0 and 0.2.0 weights are trained, to "
-        "follow the Materials Project terms of use."
+        "doi:10.1038/s41524-025-01796-y. README.md:237 binds users of the "
+        "MPtrj dataset to the Materials Project terms of use. That line "
+        "concerns the dataset and sets no terms for the weights."
     ),
 )
 

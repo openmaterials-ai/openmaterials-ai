@@ -275,9 +275,9 @@ CODE_CREDITS: dict[str, dict] = {
         "Berkeley National Laboratory Modified BSD 3-Clause text and "
         "pyproject.toml:8 states Modified BSD. In-repo checkpoints under "
         "chgnet/pretrained/ carry no per-file notice and ship under the "
-        "repository LICENSE. README.md:237 asks users of the MPtrj dataset, "
-        "on which the 0.3.0 and 0.2.0 weights are trained, to follow the "
-        "Materials Project terms of use. Citation verified "
+        "repository LICENSE. README.md:237 binds users of the MPtrj dataset "
+        "to the Materials Project terms of use. That line concerns the "
+        "dataset and sets no terms for the weights. Citation verified "
         "against citation.cff and Crossref.",
         "url": "https://github.com/CederGroupHub/chgnet",
     },
