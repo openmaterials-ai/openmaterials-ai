@@ -26,7 +26,7 @@
     {
       "glyph": "layers",
       "title": "Apache-2.0 open-source licensing",
-      "text": "Both pyscf and gpu4pyscf ship under Apache-2.0, enabling reproducible molecular DFT workflows without academic-only binary restrictions (PySCF README)."
+      "text": "Both pyscf and gpu4pyscf ship under Apache-2.0, so the source of every method can be read and rebuilt (PySCF README)."
     }
   ],
   "facts": [
@@ -42,7 +42,7 @@
     },
     {
       "value": "168 atoms",
-      "label": "density-fitted def2-tzvpd GPU limit",
+      "label": "approximate def2-tzvpd limit, set by CPU memory",
       "source": "GPU4PySCF README"
     }
   ],
@@ -61,7 +61,7 @@
     },
     {
       "title": "Gradients and Hessian",
-      "text": "Run mf.Gradients().kernel() for forces and mf.Hessian().kernel() for modes."
+      "text": "mf.Gradients().kernel() gives dE/dR = -F. mf.Hessian().kernel() gives the modes."
     }
   ],
   "applications": [
@@ -95,7 +95,7 @@
   "detail": [
     {
       "heading": "Electronic structure and Python design",
-      "text": "PySCF organizes quantum chemistry around modular Python objects backed by libcint C integral kernels (Sun 2020). Molecular calculations return total energies in Hartree, analytic gradients in Hartree per bohr, orbital energies, and mass-weighted harmonic Hessians in inverse cm. Density functionals come from Libxc and XCFun rather than hardcoded tables (PySCF README)."
+      "text": "PySCF organizes quantum chemistry around modular Python objects backed by libcint C integral kernels (Sun 2020). Molecular calculations return total energies in Hartree, analytic gradients in Hartree per bohr, orbital energies, and Hessians in Hartree per bohr squared, whose mass-weighted eigenvalues give harmonic wavenumbers in inverse cm. Density functionals come from Libxc and XCFun rather than hardcoded tables (PySCF README)."
     },
     {
       "heading": "GPU4PySCF CUDA acceleration",

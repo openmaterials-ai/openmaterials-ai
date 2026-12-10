@@ -12,7 +12,7 @@ and Stability with zero new nodes and zero map identity churn:
   HOMOLUMOGap                            mo_energy[lumo] - mo_energy[homo]          Hartree -> eV
   BondDissociationEnergy                 E(A) + E(B) - E(AB)                        Hartree -> eV
   MolecularFrequency                     harmonic_analysis(mol, Hessian)['freq...'] cm^-1 -> inverse_cm
-  ReactionBarrier[construction=neb_mep]  E(TS_mep) - E(reactant) on PySCF PES       Hartree -> eV
+  ReactionBarrier[construction=neb_mep]  ase.mep NEB with the PySCF ASE calculator  Hartree -> eV
   ReactionEnergy                         sum(nu_p E_p) - sum(nu_r E_r)              Hartree -> eV
 """
 
@@ -35,7 +35,6 @@ from omai.representation.adapter import (
     OperatorRepresentationSpec,
     SpaceRepresentationSpec,
 )
-from omai.stability.operator.edges import compute_reaction_energy
 from omai.stability.operator.nodes import REACTION_ENERGY
 
 
@@ -119,12 +118,14 @@ PYSCF_REACTION_BARRIER = SpaceRepresentationSpec(
     space=REACTION_BARRIER,
     representation_name="pyscf",
     observable_units={"E_barrier": "ev"},
-    code_api={"E_barrier": "E(TS_mep) - E(reactant) along a NEB/MEP evaluated with PySCF / GPU4PySCF, Hartree (served in eV)"},
+    code_api={"E_barrier": "ase.mep NEB (climbing image) with pyscf.pbc.tools.pyscf_ase.PySCF as the calculator, NEBTools.get_barrier()[0], eV"},
     notes=(
-        "Reaction barrier along a minimum-energy path evaluated on a PySCF / "
-        "GPU4PySCF potential energy surface (consistent xc, basis, auxbasis, "
-        "grid_level across reactant and saddle images). Never mix with periodic "
-        "or MLIP energies."
+        "PySCF has no NEB of its own. The barrier comes from ASE's climbing-image "
+        "NEB with PySCF as the ASE calculator: pyscf.pbc.tools.pyscf_ase.PySCF "
+        "wraps a molecular method and returns energies and forces in eV and eV/A "
+        "for atoms with pbc=False. Every image uses the same xc, basis, auxbasis "
+        "and grid_level. The barrier is the highest image minus the reactant. "
+        "Never mix it with periodic or MLIP energies."
     ),
 )
 
@@ -135,9 +136,14 @@ PYSCF_REACTION_ENERGY = SpaceRepresentationSpec(
     observable_units={"dE_rxn": "ev"},
     code_api={"dE_rxn": "sum(nu_p E_p) - sum(nu_r E_r) from converged PySCF / GPU4PySCF total energies, Hartree (served in eV)"},
     notes=(
-        "Stoichiometric reaction energy across molecules computed at one common "
-        "(xc, basis, auxbasis, grid_level) level of theory in PySCF / GPU4PySCF. "
-        "All-electron per-molecule basis; never mix across codes or basis sets."
+        "Gas-phase reaction energy of a balanced molecular reaction from total "
+        "energies at one level of theory (xc, basis, auxbasis, grid_level), as for "
+        "xtb. For a balanced reaction the elemental references of the formation "
+        "energies cancel, so the total-energy difference equals the map's "
+        "formation-energy construction. PySCF does not run compute_reaction_energy, "
+        "which reads FormationEnergy. The reaction, the phase and the "
+        "normalization ride in the record's conditions. Never mix across codes or "
+        "basis sets."
     ),
 )
 
@@ -184,12 +190,5 @@ PYSCF_COMPUTE_REACTION_BARRIER = OperatorRepresentationSpec(
     operator=compute_reaction_barrier,
     representation_name="pyscf",
     discretization_choices=_PYSCF_METHOD_CHOICES,
-    notes="NEB/MEP saddle-minus-reactant barrier evaluated on a PySCF / GPU4PySCF PES.",
-)
-
-PYSCF_COMPUTE_REACTION_ENERGY = OperatorRepresentationSpec(
-    operator=compute_reaction_energy,
-    representation_name="pyscf",
-    discretization_choices=_PYSCF_METHOD_CHOICES,
-    notes="Matched-level stoichiometric reaction energy difference in PySCF / GPU4PySCF.",
+    notes="Climbing-image NEB in ase.mep with the PySCF ASE calculator, highest image minus reactant.",
 )

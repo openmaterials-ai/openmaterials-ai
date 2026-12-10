@@ -13,7 +13,7 @@ PySCF (with its native CUDA backend GPU4PySCF) is an Apache-2.0 open-source mole
 | `HOMOLUMOGap` | `mf.mo_energy[lumo] - mf.mo_energy[homo]` | Hartree -> `ev` |
 | `BondDissociationEnergy` | `E(A) + E(B) - E(AB)` | Hartree -> `ev` |
 | `MolecularFrequency` | `harmonic_analysis(mol, mf.Hessian().kernel())["freq_wavenumber"]` | `cm^-1` -> `inverse_cm` |
-| `ReactionBarrier[construction=neb_mep]` | `E(TS_mep) - E(reactant)` along NEB/MEP | Hartree -> `ev` |
+| `ReactionBarrier[construction=neb_mep]` | `ase.mep` NEB with `pyscf.pbc.tools.pyscf_ase.PySCF` as the ASE calculator (PySCF has no NEB of its own) | eV from the calculator |
 | `ReactionEnergy` | `sum(nu_p E_p) - sum(nu_r E_r)` | Hartree -> `ev` |
 
 ## Convention guards

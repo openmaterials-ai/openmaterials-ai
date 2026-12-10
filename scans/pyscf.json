@@ -83,7 +83,7 @@
         "node_uid": "c922f2cfe105ec7d7fc5afd8eabcc0cc2e7adde25e2231272a4dd34493b4bd98",
         "unit": "ev",
         "native_unit": "Hartree",
-        "api": "E(TS_mep) - E(reactant) on a PySCF / GPU4PySCF potential energy surface"
+        "api": "ase.mep NEB (climbing image) with pyscf.pbc.tools.pyscf_ase.PySCF as the ASE calculator, NEBTools.get_barrier()[0]"
       },
       {
         "node_id": "ReactionEnergy",

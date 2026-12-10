@@ -1,0 +1,49 @@
+{
+ "representation": "pyscf",
+ "lineage_version": "808a954e386e5aa5dbb5cc4802fe5b4ca6c5b69df03d237ee9583a54fa15e70d",
+ "map_version": "8491d0b6ad048cea62b7cdfac631632debb08a3d354bb25fb9f08191b4cedc66",
+ "covers": [
+  {
+   "node": "BondDissociationEnergy",
+   "uid": "bf0f65e5f725c4d82321504f06db3610ce8e9d4d2041bf01dbcc9a1a02cfd191",
+   "api": "E(A) + E(B) - E(AB) from converged PySCF / GPU4PySCF SCF energies, Hartree (served in eV)",
+   "unit": "ev"
+  },
+  {
+   "node": "Forces",
+   "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+   "api": "-mf.nuc_grad_method().kernel(), Hartree/bohr (served in eV/A)",
+   "unit": "eV_per_A"
+  },
+  {
+   "node": "HOMOLUMOGap",
+   "uid": "8998dd04e7ff8c51679a06f9c40bffb8923fc6d9b8b1f5b3b955999c029a5c5e",
+   "api": "mf.mo_energy[lumo] - mf.mo_energy[homo] from converged MO eigenvalues, Hartree (served in eV)",
+   "unit": "ev"
+  },
+  {
+   "node": "MolecularFrequency",
+   "uid": "e1270ea9a293c9107226bf831f60985f5525a0c386dca70841743bdc5d082c26",
+   "api": "pyscf.hessian.thermo.harmonic_analysis(mol, mf.Hessian().kernel())['freq_wavenumber'], cm^-1",
+   "unit": "inverse_cm"
+  },
+  {
+   "node": "ReactionBarrier[construction=neb_mep]",
+   "uid": "c922f2cfe105ec7d7fc5afd8eabcc0cc2e7adde25e2231272a4dd34493b4bd98",
+   "api": "ase.mep NEB (climbing image) with pyscf.pbc.tools.pyscf_ase.PySCF as the calculator, NEBTools.get_barrier()[0], eV",
+   "unit": "ev"
+  },
+  {
+   "node": "ReactionEnergy",
+   "uid": "a5736aa4760c27562f9e189829763a891b6fed83fe4a030a7e306b8d909d825c",
+   "api": "sum(nu_p E_p) - sum(nu_r E_r) from converged PySCF / GPU4PySCF total energies, Hartree (served in eV)",
+   "unit": "ev"
+  },
+  {
+   "node": "TotalEnergy",
+   "uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+   "api": "mf.e_tot from pyscf.dft.RKS/UKS or gpu4pyscf.dft.rks.RKS, Hartree (served in eV)",
+   "unit": "ev"
+  }
+ ]
+}
