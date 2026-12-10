@@ -15,19 +15,20 @@ new nodes and zero map identity churn:
   PotentialEnergyFitError   EnergyForceMetrics / EnergyForceStressMetrics per_atom E RMSE  dataset -> eV/atom
   PotentialForceFitError    EnergyForceMetrics / EnergyForceStressMetrics forces RMSE      dataset -> eV/A
 
-Convention traps pinned by this module:
-  * Dataset unit inheritance: NequIPCalculator (nequip/integrations/ase.py:44-64)
-    converts outputs only by energy_units_to_eV and length_units_to_A (both
-    default 1.0), so training labels must be in eV and Angstrom or those
-    explicit conversion factors must be recorded and applied.
-  * Stress sign and Voigt order: ForceStressOutput (nequip/nn/grad_output.py:239-275)
-    computes tensile-positive stress = +(1/V) dE/d(displacement) and sets
-    virial = -stress * V (line 275). NequIPCalculator (ase.py:135-141) converts
-    the 3x3 stress with full_3x3_to_voigt_6_stress to ASE Voigt order
-    (xx, yy, zz, yz, xz, xy). Negate by -1 for map compression-positive Stress.
-  * Distinct from Allegro: NequIP uses multi-hop E(3)-equivariant message
-    passing (NequIPGNNModel, Batzner 2022), whereas Allegro is strictly local
-    within the same NequIP v0.19 software framework (Tan 2026).
+Conventions pinned by this module:
+  * Units come from the data set. NequIPCalculator (nequip/integrations/ase.py:44-64)
+    converts outputs only by energy_units_to_eV and length_units_to_A, both
+    1.0 by default. Training labels in eV and Angstrom need no factor.
+    Otherwise the factors are recorded and applied.
+  * Stress sign and Voigt order. ForceStressOutput (nequip/nn/grad_output.py:232-268)
+    divides dE/d(displacement) by the cell volume, which gives tensile-positive
+    stress. It then stores virial = -stress * V (line 275). NequIPCalculator
+    (ase.py:134-141) converts the 3x3 stress with full_3x3_to_voigt_6_stress
+    to ASE Voigt order (xx, yy, zz, yz, xz, xy). The map's Stress is
+    compression-positive, so the served value is atoms.get_stress() times -1.
+  * NequIP and Allegro. NequIP uses multi-hop E(3)-equivariant message
+    passing (NequIPGNNModel, Batzner 2022). Allegro is strictly local and is
+    built on the same framework (Tan 2026).
 """
 
 from __future__ import annotations
@@ -88,13 +89,15 @@ NEQUIP_TOTAL_ENERGY = SpaceRepresentationSpec(
     representation_name="nequip",
     observable_units={"E_tot": "ev"},
     code_api={
-        "E_tot": "atoms.get_potential_energy() via NequIPCalculator (nequip/integrations/ase.py:111-120; eV per cell)",
+        "E_tot": "atoms.get_potential_energy() via NequIPCalculator (nequip/integrations/ase.py:111-120, eV per cell)",
     },
     notes=(
-        "Predicted total potential energy in eV per cell (free_energy equals "
-        "energy in nequip/integrations/ase.py:119-120). The absolute energy "
-        "zero depends on the DFT training dataset and per-species shifts; "
-        "never subtract across distinct checkpoints or functionals. "
+        "Predicted total potential energy in eV per cell. free_energy equals "
+        "energy (nequip/integrations/ase.py:119-120). The model is fitted to "
+        "the DFT energies of its training data, with per-species shifts, so "
+        "E_tot carries the reference of that data: code, functional and "
+        "pseudopotentials. Never subtract energies from different checkpoints "
+        "or functionals. "
         + _UNIT_CONDITION
     ),
 )
@@ -105,7 +108,7 @@ NEQUIP_FORCES = SpaceRepresentationSpec(
     representation_name="nequip",
     observable_units={"F": "eV_per_A"},
     code_api={
-        "F": "atoms.get_forces() via NequIPCalculator (conservative autograd -dE/dr in nequip/nn/grad_output.py:224-229, ase.py:129-133; eV/A)",
+        "F": "atoms.get_forces() via NequIPCalculator (conservative autograd -dE/dr in nequip/nn/grad_output.py:224-229, ase.py:129-133, eV/A)",
     },
     notes=(
         "Per-atom Cartesian forces F = -dE/dr in eV/A computed by PyTorch "
@@ -120,15 +123,16 @@ NEQUIP_STRESS = SpaceRepresentationSpec(
     representation_name="nequip",
     observable_units={"sigma": "eV_per_A3"},
     code_api={
-        "sigma": "atoms.get_stress() via NequIPCalculator (nequip/nn/grad_output.py:249-275 and ase.py:134-141; tensile-positive ASE Voigt 6-vector in eV/A^3; negate by -1 for map compression-positive Stress)",
+        "sigma": "atoms.get_stress() via NequIPCalculator (nequip/nn/grad_output.py:249-275 and ase.py:134-141, tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)",
     },
     notes=(
         "Cell-averaged stress in eV/A^3 in ASE Voigt order (xx, yy, zz, yz, "
-        "xz, xy). SIGN CHAIN: nequip/nn/grad_output.py:249-275 computes "
+        "xz, xy). nequip/nn/grad_output.py:249-275 computes "
         "tensile-positive stress = +(1/V) dE/d(displacement) and defines "
         "virial = -stress * V (line 275). NequIPCalculator (ase.py:134-141) "
-        "converts the 3x3 stress via full_3x3_to_voigt_6_stress. Negate by -1 "
-        "to match the map's compression-positive Stress. " + _UNIT_CONDITION
+        "converts the 3x3 stress via full_3x3_to_voigt_6_stress. The map's "
+        "Stress is compression-positive, so the served value is the NequIP "
+        "value times -1. " + _UNIT_CONDITION
     ),
 )
 
@@ -173,8 +177,7 @@ NEQUIP_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
         ),
     },
     notes=(
-        "Single forward/backward pass of a compiled NequIP E(3)-equivariant "
-        "message-passing model computing TotalEnergy, conservative Forces, and "
-        "Stress via NequIPCalculator."
+        "One forward and backward pass of a compiled NequIP model through "
+        "NequIPCalculator gives TotalEnergy, conservative Forces and Stress."
     ),
 )

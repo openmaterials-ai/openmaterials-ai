@@ -62,8 +62,8 @@
   "applications": [
     {
       "glyph": "gpu",
-      "title": "High-performance equivariant inference",
-      "text": "Tan et al. (2026) introduce the modernized NequIP v0.19 training and compilation framework supporting PyTorch 2 AOTInductor and accelerated equivariant kernels.",
+      "title": "Compiled equivariant inference",
+      "text": "Tan et al. (2026) overhaul the NequIP framework for distributed training and add the first PyTorch AOTInductor inference path for MLIPs, speeding MD by up to 18x.",
       "source": "Tan 2026"
     },
     {
@@ -102,7 +102,7 @@
   "detail": [
     {
       "heading": "E(3)-equivariant message passing and compilation framework",
-      "text": "NequIP (v0.19.2, MIT) is an E(3)-equivariant graph neural network framework for training and compiling conservative interatomic potentials (Tan 2026; Batzner 2022; NequIP LICENSE; NequIP CITATION.cff). Unlike strictly local Allegro, NequIP uses multi-hop equivariant message passing over atomic neighborhoods."
+      "text": "NequIP v0.19.2 is an MIT-licensed framework for training and compiling conservative E(3)-equivariant interatomic potentials (NequIP LICENSE; NequIP CITATION.cff). The architecture is from Batzner 2022, and the rewritten framework with compiled inference is from Tan 2026. Unlike strictly local Allegro, NequIP uses multi-hop equivariant message passing over atomic neighborhoods."
     },
     {
       "heading": "Units, stress convention, and map coverage",

@@ -266,7 +266,7 @@ CODE_CREDITS: dict[str, dict] = {
         "name": "NequIP",
         "citation": "C. W. Tan, M. L. Descoteaux, M. Kotak, et al., "
         "High-performance training and inference for deep equivariant "
-        "interatomic potentials, Digital Discovery (2026), "
+        "interatomic potentials, Digital Discovery 5, 1558-1567 (2026), "
         "doi:10.1039/D5DD00423C. Architecture paper: S. Batzner, A. Musaelian, "
         "L. Sun, M. Geiger, J. P. Mailoa, M. Kornbluth, N. Molinari, T. E. "
         "Smidt, and B. Kozinsky, Nat. Commun. 13, 2453 (2022), "
@@ -274,8 +274,10 @@ CODE_CREDITS: dict[str, dict] = {
         "doi": "10.1039/D5DD00423C",
         "license": "MIT",
         "license_source": "mir-group/nequip tag v0.19.2 (commit "
-        "627ea6cea84836117e20f15731ac841e176667c0): LICENSE lines 1-22 (MIT), "
-        "CITATION.cff line 4, and pyproject.toml line 11",
+        "627ea6cea84836117e20f15731ac841e176667c0, 2026-11-16, "
+        "https://github.com/mir-group/nequip/commit/627ea6cea84836117e20f15731ac841e176667c0): "
+        "LICENSE lines 1-22 (MIT), CITATION.cff line 4 (license MIT), and "
+        "pyproject.toml line 11 (license file)",
         "url": "https://github.com/mir-group/nequip",
     },
     "matgl": {
