@@ -1072,23 +1072,81 @@ def test_to_float_still_refuses_non_numerals():
     assert _to_float("6 mm (QM)") is None
 
 
-def test_raise_zlib_limit_reaches_the_limit_pypdf_reads():
-    """pypdf 6.18.0 and later read Configuration.zlib_maximum_output_length
-    and ignore filters.ZLIB_MAX_OUTPUT_LENGTH. The raised limit must be the
-    one decompression reads, and a smaller request must not lower it."""
+
+def _fresh_pypdf_context():
+    """A copied context with pypdf's default configuration. read_pdf in other
+    tests leaves its raised limits in the session context."""
     import contextvars
 
     pypdf = pytest.importorskip("pypdf")
-    from omai.paper_parser.ingest import raise_zlib_limit
+    if not hasattr(pypdf, "overwrite_configuration"):
+        pytest.skip("pypdf < 6.18.0 has no Configuration")
+    ctx = contextvars.copy_context()
+    ctx.run(pypdf.overwrite_configuration, pypdf.Configuration())
+    return pypdf, ctx
+
+
+def test_raise_pdf_limits_sets_the_configuration_and_never_lowers():
+    from omai.paper_parser.ingest import PDF_LIMITS, raise_pdf_limits
+
+    pypdf, ctx = _fresh_pypdf_context()
 
     def check():
-        assert raise_zlib_limit(300_000_000) == 300_000_000
-        assert raise_zlib_limit(1_000) == 300_000_000
-        if hasattr(pypdf, "get_configuration"):
-            assert pypdf.get_configuration().zlib_maximum_output_length == 300_000_000
-        else:
-            import pypdf.filters as f
-            assert f.ZLIB_MAX_OUTPUT_LENGTH == 300_000_000
+        raised = raise_pdf_limits()
+        conf = pypdf.get_configuration()
+        assert raised["zlib_maximum_output_length"] == 300_000_000
+        for name, value in raised.items():
+            assert getattr(conf, name) == value == PDF_LIMITS[name]
+        assert raise_pdf_limits({name: 1 for name in PDF_LIMITS}) == raised
+        pypdf.overwrite_configuration(zlib_maximum_output_length=0)
+        assert raise_pdf_limits()["zlib_maximum_output_length"] == 0
 
-    # A copied context keeps the configuration change out of other tests.
-    contextvars.copy_context().run(check)
+    ctx.run(check)
+
+
+def test_raise_pdf_limits_lets_pypdf_decompress_past_75_mb():
+    """The raised limit is the one pypdf's zlib decoder reads: 80 MB of zeros
+    fails at the default and decodes after raise_pdf_limits."""
+    import zlib
+
+    from omai.paper_parser.ingest import raise_pdf_limits
+
+    pypdf, ctx = _fresh_pypdf_context()
+    from pypdf.errors import LimitReachedError
+    from pypdf.filters import decompress
+
+    data = zlib.compress(bytes(80_000_000))
+
+    def check():
+        with pytest.raises(LimitReachedError):
+            decompress(data)
+        raise_pdf_limits()
+        assert len(decompress(data)) == 80_000_000
+
+    ctx.run(check)
+
+
+def test_raise_pdf_limits_leaves_the_legacy_constant_so_pdfreader_opens(tmp_path):
+    """pypdf 7 raises DeprecationError in PdfReader when a legacy constant
+    such as filters.ZLIB_MAX_OUTPUT_LENGTH has been changed."""
+    import warnings
+
+    from omai.paper_parser.ingest import raise_pdf_limits
+
+    pypdf, ctx = _fresh_pypdf_context()
+    import pypdf.filters as f
+
+    before = f.ZLIB_MAX_OUTPUT_LENGTH
+    path = tmp_path / "blank.pdf"
+    writer = pypdf.PdfWriter()
+    writer.add_blank_page(width=72, height=72)
+    writer.write(path)
+
+    def check():
+        raise_pdf_limits()
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            assert len(pypdf.PdfReader(str(path)).pages) == 1
+
+    ctx.run(check)
+    assert f.ZLIB_MAX_OUTPUT_LENGTH == before
