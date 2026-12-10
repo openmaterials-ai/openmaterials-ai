@@ -107,6 +107,11 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
      "nor has it upstream as a source"),
     ("phonon.heat-capacity-temperature", {"operators": ["contract_kappa[bte_solver=rta]"]},
      "neither reads nor writes MolarHeatCapacity"),
+    ("device.vset-barrier", {"x__node": "Temperature", "x__field": "temperature",
+                             "x__unit": "kelvin", "y__node": "ConductanceWindow",
+                             "y__field": "W_G", "y__unit": "dimensionless",
+                             "operators": ["contract_conductance_window"]},
+     "nor has it upstream as a source"),
     ("device.vset-barrier", {"y__node": "RetentionTime", "y__field": "tau_ret",
                               "y__unit": "picosecond"},
      "neither reads nor writes RetentionTime"),
@@ -229,11 +234,33 @@ def test_path_names_no_code_and_returns_copies():
     assert again["derived_physics"][0]["x"]["unit"] == "picosecond"
 
 
-@pytest.mark.parametrize("nodes, targets, message", [
-    (["PhononDOS", "phono3py"], None, "is not a map node"),
-    ([], None, "at least one node"),
-    (["PhononDOS"], ["ThermalConductivity"], "were not recorded"),
+@pytest.mark.parametrize("nodes", [
+    ["TotalEnergy"],
+    ["Trajectory", "VelocityAutocorrelation", "PhononDOS"],
+    ["ThermalConductivity[effective_medium=nan,orientation=random]"],
 ])
-def test_path_errors_name_the_fault(nodes, targets, message):
+def test_path_needs_an_operator_that_ran(nodes):
+    """A ground state, a DOS from velocities and a Hasselman-Johnson result get no plot."""
+    assert _ids(plot_bindings_for_path(nodes)) == {"primary_result": [], "derived_physics": []}
+
+
+def test_stated_operators_tell_routes_apart(inventory):
+    recorded = ["TotalEnergy", "BulkModulus"]
+    elastic = ["compute_stress_cell", "compute_elastic_constants", "contract_bulk_modulus"]
+    assert _ids(plot_bindings_for_path(recorded, operators=elastic)) == {
+        "primary_result": [], "derived_physics": []}
+    eos = [inventory["operator"]["compute_bulk_modulus_eos"]]
+    assert _ids(plot_bindings_for_path(recorded, operators=eos)) == {
+        "primary_result": ["dft.energy-volume"], "derived_physics": []}
+
+
+@pytest.mark.parametrize("nodes, kwargs, message", [
+    (["PhononDOS", "phono3py"], {}, "is not a map node"),
+    ([], {}, "at least one node"),
+    (["PhononDOS"], {"targets": ["ThermalConductivity"]}, "were not recorded"),
+    (["PhononDOS"], {"targets": []}, "at least one target"),
+    (["PhononDOS"], {"operators": ["phonopy"]}, "is not an operator"),
+])
+def test_path_errors_name_the_fault(nodes, kwargs, message):
     with pytest.raises(ValueError, match=message):
-        plot_bindings_for_path(nodes, targets=targets)
+        plot_bindings_for_path(nodes, **kwargs)

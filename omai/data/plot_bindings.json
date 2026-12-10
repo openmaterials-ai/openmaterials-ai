@@ -30,7 +30,7 @@
         "dimension": "voltage"
       },
       "style": "line+markers",
-      "why": "For a device that switches on one defect hop the mean set voltage rises linearly with the barrier, with slope 1 / alpha_F at a fixed ramp and temperature. A window of barriers then maps onto a window of set voltages."
+      "why": "For a device that switches on one defect hop the mean set voltage rises linearly with the barrier, with slope 1 / alpha_F at a fixed ramp, temperature, attempt frequency and number of hop sites. A window of barriers then maps onto a window of set voltages."
     },
     {
       "id": "dft.energy-volume",
@@ -92,7 +92,7 @@
         "dimension": "inverse_energy"
       },
       "style": "line",
-      "why": "Weight at the Fermi level marks a metal. In an insulator the empty interval between occupied and empty states is the band gap of compute_band_gap, to within the bin width or smearing. The energy zero is the code's own, not the Fermi level, so a record states its Fermi level or valence band maximum."
+      "why": "Weight at the Fermi level marks a metal. In an insulator the empty interval between occupied and empty states is the band gap of compute_band_gap, to within the bin width, the smearing and the k-point sampling. Codes place the energy zero differently, so a record states its Fermi level or valence band maximum."
     },
     {
       "id": "materials.composite-kappa",
@@ -154,7 +154,7 @@
         "dimension": "temperature"
       },
       "style": "line",
-      "why": "Where T_g reaches the cure temperature the resin vitrifies and the reaction slows to diffusion control, so the crossing bounds the degree of cure an isothermal hold can reach."
+      "why": "Where T_g reaches the cure temperature the resin vitrifies, and the reaction slows to diffusion control. The crossing marks the degree of cure an isothermal hold reaches quickly, and cure continues slowly beyond it."
     },
     {
       "id": "md.msd",
@@ -264,7 +264,7 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line",
-      "why": "The frequency range over which the curve rises carries the heat, for example the acoustic branches against the optical ones. It ends at the conductivity of the exact solution of the BTE. The mean of the diagonal hides the anisotropy of a layered or hexagonal crystal."
+      "why": "The frequency range over which the curve rises carries the heat. Where the acoustic and optical branches do not overlap in frequency, it separates their shares. It ends at the conductivity of the full solution of the linearized BTE. The mean of the diagonal hides the anisotropy of a non-cubic crystal."
     },
     {
       "id": "phonon.dos",
@@ -338,7 +338,7 @@
         "dimension": "energy_per_temperature_per_mole"
       },
       "style": "line+markers",
-      "why": "The vibrational entropy enters the free energy difference between phases or structures. Low-frequency modes carry most of it."
+      "why": "The vibrational entropy enters the free energy difference between phases or structures. Per mode it is largest for the lowest frequencies, so soft modes weigh most in such a difference."
     },
     {
       "id": "phonon.free-energy-temperature",
@@ -369,7 +369,7 @@
         "dimension": "energy_per_mole"
       },
       "style": "line+markers",
-      "why": "The vibrational part only: the static lattice energy is not included. The value at T = 0 is the zero-point energy. Free energies at several volumes give the quasi-harmonic Gibbs energy and the thermal expansion."
+      "why": "The vibrational part only: the static lattice energy is not included. The value at T = 0 is the zero-point energy. Added to the static energy E(V) at several volumes, it gives the quasi-harmonic Gibbs energy and the thermal expansion."
     },
     {
       "id": "phonon.heat-capacity-temperature",
@@ -435,7 +435,7 @@
     },
     {
       "id": "phonon.kappa-temperature",
-      "title": "Thermal conductivity against temperature, exact solution of the BTE",
+      "title": "Thermal conductivity against temperature, full solution of the linearized BTE",
       "operators": [
         {
           "id": "contract_kappa[bte_solver=direct_inverse]",
@@ -469,7 +469,7 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line+markers",
-      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. A flatter curve points to boundary or isotope scattering, or to a missing higher-order process. The mean of the diagonal hides the anisotropy of a layered or hexagonal crystal, and a record that holds one component cannot give it."
+      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. Temperature-independent scattering by boundaries or isotopes flattens the curve, and four-phonon scattering, which grows about as T^2, steepens it. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean."
     },
     {
       "id": "phonon.kappa-temperature-rta",
@@ -507,7 +507,7 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line+markers",
-      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. The relaxation time approximation treats normal processes as resistive, so it lies below the exact solution, most in crystals with weak umklapp scattering. The mean of the diagonal hides the anisotropy of a layered or hexagonal crystal, and a record that holds one component cannot give it."
+      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. The relaxation time approximation treats normal processes as resistive, so it usually lies below the full solution, most in crystals with weak umklapp scattering. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean."
     }
   ]
 }
