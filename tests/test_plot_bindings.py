@@ -194,7 +194,13 @@ def test_lookup_by_node_and_operator():
 
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
-    assert cited == {plot_id: [] for plot_id in cited} | {"phonon.dos": ["arXiv:1506.08498v1"]}
+    assert cited == {plot_id: [] for plot_id in cited} | {
+        "phonon.anharmonic-linewidth-frequency": ["arXiv:2104.04895v1", "arXiv:2104.04895v1"],
+        "phonon.cumulative-kappa-mfp": ["arXiv:1107.5288v1"],
+        "phonon.dos": ["arXiv:1506.08498v1", "arXiv:1107.5288v1", "arXiv:1501.00691v2"],
+        "phonon.kappa-temperature": ["arXiv:1212.0470v2", "arXiv:2104.04895v1"],
+        "phonon.kappa-temperature-rta": ["arXiv:1107.5288v1"],
+    }
     assert len(cited) == 19
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
