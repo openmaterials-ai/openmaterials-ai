@@ -190,6 +190,18 @@ CODE_CREDITS: dict[str, dict] = {
         "(no open-source license file exists)",
         "url": "https://www.vasp.at",
     },
+    "cp2k": {
+        "name": "CP2K",
+        "citation": "T. D. Kuhne, M. Iannuzzi, M. Del Ben, et al., CP2K: An "
+        "electronic structure and molecular dynamics software package - "
+        "Quickstep: Efficient and accurate electronic structure calculations, "
+        "J. Chem. Phys. 152, 194103 (2020)",
+        "doi": "10.1063/5.0007045",
+        "license": "GPL-2.0-or-later",
+        "license_source": "cp2k/cp2k LICENSE (GNU GPL v2) and src/start/cp2k.F "
+        "line 5 SPDX-License-Identifier: GPL-2.0-or-later (v2026.2 commit 67b5da876dd6)",
+        "url": "https://www.cp2k.org",
+    },
     # --- machine-learned interatomic potentials (driven via AtomisticSkills) -
     "mace": {
         "name": "MACE",
