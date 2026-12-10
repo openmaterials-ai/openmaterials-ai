@@ -31,8 +31,9 @@ _REPO = Path(__file__).resolve().parents[1]
 _DATA = resources.files("omai").joinpath("data")
 _OUTPUTS = ("omai/data/plot_bindings.json", "docs/data/plot_bindings.json")
 
-# 2 added the mode relation and the norm reduce.
-SCHEMA_VERSION = 2
+# 2 added the mode relation and the norm reduce. 3 added the band relation, with an
+# axis series index and a requires record fact.
+SCHEMA_VERSION = 3
 # Index kinds that are a continuous axis, with the axis dimension.
 AXIS_KINDS = {"omega_bin": FREQUENCY, "energy_bin": ENERGY, "mfp_bin": LENGTH,
               "timestep": TIME, "lag": TIME}
@@ -60,10 +61,13 @@ def _quantities() -> dict[str, dict]:
     return out
 
 
-def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict):
-    """Pin the axis to the map; return it, its Unit and the indices it leaves free."""
+def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict, relation: str):
+    """Pin the axis to the map. Return it, its Unit and the indices it leaves free.
+
+    A band plot's x is the q index, drawn as a dimensionless path coordinate.
+    """
     from omai.operator.registry import INDEX_KINDS
-    from omai.representation.units import UNITS
+    from omai.representation.units import DIMENSIONLESS_UNIT, UNITS
 
     where = f"{plot_id}: {axis['node']}"
     if axis["node"] not in uids or axis["node"] not in quantities:
@@ -78,11 +82,15 @@ def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict):
 
     if "index" in axis:
         kind = INDEX_KINDS.get(axis["index"])
-        if kind not in AXIS_KINDS:
+        if relation == "band" and kind == "qpoint":
+            dimension = DIMENSIONLESS_UNIT.dimension
+        elif kind in AXIS_KINDS:
+            dimension = AXIS_KINDS[kind]
+        else:
             raise ValueError(f"{where}: index {axis['index']!r} is not a continuous axis")
         if not any(axis["index"] in indices for _, indices in quantity["fields"].values()):
             raise ValueError(f"{where} carries no index {axis['index']!r}")
-        dimension, free = AXIS_KINDS[kind], ()
+        free = ()
         out["index_kind"] = kind
     elif quantity["parameter"] is None:
         fields = quantity["fields"]
@@ -101,6 +109,8 @@ def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict):
         if rule == "norm" and kinds != ["cartesian"]:
             raise ValueError(f"{where}: norm takes one cartesian index")
         free = tuple(i for i in indices if i not in reduced)
+        if "series" in axis and axis["series"] not in free:
+            raise ValueError(f"{where}: series {axis['series']!r} is not a free index")
     else:
         if "field" in axis or "reduce" in axis:
             raise ValueError(f"{where} is a scalar parameter with no fields")
@@ -131,8 +141,24 @@ def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
                 or {INDEX_KINDS[i] for i in x_free} != _MODE_KINDS):
             raise ValueError(f"{where}: a mode plot draws two per-mode fields over the same "
                              "q point and branch")
+    elif seed["relation"] == "band":
+        from omai.operator.registry import INDEX_KINDS
+
+        if (x.get("index_kind") != "qpoint" or x["node"] != y["node"] or "series" not in y
+                or set(y_free) != {x["index"], y["series"]}
+                or INDEX_KINDS[y["series"]] != "branch"):
+            raise ValueError(f"{where}: a band plot draws one node along a q path, one line "
+                             "per branch")
+        if x["scale"] != "linear":
+            raise ValueError(f"{where}: a band plot's path coordinate is linear")
+        if y.get("requires") != {"q_layout": "path"}:
+            raise ValueError(f"{where}: a band plot requires a q path on its y node")
     elif "index" in x or x_free or y_free or x["node"] == y["node"]:
         raise ValueError(f"{where}: a sweep plot draws two scalars of each instance")
+    if seed["relation"] != "band" and any(k in a for a in (x, y) for k in ("series", "requires")):
+        raise ValueError(f"{where}: series and requires belong to a band plot")
+    if "series" in x or "requires" in x:
+        raise ValueError(f"{where}: series and requires belong on the y axis")
 
 
 def _upstream(start: set[str], operators: dict) -> set[str]:
@@ -186,7 +212,8 @@ def _on_every_route(x: str, node: str, made: dict, seen: frozenset = frozenset()
 
 def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
                      quantities: dict) -> None:
-    """Each operator reads or writes both axes, with two exceptions.
+    """Each operator reads or writes both axes, with two exceptions. A mode or band
+    plot's operator writes y.
 
     A mode plot's operator writes y, and x is an input of it, on every route to
     one of its inputs, or made with one of them: Frequency for the total linewidth
@@ -215,7 +242,7 @@ def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
         if op["uid"] != row["uid"]:
             raise ValueError(f"{seed['id']}: reviewed operator uid of {op['id']} is stale; "
                              "re-review required")
-        if seed["relation"] == "mode" and y_node not in row["outputs"]:
+        if seed["relation"] in ("mode", "band") and y_node not in row["outputs"]:
             raise ValueError(f"{seed['id']}: {op['id']} does not write {y_node}")
         touched = set(row["inputs"]) | set(row["outputs"])
         for node in (x_node, y_node):
@@ -264,8 +291,10 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
 
     plots = []
     for seed in seeds["plots"]:
-        x, x_unit, x_free = _resolve_axis(seed["x"], seed["id"], quantities, node_uids)
-        y, y_unit, y_free = _resolve_axis(seed["y"], seed["id"], quantities, node_uids)
+        x, x_unit, x_free = _resolve_axis(seed["x"], seed["id"], quantities, node_uids,
+                                          seed["relation"])
+        y, y_unit, y_free = _resolve_axis(seed["y"], seed["id"], quantities, node_uids,
+                                          seed["relation"])
         if "reduce" in x:
             raise ValueError(f"{seed['id']}: reduce belongs on the y axis")
         _check_shape(seed, x, y, x_free, y_free, x_unit, y_unit)
@@ -343,7 +372,9 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     route whose inputs include the other's wins: Nan's model with its
     depolarization factors over Hasselman and Johnson's. The function cannot
     tell whether x varies across a run's instances, so a run at one temperature
-    still gets kappa(T). The role is primary_result when the y node is a target or
+    still gets kappa(T). A band plot's y carries requires {"q_layout": "path"}, a
+    record fact the map cannot see: the caller drops it when that node's record
+    holds a q mesh, not a path. The role is primary_result when the y node is a target or
     a plot operator writes one, derived_physics otherwise. The default targets are
     the recorded nodes that lie upstream of no other recorded node. Plots are
     ordered by how far upstream of a target their y node lies, then by id. No code

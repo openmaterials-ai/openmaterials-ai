@@ -197,7 +197,7 @@ def test_references_quote_the_caption_opening(inventory, built):
     assert cited == {plot_id: [] for plot_id in cited} | {
         "phonon.dos": ["arXiv:1506.08498v1", "arXiv:1107.5288v1"],
         "phonon.cumulative-kappa-mfp": ["arXiv:1107.5288v1"]}
-    assert len(cited) == 19
+    assert len(cited) == 21
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
@@ -220,14 +220,17 @@ def test_path_of_a_relaxation_time_run():
                 "ThermalConductivity[bte_solver=rta]"]
     assert _ids(plot_bindings_for_path(recorded)) == {
         "primary_result": ["phonon.dos", "phonon.kappa-temperature-rta"],
-        "derived_physics": ["phonon.group-velocity", "phonon.linewidth-frequency"]}
+        "derived_physics": ["phonon.dispersion", "phonon.group-velocity",
+                            "phonon.linewidth-frequency"]}
     three_phonon = ["Frequency", "Linewidth[channel=anharmonic_3ph]"]
     assert _ids(plot_bindings_for_path(three_phonon)) == {
-        "primary_result": ["phonon.anharmonic-linewidth-frequency"], "derived_physics": []}
+        "primary_result": ["phonon.anharmonic-linewidth-frequency", "phonon.linewidth"],
+        "derived_physics": ["phonon.dispersion"]}
     by_target = plot_bindings_for_path(recorded, targets="ThermalConductivity[bte_solver=rta]")
     assert _ids(by_target) == {
         "primary_result": ["phonon.kappa-temperature-rta"],
-        "derived_physics": ["phonon.group-velocity", "phonon.linewidth-frequency", "phonon.dos"]}
+        "derived_physics": ["phonon.group-velocity", "phonon.dispersion",
+                            "phonon.linewidth-frequency", "phonon.dos"]}
 
 
 def test_path_of_an_exact_solution_draws_what_it_recorded():
@@ -237,7 +240,7 @@ def test_path_of_an_exact_solution_draws_what_it_recorded():
     got = _ids(plot_bindings_for_path(recorded, targets=[
         "ThermalConductivity[bte_solver=direct_inverse]"]))
     assert got == {"primary_result": ["phonon.kappa-temperature"],
-                   "derived_physics": ["phonon.cumulative-kappa-mfp",
+                   "derived_physics": ["phonon.dispersion", "phonon.cumulative-kappa-mfp",
                                        "phonon.heat-capacity-temperature"]}
 
 
@@ -317,3 +320,46 @@ def test_mode_x_may_be_read_on_every_route_or_made_alongside(inventory, edits):
     eigenvectors that compute_dispersion makes together with the frequencies."""
     built = build_plot_bindings(_seed(inventory, "phonon.linewidth-frequency", **edits))
     assert built["plots"][0]["relation"] == "mode"
+
+
+def test_band_plots_draw_one_node_along_a_q_path(built):
+    by_id = {p["id"]: p for p in built["plots"]}
+    for plot_id, node in (("phonon.dispersion", "Frequency"),
+                          ("phonon.linewidth", "Linewidth[channel=anharmonic_3ph]")):
+        plot = by_id[plot_id]
+        assert plot["relation"] == "band"
+        assert plot["x"]["node"] == plot["y"]["node"] == node
+        assert (plot["x"]["index"], plot["x"]["index_kind"]) == ("q", "qpoint")
+        assert plot["x"]["dimension"] == "dimensionless"
+        assert plot["y"]["series"] == "nu"
+        assert plot["y"]["requires"] == {"q_layout": "path"}
+        assert plot["y"]["scale"] == "linear"
+
+
+@pytest.mark.parametrize("edit, match", [
+    (lambda p: p["y"].pop("series"), "one line per branch"),
+    (lambda p: p["y"].update(series="q"), "one line per branch"),
+    (lambda p: p["y"].update(series="alpha"), "not a free index"),
+    (lambda p: p["y"].pop("requires"), "requires a q path"),
+    (lambda p: p["x"].update(requires={"q_layout": "path"}), "on the y axis"),
+    (lambda p: p.update(relation="field"), "not a continuous axis"),
+    (lambda p: p["x"].update(scale="log"), "path coordinate is linear"),
+])
+def test_band_shape_is_checked(inventory, edit, match):
+    seeds = _seed(inventory, "phonon.dispersion")
+    edit(seeds["plots"][0])
+    with pytest.raises(ValueError, match=match):
+        build_plot_bindings(seeds)
+
+
+def test_series_and_requires_belong_to_a_band_plot(inventory):
+    seeds = _seed(inventory, "phonon.dos")
+    seeds["plots"][0]["y"]["requires"] = {"q_layout": "path"}
+    with pytest.raises(ValueError, match="belong to a band plot"):
+        build_plot_bindings(seeds)
+
+
+def test_band_operator_writes_y(inventory):
+    seeds = _seed(inventory, "phonon.linewidth", operators=["compute_dispersion"])
+    with pytest.raises(ValueError, match="does not write"):
+        build_plot_bindings(seeds)

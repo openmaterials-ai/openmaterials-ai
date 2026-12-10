@@ -9,7 +9,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 2
+      "const": 3
     },
     "plots": {
       "type": "array",
@@ -94,6 +94,24 @@
             "linear",
             "log"
           ]
+        },
+        "series": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "q_layout"
+          ],
+          "properties": {
+            "q_layout": {
+              "enum": [
+                "path"
+              ]
+            }
+          }
         }
       },
       "not": {
@@ -150,7 +168,8 @@
           "enum": [
             "field",
             "sweep",
-            "mode"
+            "mode",
+            "band"
           ]
         },
         "x": {
