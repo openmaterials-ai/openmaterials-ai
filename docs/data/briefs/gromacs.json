@@ -1,0 +1,148 @@
+{
+  "key": "gromacs",
+  "headline": "GROMACS: classical molecular dynamics across CPUs and GPUs",
+  "claim": "An LGPL-2.1-or-later C++ molecular dynamics suite with SIMD CPU kernels, GPU offload for forces, PME, and update, and CLI trajectory and energy tools.",
+  "hero": {
+    "glyph": "gpu",
+    "title": "CPU and GPU classical molecular dynamics",
+    "text": "GROMACS runs classical molecular dynamics primarily for biomolecules using SIMD CPU kernels and GPU offload (Abraham 2015; GROMACS 2026.4)."
+  },
+  "features": [
+    {
+      "glyph": "gpu",
+      "title": "Heterogeneous CPU and GPU offload",
+      "text": "SIMD CPUs and GPU nonbonded offload (Abraham 2015), plus GPU PME (GROMACS 2018 Notes), CUDA bonded (GROMACS 2019 Notes), and GPU update (GROMACS 2020 Notes)."
+    },
+    {
+      "glyph": "ensemble",
+      "title": "Single binary run input (.tpr)",
+      "text": "gmx grompp checks coordinates, topology, and .mdp settings into one binary .tpr input run by gmx mdrun (gmx grompp manual; gmx mdrun manual)."
+    },
+    {
+      "glyph": "diffusion",
+      "title": "Built-in energy and transport tools",
+      "text": "gmx energy reads ener.edr terms (gmx energy manual), while gmx msd and gmx velacc compute MSD and VACF from trajectories (gmx msd manual; gmx velacc manual)."
+    },
+    {
+      "glyph": "layers",
+      "title": "LGPL-2.1-or-later open-source license",
+      "text": "GROMACS 2026.4 is released under LGPL-2.1-or-later (GROMACS CITATION.cff; GROMACS COPYING) and builds with CMake (GROMACS README)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "LGPL-2.1+",
+      "label": "open-source license in CITATION.cff and COPYING",
+      "source": "GROMACS CITATION.cff"
+    },
+    {
+      "value": "nm, ps",
+      "label": "native MD length and time base units",
+      "source": "GROMACS Definitions"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Assemble topology",
+      "text": "Prepare coordinates (.gro), topology (.top), and run settings (.mdp)."
+    },
+    {
+      "title": "Compile .tpr input",
+      "text": "Run gmx grompp to check parameters and pack the binary .tpr file."
+    },
+    {
+      "title": "Run mdrun",
+      "text": "Run gmx mdrun to write ener.edr and .xtc/.trr when output strides are positive."
+    },
+    {
+      "title": "Extract observables",
+      "text": "Run gmx energy, gmx msd -sel, and gmx velacc to harvest scalar and transport series."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "atoms",
+      "title": "Multi-level parallel biomolecular MD",
+      "text": "Abraham et al. (2015) detail GROMACS SIMD, OpenMP, MPI, and GPU nonbonded offload parallelism for dynamical simulations of biomolecules.",
+      "source": "Abraham 2015"
+    },
+    {
+      "glyph": "diffusion",
+      "title": "Mean squared displacement from trajectories",
+      "text": "gmx msd computes the mean squared displacement of selected atom groups from a trajectory and removes periodic boundary jumps between frames.",
+      "source": "gmx msd manual"
+    }
+  ],
+  "sources": [
+    {
+      "label": "GROMACS 2026.4",
+      "doi": "10.5281/zenodo.23102386"
+    },
+    {
+      "label": "Abraham 2015",
+      "doi": "10.1016/j.softx.2015.06.001"
+    },
+    {
+      "label": "GROMACS CITATION.cff",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/CITATION.cff"
+    },
+    {
+      "label": "GROMACS README",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/README"
+    },
+    {
+      "label": "GROMACS COPYING",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/COPYING"
+    },
+    {
+      "label": "GROMACS Definitions",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/reference-manual/definitions.rst"
+    },
+    {
+      "label": "GROMACS energyoutput.cpp",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/src/gromacs/mdlib/energyoutput.cpp"
+    },
+    {
+      "label": "GROMACS 2018 Notes",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2018/major/highlights.rst"
+    },
+    {
+      "label": "GROMACS 2019 Notes",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2019/major/performance.rst"
+    },
+    {
+      "label": "GROMACS 2020 Notes",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2020/major/highlights.rst"
+    },
+    {
+      "label": "gmx grompp manual",
+      "url": "https://manual.gromacs.org/2026.4/onlinehelp/gmx-grompp.html"
+    },
+    {
+      "label": "gmx mdrun manual",
+      "url": "https://manual.gromacs.org/2026.4/onlinehelp/gmx-mdrun.html"
+    },
+    {
+      "label": "gmx energy manual",
+      "url": "https://manual.gromacs.org/2026.4/onlinehelp/gmx-energy.html"
+    },
+    {
+      "label": "gmx msd manual",
+      "url": "https://manual.gromacs.org/2026.4/onlinehelp/gmx-msd.html"
+    },
+    {
+      "label": "gmx velacc manual",
+      "url": "https://manual.gromacs.org/2026.4/onlinehelp/gmx-velacc.html"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Multi-level CPU and GPU molecular dynamics",
+      "text": "GROMACS combines SIMD CPU kernels with GPU short-range nonbonded offload (Abraham 2015). PME GPU offload arrived in 2018 (GROMACS 2018 Notes), CUDA bonded offload in 2019 (GROMACS 2019 Notes), and GPU coordinate update in 2020 (GROMACS 2020 Notes). Each run packs coordinates, topology, and .mdp settings into a .tpr file via gmx grompp before executing gmx mdrun (gmx grompp manual; gmx mdrun manual)."
+    },
+    {
+      "heading": "Unit conventions and map coverage",
+      "text": "GROMACS writes native lengths in nm, times in ps, energies in kJ/mol, pressures in bar (GROMACS Definitions), and dynamic-box densities in kg/m^3 (GROMACS energyoutput.cpp). gmx velacc normalizes C(t)/C(0) by default (gmx velacc manual). In OpenMaterials, GROMACS reuses eight existing nodes (Potential, TotalEnergy via Potential only, Temperature, Pressure, MassDensity, Trajectory, MeanSquaredDisplacement, and VelocityAutocorrelation) with zero new map identities."
+    }
+  ]
+}

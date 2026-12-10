@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GROMACS | OpenMaterials</title>
+<meta name="description" content="8 quantities on the OpenMaterials map. GROMACS on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/gromacs/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="GROMACS | OpenMaterials">
+<meta property="og:description" content="8 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/gromacs/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/gromacs.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GROMACS: 8 quantities on the OpenMaterials map. 8 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+
+  .info { --info-pad: 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); overflow: hidden; }
+  .info-head { padding: var(--info-pad) var(--info-pad) 12px; border-bottom: 1px solid var(--line); }
+  .info-eyebrow { margin: 0 0 6px; font: 500 11px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .info-title { margin: 0; font: 450 26px/30px var(--font-serif); letter-spacing: -0.014em; max-width: none; }
+  .info-claim { margin: 8px 0 0; font-size: 16px; line-height: 23px; color: var(--ink-2); max-width: none; }
+  .info-zones { display: grid; grid-template-columns: 1fr; }
+  .info-zone { padding: var(--info-pad); }
+  .info-zone-b { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-top: 1px solid var(--line); }
+  .info-zone h3, .info-flow h3 { margin: 0 0 12px; font: 500 11.5px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .info-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .info-panel { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .info-panel .glyph { flex: none; width: 44px; height: 44px; color: var(--ink-2); }
+  .info-panel .glyph .a { stroke: var(--accent); }
+  .info-panel .glyph rect.a, .info-panel .glyph circle.a, .info-panel .glyph path.f, .info-panel .glyph rect.f, .info-panel .glyph circle.f, .info-panel .glyph ellipse.f { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .info-panel .glyph circle.a, .info-panel .glyph rect.a { fill: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .info-panel h4 { margin: 0 0 2px; font: 500 15px/20px var(--font-serif); }
+  .info-panel p { margin: 0; font-size: 13.5px; line-height: 19px; max-width: none; }
+  .info-hero { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .info-hero .glyph { width: 88px; height: 88px; }
+  .info-hero h4 { font-size: 19px; line-height: 24px; }
+  .info-hero p { font-size: 15px; line-height: 21px; }
+  .info-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .info-facts li { display: flex; flex-direction: column; max-width: none; }
+  .info-value { font: 400 30px/34px var(--font-mono); color: var(--accent); letter-spacing: -0.02em; }
+  .info-label { font-size: 13px; line-height: 18px; }
+  .info-src { font: 400 11px/16px var(--font-mono); color: var(--ink-2); text-decoration: none; }
+  a.info-src:hover { color: var(--ink); text-decoration: underline; }
+  .info-cite { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+  .info-cite:hover { text-decoration-color: currentColor; }
+  .info-flow { padding: var(--info-pad); border-top: 1px solid var(--line); }
+  .info-flow ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .info-flow li { position: relative; max-width: none; padding-top: 24px; counter-increment: step; }
+  .info-flow li::before { content: counter(step, decimal-leading-zero); position: absolute; top: 0; left: 0; font: 500 11px/16px var(--font-mono); color: var(--accent); }
+  .info-flow li::after { content: ""; position: absolute; top: 7px; left: 26px; right: 0; border-top: 1px solid var(--line); }
+  .info-flow h4 { margin: 0 0 2px; font: 500 14px/20px var(--font-serif); }
+  .info-flow p { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--ink-2); max-width: none; overflow-wrap: anywhere; }
+  .info-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px var(--info-pad); border-top: 1px solid var(--line); font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .info-url { font-family: var(--font-mono); }
+  @media (min-width: 700px) { .info-zones { grid-template-columns: 3fr 2fr; } .info-zone-b { border-top: 0; border-left: 1px solid var(--line); } }
+
+  /* the poster: a fixed 1920 x 1080 canvas, always light */
+  .info.poster { --info-pad: 36px; position: relative; width: 1920px; height: 1080px; border: 0; border-radius: 0; color-scheme: light; background: #FBFAF6; color: #1C1A17; display: grid; grid-template-rows: auto 1fr auto auto; }
+  .info.poster .info-head { padding: 40px 56px 22px; }
+  .info.poster .info-eyebrow { font-size: 16px; line-height: 22px; margin-bottom: 10px; }
+  .info.poster .info-title { font-size: 54px; line-height: 60px; }
+  .info.poster .info-claim { font-size: 25px; line-height: 34px; margin-top: 12px; }
+  .info.poster .info-zones { grid-template-columns: 3fr 2fr; min-height: 0; }
+  .info.poster .info-zone { padding: 24px 56px; overflow: hidden; }
+  .info.poster .info-zone-b { border-top: 0; border-left: 1px solid var(--line); }
+  .info.poster .info-zone h3, .info.poster .info-flow h3 { font-size: 15px; line-height: 20px; margin-bottom: 18px; }
+  .info.poster .info-panels { grid-template-columns: repeat(2, 1fr); gap: 18px 32px; }
+  .info.poster.n5 .info-zone-a .info-panels { grid-template-columns: repeat(3, 1fr); gap: 18px 28px; }
+  .info.poster .info-zone-b .info-panels { grid-template-columns: 1fr; gap: 18px; }
+  .info.poster .info-panel .glyph { width: 60px; height: 60px; }
+  .info.poster .info-panel h4 { font-size: 22px; line-height: 27px; margin-bottom: 4px; }
+  .info.poster .info-panel p { font-size: 17.5px; line-height: 24px; }
+  .info.poster.n5 .info-zone-a .info-panel p { font-size: 16.5px; line-height: 22px; }
+  .info.poster .info-hero { margin-bottom: 20px; padding-bottom: 20px; }
+  .info.poster .info-hero .glyph { width: 140px; height: 140px; }
+  .info.poster .info-hero h4 { font-size: 30px; line-height: 36px; }
+  .info.poster .info-hero p { font-size: 21px; line-height: 29px; }
+  .info.poster .info-facts { grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+  .info.poster .info-value { font-size: 36px; line-height: 42px; white-space: nowrap; }
+  .info.poster .info-label { font-size: 17px; line-height: 23px; }
+  .info.poster .info-src { font-size: 14px; line-height: 20px; }
+  .info.poster .info-cite { text-decoration: none; }
+  .info.poster .info-flow { padding: 20px 56px 24px; overflow: hidden; }
+  .info.poster .info-flow ol { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+  .info.poster .info-flow li { padding-top: 30px; }
+  .info.poster .info-flow li::before { font-size: 15px; line-height: 20px; }
+  .info.poster .info-flow li::after { top: 9px; left: 36px; }
+  .info.poster .info-flow h4 { font-size: 21px; line-height: 27px; }
+  .info.poster .info-flow p { font-size: 17px; line-height: 23px; }
+  .info.poster .info-foot { padding: 18px 56px 26px; font-size: 17px; line-height: 24px; }
+
+  /* the social card: a fixed 1200 x 630 canvas, always light */
+  .info.card { --info-pad: 28px; width: 1200px; height: 630px; border: 0; border-radius: 0; color-scheme: light; background: #FBFAF6; color: #1C1A17; display: grid; grid-template-rows: auto 1fr auto; }
+  .info.card .info-head { padding: 36px 48px 20px; }
+  .info.card .info-eyebrow { font-size: 14px; line-height: 20px; margin-bottom: 10px; }
+  .info.card .info-title { font-size: 44px; line-height: 50px; }
+  .info.card .info-claim { font-size: 21px; line-height: 29px; margin-top: 10px; }
+  .info.card .info-zones { grid-template-columns: 3fr 2fr; min-height: 0; }
+  .info.card .info-zone { padding: 24px 48px; overflow: hidden; }
+  .info.card .info-zone-b { border-top: 0; border-left: 1px solid var(--line); }
+  .info.card .info-hero { margin: 0; padding: 0; border: 0; }
+  .info.card .info-hero .glyph { width: 120px; height: 120px; }
+  .info.card .info-hero h4 { font-size: 27px; line-height: 33px; }
+  .info.card .info-hero p { font-size: 18px; line-height: 25px; }
+  .info.card .info-facts { grid-template-columns: 1fr; gap: 10px; margin: 0; }
+  .info.card .info-facts li { flex-direction: row; align-items: baseline; gap: 12px; }
+  .info.card .info-value { font-size: 30px; line-height: 36px; white-space: nowrap; min-width: 150px; }
+  .info.card .info-label { font-size: 15px; line-height: 20px; }
+  .info.card .info-src { display: none; }
+  .info.card .info-foot { padding: 14px 48px 20px; font-size: 15px; line-height: 22px; }
+
+  .submap { margin: 16px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .submap-svg { display: block; max-width: none; font-family: var(--font-serif); }
+  .submap-svg a { text-decoration: none; }
+  .submap-svg.fit { width: 100%; height: auto; }
+  .sm-col { fill: var(--surface); stroke: var(--line); }
+  .sm-tier { font: 500 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; fill: var(--ink-2); }
+  .sm-edge { fill: none; stroke: var(--edge); stroke-width: 1.4; opacity: .8; }
+  .sm-head { fill: var(--edge); }
+  .sm-node rect { fill: var(--page); stroke: var(--accent); stroke-width: 1.4; }
+  .sm-node.sm-hid rect { stroke-dasharray: 4 3; }
+  .sm-node.sm-ctx rect { stroke: var(--line); }
+  .sm-node.sm-ctx .sm-name, .sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+  .sm-node:hover rect, .sm-node:focus rect { fill: var(--surface-2); }
+  .sm-name { font-size: 13px; fill: var(--ink); }
+  .sm-sym { font: 400 12px var(--font-mono); fill: var(--accent); }
+  .sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+
+  /* a code's landing page: the infographic first, then the record (generated by omai/code_pages.py) */
+  .info-figure { margin: 0 0 8px; }
+  .info-figure figcaption, .submap-figure figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  .info-figure figcaption a, .submap-figure figcaption a { color: var(--ink); }
+  .submap-figure { margin: 16px 0 24px; }
+  .submap-figure details { flex-basis: 100%; margin-top: 4px; }
+  .submap-figure summary { cursor: pointer; }
+  .submap-figure pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius, 6px); background: var(--surface); font: 400 12px/18px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; line-height: 20px; }
+  .code-links a { color: var(--ink); }
+  .serves { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .serves li { max-width: none; }
+  .serves a { text-decoration: none; }
+  .bib-node { display: block; font: 400 13px/20px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  .bib-api, .bib-unit { display: block; font: 400 12px/16px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .bib-cite { margin: 12px 0 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
+  .bib-cite-for { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+  .refs { padding-left: 20px; }
+  .refs li { margin: 8px 0; max-width: none; font-size: 14px; line-height: 20px; }
+  .refs cite { font-style: italic; }
+  .refs a { color: var(--ink); overflow-wrap: anywhere; }
+  table.releases { border-collapse: collapse; margin-top: 12px; font-size: 14px; line-height: 20px; }
+  table.releases th, table.releases td { padding: 6px 16px 6px 0; text-align: left; border-bottom: 1px solid var(--line); }
+  .empty { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>GROMACS</h1>
+    <p class="lede">8 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#infographic">At a glance</a><a href="#about">What GROMACS is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <figure class="gsec info-figure" id="infographic"><div class="info n4" data-code="gromacs"><header class="info-head"><p class="info-eyebrow">openmaterials.ai / codes / GROMACS</p><h2 class="info-title">GROMACS: classical molecular dynamics across CPUs and GPUs</h2><p class="info-claim">An LGPL-2.1-or-later C++ molecular dynamics suite with SIMD CPU kernels, GPU offload for forces, PME, and update, and CLI trajectory and energy tools.</p></header><div class="info-zones"><section class="info-zone info-zone-a"><h3>What it is and how it works</h3><div class="info-panel info-hero"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="28" height="28" rx="3" class="f"/><rect x="26" y="26" width="12" height="12" rx="1" class="a"/><path d="M24 18 v-6 M32 18 v-6 M40 18 v-6 M24 46 v6 M32 46 v6 M40 46 v6 M18 24 h-6 M18 32 h-6 M18 40 h-6 M46 24 h6 M46 32 h6 M46 40 h6"/></svg><div><h4>CPU and GPU classical molecular dynamics</h4><p>GROMACS runs classical molecular dynamics primarily for biomolecules using SIMD CPU kernels and GPU offload (<a class="info-cite" href="https://doi.org/10.1016/j.softx.2015.06.001" rel="noopener">Abraham 2015</a>; <a class="info-cite" href="https://doi.org/10.5281/zenodo.23102386" rel="noopener">GROMACS 2026.4</a>).</p></div></div><div class="info-panels"><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="28" height="28" rx="3" class="f"/><rect x="26" y="26" width="12" height="12" rx="1" class="a"/><path d="M24 18 v-6 M32 18 v-6 M40 18 v-6 M24 46 v6 M32 46 v6 M40 46 v6 M18 24 h-6 M18 32 h-6 M18 40 h-6 M46 24 h6 M46 32 h6 M46 40 h6"/></svg><div><h4>Heterogeneous CPU and GPU offload</h4><p>SIMD CPUs and GPU nonbonded offload (<a class="info-cite" href="https://doi.org/10.1016/j.softx.2015.06.001" rel="noopener">Abraham 2015</a>), plus GPU PME (<a class="info-cite" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2018/major/highlights.rst" rel="noopener">GROMACS 2018 Notes</a>), CUDA bonded (<a class="info-cite" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2019/major/performance.rst" rel="noopener">GROMACS 2019 Notes</a>), and GPU update (<a class="info-cite" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2020/major/highlights.rst" rel="noopener">GROMACS 2020 Notes</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="22" width="26" height="26" rx="2" class="f"/><rect x="18" y="16" width="26" height="26" rx="2" class="f"/><rect x="26" y="10" width="26" height="26" rx="2" class="a"/></svg><div><h4>Single binary run input (.tpr)</h4><p>gmx grompp checks coordinates, topology, and .mdp settings into one binary .tpr input run by gmx mdrun (<a class="info-cite" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-grompp.html" rel="noopener">gmx grompp manual</a>; <a class="info-cite" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-mdrun.html" rel="noopener">gmx mdrun manual</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="2" class="f"/><circle cx="14" cy="26" r="2" class="f"/><circle cx="14" cy="38" r="2" class="f"/><circle cx="14" cy="50" r="2" class="f"/><circle cx="26" cy="14" r="2" class="f"/><circle cx="26" cy="26" r="2" class="f"/><circle cx="26" cy="38" r="2" class="f"/><circle cx="26" cy="50" r="2" class="f"/><circle cx="38" cy="14" r="2" class="f"/><circle cx="38" cy="26" r="2" class="f"/><circle cx="38" cy="38" r="2" class="f"/><circle cx="38" cy="50" r="2" class="f"/><circle cx="50" cy="14" r="2" class="f"/><circle cx="50" cy="26" r="2" class="f"/><circle cx="50" cy="38" r="2" class="f"/><circle cx="50" cy="50" r="2" class="f"/><path class="a" d="M14 50 L26 38 L26 26 L38 26 L38 14 L50 14"/><circle cx="50" cy="14" r="3.6" class="a"/></svg><div><h4>Built-in energy and transport tools</h4><p>gmx energy reads ener.edr terms (<a class="info-cite" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-energy.html" rel="noopener">gmx energy manual</a>), while gmx msd and gmx velacc compute MSD and VACF from trajectories (<a class="info-cite" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-msd.html" rel="noopener">gmx msd manual</a>; <a class="info-cite" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-velacc.html" rel="noopener">gmx velacc manual</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24 L32 14 L54 24 L32 34 Z" class="f"/><path d="M10 32 L32 42 L54 32"/><path class="a" d="M10 40 L32 50 L54 40"/></svg><div><h4>LGPL-2.1-or-later open-source license</h4><p><a class="info-cite" href="https://doi.org/10.5281/zenodo.23102386" rel="noopener">GROMACS 2026.4</a> is released under LGPL-2.1-or-later (<a class="info-cite" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/CITATION.cff" rel="noopener">GROMACS CITATION.cff</a>; <a class="info-cite" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/COPYING" rel="noopener">GROMACS COPYING</a>) and builds with CMake (<a class="info-cite" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/README" rel="noopener">GROMACS README</a>).</p></div></div></div></section><section class="info-zone info-zone-b"><h3>What people do with it</h3><ul class="info-facts"><li><span class="info-value">LGPL-2.1+</span><span class="info-label">open-source license in CITATION.cff and COPYING</span><a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/CITATION.cff" rel="noopener">GROMACS CITATION.cff</a></li><li><span class="info-value">nm, ps</span><span class="info-label">native MD length and time base units</span><a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/reference-manual/definitions.rst" rel="noopener">GROMACS Definitions</a></li></ul><div class="info-panels"><div class="info-panel info-app"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 44 L32 22 L44 44 Z"/><path d="M32 22 L32 10"/><path d="M20 44 L10 52"/><path d="M44 44 L54 52"/><circle cx="32" cy="10" r="3.5" class="f"/><circle cx="10" cy="52" r="3.5" class="f"/><circle cx="54" cy="52" r="3.5" class="f"/><circle cx="20" cy="44" r="4.5" class="f"/><circle cx="44" cy="44" r="4.5" class="f"/><circle cx="32" cy="22" r="5" class="a"/></svg><div><h4>Multi-level parallel biomolecular MD</h4><p>Abraham et al. (2015) detail GROMACS SIMD, OpenMP, MPI, and GPU nonbonded offload parallelism for dynamical simulations of biomolecules. <a class="info-src" href="https://doi.org/10.1016/j.softx.2015.06.001" rel="noopener">Abraham 2015</a></p></div></div><div class="info-panel info-app"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="2" class="f"/><circle cx="14" cy="26" r="2" class="f"/><circle cx="14" cy="38" r="2" class="f"/><circle cx="14" cy="50" r="2" class="f"/><circle cx="26" cy="14" r="2" class="f"/><circle cx="26" cy="26" r="2" class="f"/><circle cx="26" cy="38" r="2" class="f"/><circle cx="26" cy="50" r="2" class="f"/><circle cx="38" cy="14" r="2" class="f"/><circle cx="38" cy="26" r="2" class="f"/><circle cx="38" cy="38" r="2" class="f"/><circle cx="38" cy="50" r="2" class="f"/><circle cx="50" cy="14" r="2" class="f"/><circle cx="50" cy="26" r="2" class="f"/><circle cx="50" cy="38" r="2" class="f"/><circle cx="50" cy="50" r="2" class="f"/><path class="a" d="M14 50 L26 38 L26 26 L38 26 L38 14 L50 14"/><circle cx="50" cy="14" r="3.6" class="a"/></svg><div><h4>Mean squared displacement from trajectories</h4><p>gmx msd computes the mean squared displacement of selected atom groups from a trajectory and removes periodic boundary jumps between frames. <a class="info-src" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-msd.html" rel="noopener">gmx msd manual</a></p></div></div></div></section></div><section class="info-flow"><h3>How it is used</h3><ol><li><h4>Assemble topology</h4><p>Prepare coordinates (.gro), topology (.top), and run settings (.mdp).</p></li><li><h4>Compile .tpr input</h4><p>Run gmx grompp to check parameters and pack the binary .tpr file.</p></li><li><h4>Run mdrun</h4><p>Run gmx mdrun to write ener.edr and .xtc/.trr when output strides are positive.</p></li><li><h4>Extract observables</h4><p>Run gmx energy, gmx msd -sel, and gmx velacc to harvest scalar and transport series.</p></li></ol></section><footer class="info-foot"><span>Sources: <a class="info-src" href="https://doi.org/10.5281/zenodo.23102386" rel="noopener">GROMACS 2026.4</a>, <a class="info-src" href="https://doi.org/10.1016/j.softx.2015.06.001" rel="noopener">Abraham 2015</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/CITATION.cff" rel="noopener">GROMACS CITATION.cff</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/README" rel="noopener">GROMACS README</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/COPYING" rel="noopener">GROMACS COPYING</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/reference-manual/definitions.rst" rel="noopener">GROMACS Definitions</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/src/gromacs/mdlib/energyoutput.cpp" rel="noopener">GROMACS energyoutput.cpp</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2018/major/highlights.rst" rel="noopener">GROMACS 2018 Notes</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2019/major/performance.rst" rel="noopener">GROMACS 2019 Notes</a>, <a class="info-src" href="https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/docs/release-notes/2020/major/highlights.rst" rel="noopener">GROMACS 2020 Notes</a>, <a class="info-src" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-grompp.html" rel="noopener">gmx grompp manual</a>, <a class="info-src" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-mdrun.html" rel="noopener">gmx mdrun manual</a>, <a class="info-src" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-energy.html" rel="noopener">gmx energy manual</a>, <a class="info-src" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-msd.html" rel="noopener">gmx msd manual</a>, <a class="info-src" href="https://manual.gromacs.org/2026.4/onlinehelp/gmx-velacc.html" rel="noopener">gmx velacc manual</a>.</span><span class="info-url">https://openmaterials.ai/codes/gromacs/</span></footer></div><figcaption><span>What GROMACS is, how it works and what it is used for, from the sources the figure lists.</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/gromacs.png" download>Download the poster (PNG, 1920 x 1080)</a></figcaption></figure>
+
+      <section class="gsec" id="about">
+        <h2>What GROMACS is</h2>
+        <p>GROMACS has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 8 quantities, listed below.</p>
+        <p class="code-links"><a href="https://www.gromacs.org" rel="noopener">Repository</a><a href="../../map/#code=gromacs">On the map</a><a href="../">All codes</a><span>License: LGPL-2.1-or-later</span></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Multi-level CPU and GPU molecular dynamics</h3><p>GROMACS combines SIMD CPU kernels with GPU short-range nonbonded offload (Abraham 2015). PME GPU offload arrived in 2018 (GROMACS 2018 Notes), CUDA bonded offload in 2019 (GROMACS 2019 Notes), and GPU coordinate update in 2020 (GROMACS 2020 Notes). Each run packs coordinates, topology, and .mdp settings into a .tpr file via gmx grompp before executing gmx mdrun (gmx grompp manual; gmx mdrun manual).</p><h3>Unit conventions and map coverage</h3><p>GROMACS writes native lengths in nm, times in ps, energies in kJ/mol, pressures in bar (GROMACS Definitions), and dynamic-box densities in kg/m^3 (GROMACS energyoutput.cpp). gmx velacc normalizes C(t)/C(0) by default (gmx velacc manual). In OpenMaterials, GROMACS reuses eight existing nodes (Potential, TotalEnergy via Potential only, Temperature, Pressure, MassDensity, Trajectory, MeanSquaredDisplacement, and VelocityAutocorrelation) with zero new map identities.</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>8 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1036 226" width="1036" height="226" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="292" y="31">Molecular dynamics</text><rect class="sm-col" x="548" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="560" y="31">Ground state</text><rect class="sm-col" x="816" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="828" y="31">Mechanics</text><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 128 C250 128 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C516 66 516 190 476 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C510 66 510 128 476 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C384 66 384 66 560 66" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Potential" class="sm-node"><title>Potential: Potential</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Potential</text><text class="sm-sym" x="36" y="80">V</text></a><a href="../../map/#node=Temperature" class="sm-node"><title>Temperature: Temperature</title><rect x="24" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="124">Temperature</text><text class="sm-sym" x="36" y="142">T</text></a><a href="../../map/#node=Trajectory" class="sm-node sm-hid"><title>Trajectory: Trajectory</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Trajectory</text><text class="sm-sym" x="304" y="80">r(t)</text></a><a href="../../map/#node=MeanSquaredDisplacement" class="sm-node"><title>Mean squared displacement: MeanSquaredDisplacement</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Mean squared displacement</text><text class="sm-sym" x="304" y="142">⟨u<tspan baseline-shift="super" font-size="75%">2</tspan>⟩</text></a><a href="../../map/#node=VelocityAutocorrelation" class="sm-node"><title>Velocity autocorrelation: VelocityAutocorrelation</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Velocity autocorrelation</text><text class="sm-sym" x="304" y="204">⟨v(0)v(t)⟩</text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="560" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="572" y="62">Total energy</text><text class="sm-sym" x="572" y="80">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=MassDensity" class="sm-node"><title>Mass density: MassDensity</title><rect x="828" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="840" y="62">Mass density</text><text class="sm-sym" x="840" y="80">ρ</text></a><a href="../../map/#node=Pressure" class="sm-node"><title>Pressure: Pressure</title><rect x="828" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="840" y="124">Pressure</text><text class="sm-sym" x="840" y="142">P</text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=gromacs">Open the full map</a><a href="https://openmaterials.ai/m/d26cce559894/c00000000130004009">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/d26cce559894/c00000000130004009?embed=1&quot; title=&quot;GROMACS on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><a href="../../map/#node=MassDensity"><span class="bib-node">MassDensity</span></a><span class="bib-api">gmx energy -f ener.edr (&#x27;Density&#x27;, kg/m^3, written only with pcoupl != no or deform)</span><span class="bib-unit">kg_per_m3</span></li><li><a href="../../map/#node=MeanSquaredDisplacement"><span class="bib-node">MeanSquaredDisplacement</span></a><span class="bib-api">gmx msd -f traj.xtc -s topol.tpr -sel &lt;group&gt; -o msd.xvg (nm^2 vs ps, 1 nm^2 = 100 A^2)</span></li><li><a href="../../map/#node=Potential"><span class="bib-node">Potential</span></a><span class="bib-api">gmx grompp -f md.mdp -c conf.gro -p topol.top -o topol.tpr (compiled classical force-field topology)</span></li><li><a href="../../map/#node=Pressure"><span class="bib-node">Pressure</span></a><span class="bib-api">gmx energy -f ener.edr (&#x27;Pressure&#x27;, native bar, served in GPa via 1 GPa = 1e4 bar)</span><span class="bib-unit">GPa</span></li><li><a href="../../map/#node=Temperature"><span class="bib-node">Temperature</span></a><span class="bib-api">gmx energy -f ener.edr (&#x27;Temperature&#x27;, K)</span><span class="bib-unit">kelvin</span></li><li><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-api">gmx energy -f ener.edr (&#x27;Potential&#x27;, kJ/mol per cell, served in eV)</span><span class="bib-unit">ev</span></li><li><a href="../../map/#node=Trajectory"><span class="bib-node">Trajectory</span></a><span class="bib-api">gmx mdrun -x traj.xtc (nstxout-compressed &gt; 0) / -o traj.trr (nstxout &gt; 0), positions in nm, time axis in ps</span></li><li><a href="../../map/#node=VelocityAutocorrelation"><span class="bib-node">VelocityAutocorrelation</span></a><span class="bib-api">gmx velacc -f traj.trr -s topol.tpr -nonormalize -o vac.xvg (normalized C(t)/C(0) by default, nm^2/ps^2 with -nonormalize)</span></li></ul>
+      </section>
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">M. Abraham, A. Alekseenko, et al., GROMACS 2026.4 source code, Zenodo (2026), doi:10.5281/zenodo.23102386. Research paper: M. J. Abraham, T. Murtola, R. Schulz, S. Pall, J. C. Smith, B. Hess, and E. Lindahl, GROMACS: High performance molecular simulations through multi-level parallelism from laptops to supercomputers, SoftwareX 1-2, 19-25 (2015), doi:10.1016/j.softx.2015.06.001</p><p><a href="https://doi.org/10.5281/zenodo.23102386" rel="noopener">doi.org/10.5281/zenodo.23102386</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

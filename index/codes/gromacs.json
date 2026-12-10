@@ -1,0 +1,55 @@
+{
+ "representation": "gromacs",
+ "lineage_version": "808a954e386e5aa5dbb5cc4802fe5b4ca6c5b69df03d237ee9583a54fa15e70d",
+ "map_version": "8491d0b6ad048cea62b7cdfac631632debb08a3d354bb25fb9f08191b4cedc66",
+ "covers": [
+  {
+   "node": "MassDensity",
+   "uid": "24749d8ecb8f22bd0931e83ebdc540a6cb0753bd4f3a611f142b31050353d42d",
+   "api": "gmx energy -f ener.edr ('Density', kg/m^3, written only with pcoupl != no or deform)",
+   "unit": "kg_per_m3"
+  },
+  {
+   "node": "MeanSquaredDisplacement",
+   "uid": "28ebe96bc049a92e4318fd5242778f30e5647531d0a2b39c5891546329c8bca0",
+   "api": "gmx msd -f traj.xtc -s topol.tpr -sel <group> -o msd.xvg (nm^2 vs ps, 1 nm^2 = 100 A^2)",
+   "unit": null
+  },
+  {
+   "node": "Potential",
+   "uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+   "api": "gmx grompp -f md.mdp -c conf.gro -p topol.top -o topol.tpr (compiled classical force-field topology)",
+   "unit": null
+  },
+  {
+   "node": "Pressure",
+   "uid": "4ca6efdb874d146a6cca564c7a8a0504ee8868ae5890d4c33abddc147423d6f1",
+   "api": "gmx energy -f ener.edr ('Pressure', native bar, served in GPa via 1 GPa = 1e4 bar)",
+   "unit": "GPa"
+  },
+  {
+   "node": "Temperature",
+   "uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+   "api": "gmx energy -f ener.edr ('Temperature', K)",
+   "unit": "kelvin"
+  },
+  {
+   "node": "TotalEnergy",
+   "uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+   "api": "gmx energy -f ener.edr ('Potential', kJ/mol per cell, served in eV)",
+   "unit": "ev"
+  },
+  {
+   "node": "Trajectory",
+   "uid": "12cde23e9a333fdd03313c4cdbd82d51033f9bb3bd505466a8db5360faf166b4",
+   "api": "gmx mdrun -x traj.xtc (nstxout-compressed > 0) / -o traj.trr (nstxout > 0), positions in nm, time axis in ps",
+   "unit": null
+  },
+  {
+   "node": "VelocityAutocorrelation",
+   "uid": "f8b092359048e5130d56697ca9504bb4740b875aca685a8f760316bfb5e9a661",
+   "api": "gmx velacc -f traj.trr -s topol.tpr -nonormalize -o vac.xvg (normalized C(t)/C(0) by default, nm^2/ps^2 with -nonormalize)",
+   "unit": null
+  }
+ ]
+}
