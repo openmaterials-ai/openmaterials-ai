@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPAW | OpenMaterials</title>
+<meta name="description" content="6 quantities on the OpenMaterials map. GPAW on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/gpaw/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="GPAW | OpenMaterials">
+<meta property="og:description" content="6 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/gpaw/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/gpaw.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GPAW: 6 quantities on the OpenMaterials map. 6 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+
+  .info { --info-pad: 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); overflow: hidden; }
+  .info-head { padding: var(--info-pad) var(--info-pad) 12px; border-bottom: 1px solid var(--line); }
+  .info-eyebrow { margin: 0 0 6px; font: 500 11px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .info-title { margin: 0; font: 450 26px/30px var(--font-serif); letter-spacing: -0.014em; max-width: none; }
+  .info-claim { margin: 8px 0 0; font-size: 16px; line-height: 23px; color: var(--ink-2); max-width: none; }
+  .info-zones { display: grid; grid-template-columns: 1fr; }
+  .info-zone { padding: var(--info-pad); }
+  .info-zone-b { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-top: 1px solid var(--line); }
+  .info-zone h3, .info-flow h3 { margin: 0 0 12px; font: 500 11.5px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .info-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .info-panel { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .info-panel .glyph { flex: none; width: 44px; height: 44px; color: var(--ink-2); }
+  .info-panel .glyph .a { stroke: var(--accent); }
+  .info-panel .glyph rect.a, .info-panel .glyph circle.a, .info-panel .glyph path.f, .info-panel .glyph rect.f, .info-panel .glyph circle.f, .info-panel .glyph ellipse.f { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .info-panel .glyph circle.a, .info-panel .glyph rect.a { fill: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .info-panel h4 { margin: 0 0 2px; font: 500 15px/20px var(--font-serif); }
+  .info-panel p { margin: 0; font-size: 13.5px; line-height: 19px; max-width: none; }
+  .info-hero { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .info-hero .glyph { width: 88px; height: 88px; }
+  .info-hero h4 { font-size: 19px; line-height: 24px; }
+  .info-hero p { font-size: 15px; line-height: 21px; }
+  .info-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .info-facts li { display: flex; flex-direction: column; max-width: none; }
+  .info-value { font: 400 30px/34px var(--font-mono); color: var(--accent); letter-spacing: -0.02em; }
+  .info-label { font-size: 13px; line-height: 18px; }
+  .info-src { font: 400 11px/16px var(--font-mono); color: var(--ink-2); text-decoration: none; }
+  a.info-src:hover { color: var(--ink); text-decoration: underline; }
+  .info-cite { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+  .info-cite:hover { text-decoration-color: currentColor; }
+  .info-flow { padding: var(--info-pad); border-top: 1px solid var(--line); }
+  .info-flow ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .info-flow li { position: relative; max-width: none; padding-top: 24px; counter-increment: step; }
+  .info-flow li::before { content: counter(step, decimal-leading-zero); position: absolute; top: 0; left: 0; font: 500 11px/16px var(--font-mono); color: var(--accent); }
+  .info-flow li::after { content: ""; position: absolute; top: 7px; left: 26px; right: 0; border-top: 1px solid var(--line); }
+  .info-flow h4 { margin: 0 0 2px; font: 500 14px/20px var(--font-serif); }
+  .info-flow p { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--ink-2); max-width: none; overflow-wrap: anywhere; }
+  .info-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px var(--info-pad); border-top: 1px solid var(--line); font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .info-url { font-family: var(--font-mono); }
+  @media (min-width: 700px) { .info-zones { grid-template-columns: 3fr 2fr; } .info-zone-b { border-top: 0; border-left: 1px solid var(--line); } }
+
+  /* the poster: a fixed 1920 x 1080 canvas, always light */
+  .info.poster { --info-pad: 36px; position: relative; width: 1920px; height: 1080px; border: 0; border-radius: 0; color-scheme: light; background: #FBFAF6; color: #1C1A17; display: grid; grid-template-rows: auto 1fr auto auto; }
+  .info.poster .info-head { padding: 40px 56px 22px; }
+  .info.poster .info-eyebrow { font-size: 16px; line-height: 22px; margin-bottom: 10px; }
+  .info.poster .info-title { font-size: 54px; line-height: 60px; }
+  .info.poster .info-claim { font-size: 25px; line-height: 34px; margin-top: 12px; }
+  .info.poster .info-zones { grid-template-columns: 3fr 2fr; min-height: 0; }
+  .info.poster .info-zone { padding: 24px 56px; overflow: hidden; }
+  .info.poster .info-zone-b { border-top: 0; border-left: 1px solid var(--line); }
+  .info.poster .info-zone h3, .info.poster .info-flow h3 { font-size: 15px; line-height: 20px; margin-bottom: 18px; }
+  .info.poster .info-panels { grid-template-columns: repeat(2, 1fr); gap: 18px 32px; }
+  .info.poster.n5 .info-zone-a .info-panels { grid-template-columns: repeat(3, 1fr); gap: 18px 28px; }
+  .info.poster .info-zone-b .info-panels { grid-template-columns: 1fr; gap: 18px; }
+  .info.poster .info-panel .glyph { width: 60px; height: 60px; }
+  .info.poster .info-panel h4 { font-size: 22px; line-height: 27px; margin-bottom: 4px; }
+  .info.poster .info-panel p { font-size: 17.5px; line-height: 24px; }
+  .info.poster.n5 .info-zone-a .info-panel p { font-size: 16.5px; line-height: 22px; }
+  .info.poster .info-hero { margin-bottom: 20px; padding-bottom: 20px; }
+  .info.poster .info-hero .glyph { width: 140px; height: 140px; }
+  .info.poster .info-hero h4 { font-size: 30px; line-height: 36px; }
+  .info.poster .info-hero p { font-size: 21px; line-height: 29px; }
+  .info.poster .info-facts { grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+  .info.poster .info-value { font-size: 36px; line-height: 42px; white-space: nowrap; }
+  .info.poster .info-label { font-size: 17px; line-height: 23px; }
+  .info.poster .info-src { font-size: 14px; line-height: 20px; }
+  .info.poster .info-cite { text-decoration: none; }
+  .info.poster .info-flow { padding: 20px 56px 24px; overflow: hidden; }
+  .info.poster .info-flow ol { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+  .info.poster .info-flow li { padding-top: 30px; }
+  .info.poster .info-flow li::before { font-size: 15px; line-height: 20px; }
+  .info.poster .info-flow li::after { top: 9px; left: 36px; }
+  .info.poster .info-flow h4 { font-size: 21px; line-height: 27px; }
+  .info.poster .info-flow p { font-size: 17px; line-height: 23px; }
+  .info.poster .info-foot { padding: 18px 56px 26px; font-size: 17px; line-height: 24px; }
+
+  /* the social card: a fixed 1200 x 630 canvas, always light */
+  .info.card { --info-pad: 28px; width: 1200px; height: 630px; border: 0; border-radius: 0; color-scheme: light; background: #FBFAF6; color: #1C1A17; display: grid; grid-template-rows: auto 1fr auto; }
+  .info.card .info-head { padding: 36px 48px 20px; }
+  .info.card .info-eyebrow { font-size: 14px; line-height: 20px; margin-bottom: 10px; }
+  .info.card .info-title { font-size: 44px; line-height: 50px; }
+  .info.card .info-claim { font-size: 21px; line-height: 29px; margin-top: 10px; }
+  .info.card .info-zones { grid-template-columns: 3fr 2fr; min-height: 0; }
+  .info.card .info-zone { padding: 24px 48px; overflow: hidden; }
+  .info.card .info-zone-b { border-top: 0; border-left: 1px solid var(--line); }
+  .info.card .info-hero { margin: 0; padding: 0; border: 0; }
+  .info.card .info-hero .glyph { width: 120px; height: 120px; }
+  .info.card .info-hero h4 { font-size: 27px; line-height: 33px; }
+  .info.card .info-hero p { font-size: 18px; line-height: 25px; }
+  .info.card .info-facts { grid-template-columns: 1fr; gap: 10px; margin: 0; }
+  .info.card .info-facts li { flex-direction: row; align-items: baseline; gap: 12px; }
+  .info.card .info-value { font-size: 30px; line-height: 36px; white-space: nowrap; min-width: 150px; }
+  .info.card .info-label { font-size: 15px; line-height: 20px; }
+  .info.card .info-src { display: none; }
+  .info.card .info-foot { padding: 14px 48px 20px; font-size: 15px; line-height: 22px; }
+
+  .submap { margin: 16px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .submap-svg { display: block; max-width: none; font-family: var(--font-serif); }
+  .submap-svg a { text-decoration: none; }
+  .submap-svg.fit { width: 100%; height: auto; }
+  .sm-col { fill: var(--surface); stroke: var(--line); }
+  .sm-tier { font: 500 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; fill: var(--ink-2); }
+  .sm-edge { fill: none; stroke: var(--edge); stroke-width: 1.4; opacity: .8; }
+  .sm-head { fill: var(--edge); }
+  .sm-node rect { fill: var(--page); stroke: var(--accent); stroke-width: 1.4; }
+  .sm-node.sm-hid rect { stroke-dasharray: 4 3; }
+  .sm-node.sm-ctx rect { stroke: var(--line); }
+  .sm-node.sm-ctx .sm-name, .sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+  .sm-node:hover rect, .sm-node:focus rect { fill: var(--surface-2); }
+  .sm-name { font-size: 13px; fill: var(--ink); }
+  .sm-sym { font: 400 12px var(--font-mono); fill: var(--accent); }
+  .sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+
+  /* a code's landing page: the infographic first, then the record (generated by omai/code_pages.py) */
+  .info-figure { margin: 0 0 8px; }
+  .info-figure figcaption, .submap-figure figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  .info-figure figcaption a, .submap-figure figcaption a { color: var(--ink); }
+  .submap-figure { margin: 16px 0 24px; }
+  .submap-figure details { flex-basis: 100%; margin-top: 4px; }
+  .submap-figure summary { cursor: pointer; }
+  .submap-figure pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius, 6px); background: var(--surface); font: 400 12px/18px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; line-height: 20px; }
+  .code-links a { color: var(--ink); }
+  .serves { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .serves li { max-width: none; }
+  .serves a { text-decoration: none; }
+  .bib-node { display: block; font: 400 13px/20px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  .bib-api, .bib-unit { display: block; font: 400 12px/16px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .bib-cite { margin: 12px 0 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
+  .bib-cite-for { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+  .refs { padding-left: 20px; }
+  .refs li { margin: 8px 0; max-width: none; font-size: 14px; line-height: 20px; }
+  .refs cite { font-style: italic; }
+  .refs a { color: var(--ink); overflow-wrap: anywhere; }
+  table.releases { border-collapse: collapse; margin-top: 12px; font-size: 14px; line-height: 20px; }
+  table.releases th, table.releases td { padding: 6px 16px 6px 0; text-align: left; border-bottom: 1px solid var(--line); }
+  .empty { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>GPAW</h1>
+    <p class="lede">6 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#infographic">At a glance</a><a href="#about">What GPAW is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <figure class="gsec info-figure" id="infographic"><div class="info n4" data-code="gpaw"><header class="info-head"><p class="info-eyebrow">openmaterials.ai / codes / GPAW</p><h2 class="info-title">GPAW: PAW electronic structure DFT in Python and ASE</h2><p class="info-claim">A GPL-3.0-or-later Python and C electronic structure package implementing projector-augmented wave DFT with plane waves, real-space grids, and LCAO bases.</p></header><div class="info-zones"><section class="info-zone info-zone-a"><h3>What it is and how it works</h3><div class="info-panel info-hero"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(30 32 32)"/><circle cx="32" cy="32" r="4" class="a"/><circle cx="13" cy="21" r="2.6" class="f"/></svg><div><h4>PAW DFT integrated with ASE</h4><p>GPAW evaluates Kohn-Sham energies, forces, plane-wave stresses, band gaps, and collinear magnetic moments natively through the ASE calculator interface (<a class="info-cite" href="https://doi.org/10.1063/5.0182685" rel="noopener">Mortensen 2024</a>; <a class="info-cite" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/ase_interface.py" rel="noopener">GPAW ase_interface.py</a>).</p></div></div><div class="info-panels"><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="22" width="20" height="20" rx="3" class="f"/><path class="a" d="M32 6 V18 M27 13 L32 18 L37 13 M32 58 V46 M27 51 L32 46 L37 51 M6 32 H18 M13 27 L18 32 L13 37 M58 32 H46 M51 27 L46 32 L51 37"/></svg><div><h4>Plane-wave stress in ASE convention</h4><p>gpaw/new/pw/stress.py computes plane-wave stress, returned in tensile-positive ASE Voigt eV/A^3. Map Stress is its negation (<a class="info-cite" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/pw/stress.py" rel="noopener">GPAW stress.py</a>; <a class="info-cite" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/ase_interface.py" rel="noopener">GPAW ase_interface.py</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(30 32 32)"/><circle cx="32" cy="32" r="4" class="a"/><circle cx="13" cy="21" r="2.6" class="f"/></svg><div><h4>PW, FD, and LCAO basis modes</h4><p>GPAW supports plane-wave cutoffs, real-space uniform finite-difference grids, and atom-centered LCAO bases with LibXC functionals (<a class="info-cite" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/README.rst" rel="noopener">GPAW README.rst</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12 V34 a14 14 0 0 0 28 0 V12" stroke-width="6"/><path class="a" d="M18 12 h8 v10 h-8 Z M38 12 h8 v10 h-8 Z"/></svg><div><h4>Band gaps and PAW magnetic moments</h4><p>ASECalculator exposes get_homo_lumo() scaled from Hartree to eV and get_magnetic_moments() in mu_B for spin-polarized PAW calculations (<a class="info-cite" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/ase_interface.py" rel="noopener">GPAW ase_interface.py</a>).</p></div></div><div class="info-panel"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24 L32 14 L54 24 L32 34 Z" class="f"/><path d="M10 32 L32 42 L54 32"/><path class="a" d="M10 40 L32 50 L54 40"/></svg><div><h4>GPL-3.0-or-later open-source license</h4><p>GPAW 26.11.0 is distributed under GPL-3.0-or-later per LICENSE and pyproject.toml (<a class="info-cite" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/LICENSE" rel="noopener">GPAW LICENSE</a>; <a class="info-cite" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/pyproject.toml" rel="noopener">GPAW pyproject.toml</a>).</p></div></div></div></section><section class="info-zone info-zone-b"><h3>What people do with it</h3><ul class="info-facts"><li><span class="info-value">GPL-3.0+</span><span class="info-label">license in LICENSE and pyproject.toml</span><a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/LICENSE" rel="noopener">GPAW LICENSE</a></li><li><span class="info-value">eV/A^3</span><span class="info-label">PW tensile-positive ASE Voigt stress</span><a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/pw/stress.py" rel="noopener">GPAW stress.py</a></li></ul><div class="info-panels"><div class="info-panel info-app"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(30 32 32)"/><circle cx="32" cy="32" r="4" class="a"/><circle cx="13" cy="21" r="2.6" class="f"/></svg><div><h4>Modern Python PAW electronic structure</h4><p>Mortensen et al. (2024) review GPAW: PAW DFT on real-space grids, plane waves and atomic orbitals, GW and BSE excitations, real-time TDDFT, and GPU acceleration via CuPy. <a class="info-src" href="https://doi.org/10.1063/5.0182685" rel="noopener">Mortensen 2024</a></p></div></div><div class="info-panel info-app"><svg class="glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22 L40 22 L40 48 L14 48 Z"/><path d="M24 14 L50 14 L50 40 L40 48"/><path d="M24 14 L14 22"/><path d="M50 14 L40 22"/><path d="M24 14 L24 40 L14 48"/><path d="M24 40 L50 40"/><circle cx="14" cy="22" r="3" class="f"/><circle cx="40" cy="22" r="3" class="f"/><circle cx="40" cy="48" r="3" class="f"/><circle cx="14" cy="48" r="3" class="f"/><circle cx="24" cy="14" r="3" class="f"/><circle cx="50" cy="14" r="3" class="f"/><circle cx="50" cy="40" r="3" class="f"/><circle cx="24" cy="40" r="3" class="f"/><circle cx="32" cy="31" r="3.6" class="a"/></svg><div><h4>ASE-driven crystal workflows</h4><p>GPAW exposes energy, free_energy, forces, stress, dipole, magmom, and magmoms directly on the ASE calculator for periodic relaxations and screening. <a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/ase_interface.py" rel="noopener">GPAW ase_interface.py</a></p></div></div></div></section></div><section class="info-flow"><h3>How it is used</h3><ol><li><h4>Build ASE Atoms</h4><p>Construct periodic ase.Atoms and choose PW, FD, or LCAO mode with LibXC.</p></li><li><h4>Attach GPAW calc</h4><p>Configure ecut, kpts, occupations, and pinned gpaw-setups release.</p></li><li><h4>Converge SCF</h4><p>Run get_potential_energy, get_forces and get_magnetic_moments, and get_stress in PW mode.</p></li><li><h4>Normalize stress sign</h4><p>Negate ASE tensile stress for map Stress and record force_consistent flag.</p></li></ol></section><footer class="info-foot"><span>Sources: <a class="info-src" href="https://doi.org/10.1063/5.0182685" rel="noopener">Mortensen 2024</a>, <a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/LICENSE" rel="noopener">GPAW LICENSE</a>, <a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/pyproject.toml" rel="noopener">GPAW pyproject.toml</a>, <a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/README.rst" rel="noopener">GPAW README.rst</a>, <a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/ase_interface.py" rel="noopener">GPAW ase_interface.py</a>, <a class="info-src" href="https://gitlab.com/gpaw/gpaw/-/blob/f32716db9aa83a2c433e150dfadf19a114a7a832/gpaw/new/pw/stress.py" rel="noopener">GPAW stress.py</a>.</span><span class="info-url">https://openmaterials.ai/codes/gpaw/</span></footer></div><figcaption><span>What GPAW is, how it works and what it is used for, from the sources the figure lists.</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/gpaw.png" download>Download the poster (PNG, 1920 x 1080)</a></figcaption></figure>
+
+      <section class="gsec" id="about">
+        <h2>What GPAW is</h2>
+        <p>GPAW has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 6 quantities, listed below.</p>
+        <p class="code-links"><a href="https://gpaw.readthedocs.io" rel="noopener">Repository</a><a href="../../map/#code=gpaw">On the map</a><a href="../">All codes</a><span>License: GPL-3.0-or-later</span></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Projector-augmented wave DFT in Python and ASE</h3><p>GPAW (26.11.0, GPL-3.0-or-later) implements projector-augmented wave DFT with plane waves, real-space finite-difference grids, and LCAO bases directly through ASE (Mortensen 2024; GPAW LICENSE; GPAW pyproject.toml; GPAW README.rst). Energies are reported relative to the reference atoms of the PAW setups, and calc.get_reference_energy() gives that reference (GPAW ase_interface.py).</p><h3>Stress convention and map coverage</h3><p>In gpaw/new/pw/stress.py and gpaw/new/ase_interface.py, plane-wave stress is returned in ASE tensile-positive Voigt eV/A^3. Map compression-positive Stress is its negation, and get_homo_lumo() converts eigenvalues from Hartree to eV (GPAW stress.py; GPAW ase_interface.py). GPAW reuses six existing map nodes (Structure, TotalEnergy, Forces, Stress, BandGap, and MagneticMoment) with zero new map identities.</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>6 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 508 350" width="508" height="350" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 190 292 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 190 C510 190 510 252 476 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 252 292 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 190 C516 190 516 314 476 314" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 314 292 314" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 128 292 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Structure" class="sm-node"><title>Atomic structure: Structure</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Atomic structure</text><text class="sm-sym" x="36" y="80">𝒮</text></a><a href="../../map/#node=BandGap" class="sm-node"><title>Band gap: BandGap</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Band gap</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">gap</tspan></text></a><a href="../../map/#node=MagneticMoment" class="sm-node"><title>Magnetic moment: MagneticMoment</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Magnetic moment</text><text class="sm-sym" x="304" y="142">m<tspan baseline-shift="super" font-size="75%">spin</tspan></text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Total energy</text><text class="sm-sym" x="304" y="204">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="228" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="248">Forces</text><text class="sm-sym" x="304" y="266">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="290" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="310">Stress</text><text class="sm-sym" x="304" y="328">σ</text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=gpaw">Open the full map</a><a href="https://openmaterials.ai/m/c6c5466b7488/00000000000000fc">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/c6c5466b7488/00000000000000fc?embed=1&quot; title=&quot;GPAW on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><a href="../../map/#node=BandGap"><span class="bib-node">BandGap</span></a><span class="bib-api">calc.get_homo_lumo() (LUMO - HOMO in eV, gpaw/new/ase_interface.py:409-410) or ase.dft.bandgap.bandgap(calc) on SCF k-mesh</span><span class="bib-unit">ev</span></li><li><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-api">atoms.get_forces() via gpaw.GPAW (gpaw/new/ase_interface.py:300-301,367, eV/A)</span><span class="bib-unit">eV_per_A</span></li><li><a href="../../map/#node=MagneticMoment"><span class="bib-node">MagneticMoment</span></a><span class="bib-api">atoms.get_magnetic_moments() via gpaw.GPAW (gpaw/new/ase_interface.py:313-314,368, signed collinear PAW moments in mu_B)</span><span class="bib-unit">mu_B</span></li><li><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-api">atoms.get_stress() via gpaw.GPAW in plane-wave mode (gpaw/new/ase_interface.py:304,367 and gpaw/new/pw/stress.py:20-69, tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)</span><span class="bib-unit">eV_per_A3</span></li><li><a href="../../map/#node=Structure"><span class="bib-node">Structure</span></a><span class="bib-api">ase.Atoms periodic cell (Angstrom positions, cell vectors, pbc) attached to gpaw.GPAW</span></li><li><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-api">atoms.get_potential_energy() via gpaw.GPAW (gpaw/new/ase_interface.py:292-297,366, eV per cell, relative to the PAW reference atoms)</span><span class="bib-unit">ev</span></li></ul>
+      </section>
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">J. J. Mortensen, A. H. Larsen, M. Kuisma, et al., GPAW: An open Python package for electronic structure calculations, J. Chem. Phys. 160, 092503 (2024)</p><p><a href="https://doi.org/10.1063/5.0182685" rel="noopener">doi.org/10.1063/5.0182685</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

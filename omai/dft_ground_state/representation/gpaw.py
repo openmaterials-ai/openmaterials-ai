@@ -31,7 +31,9 @@ Conventions pinned by this module:
   * Stress sign and mode. atoms.get_stress() returns ASE tensile-positive
     Voigt-6 stress in eV/A^3. The analytic stress is the plane-wave code in
     gpaw/new/pw/stress.py:20-69. The map's Stress is compression-positive, so
-    the served value is atoms.get_stress() times -1.
+    the served value is atoms.get_stress() times -1. Only the plane-wave
+    potential calculator defines stress (gpaw/new/pw/pot_calc.py:227), so
+    Stress is served for PW mode only.
   * Magnetic moments. atoms.get_magnetic_moments() returns signed collinear
     site moments in mu_B (ase_interface.py:313-314). A non-collinear run
     returns vectors through get_non_collinear_magnetic_moments()
@@ -122,7 +124,10 @@ GPAW_STRESS = SpaceRepresentationSpec(
         "Cell-averaged stress in eV/A^3 in ASE Voigt order (xx, yy, zz, yz, "
         "xz, xy), computed in plane-wave mode by gpaw/new/pw/stress.py:20-69. "
         "ASE stress is tensile-positive. The map's Stress is "
-        "compression-positive, so the served value is the GPAW value times -1."
+        "compression-positive, so the served value is the GPAW value times -1. "
+        "Only the plane-wave potential calculator defines stress "
+        "(gpaw/new/pw/pot_calc.py:227), so Stress is served for PW mode only. "
+        "FD and LCAO runs do not serve it."
     ),
 )
 

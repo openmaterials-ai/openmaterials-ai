@@ -63,3 +63,18 @@ def test_gpaw_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
         assert uid_by_id[nid] == row["node_uid"], nid
         assert EXPECTED_UNITS[nid] == row["unit"], nid
     assert scanned_ids == set(EXPECTED_UNITS)
+
+
+def test_gpaw_stress_is_plane_wave_only():
+    from omai.dft_ground_state.representation.gpaw import GPAW_STRESS
+
+    assert "pw/pot_calc.py:227" in GPAW_STRESS.notes
+    assert "PW mode only" in GPAW_STRESS.notes
+
+
+def test_gpaw_mortensen_application_follows_the_abstract():
+    brief = briefs.load("gpaw")
+    (app,) = [a for a in brief["applications"] if a["source"] == "Mortensen 2024"]
+    # the 2024 review abstract names GPU support via CuPy, not plane-wave stress
+    assert "stress" not in app["text"]
+    assert "CuPy" in app["text"]

@@ -22,3 +22,5 @@ Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/gra
 ## Energy reference
 
 GPAW reports energies relative to the reference atoms of its PAW setups. `calc.get_reference_energy()` returns `setups.Eref` in eV (`gpaw/new/ase_interface.py:492-493`), the sum of the all-electron energies of the isolated setup atoms (`gpaw/setup.py:942,1337-1341`). The all-electron total energy is `atoms.get_potential_energy()` plus that reference. Energy differences at fixed composition and setups do not depend on it. The default energy is extrapolated to zero smearing (`gpaw/new/energies.py:47-48`), and `force_consistent=True` gives the free energy that is consistent with forces.
+
+Only the plane-wave potential calculator defines stress (`gpaw/new/pw/pot_calc.py:227`). The base and FD potential calculators do not, so Stress is served for PW mode only.

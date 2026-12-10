@@ -52,7 +52,7 @@
     },
     {
       "title": "Converge SCF",
-      "text": "Run get_potential_energy, get_forces, get_stress, and get_magnetic_moments."
+      "text": "Run get_potential_energy, get_forces and get_magnetic_moments, and get_stress in PW mode."
     },
     {
       "title": "Normalize stress sign",
@@ -63,7 +63,7 @@
     {
       "glyph": "orbital",
       "title": "Modern Python PAW electronic structure",
-      "text": "Mortensen et al. (2024) present the modernized GPAW package spanning ground-state PAW DFT, plane-wave stress, excited states, and GPU execution.",
+      "text": "Mortensen et al. (2024) review GPAW: PAW DFT on real-space grids, plane waves and atomic orbitals, GW and BSE excitations, real-time TDDFT, and GPU acceleration via CuPy.",
       "source": "Mortensen 2024"
     },
     {
