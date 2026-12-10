@@ -269,6 +269,19 @@ CODE_CREDITS: dict[str, dict] = {
         "lines 149-153",
         "url": "https://dftbplus.org",
     },
+    "siesta": {
+        "name": "SIESTA",
+        "citation": "A. Garcia, N. Papior, A. Akhtar, et al., Siesta: Recent "
+        "developments and applications, J. Chem. Phys. 152, 204108 (2020). "
+        "Original paper: J. M. Soler et al., J. Phys.: Condens. Matter 14, "
+        "2745 (2002), doi:10.1088/0953-8984/14/11/302",
+        "doi": "10.1063/5.0005077",
+        "license": "GPL-3.0-only",
+        "license_source": "gitlab.com/siesta-project/siesta tag 5.4.2 (commit "
+        "e486d12067b96ff688179f0496d0ec21b6fae0ab): COPYING (GNU GPL Version 3) "
+        "and Src/siesta.F lines 3-5 referencing COPYING",
+        "url": "https://siesta-project.org",
+    },
     # --- machine-learned interatomic potentials (driven via AtomisticSkills) -
     "mace": {
         "name": "MACE",

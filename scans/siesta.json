@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "code": "siesta",
+  "display_name": "SIESTA",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://gitlab.com/siesta-project/siesta",
+      "tag": "5.4.2",
+      "commit": "e486d12067b96ff688179f0496d0ec21b6fae0ab",
+      "spdx": "GPL-3.0-only",
+      "license_evidence": "COPYING (GNU General Public License Version 3) and Src/siesta.F lines 3-5 referencing COPYING"
+    }
+  ],
+  "primary_citation": {
+    "citation": "A. Garcia, N. Papior, A. Akhtar, et al., Siesta: Recent developments and applications, J. Chem. Phys. 152, 204108 (2020), doi:10.1063/5.0005077",
+    "doi": "10.1063/5.0005077",
+    "companion_dois": [
+      "10.1088/0953-8984/14/11/302"
+    ]
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "Structure",
+        "node_uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "Angstrom (.fdf)",
+        "api": "input.fdf LatticeConstant, LatticeVectors, ChemicalSpeciesLabel, AtomicCoordinatesAndAtomicSpecies"
+      },
+      {
+        "node_id": "TotalEnergy",
+        "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+        "tier": "Ground state",
+        "unit": "ev",
+        "native_unit": "eV per cell",
+        "api": "stdout 'siesta: Total =' ((Etot+Ekinion)/eV, Src/write_subs.F:627)"
+      },
+      {
+        "node_id": "Forces",
+        "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+        "tier": "Ground state",
+        "unit": "eV_per_A",
+        "native_unit": "eV/Ang",
+        "api": "stdout 'siesta: Atomic forces (eV/Ang):' block (Src/write_subs.F:781,818)"
+      },
+      {
+        "node_id": "Stress",
+        "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
+        "tier": "Ground state",
+        "unit": "eV_per_A3",
+        "native_unit": "tensile-positive eV/Ang^3 (Psol = -Tr(stress)/3 in Src/write_subs.F:151,251); negate by -1 for map compression-positive Stress",
+        "api": "stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block (Src/write_subs.F:149-153,230-252)"
+      }
+    ]
+  }
+}
