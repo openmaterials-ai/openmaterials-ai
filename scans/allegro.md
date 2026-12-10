@@ -2,7 +2,7 @@
 
 Upstream sources are `mir-group/allegro` tag `v0.8.3` (`8bd074c87645b3f0c3c0cd45c73db3fea4eb270f`, `MIT`) and `mir-group/nequip` tag `v0.19.2` (`627ea6cea84836117e20f15731ac841e176667c0`, `MIT`).
 
-Primary method citation is A. Musaelian et al., *Nat. Commun.* 14, 579 (2023), `doi:10.1038/s41467-023-36329-y`. Framework citation is C. W. Tan et al., *Digital Discovery* (2026), `doi:10.1039/D5DD00423C` (listed in `mir-group/nequip` `CITATION.cff` and `mir-group/allegro` `README.md`).
+Primary method citation is A. Musaelian et al., *Nat. Commun.* 14, 579 (2023), `doi:10.1038/s41467-023-36329-y`. Framework citation is C. W. Tan et al., *Digital Discovery* (2026), `doi:10.1039/D5DD00423C` (DOI in `mir-group/nequip` `CITATION.cff`). The `mir-group/allegro` `README.md` cites the `arXiv:2504.16068` preprint.
 
 Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/graph.json`, and `docs/data/version.json` are unchanged).
 

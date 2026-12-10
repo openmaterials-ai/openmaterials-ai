@@ -122,7 +122,7 @@
     },
     {
       "heading": "NequIP integration and map coverage",
-      "text": "Distributed on PyPI as nequip-allegro under MIT, Allegro supports mutually exclusive CuEquivariance or custom Triton kernels to speed up training and inference (Allegro README; Allegro LICENSE; NequIP LICENSE; NequIP CITATION.cff). A NequIP test run reports per-atom energy and force RMSE on a held-out test split in dataset units (NequIP metrics). In OpenMaterials, Allegro reuses six existing Ground state and Sources nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities."
+      "text": "Distributed on PyPI as nequip-allegro (Allegro README) under MIT (Allegro LICENSE; NequIP LICENSE). Allegro supports mutually exclusive CuEquivariance or custom Triton kernels to speed up training and inference (Allegro README). A NequIP test run reports per-atom energy and force RMSE on a held-out test split in dataset units (NequIP metrics). In OpenMaterials, Allegro reuses six existing Ground state and Sources nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities."
     }
   ]
 }
