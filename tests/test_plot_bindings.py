@@ -170,6 +170,7 @@ def test_lookup_by_node_and_operator():
     assert [p["id"] for p in plot_bindings_for("CellVolume")] == ["dft.energy-volume"]
     assert plot_bindings_for("PhononDOS", kind="operator") == []
     assert [p["id"] for p in plot_bindings_for("compute_msd", kind="edge")] == ["md.msd"]
+    assert [p["id"] for p in plot_bindings_for("fourier_to_dos", kind="edge")] == ["phonon.dos"]
     rows = plot_bindings_for("TotalEnergy")
     rows[0]["x"]["unit"] = "changed"
     assert plot_bindings_for("TotalEnergy")[0]["x"]["unit"] == "angstrom_cubed"
@@ -234,14 +235,31 @@ def test_path_names_no_code_and_returns_copies():
     assert again["derived_physics"][0]["x"]["unit"] == "picosecond"
 
 
+_COMPOSITE = ["ThermalConductivity[role=matrix]", "ThermalConductivity[role=filler]",
+              "InterfaceConductance", "FillerVolumeFraction",
+              "ThermalConductivity[effective_medium=nan,orientation=random]"]
+
+
 @pytest.mark.parametrize("nodes", [
     ["TotalEnergy"],
-    ["Trajectory", "VelocityAutocorrelation", "PhononDOS"],
+    ["TotalEnergy", "ElasticConstants", "BulkModulus"],
     ["ThermalConductivity[effective_medium=nan,orientation=random]"],
+    _COMPOSITE,
 ])
 def test_path_needs_an_operator_that_ran(nodes):
-    """A ground state, a DOS from velocities and a Hasselman-Johnson result get no plot."""
+    """A ground state, two fed routes to one node and a Hasselman-Johnson result get no plot."""
     assert _ids(plot_bindings_for_path(nodes)) == {"primary_result": [], "derived_physics": []}
+
+
+@pytest.mark.parametrize("nodes, plot_id", [
+    (["PhononDOS"], "phonon.dos"),
+    (["Trajectory", "VelocityAutocorrelation", "PhononDOS"], "phonon.dos"),
+    (_COMPOSITE + ["DepolarizationFactor"], "materials.composite-kappa"),
+    (["SetVoltage"], "device.vset-barrier"),
+])
+def test_path_finds_the_route_from_the_records(nodes, plot_id):
+    assert _ids(plot_bindings_for_path(nodes)) == {"primary_result": [plot_id],
+                                                   "derived_physics": []}
 
 
 def test_stated_operators_tell_routes_apart(inventory):

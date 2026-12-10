@@ -297,11 +297,13 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     recorded its x node or has x as a source node (a condition such as
     Temperature) or a promoted Structure parameter (such as CellVolume), and ran
     one of the plot's operators. Without ``operators``, an operator counts as run
-    when it writes a recorded node and is that node's only producer, or when the
-    run recorded one of its outputs and all of its inputs, the Structure every run
-    has aside. Where two operators could have written the same nodes, as an
-    equation of state and elastic constants both give BulkModulus from
-    TotalEnergy, only ``operators`` tells them apart. The function cannot
+    when it writes a recorded node whose every producer the plot lists, or when the
+    run recorded one of its outputs and all of its inputs (the Structure every run
+    has aside) and no other producer of that output is fed as well. Where two
+    routes are both fed, as an equation of state and elastic constants both give
+    BulkModulus, the plot is left out unless ``operators`` names the route. A
+    route whose inputs include the other's wins: Nan's model with its
+    depolarization factors over Hasselman and Johnson's. The function cannot
     tell whether x varies across a run's instances, so a run at one temperature
     still gets kappa(T). The role is primary_result when the y node is a target or
     a plot operator writes one, derived_physics otherwise. The default targets are
@@ -332,15 +334,27 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
         raise ValueError(f"targets {sorted(wanted - recorded)} were not recorded")
     made = _producers(live)
 
-    def did_run(name: str) -> bool:
+    def fed(row: dict) -> bool:
+        return all(n in recorded or n == _PARAMETER_SOURCE for n in row["inputs"])
+
+    def did_run(name: str, names: set[str]) -> bool:
         row = live.get(name)
         if row is None:
             raise ValueError(f"packaged plot bindings name {name!r}, which this map lacks")
         if ran is not None:
             return name in ran
-        sole = any(made[out] == [row] for out in row["outputs"] if out in recorded)
-        given = {n for n in row["inputs"] if n in recorded or n == _PARAMETER_SOURCE}
-        return sole or (set(row["outputs"]) & recorded and given == set(row["inputs"]))
+        outs = [out for out in row["outputs"] if out in recorded]
+        if any(made[out] == [row] for out in outs):
+            return True
+        if any(names >= {r["id"] for r in made[out]} for out in outs):
+            return True
+        if not outs or not fed(row):
+            return False
+        # Another producer of the same node that the records also feed, and whose
+        # inputs are not a strict subset of these, leaves the route undecided.
+        mine = set(row["inputs"])
+        return not any(other is not row and fed(other) and not set(other["inputs"]) < mine
+                       for out in outs for other in made[out])
 
     depth = dict.fromkeys(wanted, 0)
     frontier = sorted(wanted)
@@ -359,7 +373,8 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
         x, y = plot["x"]["node"], plot["y"]["node"]
         if y not in recorded or not (x in recorded or x in sources or x in parameters):
             continue
-        names = [op["id"] for op in plot["operators"] if did_run(op["id"])]
+        bound = {op["id"] for op in plot["operators"]}
+        names = [name for name in sorted(bound) if did_run(name, bound)]
         if not names:
             continue
         writes_target = any(set(live[name]["outputs"]) & wanted for name in names)
