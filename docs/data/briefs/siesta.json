@@ -1,7 +1,7 @@
 {
   "key": "siesta",
   "headline": "SIESTA: numerical atomic-orbital Kohn-Sham DFT suite",
-  "claim": "A GPL-licensed Fortran electronic structure package using strictly localized numerical atomic orbitals and norm-conserving pseudopotentials for periodic DFT.",
+  "claim": "A GPL-3.0-only Fortran electronic structure package using strictly localized numerical atomic orbitals and norm-conserving pseudopotentials for periodic DFT.",
   "hero": {
     "glyph": "orbital",
     "title": "Localized numerical atomic-orbital DFT",
@@ -25,14 +25,14 @@
     },
     {
       "glyph": "layers",
-      "title": "GNU GPL version 3 license",
-      "text": "SIESTA 5.4.2 ships the GNU GPL version 3 text in COPYING, and its source headers name the GPL and point to that file (SIESTA COPYING; SIESTA siesta.F)."
+      "title": "GPL-3.0-only open-source license",
+      "text": "SIESTA 5.4.2 is GPL-3.0-only. Its source headers refer to COPYING, the GNU GPL version 3, with no or-later grant (SIESTA COPYING; SIESTA siesta.F)."
     }
   ],
   "facts": [
     {
-      "value": "GPL-3.0",
-      "label": "license in COPYING and Src/siesta.F",
+      "value": "GPLv3 only",
+      "label": "GPL-3.0-only, headers refer to COPYING",
       "source": "SIESTA COPYING"
     },
     {
@@ -98,7 +98,7 @@
   "detail": [
     {
       "heading": "Numerical atomic-orbital DFT and pseudopotential pairing",
-      "text": "SIESTA 5.4.2 (GNU GPL, version 3 text in COPYING) performs Kohn-Sham DFT with strictly localized numerical atomic orbitals and norm-conserving .psf or .psml pseudopotentials (Garcia 2020; Soler 2002; SIESTA COPYING; SIESTA siesta.F)."
+      "text": "SIESTA 5.4.2 (GPL-3.0-only, source headers refer to COPYING, the GNU GPL version 3) performs Kohn-Sham DFT with strictly localized numerical atomic orbitals and norm-conserving .psf or .psml pseudopotentials (Garcia 2020; Soler 2002; SIESTA COPYING; SIESTA siesta.F)."
     },
     {
       "heading": "Stress sign convention and map coverage",

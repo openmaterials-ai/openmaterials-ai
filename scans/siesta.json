@@ -11,7 +11,7 @@
       "commit_date": "2025-12-16",
       "commit_url": "https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab",
       "spdx": "GPL-3.0-only",
-      "license_evidence": "COPYING lines 1-2 (GNU GPL Version 3 text). Src/siesta.F lines 3-5 name the GNU General Public License and point to COPYING, without a version number or an or-later clause."
+      "license_evidence": "SIESTA 5.4.2: GPL-3.0-only (source headers refer to COPYING, the GNU GPL version 3). COPYING lines 1-2 (GNU GPL Version 3 text). Src/siesta.F and Src/write_subs.F lines 3-5 name the GNU General Public License and point to COPYING, without an or-later clause. Settled by 2b-revenue-legal on 2026-12-10."
     }
   ],
   "primary_citation": {
