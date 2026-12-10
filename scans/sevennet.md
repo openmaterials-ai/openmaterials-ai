@@ -19,7 +19,7 @@ Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/gra
 
 ## Energy reference
 
-The model is fitted to the DFT energies of its training data, so `E_tot` carries that reference: code, functional, Hubbard U and pseudopotentials. No MP2020 correction is applied. The modal of a multi-task model selects the training data set, and so its DFT settings. It does not always change the functional: the `7net-mf-ompa` modals `mpa` and `omat24` are both PBE(+U) (`docs/source/user_guide/pretrained.md`). `SevenNetCalculator` returns energies without dispersion. `SevenNetD3Calculator` (`calculator.py:236-314`) adds Grimme D3, by default BJ damping with PBE parameters, and the `odac23` task of `7net-omni` is already PBE-D3. Never subtract energies from different checkpoints, modals or calculator classes.
+The model is fitted to the DFT energies of its training data, so `E_tot` carries that reference: code, functional, Hubbard U and pseudopotentials. SevenNet applies no MP2020 correction to its output. The modal of a multi-task model selects the training data set, and so its DFT settings. It does not always change the functional: the `7net-mf-ompa` modals `mpa` and `omat24` are both PBE(+U) (`docs/source/user_guide/pretrained.md`). `SevenNetCalculator` returns energies without dispersion. `SevenNetD3Calculator` (`calculator.py:236-314`) adds Grimme D3, by default BJ damping with PBE parameters, and the `odac23` task of `7net-omni` is already PBE-D3. Never subtract energies from different checkpoints, modals or calculator classes.
 
 With no model argument the calculator loads `7net-0` (`calculator.py:31`), resolved to `SevenNet_0__11Jul2024` (`sevenn/util.py:270-275`). Inference runs in float32, fixed by `sevenn/util.py:174-176`.
 

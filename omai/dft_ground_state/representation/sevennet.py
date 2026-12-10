@@ -103,7 +103,7 @@ SEVENNET_TOTAL_ENERGY = SpaceRepresentationSpec(
         "atomic energies are in results['energies']. The model is fitted to "
         "the DFT energies of its training data, so E_tot carries the "
         "reference of that data: code, functional, Hubbard U and "
-        "pseudopotentials. No MP2020 correction is applied. The modal of a "
+        "pseudopotentials. SevenNet applies no MP2020 correction to its output. The modal of a "
         "multi-task model selects one such data set. SevenNetCalculator "
         "returns E_tot without dispersion. SevenNetD3Calculator adds Grimme D3 "
         "(BJ damping and PBE parameters by default, calculator.py:236-314), "
