@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "code": "eon",
+  "display_name": "eOn",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://github.com/TheochemUI/eOn",
+      "tag": "v3.7.1",
+      "commit": "74f19102dc215926e549d5a9cdd19b938c884744",
+      "spdx": "BSD-3-Clause",
+      "license_evidence": "LICENSE (BSD 3-Clause License, Copyright (c) 2010--present, eOn Development Team) and CITATION.cff"
+    }
+  ],
+  "primary_citation": {
+    "citation": "R. Goswami, S. Chill, R. Terrell, G. Henkelman, et al., TheochemUI/eOn (v3.7.1), Zenodo (2026), doi:10.5281/zenodo.18529495. Methods: R. Goswami, arXiv:2510.21368 (2025); for NEB, R. Goswami, M. Gunde and H. Jonsson, Front. Chem. 14, 1807063 (2026). Original code paper: S. T. Chill, M. Welborn, R. Terrell, L. Zhang, J.-C. Berthet, A. Pedersen, H. Jonsson, and G. Henkelman, Model. Simul. Mater. Sci. Eng. 22, 055002 (2014), doi:10.1088/0965-0393/22/5/055002",
+    "doi": "10.5281/zenodo.18529495",
+    "methods_dois": [
+      "10.48550/arXiv.2510.21368",
+      "10.3389/fchem.2026.1807063"
+    ],
+    "paper_doi": "10.1088/0965-0393/22/5/055002"
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "Structure",
+        "node_uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "Angstrom (.con)",
+        "api": "pos.con (input), reactant.con, saddle.con, product.con (ProcessSearchJob.cpp:509-529), neb.con (NudgedElasticBandJob.cpp:302)"
+      },
+      {
+        "node_id": "MigrationBarrier",
+        "node_uid": "c59c8d2bc372392cff55803e7b8b742878dac82f3ab7623bd267acd006d23d07",
+        "tier": "Diffusion",
+        "unit": "ev",
+        "native_unit": "eV (for eV backends)",
+        "api": "results.dat barrier_reactant_to_product (ProcessSearchJob.cpp:435,500) or max image{i}_energy for solid-state NEB (NudgedElasticBandJob.cpp:279-289)"
+      },
+      {
+        "node_id": "ReactionBarrier[construction=neb_mep]",
+        "node_uid": "c922f2cfe105ec7d7fc5afd8eabcc0cc2e7adde25e2231272a4dd34493b4bd98",
+        "tier": "Molecular",
+        "unit": "ev",
+        "native_unit": "eV (for eV backends)",
+        "api": "max over i = 1..images of results.dat image{i}_energy (NudgedElasticBandJob.cpp:279-289), equal to neb.dat energy column maximum"
+      }
+    ]
+  }
+}

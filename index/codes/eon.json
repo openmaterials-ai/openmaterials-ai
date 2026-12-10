@@ -1,0 +1,25 @@
+{
+ "representation": "eon",
+ "lineage_version": "808a954e386e5aa5dbb5cc4802fe5b4ca6c5b69df03d237ee9583a54fa15e70d",
+ "map_version": "8491d0b6ad048cea62b7cdfac631632debb08a3d354bb25fb9f08191b4cedc66",
+ "covers": [
+  {
+   "node": "MigrationBarrier",
+   "uid": "c59c8d2bc372392cff55803e7b8b742878dac82f3ab7623bd267acd006d23d07",
+   "api": "eonclient results.dat 'barrier_reactant_to_product' (ProcessSearchJob.cpp:435,500) or max over i = 1..images of results.dat image{i}_energy for solid-state NEB hops (NudgedElasticBandJob.cpp:279-289), eV (for eV backends)",
+   "unit": "ev"
+  },
+  {
+   "node": "ReactionBarrier[construction=neb_mep]",
+   "uid": "c922f2cfe105ec7d7fc5afd8eabcc0cc2e7adde25e2231272a4dd34493b4bd98",
+   "api": "max over i = 1..images of results.dat image{i}_energy (relative to image 0, NudgedElasticBandJob.cpp:279-289), equal to the neb.dat energy column maximum. The climbing image is on by default (climbing_image_method = true). Units eV.",
+   "unit": "ev"
+  },
+  {
+   "node": "Structure",
+   "uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
+   "api": "eonclient .con geometry files: pos.con (input), reactant.con, saddle.con, product.con (ProcessSearchJob.cpp:509-529), neb.con (NudgedElasticBandJob.cpp:302) in Angstrom",
+   "unit": null
+  }
+ ]
+}

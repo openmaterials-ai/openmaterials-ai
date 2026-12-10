@@ -1,0 +1,124 @@
+{
+  "key": "eon",
+  "headline": "eOn: saddle-point search, CI-NEB, and adaptive kinetic Monte Carlo",
+  "claim": "A BSD-3-Clause C++ and Python client-server suite for minimum-mode saddle searches, climbing-image nudged elastic bands, and long-timescale adaptive kinetic Monte Carlo.",
+  "hero": {
+    "glyph": "atoms",
+    "title": "Saddle search, CI-NEB, and AKMC",
+    "text": "eOn runs minimum-mode saddle searches with harmonic prefactors (eOn ProcessSearchJob.cpp), nudged elastic bands (eOn NudgedElasticBandJob.cpp), and adaptive kinetic Monte Carlo (Chill 2014)."
+  },
+  "features": [
+    {
+      "glyph": "diffusion",
+      "title": "Minimum-mode saddle and process search",
+      "text": "ProcessSearchJob locates saddle points, relaxes both connected minima, and writes forward and reverse barriers plus prefactors to results.dat (eOn ProcessSearchJob.cpp)."
+    },
+    {
+      "glyph": "fit-curve",
+      "title": "Climbing-image nudged elastic band",
+      "text": "NudgedElasticBandJob optimizes minimum-energy paths between reactant and product and writes per-image energies to neb.dat and results.dat (eOn NudgedElasticBandJob.cpp)."
+    },
+    {
+      "glyph": "code",
+      "title": "Client-server Meson C++ architecture",
+      "text": "eonclient builds with Meson and the server runs via python -m eon.server (eOn Readme.org). The client/server split that distributes AKMC is described in Chill 2014."
+    },
+    {
+      "glyph": "layers",
+      "title": "BSD-3-Clause open-source license",
+      "text": "eOn v3.7.1 is released under the BSD 3-Clause License (eOn LICENSE) with Zenodo concept DOI citation metadata (eOn CITATION.cff)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "BSD-3",
+      "label": "open-source license in LICENSE",
+      "source": "eOn LICENSE"
+    },
+    {
+      "value": "eV, A",
+      "label": "barrier and length units (eV backends)",
+      "source": "eOn saddle-search.json"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Prepare .con geometry",
+      "text": "Provide initial pos.con (or reactant.con and product.con for NEB) in Angstrom."
+    },
+    {
+      "title": "Write config.ini",
+      "text": "Select job type, potential backend, force tolerance, and saddle-search parameters."
+    },
+    {
+      "title": "Run eonclient",
+      "text": "Execute eonclient (or python -m eon.server) to converge saddle points or NEB paths."
+    },
+    {
+      "title": "Harvest barriers",
+      "text": "Read process-search results.dat, NEB neb.dat, and saddle.con or neb.con geometries."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "diffusion",
+      "title": "Long-timescale solid-state kinetics",
+      "text": "Chill et al. (2014) describe the eOn adaptive kinetic Monte Carlo, parallel replica, and hyperdynamics client-server architecture for rare-event atomistic dynamics.",
+      "source": "Chill 2014"
+    },
+    {
+      "glyph": "atoms",
+      "title": "Grain-boundary kinetics",
+      "text": "eOn CITATION.cff lists a long-timescale AKMC simulation of a copper grain boundary (Pedersen et al. 2009).",
+      "source": "eOn CITATION.cff"
+    }
+  ],
+  "sources": [
+    {
+      "label": "eOn Zenodo",
+      "doi": "10.5281/zenodo.18529495"
+    },
+    {
+      "label": "Chill 2014",
+      "doi": "10.1088/0965-0393/22/5/055002"
+    },
+    {
+      "label": "eOn LICENSE",
+      "url": "https://github.com/TheochemUI/eOn/blob/74f19102dc215926e549d5a9cdd19b938c884744/LICENSE"
+    },
+    {
+      "label": "eOn CITATION.cff",
+      "url": "https://github.com/TheochemUI/eOn/blob/74f19102dc215926e549d5a9cdd19b938c884744/CITATION.cff"
+    },
+    {
+      "label": "eOn Readme.org",
+      "url": "https://github.com/TheochemUI/eOn/blob/74f19102dc215926e549d5a9cdd19b938c884744/Readme.org"
+    },
+    {
+      "label": "eOn saddle-search.json",
+      "url": "https://github.com/TheochemUI/eOn/blob/74f19102dc215926e549d5a9cdd19b938c884744/docs/source/_extra/schema/saddle-search.json"
+    },
+    {
+      "label": "eOn ProcessSearchJob.cpp",
+      "url": "https://github.com/TheochemUI/eOn/blob/74f19102dc215926e549d5a9cdd19b938c884744/client/ProcessSearchJob.cpp"
+    },
+    {
+      "label": "eOn SaddleSearchJob.cpp",
+      "url": "https://github.com/TheochemUI/eOn/blob/74f19102dc215926e549d5a9cdd19b938c884744/client/SaddleSearchJob.cpp"
+    },
+    {
+      "label": "eOn NudgedElasticBandJob.cpp",
+      "url": "https://github.com/TheochemUI/eOn/blob/74f19102dc215926e549d5a9cdd19b938c884744/client/NudgedElasticBandJob.cpp"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Saddle-point search and rare-event kinetics",
+      "text": "eonclient builds with Meson and the server runs as python -m eon.server (eOn Readme.org). The client/server split that distributes adaptive kinetic Monte Carlo is described in Chill 2014. eOn is distributed under BSD-3-Clause and cites its Zenodo record alongside method papers (eOn LICENSE; eOn CITATION.cff; eOn Zenodo)."
+    },
+    {
+      "heading": "Output artifacts and map coverage",
+      "text": "ProcessSearchJob writes reactant.con, saddle.con, product.con, and results.dat containing forward and reverse barriers and harmonic TST prefactors (eOn ProcessSearchJob.cpp). NudgedElasticBandJob writes neb.dat and results.dat (with per-image image{i}_energy entries) for the final band and neb.con for band geometries (eOn NudgedElasticBandJob.cpp). eOn reuses three existing nodes (Structure, MigrationBarrier, and ReactionBarrier[construction=neb_mep]) with zero new map identities."
+    }
+  ]
+}
