@@ -1,10 +1,10 @@
 """Per-code adapter specs for the molecular domain.
 
-Two representations: orca (molecular quantum chemistry, the map's first molecular code) and
-openmm (classical force-field MD, a new engine class). Both attach specs to
-pre-existing nodes (TotalEnergy, Forces, Temperature, Pressure, Trajectory) as
-well as the new molecular nodes (HOMOLUMOGap, ReactionBarrier). build_codes
-discovers every SpaceRepresentationSpec module-level object in this package.
+Three representations: orca (proprietary molecular quantum chemistry), pyscf
+(Apache-2.0 molecular quantum chemistry with the gpu4pyscf GPU backend), and openmm
+(classical force-field MD). Each attaches specs to pre-existing nodes as well as
+the molecular nodes. build_codes discovers every SpaceRepresentationSpec
+module-level object in this package.
 """
 
 from omai.molecular.representation.orca import (
@@ -15,6 +15,19 @@ from omai.molecular.representation.orca import (
     ORCA_COMPUTE_HOMO_LUMO_GAP,
     ORCA_COMPUTE_REACTION_BARRIER,
     ORCA_COMPUTE_BOND_DISSOCIATION,
+)
+from omai.molecular.representation.pyscf import (
+    PYSCF_TOTAL_ENERGY,
+    PYSCF_FORCES,
+    PYSCF_HOMO_LUMO_GAP,
+    PYSCF_BOND_DISSOCIATION_ENERGY,
+    PYSCF_MOLECULAR_FREQUENCY,
+    PYSCF_REACTION_BARRIER,
+    PYSCF_REACTION_ENERGY,
+    PYSCF_COMPUTE_HOMO_LUMO_GAP,
+    PYSCF_COMPUTE_MOLECULAR_FREQUENCIES,
+    PYSCF_COMPUTE_BOND_DISSOCIATION,
+    PYSCF_COMPUTE_REACTION_BARRIER,
 )
 from omai.molecular.representation.openmm import (
     OPENMM_TRAJECTORY,
@@ -31,6 +44,17 @@ __all__ = [
     "ORCA_COMPUTE_HOMO_LUMO_GAP",
     "ORCA_COMPUTE_REACTION_BARRIER",
     "ORCA_COMPUTE_BOND_DISSOCIATION",
+    "PYSCF_TOTAL_ENERGY",
+    "PYSCF_FORCES",
+    "PYSCF_HOMO_LUMO_GAP",
+    "PYSCF_BOND_DISSOCIATION_ENERGY",
+    "PYSCF_MOLECULAR_FREQUENCY",
+    "PYSCF_REACTION_BARRIER",
+    "PYSCF_REACTION_ENERGY",
+    "PYSCF_COMPUTE_HOMO_LUMO_GAP",
+    "PYSCF_COMPUTE_MOLECULAR_FREQUENCIES",
+    "PYSCF_COMPUTE_BOND_DISSOCIATION",
+    "PYSCF_COMPUTE_REACTION_BARRIER",
     "OPENMM_TRAJECTORY",
     "OPENMM_TEMPERATURE",
     "OPENMM_PRESSURE",
