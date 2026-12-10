@@ -376,6 +376,17 @@ CODE_CREDITS: dict[str, dict] = {
         "orcaforum / FACCTs (no open-source license file exists)",
         "url": "https://www.faccts.de/orca/",
     },
+    "pyscf": {
+        "name": "PySCF",
+        "citation": "Q. Sun, X. Zhang, S. Banerjee, et al., Recent developments "
+        "in the PySCF program package, J. Chem. Phys. 153, 024109 (2020)",
+        "doi": "10.1063/5.0006074",
+        "license": "Apache-2.0",
+        "license_source": "pyscf/pyscf LICENSE (commit dc78c7b13b43, read "
+        "2026-12-09) and pyscf/gpu4pyscf LICENSE (commit 24902ae62e85, "
+        "identical Apache-2.0 blob 261eeb9e)",
+        "url": "https://pyscf.org",
+    },
     # --- AtomisticSkills skill representations (cite the AtomisticSkills paper) ---------
     "mat-elasticity": {
         "name": "AtomisticSkills mat-elasticity",
