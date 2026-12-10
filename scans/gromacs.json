@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "code": "gromacs",
+  "display_name": "GROMACS",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://github.com/gromacs/gromacs",
+      "tag": "v2026.4",
+      "commit": "6c69f720aa7378fddfee67f99d51aff21ccfb0a2",
+      "spdx": "LGPL-2.1-or-later",
+      "license_evidence": "COPYING (LGPL-2.1) and src/programs/gmx.cpp header ('version 2.1 of the License, or (at your option) any later version')"
+    }
+  ],
+  "primary_citation": {
+    "citation": "M. J. Abraham, T. Murtola, R. Schulz, S. Pall, J. C. Smith, B. Hess, and E. Lindahl, GROMACS: High performance molecular simulations through multi-level parallelism from laptops to supercomputers, SoftwareX 1-2, 19-25 (2015)",
+    "doi": "10.1016/j.softx.2015.06.001"
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "Potential",
+        "node_uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "topology (.tpr)",
+        "api": "gmx grompp -f md.mdp -c conf.gro -p topol.top -o topol.tpr"
+      },
+      {
+        "node_id": "TotalEnergy",
+        "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+        "tier": "Ground state",
+        "unit": "ev",
+        "native_unit": "kJ/mol",
+        "api": "gmx energy -f ener.edr ('Total Energy' / 'Potential')"
+      },
+      {
+        "node_id": "Temperature",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "tier": "Sources",
+        "unit": "kelvin",
+        "native_unit": "K",
+        "api": "gmx energy -f ener.edr ('Temperature')"
+      },
+      {
+        "node_id": "Pressure",
+        "node_uid": "4ca6efdb874d146a6cca564c7a8a0504ee8868ae5890d4c33abddc147423d6f1",
+        "tier": "Mechanics",
+        "unit": "GPa",
+        "native_unit": "bar",
+        "api": "gmx energy -f ener.edr ('Pressure')"
+      },
+      {
+        "node_id": "MassDensity",
+        "node_uid": "24749d8ecb8f22bd0931e83ebdc540a6cb0753bd4f3a611f142b31050353d42d",
+        "tier": "Mechanics",
+        "unit": "kg_per_m3",
+        "native_unit": "kg/m^3",
+        "api": "gmx energy -f ener.edr ('Density')"
+      },
+      {
+        "node_id": "Trajectory",
+        "node_uid": "12cde23e9a333fdd03313c4cdbd82d51033f9bb3bd505466a8db5360faf166b4",
+        "tier": "Molecular dynamics",
+        "unit": null,
+        "native_unit": "nm, ps",
+        "api": "gmx mdrun -x traj.xtc -o traj.trr"
+      },
+      {
+        "node_id": "MeanSquaredDisplacement",
+        "node_uid": "28ebe96bc049a92e4318fd5242778f30e5647531d0a2b39c5891546329c8bca0",
+        "tier": "Molecular dynamics",
+        "unit": null,
+        "native_unit": "nm^2",
+        "api": "gmx msd -f traj.xtc -s topol.tpr -o msd.xvg"
+      },
+      {
+        "node_id": "VelocityAutocorrelation",
+        "node_uid": "f8b092359048e5130d56697ca9504bb4740b875aca685a8f760316bfb5e9a661",
+        "tier": "Molecular dynamics",
+        "unit": null,
+        "native_unit": "nm^2/ps^2",
+        "api": "gmx velacc -f traj.trr -s topol.tpr -o vac.xvg"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "key": "gromacs",
+  "headline": "GROMACS: high-performance classical molecular dynamics on CUDA GPUs",
+  "claim": "An LGPL-2.1-or-later C++ molecular dynamics engine with SIMD kernels, native CUDA GPU offload, and binary trajectory/energy analysis tools.",
+  "hero": {
+    "glyph": "gpu",
+    "title": "GPU-native classical molecular dynamics",
+    "text": "GROMACS runs classical molecular dynamics across biomolecules, liquids, and soft matter using heterogeneous CPU+GPU parallelism, PME electrostatics, and binary .edr/.xtc outputs (Abraham 2015)."
+  },
+  "features": [
+    {
+      "glyph": "gpu",
+      "title": "Heterogeneous CUDA GPU acceleration",
+      "text": "Short-range nonbonded forces, PME mesh electrostatics, bonded terms, and coordinate updates run natively on CUDA GPUs alongside SIMD CPU threads (Abraham 2015)."
+    },
+    {
+      "glyph": "ensemble",
+      "title": "Reproducible binary .tpr workflows",
+      "text": "gmx grompp compiles coordinates, force-field topologies, and .mdp parameters into a single binary .tpr run input executed by gmx mdrun (GROMACS README)."
+    },
+    {
+      "glyph": "diffusion",
+      "title": "Built-in energy and transport analysis",
+      "text": "gmx energy extracts temperature, pressure, density, and potential energy from .edr files while gmx msd and gmx velacc compute transport correlations (Abraham 2015)."
+    },
+    {
+      "glyph": "layers",
+      "title": "LGPL-2.1-or-later open-source license",
+      "text": "GROMACS is distributed under LGPL-2.1-or-later with public CMake builds and open source code for verifiable simulation pipelines (GROMACS COPYING)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "LGPL-2.1+",
+      "label": "open-source license in COPYING and headers",
+      "source": "GROMACS COPYING"
+    },
+    {
+      "value": "nm, ps",
+      "label": "native length and time base units in mdrun",
+      "source": "Abraham 2015"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Assemble topology",
+      "text": "Define box coordinates (.gro), force field (.top), and settings (.mdp)."
+    },
+    {
+      "title": "Compile .tpr input",
+      "text": "Run gmx grompp to validate parameters and pack the binary run file."
+    },
+    {
+      "title": "Run GPU mdrun",
+      "text": "Execute gmx mdrun -nb gpu -pme gpu for energy (.edr) and trajectory (.xtc)."
+    },
+    {
+      "title": "Extract observables",
+      "text": "Run gmx energy, gmx msd, and gmx velacc to harvest scalar and transport series."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "atoms",
+      "title": "Condensed-phase liquid and soft-matter MD",
+      "text": "Abraham et al. (2015) detail GROMACS multi-level SIMD, OpenMP, MPI, and CUDA GPU parallelism for explicit-solvent and condensed-phase molecular simulations.",
+      "source": "Abraham 2015"
+    },
+    {
+      "glyph": "diffusion",
+      "title": "Transport from trajectories and energy logs",
+      "text": "Binary .edr thermodynamic records and .xtc/.trr trajectories feed gmx energy, gmx msd, and gmx velacc directly for density, pressure, and diffusion analysis.",
+      "source": "GROMACS README"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Abraham 2015",
+      "doi": "10.1016/j.softx.2015.06.001"
+    },
+    {
+      "label": "GROMACS README",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/README"
+    },
+    {
+      "label": "GROMACS COPYING",
+      "url": "https://github.com/gromacs/gromacs/blob/6c69f720aa7378fddfee67f99d51aff21ccfb0a2/COPYING"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Multi-level CPU and GPU molecular dynamics",
+      "text": "GROMACS implements classical molecular dynamics using C++ SIMD nonbonded kernels combined with native CUDA GPU offload for short-range interactions, PME electrostatics, and integration (Abraham 2015). Each simulation compiles coordinates, force-field topologies, and run control parameters into a self-contained binary .tpr input via gmx grompp before executing gmx mdrun (GROMACS README)."
+    },
+    {
+      "heading": "Unit conventions and map coverage",
+      "text": "GROMACS writes native lengths in nm, times in ps, energies in kJ/mol, pressures in bar, and densities in kg/m^3. In OpenMaterials, GROMACS reuses eight existing nodes across Sources, Ground state, Mechanics, and Molecular dynamics (Potential, TotalEnergy, Temperature, Pressure, MassDensity, Trajectory, MeanSquaredDisplacement, and VelocityAutocorrelation) with zero new map identities (GROMACS COPYING)."
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 """Per-code adapter specs for the molecular domain.
 
-Three representations: orca (proprietary molecular quantum chemistry), pyscf
-(Apache-2.0 molecular quantum chemistry with the gpu4pyscf GPU backend), and openmm
-(classical force-field MD). Each attaches specs to pre-existing nodes as well as
+Four representations: orca (proprietary molecular quantum chemistry), pyscf
+(Apache-2.0 molecular quantum chemistry with the gpu4pyscf GPU backend), openmm
+(classical force-field MD), and gromacs (LGPL-2.1-or-later classical MD with
+native CUDA acceleration). Each attaches specs to pre-existing nodes as well as
 the molecular nodes. build_codes discovers every SpaceRepresentationSpec
 module-level object in this package.
 """
@@ -35,6 +36,16 @@ from omai.molecular.representation.openmm import (
     OPENMM_PRESSURE,
     OPENMM_TOTAL_ENERGY,
 )
+from omai.molecular.representation.gromacs import (
+    GROMACS_MASS_DENSITY,
+    GROMACS_MEAN_SQUARED_DISPLACEMENT,
+    GROMACS_POTENTIAL,
+    GROMACS_PRESSURE,
+    GROMACS_TEMPERATURE,
+    GROMACS_TOTAL_ENERGY,
+    GROMACS_TRAJECTORY,
+    GROMACS_VELOCITY_AUTOCORRELATION,
+)
 
 __all__ = [
     "ORCA_TOTAL_ENERGY",
@@ -59,4 +70,12 @@ __all__ = [
     "OPENMM_TEMPERATURE",
     "OPENMM_PRESSURE",
     "OPENMM_TOTAL_ENERGY",
+    "GROMACS_MASS_DENSITY",
+    "GROMACS_MEAN_SQUARED_DISPLACEMENT",
+    "GROMACS_POTENTIAL",
+    "GROMACS_PRESSURE",
+    "GROMACS_TEMPERATURE",
+    "GROMACS_TOTAL_ENERGY",
+    "GROMACS_TRAJECTORY",
+    "GROMACS_VELOCITY_AUTOCORRELATION",
 ]

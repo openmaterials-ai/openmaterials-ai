@@ -46,6 +46,10 @@
     }
    ]
   },
+  "gromacs": {
+   "aliases": [],
+   "releases": []
+  },
   "i-pi": {
    "aliases": [],
    "releases": []

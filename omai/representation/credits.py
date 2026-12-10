@@ -388,6 +388,18 @@ CODE_CREDITS: dict[str, dict] = {
         "identical Apache-2.0 blob 261eeb9e)",
         "url": "https://pyscf.org",
     },
+    "gromacs": {
+        "name": "GROMACS",
+        "citation": "M. J. Abraham, T. Murtola, R. Schulz, S. Pall, J. C. Smith, "
+        "B. Hess, and E. Lindahl, GROMACS: High performance molecular simulations "
+        "through multi-level parallelism from laptops to supercomputers, "
+        "SoftwareX 1-2, 19-25 (2015)",
+        "doi": "10.1016/j.softx.2015.06.001",
+        "license": "LGPL-2.1-or-later",
+        "license_source": "gromacs/gromacs COPYING and src/programs/gmx.cpp header "
+        "(v2026.4 commit 6c69f720aa73, LGPL version 2.1 or any later version)",
+        "url": "https://www.gromacs.org",
+    },
     # --- AtomisticSkills skill representations (cite the AtomisticSkills paper) ---------
     "mat-elasticity": {
         "name": "AtomisticSkills mat-elasticity",
