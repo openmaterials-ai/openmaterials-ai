@@ -4,7 +4,7 @@ Primary-source scan of `pyscf/pyscf` (commit `dc78c7b13b4384c5c862c443c99311a616
 
 ## Summary
 
-PySCF, with its GPU backend GPU4PySCF, is an Apache-2.0 quantum chemistry package. Its molecular DFT results map onto the same nodes as ORCA's. Following the non-duplication rule, this contribution adds zero new map nodes and zero new map edges, reusing seven existing nodes across the Ground state, Molecular, and Stability tiers:
+PySCF, with its GPU backend GPU4PySCF, is an Apache-2.0 quantum chemistry package. It maps onto ORCA's five molecular nodes and adds BondDissociationEnergy and ReactionEnergy. Following the non-duplication rule, this contribution adds zero new map nodes and zero new map edges, reusing seven existing nodes across the Ground state, Molecular, and Stability tiers:
 
 | Map node | Native PySCF / GPU4PySCF API | Native -> served |
 |---|---|---|

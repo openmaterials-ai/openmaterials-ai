@@ -1,7 +1,7 @@
 {
   "key": "pyscf",
-  "headline": "PySCF: open-source Python quantum chemistry with native CUDA GPU4PySCF",
-  "claim": "An Apache-2.0 electronic structure framework in Python with C integral kernels and native CUDA DFT via GPU4PySCF.",
+  "headline": "PySCF: open-source Python quantum chemistry with GPU4PySCF on GPUs",
+  "claim": "An Apache-2.0 electronic structure framework in Python with C integral kernels and GPU DFT via GPU4PySCF.",
   "hero": {
     "glyph": "gpu",
     "title": "Molecular quantum chemistry on GPUs",
@@ -61,7 +61,7 @@
     },
     {
       "title": "Gradients and Hessian",
-      "text": "mf.Gradients().kernel() gives dE/dR = -F. mf.Hessian().kernel() gives the modes."
+      "text": "mf.Gradients().kernel() gives dE/dR = -F. harmonic_analysis of mf.Hessian().kernel() gives the modes."
     }
   ],
   "applications": [
@@ -88,6 +88,14 @@
       "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/README.md"
     },
     {
+      "label": "PySCF grad/rhf.py",
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/pyscf/grad/rhf.py"
+    },
+    {
+      "label": "PySCF hessian/thermo.py",
+      "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/pyscf/hessian/thermo.py"
+    },
+    {
       "label": "PySCF LICENSE",
       "url": "https://github.com/pyscf/pyscf/blob/dc78c7b13b4384c5c862c443c99311a6164a26f0/LICENSE"
     },
@@ -107,15 +115,15 @@
   "detail": [
     {
       "heading": "Electronic structure and Python design",
-      "text": "PySCF builds quantum chemistry from Python objects backed by the libcint C integral library (Sun 2020). A molecular run returns the total energy in Hartree, the analytic energy gradient in Hartree per bohr and the orbital energies. The eigenvalues of the mass-weighted Hessian are squared angular frequencies, which PySCF reports as harmonic wavenumbers in inverse cm. Libxc and XCFun evaluate the density functionals (PySCF README)."
+      "text": "PySCF builds quantum chemistry from Python objects backed by the libcint C integral library (Sun 2020). A molecular run returns the total energy in Hartree and the analytic energy gradient in Hartree per bohr (PySCF grad/rhf.py). harmonic_analysis turns the eigenvalues of the mass-weighted Hessian, squared angular frequencies, into harmonic wavenumbers in inverse cm (PySCF hessian/thermo.py). Libxc and XCFun evaluate the density functionals (PySCF README)."
     },
     {
       "heading": "GPU4PySCF CUDA acceleration",
-      "text": "Calling .density_fit().to_gpu() moves a PySCF RKS or UKS object onto a CUDA GPU of compute capability 7.0 or higher, with CuPy and cuTENSOR (GPU4PySCF README). On one A100-80G, density-fitted B3LYP/def2-TZVPP SCF ran 13.11x to 24.58x faster than Q-Chem 6.1 on 32 CPU cores, from Vitamin C (20 atoms) to Taxol (113 atoms). The timings cover the SCF only."
+      "text": "Calling .density_fit().to_gpu() moves a PySCF RKS or UKS object onto a CUDA GPU of compute capability 7.0 or higher, with CuPy and cuTENSOR (GPU4PySCF README; GPU4PySCF FEATURES). On one A100-80G, density-fitted B3LYP/def2-TZVPP SCF ran 13.11x to 24.58x faster than Q-Chem 6.1 on 32 CPU cores, from Vitamin C (20 atoms) to Taxol (113 atoms). The timings cover the SCF only."
     },
     {
       "heading": "Licensing and map coverage",
-      "text": "Both pyscf/pyscf and pyscf/gpu4pyscf are released under Apache-2.0 (PySCF LICENSE; GPU4PySCF LICENSE). In OpenMaterials, PySCF maps onto seven existing nodes across Ground state, Molecular and Stability (TotalEnergy, Forces, HOMOLUMOGap, BondDissociationEnergy, MolecularFrequency, ReactionBarrier and ReactionEnergy), all on the all-electron per-molecule energy zero. Its reaction energies are electronic, with no zero-point or thermal correction."
+      "text": "Both pyscf/pyscf and pyscf/gpu4pyscf are released under Apache-2.0 (PySCF LICENSE; GPU4PySCF LICENSE). In OpenMaterials, PySCF maps onto seven existing nodes across Ground state, Molecular and Stability (TotalEnergy, Forces, HOMOLUMOGap, BondDissociationEnergy, MolecularFrequency, ReactionBarrier and ReactionEnergy). Its energies sit on the per-molecule Gaussian-basis energy zero, all-electron or with an effective core potential. Its reaction energies are electronic, with no zero-point or thermal correction."
     }
   ]
 }

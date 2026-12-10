@@ -110,7 +110,8 @@ PYSCF_MOLECULAR_FREQUENCY = SpaceRepresentationSpec(
         "harmonic_analysis(..., imaginary_freq=False) returns imaginary modes as "
         "negative cm^-1, and its freq_error counts them, the saddle order (0 "
         "minimum, 1 first-order TS). Spectroscopic wavenumber nu-tilde = nu/c, distinct "
-        "from periodic phonon Frequency."
+        "from periodic phonon Frequency. mf.Hessian() exists for RHF, UHF, RKS "
+        "and UKS, not for ROHF or ROKS."
     ),
 )
 
@@ -124,7 +125,7 @@ PYSCF_REACTION_BARRIER = SpaceRepresentationSpec(
         "PySCF has no NEB of its own. The barrier comes from ASE's climbing-image "
         "NEB with PySCF as the ASE calculator: pyscf.pbc.tools.pyscf_ase.PySCF "
         "wraps a molecular method and returns energies and forces in eV and eV/A "
-        "for atoms with pbc=False. Every image uses the same xc, basis, auxbasis "
+        "when the wrapped method has no cell attribute. Every image uses the same xc, basis, auxbasis "
         "and grid_level. NEBTools.get_barrier() returns the maximum of a spline "
         "fit through the images minus the reactant energy by default (fit=True). "
         "Never mix it with periodic or MLIP energies."
