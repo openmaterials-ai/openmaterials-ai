@@ -12,7 +12,7 @@ Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/gra
 
 | Node | UID | Served Unit | NequIP Anchor |
 |---|---|---|---|
-| `Potential` | `80a4273845e0...` | opaque | `NequIPCalculator.from_compiled_model()` (`nequip/integrations/mixins.py:25-78`, calculator class `nequip/integrations/ase.py:13-101`) |
+| `Potential` | `80a4273845e0...` | opaque | `NequIPCalculator.from_compiled_model()` (`nequip/integrations/mixins.py:25-78`, calculator class `nequip/integrations/ase.py:13-160`) |
 | `TotalEnergy` | `cf5a36298543...` | `ev` | `atoms.get_potential_energy()` (`ase.py:111-120`, scaled by `energy_units_to_eV`) |
 | `Forces` | `9c5a2fdedab6...` | `eV_per_A` | `atoms.get_forces()` (`grad_output.py:217-229`, conservative `-dE/dr`) |
 | `Stress` | `183e66d4e443...` | `eV_per_A3` | `atoms.get_stress()` (`grad_output.py:238-268,275`, `ase.py:134-141`, tensile-positive ASE Voigt, negate by `-1` for map compression-positive `Stress`) |

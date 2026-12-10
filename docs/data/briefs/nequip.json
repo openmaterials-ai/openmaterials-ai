@@ -63,13 +63,13 @@
     {
       "glyph": "gpu",
       "title": "Compiled equivariant inference",
-      "text": "Tan et al. (2026) redesign NequIP for distributed training and PyTorch 2.0 compilation. AOT Inductor inference and optimized Allegro kernels speed up MD by factors of 5 to 18.",
+      "text": "Tan et al. (2026) redesign NequIP for distributed training and compilation. In LAMMPS at practical sizes, AOT Inductor and Allegro kernels run Allegro models 5-18x faster than TorchScript.",
       "source": "Tan 2026"
     },
     {
       "glyph": "atoms",
       "title": "Data-efficient molecular and solid PES",
-      "text": "Batzner et al. (2022) show that E(3)-equivariant convolutions outperform existing models on molecules and materials with up to three orders of magnitude fewer training data.",
+      "text": "Batzner et al. (2022) report state-of-the-art accuracy on molecules and materials. On water and ice, NequIP trained on 133 structures beats DeePMD trained on 133,500.",
       "source": "Batzner 2022"
     }
   ],

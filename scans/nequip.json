@@ -31,7 +31,7 @@
         "tier": "Sources",
         "unit": null,
         "native_unit": "Compiled NequIP model (.nequip.pt2 or .nequip.pth)",
-        "api": "nequip.integrations.ase.NequIPCalculator.from_compiled_model() (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-101)"
+        "api": "nequip.integrations.ase.NequIPCalculator.from_compiled_model() (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-160)"
       },
       {
         "node_id": "TotalEnergy",

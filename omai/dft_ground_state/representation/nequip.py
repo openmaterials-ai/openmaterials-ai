@@ -36,7 +36,7 @@ Conventions pinned by this module:
   * Provenance hashes the file actually evaluated. from_compiled_model loads
     the compiled artifact at compile_path (mixins.py:52-54), a .nequip.pt2
     from --mode aotinductor --target ase or a .nequip.pth from --mode
-    torchscript. Provenance records the SHA-256 of that file, the checkpoint
+    torchscript, which compile.py:196-202 refuses on PyTorch 2.10 and later. Provenance records the SHA-256 of that file, the checkpoint
     it was compiled from, model_dtype (float32 or float64), allow_tf32
     (float32 only, nequip/model/utils.py:164-165) and
     chemical_species_to_atom_type_map.
@@ -73,10 +73,15 @@ _ROUTES = (
     "Test-split route: run: [train, test] (or a new run: [test] loading the "
     "model via ModelFromCheckpoint or a package file) with a test split "
     "disjoint from train and validation splits, reporting "
-    "test0_epoch/per_atom_energy_rmse and test0_epoch/forces_rmse. Record "
-    "checkpoint SHA-256, training-set SHA-256, held-out test-set SHA-256, and "
-    "reference DFT settings hash. val*_epoch and train_metric_epoch values "
-    "are not this node. " + _UNIT_CONDITION
+    "test0_epoch/per_atom_energy_rmse and test0_epoch/forces_rmse, with "
+    "training_module.test_metrics set (nequip/scripts/train.py:95-97). After "
+    "training, the test step loads the best checkpoint (train.py:242-258), and "
+    "that checkpoint is the one hashed and the one the Potential was compiled "
+    "from. Record the model form and checkpoint SHA-256, plus the base model "
+    "(nequip.net id and version, or its checkpoint SHA-256) if fine-tuned, the "
+    "training-set SHA-256, the held-out test-set SHA-256, and the reference DFT "
+    "settings hash. val*_epoch and train_metric_epoch values are not this "
+    "node. " + _UNIT_CONDITION
 )
 
 
@@ -84,13 +89,15 @@ NEQUIP_POTENTIAL = SpaceRepresentationSpec(
     space=POTENTIAL,
     representation_name="nequip",
     code_api={
-        "potential": "nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=...) (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-101)",
+        "potential": "nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=...) (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-160)",
     },
     notes=(
         "A trained and compiled NequIP E(3)-equivariant message-passing "
         "interatomic potential (NequIPGNNModel) compiled via nequip-compile "
         "(--mode aotinductor for .nequip.pt2 or --mode torchscript for "
-        ".nequip.pth) and loaded via NequIPCalculator.from_compiled_model. "
+        ".nequip.pth on PyTorch < 2.10, since nequip/scripts/compile.py:196-202 "
+        "refuses TorchScript on 2.10 and later) and loaded via "
+        "NequIPCalculator.from_compiled_model. "
         "Provenance records the SHA-256 of the compiled file actually loaded "
         "(compile_path, mixins.py:52-54) and of the checkpoint it was compiled "
         "from, or the nequip.net model id and version for a foundation model, "
@@ -191,7 +198,8 @@ NEQUIP_SOLVE_GROUND_STATE = OperatorRepresentationSpec(
             "training reference functional."
         ),
         "r_max_l_max_and_layers": (
-            "Radial cutoff r_max (Angstrom), rotation order l_max, parity, "
+            "Radial cutoff r_max (Angstrom) and per_edge_type_cutoff if set "
+            "(nequip/model/nequip_models.py:133), rotation order l_max, parity, "
             "and message-passing layer count num_layers."
         ),
         "unit_scale_and_precision": (

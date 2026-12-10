@@ -12,7 +12,7 @@
   {
    "node": "Potential",
    "uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
-   "api": "nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=...) (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-101)",
+   "api": "nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=...) (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-160)",
    "unit": null
   },
   {

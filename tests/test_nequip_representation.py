@@ -84,3 +84,23 @@ def test_nequip_tan_application_follows_the_abstract():
     # the abstract credits the 5-18x speed-up to AOT Inductor and Allegro kernels together
     assert "first" not in app["text"]
     assert "Allegro kernels" in app["text"]
+
+
+def test_nequip_fit_error_conditions_match_the_node():
+    from omai.dft_ground_state.representation.nequip import (
+        NEQUIP_POTENTIAL_ENERGY_FIT_ERROR,
+    )
+
+    notes = NEQUIP_POTENTIAL_ENERGY_FIT_ERROR.notes
+    assert "model form" in notes
+    assert "base model" in notes
+    assert "test_metrics" in notes
+    assert "best checkpoint" in notes
+
+
+def test_nequip_tan_benchmark_names_its_baseline():
+    brief = briefs.load("nequip")
+    (app,) = [a for a in brief["applications"] if a["source"] == "Tan 2026"]
+    # the paper benchmarks Allegro models in LAMMPS against TorchScript builds
+    assert "Allegro models" in app["text"]
+    assert "TorchScript" in app["text"]
