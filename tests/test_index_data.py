@@ -71,7 +71,7 @@ def test_write_index_emits_one_file_per_representation(tmp_path):
     # suffixing, because '-' < '.').
     assert set(files) == {f"{r}.json" for r in reps}
     assert len(files) == len(reps)
-    assert len(files) == 40  # 39 with abinit (2026-12-10), 40 with bamboo (2026-12-10)
+    assert len(files) == 41  # 40 with bamboo (2026-12-10), 41 with chgnet (2026-12-10)
 
 
 def test_each_index_entry_uid_matches_live_node_id(tmp_path):

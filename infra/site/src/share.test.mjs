@@ -46,7 +46,14 @@ test("paths and fragments parse; prefixes resolve", () => {
 
 test("titles name a code, a quantity, a chain, or the tiers", () => {
   assert.equal(title(snap, snap.codes.kaldo.nodes), "kALDo");
-  assert.equal(title(snap, snap.codes.mace.nodes), `${snap.codes.fairchem.name} and ${snap.codes.mace.name}`);
+  // Every code whose node set equals MACE's shares its title, so a new MLIP on the same nodes stays green.
+  const maceSet = new Set(snap.codes.mace.nodes);
+  const twins = Object.keys(snap.codes).sort()
+    .filter((k) => snap.codes[k].nodes.length === maceSet.size && snap.codes[k].nodes.every((n) => maceSet.has(n)))
+    .map((k) => snap.codes[k].name);
+  assert.ok(twins.includes(snap.codes.fairchem.name) && twins.includes(snap.codes.mace.name));
+  const listed = twins.length < 2 ? twins[0] : `${twins.slice(0, -1).join(", ")} and ${twins[twins.length - 1]}`;
+  assert.equal(title(snap, snap.codes.mace.nodes), listed);
   const t = snap.nodes.find((n) => n.id === "Temperature");
   assert.equal(title(snap, ["Temperature"]), t.name);
   const chain = ["Potential", "ForceConstants[order=2]"].map(id);

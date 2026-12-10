@@ -1,0 +1,116 @@
+{
+  "key": "chgnet",
+  "headline": "CHGNet: charge-informed universal graph neural network potential",
+  "claim": "A BSD-3-Clause-LBNL PyTorch graph neural network potential pretrained on MPtrj that predicts crystal energies, conservative forces, and stress.",
+  "hero": {
+    "glyph": "neural",
+    "title": "Charge-informed universal MLIP",
+    "text": "CHGNet predicts periodic crystal energies, autograd forces, and stresses through CHGNetCalculator from a graph network pretrained on MPtrj (Deng 2023; CHGNet model.py; CHGNet dynamics.py)."
+  },
+  "features": [
+    {
+      "glyph": "database",
+      "title": "Energies carry MP2020 corrections",
+      "text": "MPtrj energies include MP2020 anion and +U corrections. Only VASP MPRelaxSet PAW energies, corrected the same way, compare absolutely (CHGNet README)."
+    },
+    {
+      "glyph": "pressure",
+      "title": "Tensile stress scaled from GPa",
+      "text": "model.py computes tensile-positive 3x3 stress in GPa via 160.21766208, and CHGNetCalculator scales by ase.units.GPa to eV/A^3 (CHGNet model.py; CHGNet dynamics.py)."
+    },
+    {
+      "glyph": "crystal",
+      "title": "Per-atom and per-cell energy",
+      "text": "predict_structure returns eV/atom when is_intensive is True, while CHGNetCalculator multiplies by atom count for cell eV (CHGNet model.py; CHGNet dynamics.py)."
+    },
+    {
+      "glyph": "layers",
+      "title": "LBNL Modified BSD 3-Clause license",
+      "text": "v0.4.2 uses the LBNL Modified BSD 3-Clause license and ships 0.3.0, 0.2.0, and r2scan checkpoints in-repo (CHGNet LICENSE; CHGNet README; CHGNet model.py)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "LBNL BSD",
+      "label": "BSD-3-Clause-LBNL text in LICENSE",
+      "source": "CHGNet LICENSE"
+    },
+    {
+      "value": "3",
+      "label": "pretrained checkpoints that CHGNet.load() maps",
+      "source": "CHGNet model.py"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Load checkpoint",
+      "text": "Load pretrained CHGNet 0.3.0, 0.2.0, or r2scan and wrap in CHGNetCalculator."
+    },
+    {
+      "title": "Attach to ASE Atoms",
+      "text": "Assign calc to a periodic ASE Atoms structure with lattice vectors."
+    },
+    {
+      "title": "Run forward/backward",
+      "text": "Evaluate the cell energy, autograd forces, and strain-derivative stress."
+    },
+    {
+      "title": "Normalize conventions",
+      "text": "Negate ASE tensile stress for map Stress and record the checkpoint name."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "magnet",
+      "title": "Charge-informed inorganic crystals",
+      "text": "Deng et al. (2023) pretrain CHGNet on the Materials Project trajectory (MPtrj) dataset to predict energies, forces, stresses, and magnetic moments across crystals.",
+      "source": "Deng 2023"
+    },
+    {
+      "glyph": "crystal",
+      "title": "Relaxation, MD, and EOS in ASE",
+      "text": "chgnet/model/dynamics.py ships StructOptimizer, MolecularDynamics, and EquationOfState wrappers over CHGNetCalculator for crystal relaxation, MD, and Birch-Murnaghan fits.",
+      "source": "CHGNet dynamics.py"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Deng 2023",
+      "doi": "10.1038/s42256-023-00716-3"
+    },
+    {
+      "label": "Huang 2025",
+      "doi": "10.1038/s41524-025-01796-y"
+    },
+    {
+      "label": "CHGNet LICENSE",
+      "url": "https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/LICENSE"
+    },
+    {
+      "label": "CHGNet pyproject.toml",
+      "url": "https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/pyproject.toml"
+    },
+    {
+      "label": "CHGNet README",
+      "url": "https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/README.md"
+    },
+    {
+      "label": "CHGNet model.py",
+      "url": "https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/chgnet/model/model.py"
+    },
+    {
+      "label": "CHGNet dynamics.py",
+      "url": "https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/chgnet/model/dynamics.py"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Pretraining data and shipped checkpoints",
+      "text": "CHGNet v0.4.2 is a PyTorch graph neural network potential under the LBNL Modified BSD 3-Clause license (CHGNet LICENSE; CHGNet pyproject.toml). CHGNet is pretrained on MPtrj, built from the September 2022 Materials Project GGA/GGA+U calculations with MP2020 compatibility corrections (Deng 2023; CHGNet README). Version 0.4.2 ships the 0.3.0 and 0.2.0 MPtrj checkpoints and an r2scan checkpoint fine-tuned from 0.3.0 on MP-r2SCAN (CHGNet README; Huang 2025). Predicted energies include the MP2020 anion and +U corrections. Only a VASP MPRelaxSet PAW energy with MaterialsProject2020Compatibility applied compares absolutely, and other codes compare through energy differences (CHGNet README)."
+    },
+    {
+      "heading": "Units, stress convention, and map coverage",
+      "text": "model.py returns per-atom energy when is_intensive is True and tensile-positive 3x3 stress in GPa via +(1/V) dE/d(strain) * 160.21766208 (CODATA 2014). CHGNetCalculator multiplies energy by atom count for extensive eV per cell and scales stress by ase.units.GPa to eV/A^3 (CHGNet model.py; CHGNet dynamics.py). Map compression-positive Stress is the negation of CHGNetCalculator stress. CHGNet reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with no new map identities. Its site magnetic moments are magnitudes |m| from torch.abs() and stay off the signed MagneticMoment node (CHGNet model.py)."
+    }
+  ]
+}

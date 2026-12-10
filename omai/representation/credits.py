@@ -259,6 +259,28 @@ CODE_CREDITS: dict[str, dict] = {
         "(/tmp/mlipsrc/matgl-4.0.3-py3-none-any.whl)",
         "url": "https://github.com/materialsvirtuallab/matgl",
     },
+    "chgnet": {
+        "name": "CHGNet",
+        "citation": "B. Deng, P. Zhong, K. Jun, J. Riebesell, K. Han, "
+        "C. J. Bartel, and G. Ceder, CHGNet as a pretrained universal neural "
+        "network potential for charge-informed atomistic modelling, Nature "
+        "Machine Intelligence 5, 1031-1041 (2023), "
+        "doi:10.1038/s42256-023-00716-3",
+        "doi": "10.1038/s42256-023-00716-3",
+        "license": "BSD-3-Clause-LBNL",
+        "license_source": "CederGroupHub/chgnet tag v0.4.2 (commit "
+        "8d04abc467630b30cd8349c2fe12eeab10f62171, 2025-09-22, "
+        "https://github.com/CederGroupHub/chgnet/commit/8d04abc467630b30cd8349c2fe12eeab10f62171). "
+        "LICENSE lines 1-44 carry the University of California / Lawrence "
+        "Berkeley National Laboratory Modified BSD 3-Clause text and "
+        "pyproject.toml:8 states Modified BSD. In-repo checkpoints under "
+        "chgnet/pretrained/ carry no per-file notice and ship under the "
+        "repository LICENSE. README.md:237 asks users of the MPtrj dataset, "
+        "on which the 0.3.0 and 0.2.0 weights are trained, to follow the "
+        "Materials Project terms of use. Citation verified "
+        "against citation.cff and Crossref.",
+        "url": "https://github.com/CederGroupHub/chgnet",
+    },
     "fairchem": {
         "name": "fairchem",
         "citation": "B. M. Wood, M. Dzamba, X. Fu, et al., UMA: A Family of "
