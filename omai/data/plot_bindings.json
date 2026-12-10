@@ -392,6 +392,15 @@
           "figure": "3",
           "pdf_page": 19,
           "quote": "(Color online) Phonon band structure of Si using force constants up to fifth neighbor shell."
+        },
+        {
+          "cite": "Togo, Chaput, Tanaka, Phys. Rev. B 91, 094306 (2015)",
+          "doi": "10.1103/PhysRevB.91.094306",
+          "copy": "arXiv:1501.00691v2",
+          "copy_sha256": "5f62cf0890fe5127407abf0d60697a4d8a95f9cb11a64e61b92471fb683e973f",
+          "figure": "3",
+          "pdf_page": 5,
+          "quote": "(color online) Phonon linewidth distributions of CuX, ZnX, and GaX of the zincblende-type structure"
         }
       ]
     },
@@ -803,15 +812,6 @@
           "figure": "3",
           "pdf_page": 5,
           "quote": "(Color online) Graphene anharmonic phonon broadening (FWHM) at 300 K, for each phonon branch"
-        },
-        {
-          "cite": "Togo, Chaput, Tanaka, Phys. Rev. B 91, 094306 (2015)",
-          "doi": "10.1103/PhysRevB.91.094306",
-          "copy": "arXiv:1501.00691v2",
-          "copy_sha256": "5f62cf0890fe5127407abf0d60697a4d8a95f9cb11a64e61b92471fb683e973f",
-          "figure": "3",
-          "pdf_page": 5,
-          "quote": "(color online) Phonon linewidth distributions of CuX, ZnX, and GaX of the zincblende-type structure"
         }
       ]
     },
