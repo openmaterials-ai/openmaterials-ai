@@ -302,6 +302,20 @@ CODE_CREDITS: dict[str, dict] = {
         "and SPDX-License-Identifier: LGPL-3.0-or-later in deepmd/calculator.py:1",
         "url": "https://github.com/deepmodeling/deepmd-kit",
     },
+    "sevennet": {
+        "name": "SevenNet",
+        "citation": "Y. Park, J. Kim, S. Hwang, and S. Han, Scalable Parallel "
+        "Algorithm for Graph Neural Network Interatomic Potentials in "
+        "Molecular Dynamics Simulations, J. Chem. Theory Comput. 20, "
+        "4857-4868 (2024). Multi-fidelity: J. Kim et al., J. Am. Chem. Soc. "
+        "147, 1042-1054 (2024), doi:10.1021/jacs.4c14455",
+        "doi": "10.1021/acs.jctc.4c00190",
+        "license": "MIT",
+        "license_source": "MDIL-SNU/SevenNet tag v0.13.0 (commit "
+        "3a7552c28b95cacd63040122128671cdf8f1cda8): LICENSE lines 1-21 (MIT, "
+        "Copyright 2024 Yutack Park) and pyproject.toml line 13",
+        "url": "https://github.com/MDIL-SNU/SevenNet",
+    },
     "fairchem": {
         "name": "fairchem",
         "citation": "B. M. Wood, M. Dzamba, X. Fu, et al., UMA: A Family of "
