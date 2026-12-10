@@ -6,7 +6,7 @@
   {
    "node": "BandGap",
    "uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
-   "api": "calc.get_homo_lumo() (LUMO - HOMO in eV, gpaw/new/ase_interface.py:409-410) or ase.dft.bandgap.bandgap(calc) on SCF k-mesh",
+   "api": "ase.dft.bandgap.bandgap(calc)[0] in eV, 0 for a metal, over the IBZ k-points of the run (eigenvalues from gpaw/new/ase_interface.py:409-410)",
    "unit": "ev"
   },
   {

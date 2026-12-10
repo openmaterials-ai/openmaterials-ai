@@ -78,3 +78,25 @@ def test_gpaw_mortensen_application_follows_the_abstract():
     # the 2024 review abstract names GPU support via CuPy, not plane-wave stress
     assert "stress" not in app["text"]
     assert "CuPy" in app["text"]
+
+
+def test_gpaw_total_energy_declares_one_variant():
+    from omai.dft_ground_state.representation.gpaw import GPAW_FORCES, GPAW_TOTAL_ENERGY
+
+    assert "force_consistent=False" in GPAW_TOTAL_ENERGY.notes
+    assert "is not this node" in GPAW_TOTAL_ENERGY.notes
+    assert "frozen-core" in GPAW_TOTAL_ENERGY.notes
+    assert "free energy" in GPAW_FORCES.notes
+    brief = briefs.load("gpaw")
+    assert not any("force_consistent" in w["text"] for w in brief["workflow"])
+
+
+def test_gpaw_band_gap_uses_one_route():
+    from omai.dft_ground_state.representation.gpaw import GPAW_BAND_GAP
+
+    api = GPAW_BAND_GAP.code_api["E_gap"]
+    assert api.startswith("ase.dft.bandgap.bandgap(calc)")
+    assert " or " not in api
+    assert "ibzwfs.py:599-634" in GPAW_BAND_GAP.notes
+    assert "upper bound" in GPAW_BAND_GAP.notes
+    assert "nbands must exceed" in GPAW_BAND_GAP.notes

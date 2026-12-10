@@ -35,7 +35,7 @@
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV per cell, relative to the PAW setup reference atoms. Add calc.get_reference_energy() (ase_interface.py:492-493) for the all-electron total energy",
+        "native_unit": "eV per cell, the default energy extrapolated to zero smearing width (force_consistent=False), relative to the PAW setup reference atoms. Add calc.get_reference_energy() (ase_interface.py:492-493) for the frozen-core all-electron total energy",
         "api": "atoms.get_potential_energy() via gpaw.GPAW (gpaw/new/ase_interface.py:292-297,366)"
       },
       {
@@ -59,8 +59,8 @@
         "node_uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV (Ha * Ha_eV in get_homo_lumo)",
-        "api": "calc.get_homo_lumo() (gpaw/new/ase_interface.py:409-410) or ase.dft.bandgap.bandgap(calc)"
+        "native_unit": "eV (get_homo_lumo eigenvalues times Ha)",
+        "api": "ase.dft.bandgap.bandgap(calc)[0], 0 for a metal, over the IBZ k-points of the run (eigenvalues from gpaw/new/ase_interface.py:409-410)"
       },
       {
         "node_id": "MagneticMoment",
