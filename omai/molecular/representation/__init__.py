@@ -1,9 +1,10 @@
 """Per-code adapter specs for the molecular domain.
 
-Four representations: orca (proprietary molecular quantum chemistry), pyscf
+Five representations: orca (proprietary molecular quantum chemistry), pyscf
 (Apache-2.0 molecular quantum chemistry with the gpu4pyscf GPU backend), openmm
-(classical force-field MD), and gromacs (LGPL-2.1-or-later classical MD with
-native CUDA acceleration). Each attaches specs to pre-existing nodes as well as
+(classical force-field MD), gromacs (LGPL-2.1-or-later classical MD with
+native CUDA acceleration), and bamboo (GPL-2.0-or-later liquid-electrolyte MLFF
+in LAMMPS). Each attaches specs to pre-existing nodes as well as
 the molecular nodes. build_codes discovers every SpaceRepresentationSpec
 module-level object in this package.
 """
@@ -46,6 +47,13 @@ from omai.molecular.representation.gromacs import (
     GROMACS_TRAJECTORY,
     GROMACS_VELOCITY_AUTOCORRELATION,
 )
+from omai.molecular.representation.bamboo import (
+    BAMBOO_DIFFUSIVITY,
+    BAMBOO_MASS_DENSITY,
+    BAMBOO_MEAN_POTENTIAL_ENERGY,
+    BAMBOO_POTENTIAL,
+    BAMBOO_STRUCTURE,
+)
 
 __all__ = [
     "ORCA_TOTAL_ENERGY",
@@ -78,4 +86,9 @@ __all__ = [
     "GROMACS_TOTAL_ENERGY",
     "GROMACS_TRAJECTORY",
     "GROMACS_VELOCITY_AUTOCORRELATION",
+    "BAMBOO_DIFFUSIVITY",
+    "BAMBOO_MASS_DENSITY",
+    "BAMBOO_MEAN_POTENTIAL_ENERGY",
+    "BAMBOO_POTENTIAL",
+    "BAMBOO_STRUCTURE",
 ]

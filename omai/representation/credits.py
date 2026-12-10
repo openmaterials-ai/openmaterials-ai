@@ -463,6 +463,25 @@ CODE_CREDITS: dict[str, dict] = {
         "header (v2026.4 commit 6c69f720aa73, LGPL version 2.1 or any later version)",
         "url": "https://www.gromacs.org",
     },
+    "bamboo": {
+        "name": "BAMBOO",
+        "citation": "S. Gong, Y. Zhang, Z. Mu, Z. Pu, H. Wang, X. Han, Z. Yu, "
+        "M. Chen, T. Zheng, Z. Wang, L. Chen, Z. Yang, X. Wu, S. Shi, W. Gao, "
+        "W. Yan, and L. Xiang, A predictive machine learning force-field "
+        "framework for liquid electrolyte development, Nature Machine "
+        "Intelligence 7, 543-552 (2025), doi:10.1038/s42256-025-01009-7",
+        "doi": "10.1038/s42256-025-01009-7",
+        "license": "GPL-2.0-or-later",
+        "license_source": "bytedance/bamboo models/bamboo_get.py:4-7 and "
+        "pair/src/pair_bamboo.cpp:5-8 headers at master commit 386ac0f256eb "
+        "(2026-03-24, GPL version 2 or any later version). LICENSE carries "
+        "GPL v2, Notice.txt holds copyright, and README.md:320 states GPL v2 "
+        "for the project (in-repo checkpoints carry no per-file notice). "
+        "pair/init_compile.sh compiles pair_bamboo*.cpp into LAMMPS "
+        "stable_2Aug2023_update3 (GPL-2.0-only), making the compiled lmp "
+        "binary GPL-2.0-only.",
+        "url": "https://github.com/bytedance/bamboo",
+    },
     # --- AtomisticSkills skill representations (cite the AtomisticSkills paper) ---------
     "mat-elasticity": {
         "name": "AtomisticSkills mat-elasticity",
