@@ -5,18 +5,18 @@
   "hero": {
     "glyph": "gpu",
     "title": "Multi-backend Deep Potential suite",
-    "text": "DeePMD-kit v3 trains and evaluates Deep Potential and DPA models across PyTorch, TensorFlow, JAX, and Paddle backends with an ASE DP calculator (Zeng 2025; DeePMD calculator.py)."
+    "text": "DeePMD-kit trains and evaluates Deep Potential and DPA models. Version 3.0 added TensorFlow, PyTorch, and JAX backends behind one ASE DP calculator (Zeng 2025; DeePMD calculator.py)."
   },
   "features": [
     {
       "glyph": "pressure",
       "title": "Virial to tensile stress conversion",
-      "text": "DeepPot.eval returns a 3x3 virial in eV, and DP.calculate computes tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt order (DeePMD calculator.py)."
+      "text": "DeepPot.eval returns a 3x3 virial in eV. DP.calculate forms tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt order (DeePMD calculator.py)."
     },
     {
       "glyph": "layers",
       "title": "Multi-backend and multi-task heads",
-      "text": "DeePMD-kit v3 supports PyTorch, TensorFlow, JAX, and Paddle models with head selection and charge_spin conditioning (Zeng 2025; DeePMD calculator.py)."
+      "text": "v3.0 runs one model on TensorFlow, PyTorch, or JAX (Zeng 2025). Paddle came in v3.1 and charge_spin input in v3.2 (DeePMD v3.1.0a0; DeePMD v3.2.0b0)."
     },
     {
       "glyph": "atoms",
@@ -63,7 +63,7 @@
     {
       "glyph": "gpu",
       "title": "Multi-backend Deep Potential v3",
-      "text": "Zeng et al. (2025) describe DeePMD-kit v3, unifying PyTorch, TensorFlow, JAX, and Paddle training and inference backends for Deep Potential models.",
+      "text": "Zeng et al. (2025) describe DeePMD-kit v3, which trains and runs one Deep Potential model on TensorFlow, PyTorch, or JAX backends with the same input script.",
       "source": "Zeng 2025"
     },
     {
@@ -97,16 +97,24 @@
     {
       "label": "DeePMD calculator.py",
       "url": "https://github.com/deepmodeling/deepmd-kit/blob/0df487b8fe5be2328edb57756d0575df280e554b/deepmd/calculator.py"
+    },
+    {
+      "label": "DeePMD v3.1.0a0",
+      "url": "https://github.com/deepmodeling/deepmd-kit/releases/tag/v3.1.0a0"
+    },
+    {
+      "label": "DeePMD v3.2.0b0",
+      "url": "https://github.com/deepmodeling/deepmd-kit/releases/tag/v3.2.0b0"
     }
   ],
   "detail": [
     {
       "heading": "Multi-backend Deep Potential framework",
-      "text": "DeePMD-kit (v3.2.1, LGPL-3.0-or-later) is a multi-backend package supporting PyTorch, TensorFlow, JAX, and Paddle for training and running Deep Potential interatomic models (Zeng 2025; Zeng 2023; Wang 2018; DeePMD LICENSE; DeePMD pyproject.toml). Multi-task checkpoints select a DFT reference head and can condition on fparam, aparam, or charge_spin via atoms.info (DeePMD calculator.py)."
+      "text": "DeePMD-kit (v3.2.1, LGPL-3.0-or-later) trains and runs Deep Potential interatomic models (Wang 2018; Zeng 2023; DeePMD LICENSE; DeePMD pyproject.toml). Version 3.0 added the TensorFlow, PyTorch, and JAX backends (Zeng 2025). The Paddle backend came in v3.1.0a0 and the separate charge_spin input in v3.2.0b0 (DeePMD v3.1.0a0; DeePMD v3.2.0b0). Multi-task checkpoints select one training data set through head and can condition on fparam, aparam, or charge_spin via atoms.info (DeePMD calculator.py). E_tot carries the DFT reference of the training data, so it compares directly only with energies computed the same way."
     },
     {
       "heading": "Virial-to-stress convention and map coverage",
-      "text": "In deepmd/calculator.py, DeepPot.eval() returns (e, f, v) with a 3x3 virial in eV, and DP.calculate() converts it to symmetrized tensile-positive stress = -0.5 * (virial + virial.T) / V in eV/A^3 packed into ASE Voigt order [0, 4, 8, 5, 2, 1] (DeePMD calculator.py). Map compression-positive Stress negates atoms.get_stress(). DeePMD-kit reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with zero new map identities."
+      "text": "In deepmd/calculator.py, DeepPot.eval() returns (e, f, v) with a 3x3 virial in eV. DP.calculate() converts it to symmetrized tensile-positive stress = -0.5 * (virial + virial.T) / V in eV/A^3 packed into ASE Voigt order [0, 4, 8, 5, 2, 1] (DeePMD calculator.py). Map compression-positive Stress negates atoms.get_stress(). DeePMD-kit reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with zero new map identities. Forces are -dE/dr only for an energy fitting. A direct-force fitting predicts them directly."
     }
   ]
 }

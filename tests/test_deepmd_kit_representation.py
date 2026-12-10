@@ -42,6 +42,12 @@ def test_deepmd_kit_credits_brief_and_anchors():
     assert "tensile-positive" in DEEPMD_KIT_STRESS.code_api["sigma"]
     assert "calculator.py:351" in DEEPMD_KIT_FORCES.code_api["F"]
     assert "calculator.py:348-350" in DEEPMD_KIT_TOTAL_ENERGY.code_api["E_tot"]
+    assert "energy zero" not in DEEPMD_KIT_TOTAL_ENERGY.notes
+    assert "direct_force" in DEEPMD_KIT_FORCES.notes
+    assert "ener_model.py:98-99" in DEEPMD_KIT_FORCES.notes
+    brief = briefs.load("deepmd-kit")
+    zeng = [f["text"] for f in brief["features"] + brief["applications"] if "Zeng 2025" in f["text"] or f.get("source") == "Zeng 2025"]
+    assert zeng and not any("Paddle" in t.split("Zeng 2025")[0] for t in zeng)
 
 
 def test_deepmd_kit_scan_matches_mapped_nodes_and_adds_zero_new_nodes():

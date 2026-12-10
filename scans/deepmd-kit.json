@@ -8,6 +8,8 @@
       "repo": "https://github.com/deepmodeling/deepmd-kit",
       "tag": "v3.2.1",
       "commit": "0df487b8fe5be2328edb57756d0575df280e554b",
+      "commit_date": "2026-12-09",
+      "commit_url": "https://github.com/deepmodeling/deepmd-kit/commit/0df487b8fe5be2328edb57756d0575df280e554b",
       "spdx": "LGPL-3.0-or-later",
       "license_evidence": "LICENSE (GNU LGPL v3), pyproject.toml line 19 (LGPL-3.0-or-later), README.md lines 286-287, and SPDX-License-Identifier: LGPL-3.0-or-later in deepmd/calculator.py:1"
     }
@@ -37,7 +39,7 @@
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV per cell",
+        "native_unit": "eV per cell, on the DFT reference of the training data (code, functional, pseudopotentials, label shifts)",
         "api": "atoms.get_potential_energy() via deepmd.calculator.DP (deepmd/calculator.py:348-350)"
       },
       {
@@ -45,7 +47,7 @@
         "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
         "tier": "Ground state",
         "unit": "eV_per_A",
-        "native_unit": "eV/A",
+        "native_unit": "eV/A, -dE/dr for an 'ener' fitting, directly predicted dforce for 'direct_force_ener' (deepmd/pt/model/model/ener_model.py:92-99)",
         "api": "atoms.get_forces() via deepmd.calculator.DP (deepmd/calculator.py:351)"
       },
       {
@@ -53,9 +55,14 @@
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "eV_per_A3",
-        "native_unit": "DeepPot.eval() returns 3x3 virial in eV; DP computes tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt [0,4,8,5,2,1] (deepmd/calculator.py:356-364)",
-        "api": "atoms.get_stress() via deepmd.calculator.DP (tensile-positive ASE Voigt 6-vector in eV/A^3; negate by -1 for map compression-positive Stress)"
+        "native_unit": "DeepPot.eval() returns 3x3 virial in eV, DP computes tensile-positive stress = -0.5*(virial+virial.T)/V in ASE Voigt [0,4,8,5,2,1] (deepmd/calculator.py:356-364)",
+        "api": "atoms.get_stress() via deepmd.calculator.DP (tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)"
       }
     ]
+  },
+  "feature_dates": {
+    "v3.0.0": "2024-11-23, TensorFlow, PyTorch, JAX and DP backends (Zeng 2025 covers features until v3.0, README.md)",
+    "v3.1.0a0": "2025-03-30, Paddle backend",
+    "v3.2.0b0": "2026-06-06, charge_spin decoupled from fparam (PR 5431)"
   }
 }

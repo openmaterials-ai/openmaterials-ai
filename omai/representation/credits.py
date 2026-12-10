@@ -292,7 +292,9 @@ CODE_CREDITS: dict[str, dict] = {
         "doi": "10.1021/acs.jctc.5c00340",
         "license": "LGPL-3.0-or-later",
         "license_source": "deepmodeling/deepmd-kit tag v3.2.1 (commit "
-        "0df487b8fe5be2328edb57756d0575df280e554b): LICENSE (GNU LGPL v3), "
+        "0df487b8fe5be2328edb57756d0575df280e554b, 2026-12-09, "
+        "https://github.com/deepmodeling/deepmd-kit/commit/0df487b8fe5be2328edb57756d0575df280e554b): "
+        "LICENSE (GNU LGPL v3), "
         "pyproject.toml line 19 (LGPL-3.0-or-later), README.md lines 286-287, "
         "and SPDX-License-Identifier: LGPL-3.0-or-later in deepmd/calculator.py:1",
         "url": "https://github.com/deepmodeling/deepmd-kit",
