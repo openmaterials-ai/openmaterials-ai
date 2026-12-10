@@ -425,7 +425,7 @@ def test_pycalphad_is_a_representation_and_the_config_thermo_scan_added_three_re
     from omai.map_data import build_codes
 
     codes = build_codes(DOMAINS)
-    assert len(codes) == 45  # 44 with gpaw (2026-12-10), 45 with nequip (2026-12-10)
+    assert len(codes) == 46  # 45 with nequip (2026-12-10), 46 with dftbplus (2026-12-10)
     assert "materialscodegraph" not in codes
     assert "xtb" in codes
     assert "pycalphad" in codes

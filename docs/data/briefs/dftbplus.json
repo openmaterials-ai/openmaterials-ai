@@ -4,7 +4,7 @@
   "claim": "An LGPL-3.0-or-later Fortran electronic structure package implementing SCC-DFTB, extended tight binding, and analytical forces and stress for periodic and molecular systems.",
   "hero": {
     "glyph": "orbital",
-    "title": "Fast tight-binding electronic structure",
+    "title": "Tight-binding electronic structure",
     "text": "DFTB+ evaluates self-consistent-charge DFTB total energies, analytical forces, and compression-positive stress tensors for periodic crystals and molecules (Hourahine 2025; DFTB+ main.F90)."
   },
   "features": [
