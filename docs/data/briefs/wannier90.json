@@ -1,0 +1,112 @@
+{
+  "key": "wannier90",
+  "headline": "Wannier90: maximally-localised Wannier functions and BoltzWann",
+  "claim": "An LGPL-2.1-or-later Fortran code for maximally-localised Wannier functions, band interpolation, and BoltzWann electronic transport tensors.",
+  "hero": {
+    "glyph": "wave",
+    "title": "Wannier interpolation and transport",
+    "text": "Wannier90 constructs maximally-localised Wannier functions from DFT wavefunctions and computes electrical conductivity, Seebeck, and thermal tensors via postw90 BoltzWann (Pizzi 2020; Wannier90 boltzwann.F90)."
+  },
+  "features": [
+    {
+      "glyph": "wave",
+      "title": "Onsager K vs open-circuit kappa_e",
+      "text": "seedname_kappa.dat prints the zero-field Onsager K in W/(m*K), so open-circuit kappa_e needs K - S * sigma * S * T (Wannier90 boltzwann.md; Wannier90 boltzwann.F90)."
+    },
+    {
+      "glyph": "grid",
+      "title": "Exact tensor column layouts",
+      "text": "_elcond.dat and _kappa.dat write 6 symmetric columns (xx, xy, yy, xz, yz, zz), while _seebeck.dat writes all 9 matrix components in V/K (Wannier90 boltzwann.F90)."
+    },
+    {
+      "glyph": "orbital",
+      "title": "Dense Wannier band interpolation",
+      "text": "postw90 BoltzWann evaluates Boltzmann transport integrals on dense k-meshes under a constant relaxation time boltz_relax_time (Pizzi 2014; Wannier90 boltzwann.md)."
+    },
+    {
+      "glyph": "layers",
+      "title": "LGPL-2.1-or-later open-source license",
+      "text": "Wannier90 v4.0.4 is distributed under LGPL-2.1-or-later per CITATION.cff, LICENSE, and README.md (Wannier90 CITATION.cff; Wannier90 LICENSE)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "LGPL-2.1+",
+      "label": "license in CITATION.cff and LICENSE",
+      "source": "Wannier90 CITATION.cff"
+    },
+    {
+      "value": "9 cols",
+      "label": "asymmetric Seebeck matrix in _seebeck.dat",
+      "source": "Wannier90 boltzwann.F90"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Run wannier90.x",
+      "text": "Construct maximally-localised Wannier functions from DFT overlap matrices."
+    },
+    {
+      "title": "Configure BoltzWann",
+      "text": "Set boltzwann = true, boltz_kmesh, boltz_relax_time, and mu/T grids."
+    },
+    {
+      "title": "Run postw90.x",
+      "text": "Generate _elcond.dat, _seebeck.dat, _sigmas.dat, and _kappa.dat."
+    },
+    {
+      "title": "Reduce to kappa_e",
+      "text": "Convert Seebeck V/K to uV/K and compute kappa_e = K - S * sigma * S * T."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "orbital",
+      "title": "Community Wannier90 capabilities",
+      "text": "Pizzi et al. (2020) document Wannier90 community extensions including disentanglement, Berry curvature, optical responses, and postw90 transport modules.",
+      "source": "Pizzi 2020"
+    },
+    {
+      "glyph": "wave",
+      "title": "Thermoelectric transport via BoltzWann",
+      "text": "Pizzi et al. (2014) introduce BoltzWann to compute electrical conductivity, Seebeck, and electronic thermal transport tensors from Wannier-interpolated bands.",
+      "source": "Pizzi 2014"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pizzi 2020",
+      "doi": "10.1088/1361-648X/ab51ff"
+    },
+    {
+      "label": "Pizzi 2014",
+      "doi": "10.1016/j.cpc.2013.09.015"
+    },
+    {
+      "label": "Wannier90 CITATION.cff",
+      "url": "https://github.com/wannier-developers/wannier90/blob/3738c0cc953e177a495ea5001ff0f098097712fc/CITATION.cff"
+    },
+    {
+      "label": "Wannier90 LICENSE",
+      "url": "https://github.com/wannier-developers/wannier90/blob/3738c0cc953e177a495ea5001ff0f098097712fc/LICENSE"
+    },
+    {
+      "label": "Wannier90 boltzwann.F90",
+      "url": "https://github.com/wannier-developers/wannier90/blob/3738c0cc953e177a495ea5001ff0f098097712fc/src/postw90/boltzwann.F90"
+    },
+    {
+      "label": "Wannier90 boltzwann.md",
+      "url": "https://github.com/wannier-developers/wannier90/blob/3738c0cc953e177a495ea5001ff0f098097712fc/docs/docs/user_guide/postw90/boltzwann.md"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Wannier functions and BoltzWann transport",
+      "text": "Wannier90 (v4.0.4, LGPL-2.1-or-later) constructs maximally-localised Wannier functions and evaluates dense band-interpolated properties in postw90.x, including BoltzWann thermoelectric transport tensors (Pizzi 2020; Pizzi 2014; Wannier90 CITATION.cff; Wannier90 LICENSE)."
+    },
+    {
+      "heading": "Onsager reduction, tensor layouts, and map coverage",
+      "text": "In src/postw90/boltzwann.F90, _elcond.dat writes SI 1/(Ohm*m) in 6 columns (xx, xy, yy, xz, yz, zz), _seebeck.dat writes SI V/K as a full 9-component asymmetric matrix, and _kappa.dat writes the zero-electric-field Onsager tensor K rather than open-circuit kappa_e = K - S * sigma * S * T (Wannier90 boltzwann.F90; Wannier90 boltzwann.md). Wannier90 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
+    }
+  ]
+}

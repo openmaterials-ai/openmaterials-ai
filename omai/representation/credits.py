@@ -399,6 +399,21 @@ CODE_CREDITS: dict[str, dict] = {
         "(/tmp/amsetsrc/amset-0.5.1-py3-none-any.whl, 'modified BSD')",
         "url": "https://github.com/hackingmaterials/amset",
     },
+    "wannier90": {
+        "name": "Wannier90",
+        "citation": "G. Pizzi, V. Vitale, R. Arita, et al., Wannier90 as a "
+        "community code: new features and applications, J. Phys.: Condens. "
+        "Matter 32, 165902 (2020). BoltzWann module: G. Pizzi, D. Volja, "
+        "B. Kozinsky, M. Fornari, and N. Marzari, Comput. Phys. Commun. 185, "
+        "422-429 (2014), doi:10.1016/j.cpc.2013.09.015",
+        "doi": "10.1088/1361-648X/ab51ff",
+        "license": "LGPL-2.1-or-later",
+        "license_source": "wannier-developers/wannier90 tag v4.0.4 (commit "
+        "3738c0cc953e177a495ea5001ff0f098097712fc): CITATION.cff line 16 "
+        "(license: LGPL-2.1-or-later), LICENSE (GNU LGPL v2.1), README.md "
+        "lines 46 and 107, and src/postw90/boltzwann.F90 lines 7-8",
+        "url": "https://www.wannier.org",
+    },
     # --- materials / structure & configuration -------------------------------
     "pymatgen": {
         "name": "pymatgen",
