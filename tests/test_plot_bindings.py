@@ -112,6 +112,22 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
                              "y__field": "W_G", "y__unit": "dimensionless",
                              "operators": ["contract_conductance_window"]},
      "nor has it upstream as a source"),
+    ("phonon.gruneisen", {"x__node": "PhononDOS", "x__field": None, "x__index": "omega",
+                          "x__unit": "linear_THz"}, "two per-mode fields"),
+    ("phonon.gruneisen", {"x__node": "Gruneisen", "x__field": "gamma_G", "x__unit": "dimensionless"},
+     "two per-mode fields"),
+    ("phonon.gruneisen", {"y__node": "ThermalConductivity[bte_solver=rta]", "y__field": "kappa",
+                          "y__unit": "W_per_m_per_K",
+                          "operators": ["contract_kappa[bte_solver=rta]"]}, "two per-mode fields"),
+    ("phonon.group-velocity", {"operators": ["contract_kappa[bte_solver=rta]"]},
+     "does not write GroupVelocity"),
+    ("phonon.group-velocity", {"y__reduce": None}, "two per-mode fields"),
+    ("phonon.group-velocity", {"y__reduce": {"rule": "norm", "indices": ["alpha", "q"]}},
+     "norm takes one cartesian index"),
+    ("phonon.gruneisen", {"x__node": "HeatCapacity", "x__field": "c", "x__unit": "J_per_K"},
+     "nor is it on every route"),
+    ("phonon.linewidth-frequency", {"operators": ["compute_isotope_scattering"]},
+     "does not write Linewidth"),
     ("device.vset-barrier", {"y__node": "RetentionTime", "y__field": "tau_ret",
                               "y__unit": "picosecond"},
      "neither reads nor writes RetentionTime"),
@@ -179,7 +195,7 @@ def test_lookup_by_node_and_operator():
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
     assert cited == {plot_id: [] for plot_id in cited} | {"phonon.dos": ["arXiv:1506.08498v1"]}
-    assert len(cited) == 15
+    assert len(cited) == 19
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
@@ -202,10 +218,14 @@ def test_path_of_a_relaxation_time_run():
                 "ThermalConductivity[bte_solver=rta]"]
     assert _ids(plot_bindings_for_path(recorded)) == {
         "primary_result": ["phonon.dos", "phonon.kappa-temperature-rta"],
-        "derived_physics": []}
+        "derived_physics": ["phonon.group-velocity", "phonon.linewidth-frequency"]}
+    three_phonon = ["Frequency", "Linewidth[channel=anharmonic_3ph]"]
+    assert _ids(plot_bindings_for_path(three_phonon)) == {
+        "primary_result": ["phonon.anharmonic-linewidth-frequency"], "derived_physics": []}
     by_target = plot_bindings_for_path(recorded, targets="ThermalConductivity[bte_solver=rta]")
-    assert _ids(by_target) == {"primary_result": ["phonon.kappa-temperature-rta"],
-                               "derived_physics": ["phonon.dos"]}
+    assert _ids(by_target) == {
+        "primary_result": ["phonon.kappa-temperature-rta"],
+        "derived_physics": ["phonon.group-velocity", "phonon.linewidth-frequency", "phonon.dos"]}
 
 
 def test_path_of_an_exact_solution_draws_what_it_recorded():
@@ -282,3 +302,16 @@ def test_stated_operators_tell_routes_apart(inventory):
 def test_path_errors_name_the_fault(nodes, kwargs, message):
     with pytest.raises(ValueError, match=message):
         plot_bindings_for_path(nodes, **kwargs)
+
+
+@pytest.mark.parametrize("edits", [
+    {"y__node": "Linewidth[channel=anharmonic_3ph]",
+     "operators": ["compute_linewidth[channel=anharmonic_3ph]"]},
+    {"y__node": "ParticipationRatio", "y__field": "p", "y__unit": "dimensionless",
+     "y__scale": "linear", "operators": ["compute_participation_ratio"]},
+])
+def test_mode_x_may_be_read_on_every_route_or_made_alongside(inventory, edits):
+    """A channel's own linewidth reads Frequency. The participation ratio reads the
+    eigenvectors that compute_dispersion makes together with the frequencies."""
+    built = build_plot_bindings(_seed(inventory, "phonon.linewidth-frequency", **edits))
+    assert built["plots"][0]["relation"] == "mode"
