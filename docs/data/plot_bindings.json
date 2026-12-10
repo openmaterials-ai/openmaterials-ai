@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "plots": [
     {
       "id": "device.vset-barrier",
@@ -376,6 +376,74 @@
       "why": "The vibrational part only: the static lattice energy is not included. The value at T = 0 is the zero-point energy. Added to the static energy E(V) at several volumes, it gives the quasi-harmonic Gibbs energy and the thermal expansion."
     },
     {
+      "id": "phonon.group-velocity",
+      "title": "Phonon group velocity against frequency",
+      "operators": [
+        {
+          "id": "compute_group_velocity",
+          "uid": "3cf7b8aa48dca910c062ce17738ede9cb609bacd7bd685bae23ac698897e38c3"
+        }
+      ],
+      "relation": "mode",
+      "x": {
+        "node": "Frequency",
+        "field": "omega",
+        "label": "Frequency",
+        "unit": "linear_THz",
+        "scale": "linear",
+        "node_uid": "fa262448f625b62f5a8c6934518bb8ddc5d3a5a5ce69203b3e2f6b10b21cc4b8",
+        "dimension": "frequency"
+      },
+      "y": {
+        "node": "GroupVelocity",
+        "field": "v",
+        "reduce": {
+          "rule": "norm",
+          "indices": [
+            "alpha"
+          ]
+        },
+        "label": "Group velocity, magnitude",
+        "unit": "km_per_s",
+        "scale": "linear",
+        "node_uid": "d1934e166dbd0c91125936f9b2ccc0100af0ba44ed439003aae76b47b6d26fc6",
+        "dimension": "length_times_frequency"
+      },
+      "style": "markers",
+      "why": "Near the zone centre the acoustic branches approach the sound velocities, and flat optical branches carry little heat. At a degenerate frequency the velocity of each mode depends on the basis the code chose within the degenerate subspace, so codes can differ there."
+    },
+    {
+      "id": "phonon.gruneisen",
+      "title": "Mode Gruneisen parameter against frequency",
+      "operators": [
+        {
+          "id": "compute_gruneisen",
+          "uid": "990caec662f730a5b2a416aa96173e6d21c5fac35b8ad6b0f12d96ea614e4a49"
+        }
+      ],
+      "relation": "mode",
+      "x": {
+        "node": "Frequency",
+        "field": "omega",
+        "label": "Frequency",
+        "unit": "linear_THz",
+        "scale": "linear",
+        "node_uid": "fa262448f625b62f5a8c6934518bb8ddc5d3a5a5ce69203b3e2f6b10b21cc4b8",
+        "dimension": "frequency"
+      },
+      "y": {
+        "node": "Gruneisen",
+        "field": "gamma_G",
+        "label": "Mode Gruneisen parameter",
+        "unit": "dimensionless",
+        "scale": "linear",
+        "node_uid": "a62ac1eae1e972a0b265a14f8a2af5610deb61eb0c883b7668ac4a64313b3b75",
+        "dimension": "dimensionless"
+      },
+      "style": "markers",
+      "why": "gamma = -(V / omega) d omega / d V. Large values mark the anharmonic modes that scatter heat, and negative values in the low-frequency transverse acoustic branches can drive negative thermal expansion. The acoustic modes at the zone centre have no defined value and are left off. The heat-capacity weighted mean is the thermal Gruneisen parameter."
+    },
+    {
       "id": "phonon.heat-capacity-temperature",
       "title": "Harmonic heat capacity against temperature",
       "operators": [
@@ -512,6 +580,37 @@
       },
       "style": "line+markers",
       "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. The relaxation time approximation treats normal processes as resistive, so it usually lies below the full solution, most in crystals with weak umklapp scattering. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean."
+    },
+    {
+      "id": "phonon.linewidth-frequency",
+      "title": "Phonon linewidth against frequency",
+      "operators": [
+        {
+          "id": "sum_linewidths",
+          "uid": "895d9e39c50870b6929c98b38c37b813f0688f3ade6b09e72c1bf1fad683ab7c"
+        }
+      ],
+      "relation": "mode",
+      "x": {
+        "node": "Frequency",
+        "field": "omega",
+        "label": "Frequency",
+        "unit": "linear_THz",
+        "scale": "linear",
+        "node_uid": "fa262448f625b62f5a8c6934518bb8ddc5d3a5a5ce69203b3e2f6b10b21cc4b8",
+        "dimension": "frequency"
+      },
+      "y": {
+        "node": "Linewidth[channel=total]",
+        "field": "Gamma",
+        "label": "Linewidth, half width at half maximum",
+        "unit": "linear_THz",
+        "scale": "log",
+        "node_uid": "50c33a1edd60bff6fb74124af1a8847a4c8a2c58d39554b4661e6a2cddb62f30",
+        "dimension": "frequency"
+      },
+      "style": "markers",
+      "why": "Gamma = Im Sigma is the half width at half maximum, so the lifetime is tau = 1/(4 pi Gamma) with Gamma in linear THz. The spread of the points at one frequency shows how anharmonic the modes of that range are. Acoustic modes at the zone centre have zero width and are left off the log axis. Points join on q point and branch within one instance, one series per temperature."
     }
   ]
 }

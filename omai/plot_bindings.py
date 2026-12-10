@@ -31,9 +31,13 @@ _REPO = Path(__file__).resolve().parents[1]
 _DATA = resources.files("omai").joinpath("data")
 _OUTPUTS = ("omai/data/plot_bindings.json", "docs/data/plot_bindings.json")
 
+# 2 added the mode relation and the norm reduce.
+SCHEMA_VERSION = 2
 # Index kinds that are a continuous axis, with the axis dimension.
 AXIS_KINDS = {"omega_bin": FREQUENCY, "energy_bin": ENERGY, "mfp_bin": LENGTH,
               "timestep": TIME, "lag": TIME}
+# The indices of one phonon mode: a mode plot draws one point per (q, nu).
+_MODE_KINDS = {"qpoint", "branch"}
 # Every promoted parameter is a view of a Structure value.
 _PARAMETER_SOURCE = "Structure"
 
@@ -90,8 +94,12 @@ def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict):
         reduced = axis.get("reduce", {}).get("indices", [])
         if not set(reduced) <= set(indices):
             raise ValueError(f"{where}: reduces indices it does not carry")
-        if reduced and (len(reduced) != 2 or {INDEX_KINDS[i] for i in reduced} != {"cartesian"}):
+        rule = axis.get("reduce", {}).get("rule")
+        kinds = [INDEX_KINDS[i] for i in reduced]
+        if rule == "mean_diagonal" and (len(reduced) != 2 or set(kinds) != {"cartesian"}):
             raise ValueError(f"{where}: mean_diagonal takes two cartesian indices")
+        if rule == "norm" and kinds != ["cartesian"]:
+            raise ValueError(f"{where}: norm takes one cartesian index")
         free = tuple(i for i in indices if i not in reduced)
     else:
         if "field" in axis or "reduce" in axis:
@@ -116,6 +124,13 @@ def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
                 -e for e in x_unit.dimension.exponents) and not math.isclose(
                 x_unit.to_operator * y_unit.to_operator, 1.0):
             raise ValueError(f"{where}: a density per {x_unit.name} takes per_{x_unit.name}")
+    elif seed["relation"] == "mode":
+        from omai.operator.registry import INDEX_KINDS
+
+        if ("index" in x or x["node"] == y["node"] or set(x_free) != set(y_free)
+                or {INDEX_KINDS[i] for i in x_free} != _MODE_KINDS):
+            raise ValueError(f"{where}: a mode plot draws two per-mode fields over the same "
+                             "q point and branch")
     elif "index" in x or x_free or y_free or x["node"] == y["node"]:
         raise ValueError(f"{where}: a sweep plot draws two scalars of each instance")
 
@@ -173,10 +188,26 @@ def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
                      quantities: dict) -> None:
     """Each operator reads or writes both axes.
 
+    A mode plot's operator writes y, and x is an input of it, on every route to
+    one of its inputs, or made with one of them: Frequency for the total linewidth
+    summed from channels, and for the participation ratio of the eigenvectors.
+
     The x of a sweep may instead be a source node that every route to one of the
     operator's inputs reads: kappa(T) is written by an operator that reads no
     Temperature, which enters through the heat capacity and the BTE.
     """
+    made = _producers(operators)
+
+    def row_reach(row: dict) -> set[str]:
+        """Nodes on every route to one of the operator's inputs, or made alongside one."""
+        out = set()
+        for up in row["inputs"]:
+            out |= {n for n in made if _on_every_route(n, up, made)}
+            rows = made.get(up, ())
+            if rows:
+                out |= set.intersection(*(set(r["outputs"]) for r in rows))
+        return out
+
     for op in seed["operators"]:
         row = operators.get(op["id"])
         if row is None:
@@ -184,10 +215,14 @@ def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
         if op["uid"] != row["uid"]:
             raise ValueError(f"{seed['id']}: reviewed operator uid of {op['id']} is stale; "
                              "re-review required")
+        if seed["relation"] == "mode" and y_node not in row["outputs"]:
+            raise ValueError(f"{seed['id']}: {op['id']} does not write {y_node}")
         touched = set(row["inputs"]) | set(row["outputs"])
         for node in (x_node, y_node):
             via = _PARAMETER_SOURCE if quantities[node]["parameter"] is not None else node
             if node in touched or via in touched:
+                continue
+            if seed["relation"] == "mode" and node == x_node and node in row_reach(row):
                 continue
             if (seed["relation"] == "sweep" and node == x_node and node in _sources(operators)
                     and any(_on_every_route(node, up, _producers(operators))
@@ -216,7 +251,7 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
     from omai.formula_bindings import catalog_inventory
 
     seeds = copy.deepcopy(_read_resource("plot_binding_seeds.json") if seeds is None else seeds)
-    if seeds.get("schema_version") != 1:
+    if seeds.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("unsupported plot seed schema_version")
     jsonschema.Draft202012Validator(_read_resource("plot_bindings.schema.json")).validate(seeds)
     inventory = catalog_inventory()
@@ -236,7 +271,7 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
         plots.append({**seed, "x": x, "y": y})
     if len({p["id"] for p in plots}) != len(plots):
         raise ValueError("duplicate plot id")
-    payload = {"schema_version": 1, "plots": sorted(plots, key=lambda p: p["id"])}
+    payload = {"schema_version": SCHEMA_VERSION, "plots": sorted(plots, key=lambda p: p["id"])}
     validate_plot_bindings(payload)
     return payload
 
