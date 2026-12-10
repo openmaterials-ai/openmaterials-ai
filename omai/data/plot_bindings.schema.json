@@ -9,7 +9,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 2
     },
     "plots": {
       "type": "array",
@@ -63,7 +63,8 @@
           "properties": {
             "rule": {
               "enum": [
-                "mean_diagonal"
+                "mean_diagonal",
+                "norm"
               ]
             },
             "indices": {
@@ -148,7 +149,8 @@
         "relation": {
           "enum": [
             "field",
-            "sweep"
+            "sweep",
+            "mode"
           ]
         },
         "x": {

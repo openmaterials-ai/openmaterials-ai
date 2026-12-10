@@ -11,7 +11,8 @@ import jsonschema
 import pytest
 
 from omai.formula_bindings import catalog_inventory
-from omai.plot_bindings import build_plot_bindings, plot_bindings_for, validate_plot_bindings
+from omai.plot_bindings import (build_plot_bindings, plot_bindings_for, plot_bindings_for_path,
+                                 validate_plot_bindings)
 
 _ROOT = Path(__file__).resolve().parents[1]
 _SEEDS = json.loads((_ROOT / "omai/data/plot_binding_seeds.json").read_text())
@@ -96,6 +97,40 @@ def _seed(inventory: dict, plot_id: str, **edits) -> dict:
     ("dft.energy-volume", {"x__field": "bogus"}, "scalar parameter with no fields"),
     ("dft.energy-volume", {"x__reduce": {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}},
      "scalar parameter with no fields"),
+    ("md.msd", {"x__unit": "angstrom"}, "not time"),
+    ("md.msd", {"x__index": "t"}, "carries no index"),
+    ("md.msd", {"y__unit": "angstrom"}, "not length_squared"),
+    ("electronic.dos", {"y__unit": "per_joule"}, "takes per_ev"),
+    ("phonon.kappa-temperature", {"x__node": "TotalEnergy", "x__unit": "ev"},
+     "nor has it upstream as a source"),
+    ("phonon.kappa-temperature", {"x__node": "MolarVolume", "x__unit": "m3_per_mol"},
+     "nor has it upstream as a source"),
+    ("phonon.heat-capacity-temperature", {"operators": ["contract_kappa[bte_solver=rta]"]},
+     "neither reads nor writes MolarHeatCapacity"),
+    ("device.vset-barrier", {"x__node": "Temperature", "x__field": "temperature",
+                             "x__unit": "kelvin", "y__node": "ConductanceWindow",
+                             "y__field": "W_G", "y__unit": "dimensionless",
+                             "operators": ["contract_conductance_window"]},
+     "nor has it upstream as a source"),
+    ("phonon.gruneisen", {"x__node": "PhononDOS", "x__field": None, "x__index": "omega",
+                          "x__unit": "linear_THz"}, "two per-mode fields"),
+    ("phonon.gruneisen", {"x__node": "Gruneisen", "x__field": "gamma_G", "x__unit": "dimensionless"},
+     "two per-mode fields"),
+    ("phonon.gruneisen", {"y__node": "ThermalConductivity[bte_solver=rta]", "y__field": "kappa",
+                          "y__unit": "W_per_m_per_K",
+                          "operators": ["contract_kappa[bte_solver=rta]"]}, "two per-mode fields"),
+    ("phonon.group-velocity", {"operators": ["contract_kappa[bte_solver=rta]"]},
+     "does not write GroupVelocity"),
+    ("phonon.group-velocity", {"y__reduce": None}, "two per-mode fields"),
+    ("phonon.group-velocity", {"y__reduce": {"rule": "norm", "indices": ["alpha", "q"]}},
+     "norm takes one cartesian index"),
+    ("phonon.gruneisen", {"x__node": "HeatCapacity", "x__field": "c", "x__unit": "J_per_K"},
+     "nor is it on every route"),
+    ("phonon.linewidth-frequency", {"operators": ["compute_isotope_scattering"]},
+     "does not write Linewidth"),
+    ("device.vset-barrier", {"y__node": "RetentionTime", "y__field": "tau_ret",
+                              "y__unit": "picosecond"},
+     "neither reads nor writes RetentionTime"),
 ])
 def test_seed_errors_name_the_fault(inventory, plot_id, edits, message):
     with pytest.raises(ValueError, match=message):
@@ -150,6 +185,8 @@ def test_lookup_by_node_and_operator():
     assert [p["id"] for p in plot_bindings_for("compute_dos", kind="edge")] == ["phonon.dos"]
     assert [p["id"] for p in plot_bindings_for("CellVolume")] == ["dft.energy-volume"]
     assert plot_bindings_for("PhononDOS", kind="operator") == []
+    assert [p["id"] for p in plot_bindings_for("compute_msd", kind="edge")] == ["md.msd"]
+    assert [p["id"] for p in plot_bindings_for("fourier_to_dos", kind="edge")] == ["phonon.dos"]
     rows = plot_bindings_for("TotalEnergy")
     rows[0]["x"]["unit"] = "changed"
     assert plot_bindings_for("TotalEnergy")[0]["x"]["unit"] == "angstrom_cubed"
@@ -157,9 +194,10 @@ def test_lookup_by_node_and_operator():
 
 def test_references_quote_the_caption_opening(inventory, built):
     cited = {p["id"]: [r["copy"] for r in p.get("references", [])] for p in built["plots"]}
-    assert cited == {"dft.energy-volume": [],
-                     "phonon.cumulative-kappa-mfp": ["arXiv:1107.5288v1"],
-                     "phonon.dos": ["arXiv:1506.08498v1", "arXiv:1107.5288v1"]}
+    assert cited == {plot_id: [] for plot_id in cited} | {
+        "phonon.dos": ["arXiv:1506.08498v1", "arXiv:1107.5288v1"],
+        "phonon.cumulative-kappa-mfp": ["arXiv:1107.5288v1"]}
+    assert len(cited) == 19
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
@@ -170,3 +208,112 @@ def test_references_quote_the_caption_opening(inventory, built):
     seeds["plots"][0]["references"][0]["figure"] = "1a"
     with pytest.raises(jsonschema.ValidationError):
         build_plot_bindings(seeds)
+
+
+def _ids(result: dict) -> dict:
+    return {role: [p["id"] for p in plots] for role, plots in result.items()}
+
+
+def test_path_of_a_relaxation_time_run():
+    recorded = ["Frequency", "PhononDOS", "HeatCapacity", "GroupVelocity",
+                "Linewidth[channel=total]", "MeanFreeDisplacement[bte_solver=rta]",
+                "ThermalConductivity[bte_solver=rta]"]
+    assert _ids(plot_bindings_for_path(recorded)) == {
+        "primary_result": ["phonon.dos", "phonon.kappa-temperature-rta"],
+        "derived_physics": ["phonon.group-velocity", "phonon.linewidth-frequency"]}
+    three_phonon = ["Frequency", "Linewidth[channel=anharmonic_3ph]"]
+    assert _ids(plot_bindings_for_path(three_phonon)) == {
+        "primary_result": ["phonon.anharmonic-linewidth-frequency"], "derived_physics": []}
+    by_target = plot_bindings_for_path(recorded, targets="ThermalConductivity[bte_solver=rta]")
+    assert _ids(by_target) == {
+        "primary_result": ["phonon.kappa-temperature-rta"],
+        "derived_physics": ["phonon.group-velocity", "phonon.linewidth-frequency", "phonon.dos"]}
+
+
+def test_path_of_an_exact_solution_draws_what_it_recorded():
+    recorded = ["Frequency", "HeatCapacity", "MolarHeatCapacity",
+                "MeanFreeDisplacement[bte_solver=direct_inverse]",
+                "ThermalConductivity[bte_solver=direct_inverse]", "CumulativeKappa[wrt=mfp]"]
+    got = _ids(plot_bindings_for_path(recorded, targets=[
+        "ThermalConductivity[bte_solver=direct_inverse]"]))
+    assert got == {"primary_result": ["phonon.kappa-temperature"],
+                   "derived_physics": ["phonon.cumulative-kappa-mfp",
+                                       "phonon.heat-capacity-temperature"]}
+
+
+def test_path_by_uid_and_the_eos_plot_writes_its_target(inventory):
+    uids = [inventory["node"]["TotalEnergy"], inventory["node"]["BulkModulus"]]
+    assert _ids(plot_bindings_for_path(uids)) == {"primary_result": ["dft.energy-volume"],
+                                                  "derived_physics": []}
+    assert _ids(plot_bindings_for_path(["BulkModulus"])) == {"primary_result": [],
+                                                             "derived_physics": []}
+
+
+def test_path_names_no_code_and_returns_copies():
+    rows = plot_bindings_for_path(["MeanSquaredDisplacement", "Diffusivity"])
+    assert _ids(rows) == {"primary_result": [], "derived_physics": ["md.msd"]}
+    rows["derived_physics"][0]["x"]["unit"] = "changed"
+    again = plot_bindings_for_path(["MeanSquaredDisplacement", "Diffusivity"])
+    assert again["derived_physics"][0]["x"]["unit"] == "picosecond"
+
+
+_COMPOSITE = ["ThermalConductivity[role=matrix]", "ThermalConductivity[role=filler]",
+              "InterfaceConductance", "FillerVolumeFraction",
+              "ThermalConductivity[effective_medium=nan,orientation=random]"]
+
+
+@pytest.mark.parametrize("nodes", [
+    ["TotalEnergy"],
+    ["TotalEnergy", "ElasticConstants", "BulkModulus"],
+    ["ThermalConductivity[effective_medium=nan,orientation=random]"],
+    _COMPOSITE,
+])
+def test_path_needs_an_operator_that_ran(nodes):
+    """A ground state, two fed routes to one node and a Hasselman-Johnson result get no plot."""
+    assert _ids(plot_bindings_for_path(nodes)) == {"primary_result": [], "derived_physics": []}
+
+
+@pytest.mark.parametrize("nodes, plot_id", [
+    (["PhononDOS"], "phonon.dos"),
+    (["Trajectory", "VelocityAutocorrelation", "PhononDOS"], "phonon.dos"),
+    (_COMPOSITE + ["DepolarizationFactor"], "materials.composite-kappa"),
+    (["SetVoltage"], "device.vset-barrier"),
+])
+def test_path_finds_the_route_from_the_records(nodes, plot_id):
+    assert _ids(plot_bindings_for_path(nodes)) == {"primary_result": [plot_id],
+                                                   "derived_physics": []}
+
+
+def test_stated_operators_tell_routes_apart(inventory):
+    recorded = ["TotalEnergy", "BulkModulus"]
+    elastic = ["compute_stress_cell", "compute_elastic_constants", "contract_bulk_modulus"]
+    assert _ids(plot_bindings_for_path(recorded, operators=elastic)) == {
+        "primary_result": [], "derived_physics": []}
+    eos = [inventory["operator"]["compute_bulk_modulus_eos"]]
+    assert _ids(plot_bindings_for_path(recorded, operators=eos)) == {
+        "primary_result": ["dft.energy-volume"], "derived_physics": []}
+
+
+@pytest.mark.parametrize("nodes, kwargs, message", [
+    (["PhononDOS", "phono3py"], {}, "is not a map node"),
+    ([], {}, "at least one node"),
+    (["PhononDOS"], {"targets": ["ThermalConductivity"]}, "were not recorded"),
+    (["PhononDOS"], {"targets": []}, "at least one target"),
+    (["PhononDOS"], {"operators": ["phonopy"]}, "is not an operator"),
+])
+def test_path_errors_name_the_fault(nodes, kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        plot_bindings_for_path(nodes, **kwargs)
+
+
+@pytest.mark.parametrize("edits", [
+    {"y__node": "Linewidth[channel=anharmonic_3ph]",
+     "operators": ["compute_linewidth[channel=anharmonic_3ph]"]},
+    {"y__node": "ParticipationRatio", "y__field": "p", "y__unit": "dimensionless",
+     "y__scale": "linear", "operators": ["compute_participation_ratio"]},
+])
+def test_mode_x_may_be_read_on_every_route_or_made_alongside(inventory, edits):
+    """A channel's own linewidth reads Frequency. The participation ratio reads the
+    eigenvectors that compute_dispersion makes together with the frequencies."""
+    built = build_plot_bindings(_seed(inventory, "phonon.linewidth-frequency", **edits))
+    assert built["plots"][0]["relation"] == "mode"
