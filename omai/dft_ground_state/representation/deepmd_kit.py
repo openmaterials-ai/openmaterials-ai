@@ -31,10 +31,11 @@ Conventions pinned by this module:
     predicted dforce (ener_model.py:98-99). Those forces are not -dE/dr, and
     no virial is formed from the energy. The fitting type belongs in
     provenance.
-  * Backends and heads. Version 3.0 has TensorFlow, PyTorch, JAX and the
-    NumPy DP backend (v3.0.0 release notes, Zeng 2025). The Paddle backend
-    arrived in v3.1.0a0 (2025-03-30). A multi-task model selects one training
-    data set through head, which fixes the reference DFT settings.
+  * Backends and heads. Zeng 2025 describes the v3 framework with
+    TensorFlow, PyTorch, JAX and PaddlePaddle backends. Release v3.0.0
+    shipped TensorFlow, PyTorch, JAX and the NumPy DP backend, and Paddle
+    arrived in v3.1.0a0 (2025-03-30). A multi-task model selects one
+    training data set through head, which fixes the reference DFT settings.
   * Frame conditioning. DP.calculate() passes atoms.info['fparam'],
     atoms.info['aparam'] and atoms.info['charge_spin'] to DeepPot.eval()
     (deepmd/calculator.py:337-339). charge_spin was decoupled from fparam in

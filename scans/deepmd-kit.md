@@ -4,7 +4,7 @@ Upstream source is `deepmodeling/deepmd-kit` tag `v3.2.1` at commit `0df487b8fe5
 
 License is `LGPL-3.0-or-later` per `LICENSE`, `pyproject.toml:19`, `README.md:286-287`, and `SPDX-License-Identifier: LGPL-3.0-or-later` in `deepmd/calculator.py:1`.
 
-Primary citation for v3 is J. Zeng et al., *J. Chem. Theory Comput.* 21, 4375-4385 (2025), `doi:10.1021/acs.jctc.5c00340`. The README says it covers features until v3.0: the TensorFlow, PyTorch, JAX and DP backends. The Paddle backend came in v3.1.0a0 (2025-03-30) and the separate `charge_spin` input in v3.2.0b0 (2026-06-06), so the release notes are cited for those. Earlier releases are J. Zeng et al., *J. Chem. Phys.* 159, 054801 (2023), `doi:10.1063/5.0155600`, and H. Wang et al., *Comput. Phys. Commun.* 228, 178-184 (2018), `doi:10.1016/j.cpc.2018.03.016`.
+Primary citation for v3 is J. Zeng et al., *J. Chem. Theory Comput.* 21, 4375-4385 (2025), `doi:10.1021/acs.jctc.5c00340`. The README says it covers features until v3.0, and the published abstract names the TensorFlow, PyTorch, JAX and PaddlePaddle backends. Release v3.0.0 shipped TensorFlow, PyTorch, JAX and DP, and the Paddle backend came in v3.1.0a0 (2025-03-30). The separate `charge_spin` input came in v3.2.0b0 (2026-06-06), after the paper, so the release notes are cited for it. Earlier releases are J. Zeng et al., *J. Chem. Phys.* 159, 054801 (2023), `doi:10.1063/5.0155600`, and H. Wang et al., *Comput. Phys. Commun.* 228, 178-184 (2018), `doi:10.1016/j.cpc.2018.03.016`.
 
 Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/graph.json`, and `docs/data/version.json` are unchanged).
 

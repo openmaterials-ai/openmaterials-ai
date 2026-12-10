@@ -5,7 +5,7 @@
   "hero": {
     "glyph": "gpu",
     "title": "Multi-backend Deep Potential suite",
-    "text": "DeePMD-kit trains and evaluates Deep Potential and DPA models. Version 3.0 added TensorFlow, PyTorch, and JAX backends behind one ASE DP calculator (Zeng 2025; DeePMD calculator.py)."
+    "text": "DeePMD-kit trains and evaluates Deep Potential and DPA models. Version 3 runs one model on TensorFlow, PyTorch, JAX or PaddlePaddle, evaluated through the ASE DP calculator (Zeng 2025; DeePMD calculator.py)."
   },
   "features": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "glyph": "layers",
-      "title": "Multi-backend and multi-task heads",
-      "text": "v3.0 runs one model on TensorFlow, PyTorch, or JAX (Zeng 2025). Paddle came in v3.1 and charge_spin input in v3.2 (DeePMD v3.1.0a0; DeePMD v3.2.0b0)."
+      "title": "Multi-backend framework",
+      "text": "v3 supports TensorFlow, PyTorch, JAX and PaddlePaddle (Zeng 2025). Paddle shipped in v3.1 and the charge_spin input in v3.2 (DeePMD v3.1.0a0; DeePMD v3.2.0b0)."
     },
     {
       "glyph": "atoms",
@@ -63,7 +63,7 @@
     {
       "glyph": "gpu",
       "title": "Multi-backend Deep Potential v3",
-      "text": "Zeng et al. (2025) describe DeePMD-kit v3, which trains and runs one Deep Potential model on TensorFlow, PyTorch, or JAX backends with the same input script.",
+      "text": "Zeng et al. (2025) describe DeePMD-kit v3, which switches between TensorFlow, PyTorch, JAX and PaddlePaddle with minimal changes and hosts other MLP packages.",
       "source": "Zeng 2025"
     },
     {
@@ -110,7 +110,7 @@
   "detail": [
     {
       "heading": "Multi-backend Deep Potential framework",
-      "text": "DeePMD-kit (v3.2.1, LGPL-3.0-or-later) trains and runs Deep Potential interatomic models (Wang 2018; Zeng 2023; DeePMD LICENSE; DeePMD pyproject.toml). Version 3.0 added the TensorFlow, PyTorch, and JAX backends (Zeng 2025). The Paddle backend came in v3.1.0a0 and the separate charge_spin input in v3.2.0b0 (DeePMD v3.1.0a0; DeePMD v3.2.0b0). Multi-task checkpoints select one training data set through head and can condition on fparam, aparam, or charge_spin via atoms.info (DeePMD calculator.py). E_tot carries the DFT reference of the training data, so it compares directly only with energies computed the same way."
+      "text": "DeePMD-kit (v3.2.1, LGPL-3.0-or-later) trains and runs Deep Potential interatomic models (Wang 2018; Zeng 2023; DeePMD LICENSE; DeePMD pyproject.toml). Version 3 runs on TensorFlow, PyTorch, JAX and PaddlePaddle backends (Zeng 2025). The Paddle backend shipped in v3.1.0a0 and the separate charge_spin input in v3.2.0b0 (DeePMD v3.1.0a0; DeePMD v3.2.0b0). Multi-task checkpoints select one training data set through head and can condition on fparam, aparam, or charge_spin via atoms.info (DeePMD calculator.py). E_tot carries the DFT reference of the training data, so it compares directly only with energies computed the same way."
     },
     {
       "heading": "Virial-to-stress convention and map coverage",

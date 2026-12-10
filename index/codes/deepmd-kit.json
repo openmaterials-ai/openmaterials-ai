@@ -1,0 +1,31 @@
+{
+ "representation": "deepmd-kit",
+ "lineage_version": "808a954e386e5aa5dbb5cc4802fe5b4ca6c5b69df03d237ee9583a54fa15e70d",
+ "map_version": "8491d0b6ad048cea62b7cdfac631632debb08a3d354bb25fb9f08191b4cedc66",
+ "covers": [
+  {
+   "node": "Forces",
+   "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+   "api": "atoms.get_forces() via deepmd.calculator.DP (deepmd/calculator.py:351, eV/A)",
+   "unit": "eV_per_A"
+  },
+  {
+   "node": "Potential",
+   "uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+   "api": "deepmd.calculator.DP(model=..., head=...) wrapping deepmd.infer.DeepPot (deepmd/calculator.py:138-214)",
+   "unit": null
+  },
+  {
+   "node": "Stress",
+   "uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
+   "api": "atoms.get_stress() via deepmd.calculator.DP (deepmd/calculator.py:356-364 computes tensile-positive -0.5*(virial+virial.T)/V in ASE Voigt [0,4,8,5,2,1], eV/A^3, negate by -1 for map compression-positive Stress)",
+   "unit": "eV_per_A3"
+  },
+  {
+   "node": "TotalEnergy",
+   "uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+   "api": "atoms.get_potential_energy() via deepmd.calculator.DP (deepmd/calculator.py:348-350, eV per cell)",
+   "unit": "ev"
+  }
+ ]
+}
