@@ -59,7 +59,7 @@ _UNIT_CONDITION = (
 )
 
 _ROUTES = (
-    "Test-split route: run: [train, test] (or run: [test] on a trained checkpoint) "
+    "Test-split route: run: [train, test] (or a new run: [test] whose model is loaded with ModelFromCheckpoint or from a package file) "
     "with a test split disjoint from the train and validation splits, reporting "
     "test0_epoch/per_atom_energy_rmse and test0_epoch/forces_rmse "
     "(nequip/train/lightning.py and nequip/train/metrics_manager.py). "
