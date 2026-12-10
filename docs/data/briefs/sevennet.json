@@ -5,18 +5,18 @@
   "hero": {
     "glyph": "gpu",
     "title": "Scalable equivariant MLIP for MD",
-    "text": "SevenNet trains and runs NequIP-family E(3)-equivariant message-passing potentials with spatial parallelization, optional GPU kernels, and ASE SevenNetCalculator (Park 2024; SevenNet calculator.py)."
+    "text": "SevenNet trains and runs NequIP-family E(3)-equivariant message-passing potentials with spatial parallelization for multi-GPU MD (Park 2024) and an ASE SevenNetCalculator (SevenNet calculator.py)."
   },
   "features": [
     {
       "glyph": "pressure",
-      "title": "Verified stress negation and Voigt map",
+      "title": "Stress negation and Voigt order",
       "text": "force_output.py emits compression stress (xx,yy,zz,xy,yz,zx), and calculator.py negates and reorders [0,1,2,4,5,3] (SevenNet force_output.py; SevenNet calculator.py)."
     },
     {
       "glyph": "layers",
       "title": "Multi-fidelity modal selection",
-      "text": "Multi-fidelity models like SevenNet-MF-ompa take a modal argument in SevenNetCalculator fixing the DFT functional and energy zero (Kim 2024; SevenNet calculator.py)."
+      "text": "Multi-fidelity models like SevenNet-MF-ompa take a modal argument in SevenNetCalculator that selects the DFT data set and functional (Kim 2025; SevenNet calculator.py)."
     },
     {
       "glyph": "gpu",
@@ -69,8 +69,8 @@
     {
       "glyph": "layers",
       "title": "Multi-fidelity universal potentials",
-      "text": "Kim et al. (2024) train multi-fidelity SevenNet models jointly across PBE, PBE+U, and r2SCAN DFT datasets with modal conditioning for cross-functional transfer.",
-      "source": "Kim 2024"
+      "text": "Kim et al. (2025) train SevenNet on GGA and r2SCAN data at once. With a high-fidelity set about 10% the size of the low-fidelity set, Li6PS5Cl Li-ion conductivity is within 10%.",
+      "source": "Kim 2025"
     }
   ],
   "sources": [
@@ -79,7 +79,7 @@
       "doi": "10.1021/acs.jctc.4c00190"
     },
     {
-      "label": "Kim 2024",
+      "label": "Kim 2025",
       "doi": "10.1021/jacs.4c14455"
     },
     {
@@ -98,11 +98,11 @@
   "detail": [
     {
       "heading": "Scalable equivariant message passing and modals",
-      "text": "SevenNet (v0.13.0, MIT) implements scalable E(3)-equivariant graph neural network interatomic potentials for parallel MD and ASE evaluation (Park 2024; SevenNet LICENSE; SevenNet calculator.py). Multi-fidelity models condition on a modal label that selects the DFT reference functional and energy zero (Kim 2024)."
+      "text": "SevenNet (v0.13.0, MIT) implements scalable E(3)-equivariant graph neural network interatomic potentials for parallel MD (Park 2024) and ASE evaluation (SevenNet LICENSE; SevenNet calculator.py). Multi-fidelity models condition on a modal label that selects the DFT data set and functional the energy is fitted to (Kim 2025). Energies from different checkpoints or modals carry different references and are never subtracted."
     },
     {
       "heading": "Stress sign chain and map coverage",
-      "text": "Inside the network, force_output.py stores KEY.PRED_STRESS as compression-positive -(1/V) dE/d(eps) in (xx, yy, zz, xy, yz, zx) order, while SevenNetCalculator.output_to_results() negates it and permutes [0, 1, 2, 4, 5, 3] into tensile-positive ASE Voigt (xx, yy, zz, yz, xz, xy) in eV/A^3 (SevenNet force_output.py; SevenNet calculator.py). Map compression-positive Stress negates atoms.get_stress(). SevenNet reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with zero new map identities."
+      "text": "Inside the network, force_output.py stores KEY.PRED_STRESS as compression-positive -(1/V) dE/d(eps) in (xx, yy, zz, xy, yz, zx) order. SevenNetCalculator.output_to_results() negates it and permutes [0, 1, 2, 4, 5, 3] into tensile-positive ASE Voigt (xx, yy, zz, yz, xz, xy) in eV/A^3 (SevenNet force_output.py; SevenNet calculator.py). Map compression-positive Stress negates atoms.get_stress(). SevenNet reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with zero new map identities."
     }
   ]
 }

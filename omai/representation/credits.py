@@ -308,12 +308,14 @@ CODE_CREDITS: dict[str, dict] = {
         "Algorithm for Graph Neural Network Interatomic Potentials in "
         "Molecular Dynamics Simulations, J. Chem. Theory Comput. 20, "
         "4857-4868 (2024). Multi-fidelity: J. Kim et al., J. Am. Chem. Soc. "
-        "147, 1042-1054 (2024), doi:10.1021/jacs.4c14455",
+        "147, 1042-1054 (2025), doi:10.1021/jacs.4c14455",
         "doi": "10.1021/acs.jctc.4c00190",
         "license": "MIT",
         "license_source": "MDIL-SNU/SevenNet tag v0.13.0 (commit "
-        "3a7552c28b95cacd63040122128671cdf8f1cda8): LICENSE lines 1-21 (MIT, "
-        "Copyright 2024 Yutack Park) and pyproject.toml line 13",
+        "3a7552c28b95cacd63040122128671cdf8f1cda8, 2026-06-19, "
+        "https://github.com/MDIL-SNU/SevenNet/commit/3a7552c28b95cacd63040122128671cdf8f1cda8): "
+        "LICENSE lines 1-21 (MIT, Copyright 2024 Yutack Park), pyproject.toml "
+        "line 13 (license file) and line 17 (MIT classifier)",
         "url": "https://github.com/MDIL-SNU/SevenNet",
     },
     "fairchem": {

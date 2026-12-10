@@ -38,7 +38,10 @@ def test_sevennet_credits_brief_and_anchors():
     assert cr["license"] == "MIT"
     assert cr["doi"] == "10.1021/acs.jctc.4c00190"
     assert briefs.validate(briefs.load("sevennet")) == []
-    assert "calculator.py:198-203" in SEVENNET_STRESS.code_api["sigma"]
+    assert "calculator.py:198-202" in SEVENNET_STRESS.code_api["sigma"]
+    assert "energy zero" not in SEVENNET_TOTAL_ENERGY.notes
+    assert "ForceStressOutputFromEdge" in SEVENNET_FORCES.notes
+    assert "(2025), doi:10.1021/jacs.4c14455" in CODE_CREDITS["sevennet"]["citation"]
     assert "[0,1,2,4,5,3]" in SEVENNET_STRESS.code_api["sigma"]
     assert "tensile-positive" in SEVENNET_STRESS.code_api["sigma"]
     assert "force_output.py:50,100" in SEVENNET_FORCES.code_api["F"]

@@ -8,8 +8,10 @@
       "repo": "https://github.com/MDIL-SNU/SevenNet",
       "tag": "v0.13.0",
       "commit": "3a7552c28b95cacd63040122128671cdf8f1cda8",
+      "commit_date": "2026-06-19",
+      "commit_url": "https://github.com/MDIL-SNU/SevenNet/commit/3a7552c28b95cacd63040122128671cdf8f1cda8",
       "spdx": "MIT",
-      "license_evidence": "LICENSE lines 1-21 (MIT License, Copyright 2024 Yutack Park) and pyproject.toml line 13"
+      "license_evidence": "LICENSE lines 1-21 (MIT License, Copyright 2024 Yutack Park), pyproject.toml line 13 (license file) and line 17 (MIT classifier)"
     }
   ],
   "primary_citation": {
@@ -52,8 +54,8 @@
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "eV_per_A3",
-        "native_unit": "KEY.PRED_STRESS is compression-positive -(1/V) dE/d(eps) in (xx,yy,zz,xy,yz,zx) order (force_output.py:112-122,236-237); SevenNetCalculator negates and permutes [[0,1,2,4,5,3]] to tensile-positive ASE Voigt eV/A^3 (calculator.py:198-203)",
-        "api": "atoms.get_stress() via SevenNetCalculator (tensile-positive ASE Voigt 6-vector in eV/A^3; negate by -1 for map compression-positive Stress)"
+        "native_unit": "KEY.PRED_STRESS is compression-positive -(1/V) dE/d(eps) in (xx,yy,zz,xy,yz,zx) order (force_output.py:105-125,236-237), SevenNetCalculator negates and permutes [[0,1,2,4,5,3]] to tensile-positive ASE Voigt eV/A^3 (calculator.py:198-202)",
+        "api": "atoms.get_stress() via SevenNetCalculator (tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)"
       }
     ]
   }
