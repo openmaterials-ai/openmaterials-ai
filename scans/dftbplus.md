@@ -1,8 +1,8 @@
 # DFTB+ Representation Scan (`scans/dftbplus.md`)
 
-Upstream source is `dftbplus/dftbplus` tag `26.1` at commit `edc91a06bcd72eec31e0e4eefe375d02f7f0c546`.
+Upstream source is `dftbplus/dftbplus` tag `26.1` at commit `edc91a06bcd72eec31e0e4eefe375d02f7f0c546` (2026-11-20, https://github.com/dftbplus/dftbplus/commit/edc91a06bcd72eec31e0e4eefe375d02f7f0c546).
 
-License is `LGPL-3.0-or-later` per `CITATION.cff:15`, `COPYING.LESSER`, and `README.rst:149-153`.
+License is `LGPL-3.0-or-later` per `LICENSE:4-7` (version 3 or any later version), `CITATION.cff:15`, `COPYING.LESSER`, and `README.rst:149-153`.
 
 Primary citation per `CITATION.cff:113-219` is B. Hourahine et al., *J. Phys. Chem. A* 129, 5373-5390 (2025), `doi:10.1021/acs.jpca.5c01146` (earlier overview: B. Hourahine et al., *J. Chem. Phys.* 152, 124101 (2020), `doi:10.1063/1.5143190`).
 

@@ -8,8 +8,10 @@
       "repo": "https://github.com/dftbplus/dftbplus",
       "tag": "26.1",
       "commit": "edc91a06bcd72eec31e0e4eefe375d02f7f0c546",
+      "commit_date": "2026-11-20",
+      "commit_url": "https://github.com/dftbplus/dftbplus/commit/edc91a06bcd72eec31e0e4eefe375d02f7f0c546",
       "spdx": "LGPL-3.0-or-later",
-      "license_evidence": "CITATION.cff line 15 (license: LGPL-3.0-or-later), COPYING.LESSER (GNU LGPL v3), and README.rst lines 149-153"
+      "license_evidence": "LICENSE lines 4-7 (LGPL version 3 or any later version), CITATION.cff line 15 (license: LGPL-3.0-or-later), COPYING.LESSER (GNU LGPL v3), and README.rst lines 149-153"
     }
   ],
   "primary_citation": {
@@ -52,7 +54,7 @@
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "GPa",
-        "native_unit": "compression-positive Hartree/bohr^3 (main.F90:7753-7754,7801; P = Tr(totalStress)/3); converted to GPa via au__pascal * 1e-9 without negation",
+        "native_unit": "compression-positive Hartree/bohr^3 (main.F90:7753-7754,7801, P = Tr(totalStress)/3), converted to GPa via au__pascal * 1e-9 without negation",
         "api": "detailed.out 'Total stress tensor' 3x3 block (src/dftbp/dftbplus/mainio.F90:3711-3714,3794-3796)"
       }
     ]

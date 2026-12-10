@@ -245,8 +245,11 @@ CODE_CREDITS: dict[str, dict] = {
         "doi": "10.1021/acs.jpca.5c01146",
         "license": "LGPL-3.0-or-later",
         "license_source": "dftbplus/dftbplus release 26.1 (commit "
-        "edc91a06bcd72eec31e0e4eefe375d02f7f0c546): CITATION.cff line 15 "
-        "(license: LGPL-3.0-or-later), COPYING.LESSER, and README.rst lines 149-153",
+        "edc91a06bcd72eec31e0e4eefe375d02f7f0c546, 2026-11-20, "
+        "https://github.com/dftbplus/dftbplus/commit/edc91a06bcd72eec31e0e4eefe375d02f7f0c546): "
+        "LICENSE lines 4-7 (LGPL version 3 or any later version), CITATION.cff "
+        "line 15 (license: LGPL-3.0-or-later), COPYING.LESSER, and README.rst "
+        "lines 149-153",
         "url": "https://dftbplus.org",
     },
     # --- machine-learned interatomic potentials (driven via AtomisticSkills) -

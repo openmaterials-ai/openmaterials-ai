@@ -26,7 +26,7 @@
     {
       "glyph": "layers",
       "title": "LGPL-3.0-or-later open-source license",
-      "text": "DFTB+ 26.1 is distributed under LGPL-3.0-or-later per CITATION.cff, COPYING.LESSER, and README.rst (DFTB+ CITATION.cff; DFTB+ COPYING.LESSER)."
+      "text": "DFTB+ 26.1 is distributed under LGPL-3.0-or-later per LICENSE, CITATION.cff, and COPYING.LESSER (DFTB+ LICENSE; DFTB+ CITATION.cff)."
     }
   ],
   "facts": [
@@ -63,13 +63,13 @@
     {
       "glyph": "orbital",
       "title": "Recent DFTB+ quantum simulation features",
-      "text": "Hourahine et al. (2025) report recent developments in DFTB+ covering periodic SCC-DFTB, extended tight binding, solvation, transport, and GPU-accelerated solvers.",
+      "text": "Hourahine et al. (2025) review the DFTB and extended tight-binding (xTB) extensions added to DFTB+ in recent years, with use cases, strengths and limitations.",
       "source": "Hourahine 2025"
     },
     {
       "glyph": "crystal",
       "title": "Large-scale periodic electronic structure",
-      "text": "Hourahine et al. (2020) document DFTB+ for ground-state energies, analytical forces, stress tensors, and molecular dynamics across thousands of atoms.",
+      "text": "Hourahine et al. (2020) document DFTB+ for ground-state energies, analytical forces, stress tensors and molecular dynamics of periodic and molecular systems.",
       "source": "Hourahine 2020"
     }
   ],
@@ -101,16 +101,20 @@
     {
       "label": "DFTB+ constants.F90",
       "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/src/dftbp/common/constants.F90"
+    },
+    {
+      "label": "DFTB+ LICENSE",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/LICENSE"
     }
   ],
   "detail": [
     {
       "heading": "Density-functional tight-binding ground-state calculations",
-      "text": "DFTB+ (release 26.1, LGPL-3.0-or-later) implements self-consistent-charge density-functional tight binding for periodic and molecular systems (Hourahine 2025; Hourahine 2020; DFTB+ CITATION.cff; DFTB+ COPYING.LESSER). Results depend on the chosen Slater-Koster parameter files and per-species MaxAngularMomentum."
+      "text": "DFTB+ (release 26.1, LGPL-3.0-or-later) implements self-consistent-charge density-functional tight binding for periodic and molecular systems (Hourahine 2020; DFTB+ LICENSE; DFTB+ CITATION.cff). Results depend on the chosen Slater-Koster parameter files and per-species MaxAngularMomentum."
     },
     {
       "heading": "Stress convention and map coverage",
-      "text": "In src/dftbp/dftbplus/main.F90, intPressure = Tr(totalStress)/3 and totalLatDeriv = -cellVol * matmul(totalStress, invLatVec), making detailed.out Total stress tensor compression-positive and directly aligned with the map Stress sign once converted from Hartree/bohr^3 to GPa via au__pascal * 1e-9 (DFTB+ main.F90; DFTB+ mainio.F90; DFTB+ constants.F90). DFTB+ reuses four existing map nodes (Structure, TotalEnergy, Forces, and Stress) with zero new map identities."
+      "text": "In src/dftbp/dftbplus/main.F90, intPressure = Tr(totalStress)/3 and totalLatDeriv = -cellVol * matmul(totalStress, invLatVec). The detailed.out Total stress tensor is therefore compression-positive and carries the map Stress sign once converted from Hartree/bohr^3 to GPa via au__pascal * 1e-9 (DFTB+ main.F90; DFTB+ mainio.F90; DFTB+ constants.F90). DFTB+ reuses four existing map nodes (Structure, TotalEnergy, Forces, and Stress) with zero new map identities."
     }
   ]
 }
