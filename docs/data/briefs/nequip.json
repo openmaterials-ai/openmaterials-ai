@@ -69,7 +69,7 @@
     {
       "glyph": "atoms",
       "title": "Data-efficient molecular and solid PES",
-      "text": "Batzner et al. (2022) report state-of-the-art accuracy on molecules and materials. On water and ice, NequIP trained on 133 structures beats DeePMD trained on 133,500.",
+      "text": "Batzner et al. (2022) show that on water and ice, NequIP trained on 133 structures is more accurate than DeePMD trained on 133,500.",
       "source": "Batzner 2022"
     }
   ],
