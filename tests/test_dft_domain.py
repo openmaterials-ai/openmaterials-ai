@@ -269,10 +269,18 @@ def test_dft_representation_package_discovery_finds_the_specs():
         "PotentialEnergyFitError", "PotentialForceFitError"}
     assert by_rep_op["allegro"] == {"solve_ground_state"}
     # 8 (qe 4 + pymatgen 4) + mace 4 + matgl 5 + fairchem 4 + vasp 7 + mp-api 3
-    # + ase 1 + gpumd 3 + allegro 6 = 41 space specs; 2 (qe, pymatgen operator)
-    # + 3 MLIP + 4 vasp + 1 allegro = 10 operator specs.
-    assert len(space_specs) == 41, [a for a, _ in space_specs]
-    assert len(op_specs) == 10, [a for a, _ in op_specs]
+    # cp2k (2026-12-10): Quickstep GPW/GAPW Kohn-Sham DFT reusing 6 existing
+    # Ground state and Sources nodes plus 4 ground-state operator specs.
+    assert by_rep_space["cp2k"] == {
+        "Structure", "TotalEnergy", "Forces", "Stress", "BandGap", "MagneticMoment",
+    }
+    assert by_rep_op["cp2k"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell", "compute_band_gap",
+    }
+    # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 = 47 space specs; 2 (qe, pymatgen operator)
+    # + 3 MLIP + 4 vasp + 1 allegro + 4 cp2k = 14 operator specs.
+    assert len(space_specs) == 47, [a for a, _ in space_specs]
+    assert len(op_specs) == 14, [a for a, _ in op_specs]
 
 
 def test_qe_ground_state_units_are_the_declared_ones():

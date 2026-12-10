@@ -78,6 +78,19 @@ from omai.dft_ground_state.representation.allegro import (
     ALLEGRO_TOTAL_ENERGY,
 )
 
+from omai.dft_ground_state.representation.cp2k import (
+    CP2K_BAND_GAP,
+    CP2K_COMPUTE_BAND_GAP,
+    CP2K_COMPUTE_FORCES_HF,
+    CP2K_COMPUTE_STRESS_CELL,
+    CP2K_FORCES,
+    CP2K_MAGNETIC_MOMENT,
+    CP2K_SOLVE_GROUND_STATE,
+    CP2K_STRESS,
+    CP2K_STRUCTURE,
+    CP2K_TOTAL_ENERGY,
+)
+
 __all__ = [
     "QE_FORCES",
     "QE_SOLVE_GROUND_STATE",
@@ -128,4 +141,14 @@ __all__ = [
     "ALLEGRO_SOLVE_GROUND_STATE",
     "ALLEGRO_STRESS",
     "ALLEGRO_TOTAL_ENERGY",
+    "CP2K_BAND_GAP",
+    "CP2K_COMPUTE_BAND_GAP",
+    "CP2K_COMPUTE_FORCES_HF",
+    "CP2K_COMPUTE_STRESS_CELL",
+    "CP2K_FORCES",
+    "CP2K_MAGNETIC_MOMENT",
+    "CP2K_SOLVE_GROUND_STATE",
+    "CP2K_STRESS",
+    "CP2K_STRUCTURE",
+    "CP2K_TOTAL_ENERGY",
 ]
