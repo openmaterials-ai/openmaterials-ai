@@ -120,7 +120,63 @@ def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
         raise ValueError(f"{where}: a sweep plot draws two scalars of each instance")
 
 
-def _check_operators(seed: dict, nodes: set[str], operators: dict, quantities: dict) -> None:
+def _upstream(start: set[str], operators: dict) -> set[str]:
+    """Every node some chain of operators feeds into a node of ``start``."""
+    producers: dict[str, list[dict]] = {}
+    for row in operators.values():
+        for out in row["outputs"]:
+            producers.setdefault(out, []).append(row)
+    seen: set[str] = set()
+    frontier = list(start)
+    while frontier:
+        for row in producers.get(frontier.pop(), ()):
+            for node in row["inputs"]:
+                if node not in seen:
+                    seen.add(node)
+                    frontier.append(node)
+    return seen
+
+
+def _producers(operators: dict) -> dict[str, list[dict]]:
+    made: dict[str, list[dict]] = {}
+    for row in operators.values():
+        for out in row["outputs"]:
+            made.setdefault(out, []).append(row)
+    return made
+
+
+def _sources(operators: dict) -> set[str]:
+    """Conditions a run is given: nodes no operator derives, or that only provide_* supplies.
+
+    Temperature, FillerVolumeFraction and MigrationBarrier are sources. MolarVolume,
+    which a zero-input contraction derives from the cell, is not.
+    """
+    made = _producers(operators)
+    nodes = {node for row in operators.values() for node in row["inputs"] + row["outputs"]}
+    return {node for node in nodes
+            if all(row["id"].startswith("provide_") and not row["inputs"]
+                   for row in made.get(node, ()))}
+
+
+def _on_every_route(x: str, node: str, made: dict, seen: frozenset = frozenset()) -> bool:
+    """True when every chain of operators that derives ``node`` reads ``x``."""
+    if node == x:
+        return True
+    rows = made.get(node, ())
+    if not rows or node in seen:
+        return False
+    return all(any(_on_every_route(x, up, made, seen | {node}) for up in row["inputs"])
+               for row in rows)
+
+
+def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
+                     quantities: dict) -> None:
+    """Each operator reads or writes both axes.
+
+    The x of a sweep may instead be a source node that every route to one of the
+    operator's inputs reads: kappa(T) is written by an operator that reads no
+    Temperature, which enters through the heat capacity and the BTE.
+    """
     for op in seed["operators"]:
         row = operators.get(op["id"])
         if row is None:
@@ -129,10 +185,17 @@ def _check_operators(seed: dict, nodes: set[str], operators: dict, quantities: d
             raise ValueError(f"{seed['id']}: reviewed operator uid of {op['id']} is stale; "
                              "re-review required")
         touched = set(row["inputs"]) | set(row["outputs"])
-        for node in nodes:
+        for node in (x_node, y_node):
             via = _PARAMETER_SOURCE if quantities[node]["parameter"] is not None else node
-            if node not in touched and via not in touched:
-                raise ValueError(f"{seed['id']}: {op['id']} neither reads nor writes {node}")
+            if node in touched or via in touched:
+                continue
+            if (seed["relation"] == "sweep" and node == x_node and node in _sources(operators)
+                    and any(_on_every_route(node, up, _producers(operators))
+                            for up in row["inputs"])):
+                continue
+            raise ValueError(f"{seed['id']}: {op['id']} neither reads nor writes {node}"
+                             + (", nor has it upstream as a source" if seed["relation"] == "sweep"
+                                and node == x_node else ""))
 
 
 def _check_references(seed: dict) -> None:
@@ -168,7 +231,7 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
         if "reduce" in x:
             raise ValueError(f"{seed['id']}: reduce belongs on the y axis")
         _check_shape(seed, x, y, x_free, y_free, x_unit, y_unit)
-        _check_operators(seed, {x["node"], y["node"]}, operators, quantities)
+        _check_operators(seed, x["node"], y["node"], operators, quantities)
         _check_references(seed)
         plots.append({**seed, "x": x, "y": y})
     if len({p["id"] for p in plots}) != len(plots):
@@ -207,6 +270,121 @@ def plot_bindings_for(element_id: str, *, kind: str | None = None) -> list[dict]
     ])
 
 
+ROLES = ("primary_result", "derived_physics")
+
+
+@lru_cache(maxsize=1)
+def _live_map() -> tuple[dict, dict, dict, frozenset, frozenset]:
+    """Operators by id, node and operator uid or id -> id, sources and promoted parameters."""
+    from omai.formula_bindings import catalog_inventory
+
+    inventory = catalog_inventory()
+    operators = {row["id"]: row for row in inventory["operators"]}
+    node_ids = {row["uid"]: row["id"] for row in inventory["nodes"]}
+    node_ids.update({row["id"]: row["id"] for row in inventory["nodes"]})
+    op_ids = {row["uid"]: row["id"] for row in inventory["operators"]}
+    op_ids.update({row["id"]: row["id"] for row in inventory["operators"]})
+    parameters = frozenset(name for name, q in _quantities().items() if q["parameter"] is not None)
+    return operators, node_ids, op_ids, frozenset(_sources(operators)), parameters
+
+
+def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, list[dict]]:
+    """The bound plots of a run, from the map nodes it recorded. Returns copies.
+
+    ``nodes`` (ids or uids) are the quantities one run recorded, which fixes its
+    formula path. ``operators`` (ids or uids), when the run states them, are the
+    operators it ran. A plot belongs to the run when the run recorded its y node,
+    recorded its x node or has x as a source node (a condition such as
+    Temperature) or a promoted Structure parameter (such as CellVolume), and ran
+    one of the plot's operators. Without ``operators``, an operator counts as run
+    when it writes a recorded node whose every producer the plot lists, or when the
+    run recorded one of its outputs and all of its inputs (the Structure every run
+    has aside) and no other producer of that output is fed as well. Where two
+    routes are both fed, as an equation of state and elastic constants both give
+    BulkModulus, the plot is left out unless ``operators`` names the route. A
+    route whose inputs include the other's wins: Nan's model with its
+    depolarization factors over Hasselman and Johnson's. The function cannot
+    tell whether x varies across a run's instances, so a run at one temperature
+    still gets kappa(T). The role is primary_result when the y node is a target or
+    a plot operator writes one, derived_physics otherwise. The default targets are
+    the recorded nodes that lie upstream of no other recorded node. Plots are
+    ordered by how far upstream of a target their y node lies, then by id. No code
+    or engine name enters.
+    """
+    live, node_ids, op_ids, sources, parameters = _live_map()
+    nodes, targets, operators = (
+        (arg,) if isinstance(arg, str) else arg for arg in (nodes, targets, operators))
+    try:
+        recorded = {node_ids[n] for n in nodes}
+        wanted = None if targets is None else {node_ids[t] for t in targets}
+    except KeyError as err:
+        raise ValueError(f"{err.args[0]!r} is not a map node") from None
+    try:
+        ran = None if operators is None else {op_ids[o] for o in operators}
+    except KeyError as err:
+        raise ValueError(f"{err.args[0]!r} is not an operator") from None
+    if not recorded:
+        raise ValueError("a run records at least one node")
+    if wanted is None:
+        feeds = set().union(*(_upstream({node}, live) for node in recorded))
+        wanted = recorded - feeds
+    elif not wanted:
+        raise ValueError("name at least one target, or leave targets out")
+    elif not wanted <= recorded:
+        raise ValueError(f"targets {sorted(wanted - recorded)} were not recorded")
+    made = _producers(live)
+
+    def fed(row: dict) -> bool:
+        return all(n in recorded or n == _PARAMETER_SOURCE for n in row["inputs"])
+
+    def did_run(name: str, names: set[str]) -> bool:
+        row = live.get(name)
+        if row is None:
+            raise ValueError(f"packaged plot bindings name {name!r}, which this map lacks")
+        if ran is not None:
+            return name in ran
+        outs = [out for out in row["outputs"] if out in recorded]
+        if any(made[out] == [row] for out in outs):
+            return True
+        if any(names >= {r["id"] for r in made[out]} for out in outs):
+            return True
+        if not outs or not fed(row):
+            return False
+        # Another producer of the same node that the records also feed, and whose
+        # inputs are not a strict subset of these, leaves the route undecided.
+        mine = set(row["inputs"])
+        return not any(other is not row and fed(other) and not set(other["inputs"]) < mine
+                       for out in outs for other in made[out])
+
+    depth = dict.fromkeys(wanted, 0)
+    frontier = sorted(wanted)
+    while frontier:
+        later = []
+        for node in frontier:
+            for row in made.get(node, ()):
+                for up in row["inputs"]:
+                    if up not in depth:
+                        depth[up] = depth[node] + 1
+                        later.append(up)
+        frontier = sorted(later)
+
+    out: dict[str, list[dict]] = {role: [] for role in ROLES}
+    for plot in _packaged_bindings()["plots"]:
+        x, y = plot["x"]["node"], plot["y"]["node"]
+        if y not in recorded or not (x in recorded or x in sources or x in parameters):
+            continue
+        bound = {op["id"] for op in plot["operators"]}
+        names = [name for name in sorted(bound) if did_run(name, bound)]
+        if not names:
+            continue
+        writes_target = any(set(live[name]["outputs"]) & wanted for name in names)
+        out["primary_result" if y in wanted or writes_target else "derived_physics"].append(plot)
+    for role, plots in out.items():
+        plots.sort(key=lambda p: (depth.get(p["y"]["node"], len(depth) + 1), p["id"]))
+        out[role] = copy.deepcopy(plots)
+    return out
+
+
 def _text(payload: dict) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
@@ -224,6 +402,7 @@ def main() -> None:
         elif path.read_text() != _text(payload):
             raise SystemExit(f"stale plot bindings: {rel}; run python -m omai.plot_bindings")
     _packaged_bindings.cache_clear()
+    _live_map.cache_clear()
     print(f"{len(payload['plots'])} plots")
 
 

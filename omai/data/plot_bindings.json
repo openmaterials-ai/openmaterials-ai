@@ -2,6 +2,37 @@
   "schema_version": 1,
   "plots": [
     {
+      "id": "device.vset-barrier",
+      "title": "Set voltage against migration barrier",
+      "operators": [
+        {
+          "id": "ramp_set_voltage",
+          "uid": "9ab6278d7c06fcac5a8f9bcea7c65eb193c793c435822f24ca6762da34880dea"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "MigrationBarrier",
+        "field": "E_m",
+        "label": "Migration barrier",
+        "unit": "ev",
+        "scale": "linear",
+        "node_uid": "c59c8d2bc372392cff55803e7b8b742878dac82f3ab7623bd267acd006d23d07",
+        "dimension": "energy"
+      },
+      "y": {
+        "node": "SetVoltage",
+        "field": "V_set",
+        "label": "Mean set voltage",
+        "unit": "volt",
+        "scale": "linear",
+        "node_uid": "5b46cb4fc1bf84f1fa97e2b52a352694f5c98c856e9b9034763243994a1c2d21",
+        "dimension": "voltage"
+      },
+      "style": "line+markers",
+      "why": "For a device that switches on one defect hop the mean set voltage rises linearly with the barrier, with slope 1 / alpha_F at a fixed ramp, temperature, attempt frequency and number of hop sites. A window of barriers then maps onto a window of set voltages."
+    },
+    {
       "id": "dft.energy-volume",
       "title": "Total energy against cell volume",
       "operators": [
@@ -30,6 +61,100 @@
       },
       "style": "line+markers",
       "why": "A fit of E(V) gives the equilibrium volume, the bulk modulus B0 and its pressure derivative."
+    },
+    {
+      "id": "electronic.dos",
+      "title": "Electronic density of states",
+      "operators": [
+        {
+          "id": "compute_electronic_dos",
+          "uid": "ca35c6e4d21df105dfe83087ea98e03a5bad951006ada4fe722eea0a06a1cf7f"
+        }
+      ],
+      "relation": "field",
+      "x": {
+        "node": "ElectronicDOS",
+        "index": "E_dos",
+        "label": "Electron energy",
+        "unit": "ev",
+        "scale": "linear",
+        "node_uid": "a32e08f3d5a147643986f961b701aea560791721df573f09188a557da369fb4f",
+        "index_kind": "energy_bin",
+        "dimension": "energy"
+      },
+      "y": {
+        "node": "ElectronicDOS",
+        "field": "g_E",
+        "label": "Density of states",
+        "unit": "per_ev",
+        "scale": "linear",
+        "node_uid": "a32e08f3d5a147643986f961b701aea560791721df573f09188a557da369fb4f",
+        "dimension": "inverse_energy"
+      },
+      "style": "line",
+      "why": "Weight at the Fermi level marks a metal. In an insulator the empty interval between occupied and empty states is the band gap of compute_band_gap, to within the bin width, the smearing and the k-point sampling. Codes place the energy zero differently, so a record states its Fermi level or valence band maximum."
+    },
+    {
+      "id": "materials.composite-kappa",
+      "title": "Composite thermal conductivity against filler loading, random orientation",
+      "operators": [
+        {
+          "id": "nan_effective_kappa",
+          "uid": "04d65e9f7a2f612eb94d018ebde08e8a1b39c1c5754d03e785ad92991a909fda"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "FillerVolumeFraction",
+        "field": "f_vol",
+        "label": "Filler volume fraction",
+        "unit": "dimensionless",
+        "scale": "linear",
+        "node_uid": "093e6e3278c242894f90f40f3ef1d4b7fda19c58061ceb9e65ceddc2e0000c0d",
+        "dimension": "dimensionless"
+      },
+      "y": {
+        "node": "ThermalConductivity[effective_medium=nan,orientation=random]",
+        "field": "kappa_c",
+        "label": "Composite thermal conductivity",
+        "unit": "W_per_m_per_K",
+        "scale": "linear",
+        "node_uid": "8cee68745e003909cd8e65688628af53a35c0803ace3f330394bbf0edf338d7b",
+        "dimension": "thermal_conductivity"
+      },
+      "style": "line",
+      "why": "The slope at low loading shows whether the interface resistance lets the filler raise the conductivity at all. Below a critical filler size it lowers it. The effective-medium formula assumes non-interacting filler, roughly below a volume fraction of 0.25."
+    },
+    {
+      "id": "materials.cure-tg",
+      "title": "Glass transition temperature against degree of cure",
+      "operators": [
+        {
+          "id": "dibenedetto_glass_transition",
+          "uid": "68e156cfe2da68f22c0e5c3c0bdc6426ce2fad2aa8a25714d90d79343d8d2ed4"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "CureConversion",
+        "field": "alpha",
+        "label": "Degree of cure",
+        "unit": "dimensionless",
+        "scale": "linear",
+        "node_uid": "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a",
+        "dimension": "dimensionless"
+      },
+      "y": {
+        "node": "GlassTransitionTemperature",
+        "field": "T_g",
+        "label": "Glass transition temperature",
+        "unit": "kelvin",
+        "scale": "linear",
+        "node_uid": "5789aa6f8439e8b71b48197dd92c6f608f2bf3ca9900bc631d2321f5eded13cb",
+        "dimension": "temperature"
+      },
+      "style": "line",
+      "why": "Where T_g reaches the cure temperature the resin vitrifies, and the reaction slows to diffusion control. The crossing marks the degree of cure an isothermal hold reaches quickly, and cure continues slowly beyond it."
     },
     {
       "id": "md.msd",
@@ -103,12 +228,55 @@
       "why": "In a crystal with an isotropic conductivity, the mean free paths that carry the heat set how much a film or grain of a given size lowers it."
     },
     {
+      "id": "phonon.cumulative-kappa-omega",
+      "title": "Cumulative thermal conductivity against phonon frequency",
+      "operators": [
+        {
+          "id": "contract_cumulative_kappa[wrt=omega]",
+          "uid": "0547586f6514cf3d00afe174e20fb0222f1a645a124957664f7de6dd7b232941"
+        }
+      ],
+      "relation": "field",
+      "x": {
+        "node": "CumulativeKappa[wrt=omega]",
+        "index": "omega_bin",
+        "label": "Frequency",
+        "unit": "linear_THz",
+        "scale": "linear",
+        "node_uid": "55eaa32f15db94d55448456fb26f1c3ecaafcc9a3da2947f1615258c492542ef",
+        "index_kind": "omega_bin",
+        "dimension": "frequency"
+      },
+      "y": {
+        "node": "CumulativeKappa[wrt=omega]",
+        "field": "kappa_cum",
+        "reduce": {
+          "rule": "mean_diagonal",
+          "indices": [
+            "alpha",
+            "beta"
+          ]
+        },
+        "label": "Cumulative thermal conductivity, mean of the diagonal",
+        "unit": "W_per_m_per_K",
+        "scale": "linear",
+        "node_uid": "55eaa32f15db94d55448456fb26f1c3ecaafcc9a3da2947f1615258c492542ef",
+        "dimension": "thermal_conductivity"
+      },
+      "style": "line",
+      "why": "The frequency range over which the curve rises carries the heat. Where the acoustic and optical branches do not overlap in frequency, it separates their shares. It ends at the conductivity of the full solution of the linearized BTE. The mean of the diagonal hides the anisotropy of a non-cubic crystal."
+    },
+    {
       "id": "phonon.dos",
-      "title": "Phonon density of states from harmonic frequencies",
+      "title": "Phonon density of states",
       "operators": [
         {
           "id": "compute_dos",
           "uid": "c42288d9daf6b41adc999cb7f35f8dc0d46478006f253df31c7aedf2605783bc"
+        },
+        {
+          "id": "fourier_to_dos",
+          "uid": "c142a31f3e5f89612d68319b4c2186372bf15592f88b09a1f2cc1356564428c0"
         }
       ],
       "relation": "field",
@@ -132,7 +300,7 @@
         "dimension": "inverse_frequency"
       },
       "style": "line",
-      "why": "Weight at imaginary frequency shows a dynamical instability, and the band edges and gaps bound which three-phonon processes conserve energy.",
+      "why": "From harmonic frequencies, weight at imaginary frequency shows a dynamical instability, and the band edges and gaps bound which three-phonon processes conserve energy. From the velocity autocorrelation of a trajectory it carries the temperature of that run.",
       "references": [
         {
           "cite": "Togo and Tanaka, Scripta Mater. 108, 1-5 (2015)",
@@ -144,6 +312,206 @@
           "quote": "(color online) Phonon band structure and DOS of Al."
         }
       ]
+    },
+    {
+      "id": "phonon.entropy-temperature",
+      "title": "Harmonic vibrational entropy against temperature",
+      "operators": [
+        {
+          "id": "contract_molar_entropy",
+          "uid": "c9322877acc6349a7e18b29646674344b12d39565adf4ee3e23f2b82e1b53ab3"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "linear",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "MolarEntropy",
+        "field": "S_mol",
+        "label": "Vibrational entropy, per mole of primitive cells",
+        "unit": "J_per_K_per_mol",
+        "scale": "linear",
+        "node_uid": "0f08fcb37791dc7cc3e0e0ee5c611abbefc5075867719b275fcaa77ada4f1ac2",
+        "dimension": "energy_per_temperature_per_mole"
+      },
+      "style": "line+markers",
+      "why": "The vibrational entropy enters the free energy difference between phases or structures. Per mode it is largest for the lowest frequencies, so soft modes weigh most in such a difference."
+    },
+    {
+      "id": "phonon.free-energy-temperature",
+      "title": "Harmonic Helmholtz free energy against temperature",
+      "operators": [
+        {
+          "id": "contract_molar_free_energy",
+          "uid": "9d4ded802829a8b2fe5544556eeb81534fe39e3ceae5efac0065e7ddcf3da152"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "linear",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "MolarHelmholtzFreeEnergy",
+        "field": "F_mol",
+        "label": "Vibrational Helmholtz free energy, per mole of primitive cells",
+        "unit": "kJ_per_mol",
+        "scale": "linear",
+        "node_uid": "419335bd5f3a1949576e608e4147d8f18bef980a69a9c6b99199f812c806b7be",
+        "dimension": "energy_per_mole"
+      },
+      "style": "line+markers",
+      "why": "The vibrational part only: the static lattice energy is not included. The value at T = 0 is the zero-point energy. Added to the static energy E(V) at several volumes, it gives the quasi-harmonic Gibbs energy and the thermal expansion."
+    },
+    {
+      "id": "phonon.heat-capacity-temperature",
+      "title": "Harmonic heat capacity against temperature",
+      "operators": [
+        {
+          "id": "contract_molar_heat_capacity",
+          "uid": "00bbc32d579215c8ada01de36f6d5db89d0cd23ccd1e392bc4bc085e9c96fc8e"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "linear",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "MolarHeatCapacity",
+        "field": "C_V_mol",
+        "label": "Heat capacity at constant volume, per mole of primitive cells",
+        "unit": "J_per_K_per_mol",
+        "scale": "linear",
+        "node_uid": "4fa2d8e16bde42f794f150f5d149e5d645d63f7ddaac59cef79bd41771b13c17",
+        "dimension": "energy_per_temperature_per_mole"
+      },
+      "style": "line+markers",
+      "why": "Harmonic C_V of a crystal. It rises as T^3 at low temperature and tends to 3 n R per mole of primitive cells with n atoms per cell, the Dulong-Petit value. The ratio to that limit shows how far a temperature is from the classical regime a molecular dynamics run assumes."
+    },
+    {
+      "id": "phonon.internal-energy-temperature",
+      "title": "Harmonic vibrational energy against temperature",
+      "operators": [
+        {
+          "id": "contract_molar_internal_energy",
+          "uid": "77d1268cd072ac2acfbf95872ae6a8acc0a20ac9e196dfe7256048ad9f5f8f2d"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "linear",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "MolarInternalEnergy",
+        "field": "E_mol",
+        "label": "Vibrational energy, per mole of primitive cells",
+        "unit": "kJ_per_mol",
+        "scale": "linear",
+        "node_uid": "220926f4974baec5c511f5acae2c9c4e09a8276d41c1314391b91dec537ef2fb",
+        "dimension": "energy_per_mole"
+      },
+      "style": "line+markers",
+      "why": "The vibrational part only, without the static lattice energy. The value at T = 0 is the zero-point energy, and the slope is the heat capacity at constant volume."
+    },
+    {
+      "id": "phonon.kappa-temperature",
+      "title": "Thermal conductivity against temperature, full solution of the linearized BTE",
+      "operators": [
+        {
+          "id": "contract_kappa[bte_solver=direct_inverse]",
+          "uid": "8bd0005f31f01cd5d358f7cc58b21f7c7bb12abda8f11140d1b18c2b9b2e1e70"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "log",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "ThermalConductivity[bte_solver=direct_inverse]",
+        "field": "kappa",
+        "reduce": {
+          "rule": "mean_diagonal",
+          "indices": [
+            "alpha",
+            "beta"
+          ]
+        },
+        "label": "Thermal conductivity, mean of the diagonal",
+        "unit": "W_per_m_per_K",
+        "scale": "log",
+        "node_uid": "a369d33e9643b9f8766b111cde72c44fbf34a13ae46dfab31e1afab1c2129ca9",
+        "dimension": "thermal_conductivity"
+      },
+      "style": "line+markers",
+      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. Temperature-independent scattering by boundaries or isotopes flattens the curve, and four-phonon scattering, which grows about as T^2, steepens it. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean."
+    },
+    {
+      "id": "phonon.kappa-temperature-rta",
+      "title": "Thermal conductivity against temperature, relaxation time approximation",
+      "operators": [
+        {
+          "id": "contract_kappa[bte_solver=rta]",
+          "uid": "712b8145370a0072f225bd2f1d8c954b64311a3ca2f387320aa17e466926513c"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "log",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "ThermalConductivity[bte_solver=rta]",
+        "field": "kappa",
+        "reduce": {
+          "rule": "mean_diagonal",
+          "indices": [
+            "alpha",
+            "beta"
+          ]
+        },
+        "label": "Thermal conductivity, mean of the diagonal",
+        "unit": "W_per_m_per_K",
+        "scale": "log",
+        "node_uid": "d79d88d53266c147ea8d806cdbd30df309199469351ee13bcc9040a98745ebc4",
+        "dimension": "thermal_conductivity"
+      },
+      "style": "line+markers",
+      "why": "On log axes three-phonon scattering above the Debye temperature gives a slope near -1. The relaxation time approximation treats normal processes as resistive, so it usually lies below the full solution, most in crystals with weak umklapp scattering. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean."
     }
   ]
 }

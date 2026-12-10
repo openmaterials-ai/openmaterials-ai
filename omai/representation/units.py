@@ -365,6 +365,8 @@ UNITS: dict[str, Unit] = {
         EV,
         RY,
         EV_PER_ATOM,
+        PER_JOULE,
+        PER_EV,
         EV_PER_A,
         RY_PER_BOHR,
         KBAR,
