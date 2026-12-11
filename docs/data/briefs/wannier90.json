@@ -5,7 +5,7 @@
   "hero": {
     "glyph": "wave",
     "title": "Wannier interpolation and transport",
-    "text": "Wannier90 constructs maximally-localised Wannier functions from DFT wavefunctions and computes electrical conductivity, Seebeck, and thermal tensors via postw90 BoltzWann (Pizzi 2020; Wannier90 boltzwann.F90)."
+    "text": "Wannier90 computes maximally-localised Wannier functions from a set of Bloch states (Pizzi 2020). postw90 BoltzWann gives the conductivity, Seebeck and K tensors (Pizzi 2014; Wannier90 boltzwann.F90)."
   },
   "features": [
     {
@@ -15,13 +15,13 @@
     },
     {
       "glyph": "grid",
-      "title": "Exact tensor column layouts",
+      "title": "Tensor column layouts",
       "text": "_elcond.dat and _kappa.dat write 6 symmetric columns (xx, xy, yy, xz, yz, zz), while _seebeck.dat writes all 9 matrix components in V/K (Wannier90 boltzwann.F90)."
     },
     {
       "glyph": "orbital",
-      "title": "Dense Wannier band interpolation",
-      "text": "postw90 BoltzWann evaluates Boltzmann transport integrals on dense k-meshes under a constant relaxation time boltz_relax_time (Pizzi 2014; Wannier90 boltzwann.md)."
+      "title": "Wannier-interpolated band velocities",
+      "text": "BoltzWann takes band energies and analytic band derivatives from Wannier interpolation, under a constant relaxation time in fs (Pizzi 2014; Wannier90 boltzwann.F90)."
     },
     {
       "glyph": "layers",
@@ -37,7 +37,7 @@
     },
     {
       "value": "9 cols",
-      "label": "asymmetric Seebeck matrix in _seebeck.dat",
+      "label": "general 3x3 Seebeck matrix in _seebeck.dat",
       "source": "Wannier90 boltzwann.F90"
     }
   ],
@@ -69,7 +69,7 @@
     {
       "glyph": "wave",
       "title": "Thermoelectric transport via BoltzWann",
-      "text": "Pizzi et al. (2014) introduce BoltzWann, which solves the Boltzmann equations in the constant relaxation-time approximation on Wannier-interpolated bands, tested on CoSb3.",
+      "text": "Pizzi et al. (2014) introduce BoltzWann, which solves the Boltzmann equations in the constant relaxation-time approximation on Wannier-interpolated bands, tested on CoSb3 and CoGe3/2S3/2.",
       "source": "Pizzi 2014"
     }
   ],
@@ -106,7 +106,7 @@
     },
     {
       "heading": "Onsager reduction, tensor layouts, and map coverage",
-      "text": "In src/postw90/boltzwann.F90, _elcond.dat writes SI 1/(Ohm*m) in 6 columns (xx, xy, yy, xz, yz, zz), _seebeck.dat writes SI V/K as a full 9-component asymmetric matrix, and _kappa.dat writes the zero-electric-field Onsager tensor K rather than open-circuit kappa_e = K - S * sigma * S * T (Wannier90 boltzwann.F90; Wannier90 boltzwann.md). Wannier90 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
+      "text": "In src/postw90/boltzwann.F90, _elcond.dat writes SI 1/(Ohm*m) in 6 columns (xx, xy, yy, xz, yz, zz), _seebeck.dat writes SI V/K as a general 3x3 matrix, and _kappa.dat writes the zero-electric-field Onsager tensor K rather than open-circuit kappa_e = K - S * sigma * S * T (Wannier90 boltzwann.F90; Wannier90 boltzwann.md). sigma, K and kappa_e scale with the relaxation time and S does not. The transport distribution carries a spin factor of 2 without spinors and is divided by the cell volume (Wannier90 boltzwann.F90). Wannier90 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
     }
   ]
 }

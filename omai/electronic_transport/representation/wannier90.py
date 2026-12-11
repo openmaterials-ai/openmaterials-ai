@@ -26,10 +26,26 @@ Conventions pinned by this module:
     not Voigt order. _seebeck.dat writes all 9 components of the general
     3x3 matrix as (xx, xy, xz, yx, yy, yz, zx, zy, zz) (boltzwann.F90:621,665).
   * Seebeck units. _seebeck.dat is in V/K (boltzwann.F90:663). The served
-    value in muv_per_k is that value times 1e6, as for amset.
-  * Constant relaxation time. sigma and K scale with boltz_relax_time (fs),
-    and S does not. Provenance records tau, boltz_kmesh, the chemical
-    potential mu (eV) and the temperature T (K).
+    value in muv_per_k is that value times 1e6, as for amset. Where det sigma
+    = 0 the code writes S = 0 and issues a warning (boltzwann.md:220-223).
+    That zero is a placeholder, not a result, and is not served.
+  * Constant relaxation time. The transport distribution is multiplied by
+    boltz_relax_time in fs (boltzwann.F90:1495, default 10 fs,
+    postw90params.md:1564-1569). sigma, sigma*S, K and kappa_e scale
+    linearly with tau, and S does not.
+  * Spin factor. The transport distribution includes a spin degeneracy
+    factor of 2 when spinors = false and 1 when spinors = true
+    (boltzwann.F90:1318-1319).
+  * Volume and 2D cells. The transport distribution is divided by the cell
+    volume (boltzwann.F90:1088-1092), so for a 2D system with vacuum sigma
+    and K depend on the vacuum thickness. boltz_2d_dir names the
+    non-periodic direction, and S then uses the in-plane 2x2 inverse of
+    sigma (boltzwann.F90:425-445, boltzwann.md:17-24).
+  * Band shifts. boltz_bandshift applies a rigid shift to the conduction
+    bands after interpolation, and scissors_shift applies one before
+    (postw90params.md:1694-1702). Either changes every served value.
+  * Provenance records tau, spinors, boltz_kmesh, boltz_2d_dir, any band
+    shift, the chemical potential mu (eV) and the temperature T (K).
 """
 
 from __future__ import annotations
@@ -62,8 +78,13 @@ WANNIER90_ELECTRICAL_CONDUCTIVITY = SpaceRepresentationSpec(
         "written to seedname_elcond.dat by postw90 BoltzWann "
         "(src/postw90/boltzwann.F90:635-641). The columns are "
         "(Mu(eV), Temp(K), xx, xy, yy, xz, yz, zz), which is not Voigt order. "
-        "sigma scales linearly with boltz_relax_time tau. Provenance records "
-        "tau, mu, T and boltz_kmesh."
+        "sigma scales linearly with boltz_relax_time tau in fs "
+        "(boltzwann.F90:1495). The spin degeneracy factor is 2 for "
+        "spinors = false and 1 for spinors = true (boltzwann.F90:1318-1319). "
+        "sigma is per cell volume (boltzwann.F90:1088-1092), so a 2D cell with "
+        "vacuum gives a value that depends on the vacuum thickness. "
+        "Provenance records tau, spinors, mu, T, boltz_kmesh, boltz_2d_dir "
+        "and any band shift."
     ),
 )
 
@@ -78,10 +99,13 @@ WANNIER90_SEEBECK_COEFFICIENT = SpaceRepresentationSpec(
     notes=(
         "Seebeck tensor written in SI V/K to seedname_seebeck.dat "
         "(src/postw90/boltzwann.F90:661-668), multiplied by 1e6 when served in "
-        "muv_per_k. The Seebeck tensor is a full 9-component matrix, not "
+        "muv_per_k. The Seebeck tensor is a general 3x3 matrix, not "
         "symmetric in general (xx, xy, xz, yx, yy, yz, zx, zy, zz, "
-        "boltzwann.F90:621,665). The code sets it to zero where sigma is "
-        "singular (boltzwann.md:220)."
+        "boltzwann.F90:621,665). Where det sigma = 0 the code writes S = 0 "
+        "and issues a warning (boltzwann.md:220-223). That zero is a "
+        "placeholder and is not served. S does not depend on tau. For a 2D "
+        "system S uses the in-plane 2x2 inverse of sigma selected by "
+        "boltz_2d_dir (boltzwann.F90:425-445)."
     ),
 )
 
@@ -99,8 +123,9 @@ WANNIER90_ELECTRONIC_THERMAL_CONDUCTIVITY = SpaceRepresentationSpec(
         "zero-electric-field Onsager tensor K (columns xx, xy, yy, xz, yz, zz), "
         "which is not the open-circuit kappa_e. "
         "docs/docs/user_guide/postw90/boltzwann.md:60-71 gives kappa_e = K - "
-        "S * sigma * S * T, computed from _seebeck.dat and _elcond.dat or "
-        "_sigmas.dat."
+        "S * sigma * S * T, with the tensor products in the order written "
+        "there, computed from _seebeck.dat and _elcond.dat or _sigmas.dat. "
+        "K and kappa_e scale linearly with tau (boltzwann.F90:1495)."
     ),
 )
 
@@ -110,7 +135,7 @@ WANNIER90_COMPUTE_ELECTRICAL_CONDUCTIVITY = OperatorRepresentationSpec(
     representation_name="wannier90",
     discretization_choices={
         "wannier_basis": "Number of Wannier functions num_wann, disentanglement windows, and parent DFT k-mesh.",
-        "boltz_kmesh_and_tau": "BoltzWann interpolation k-mesh boltz_kmesh, constant relaxation time boltz_relax_time (fs), and TDF energy step.",
+        "boltz_kmesh_and_tau": "BoltzWann interpolation k-mesh boltz_kmesh, constant relaxation time boltz_relax_time (fs, default 10), TDF energy step boltz_tdf_energy_step, spinors, boltz_2d_dir and any band shift.",
     },
     notes="Boltzmann transport electrical conductivity over Wannier-interpolated bands via postw90.x BoltzWann.",
 )
@@ -132,7 +157,7 @@ WANNIER90_COMPUTE_ELECTRONIC_THERMAL_CONDUCTIVITY = OperatorRepresentationSpec(
     representation_name="wannier90",
     discretization_choices={
         "wannier_basis_and_tau": "num_wann, boltz_kmesh, and boltz_relax_time (fs).",
-        "onsager_reduction": "Open-circuit reduction kappa_e = K - S * sigma * S * T per boltzwann.md:66.",
+        "onsager_reduction": "Open-circuit reduction kappa_e = K - S * sigma * S * T per boltzwann.md:66-67.",
     },
     notes="Open-circuit electronic thermal conductivity derived from postw90.x BoltzWann K, sigma, and S tensors.",
 )

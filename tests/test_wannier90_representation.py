@@ -56,3 +56,36 @@ def test_wannier90_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
         assert uid_by_id[nid] == row["node_uid"], nid
         assert EXPECTED_UNITS[nid] == row["unit"], nid
     assert scanned_ids == set(EXPECTED_UNITS)
+
+
+def test_wannier90_records_tau_spin_and_2d_conventions():
+    from omai.electronic_transport.representation.wannier90 import (
+        WANNIER90_COMPUTE_ELECTRICAL_CONDUCTIVITY,
+        WANNIER90_ELECTRICAL_CONDUCTIVITY,
+        WANNIER90_SEEBECK_COEFFICIENT,
+    )
+
+    # TDF * relax_time (boltzwann.F90:1495), spin factor 2 or 1 (1318-1319),
+    # divided by the cell volume (1088-1092)
+    sigma = WANNIER90_ELECTRICAL_CONDUCTIVITY.notes
+    assert "boltzwann.F90:1495" in sigma
+    assert "boltzwann.F90:1318-1319" in sigma
+    assert "boltzwann.F90:1088-1092" in sigma
+    choice = WANNIER90_COMPUTE_ELECTRICAL_CONDUCTIVITY.discretization_choices["boltz_kmesh_and_tau"]
+    for key in ("spinors", "boltz_2d_dir", "band shift"):
+        assert key in choice, key
+    # a zero Seebeck where det sigma = 0 is a placeholder (boltzwann.md:220-223)
+    seebeck = WANNIER90_SEEBECK_COEFFICIENT.notes
+    assert "boltzwann.md:220-223" in seebeck and "not served" in seebeck
+    assert "asymmetric" not in seebeck
+
+
+def test_wannier90_brief_credits_each_paper_with_its_own_content():
+    brief = briefs.load("wannier90")
+    apps = {a["source"]: a["text"] for a in brief["applications"]}
+    # arXiv:1305.1587 tests on CoSb3 and CoGe3/2S3/2
+    assert "CoGe3/2S3/2" in apps["Pizzi 2014"]
+    # BoltzWann is Pizzi 2014, so the hero cites it for the transport tensors
+    assert "Pizzi 2014" in brief["hero"]["text"]
+    titles = " ".join(f["title"] for f in brief["features"])
+    assert "Exact" not in titles and "Dense" not in titles
