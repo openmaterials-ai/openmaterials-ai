@@ -339,3 +339,14 @@ def test_the_property_link_shows_the_base_id_and_keeps_the_full_id_in_the_anchor
 def test_an_empty_string_condition_leaves_no_line():
     page = build_share_stubs([{**_HOSTILE, "conditions": {"a": "", "b": 1}}])["a" * 64]
     assert "<dt>Conditions</dt><dd>b = 1</dd>\n" in page
+
+
+def test_every_value_page_links_the_site_icon():
+    """A browser asks for /favicon.ico unless the page names an icon. The
+    shell pages name assets/favicon.svg, and the value pages name it too."""
+    for rid, page in build_share_stubs().items():
+        assert '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">' in page, \
+            rid[:12]
+        assert '<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">' in page
+    for asset in ("favicon.svg", "apple-touch-icon.png"):
+        assert (_REPO / "docs" / "assets" / asset).is_file(), asset
