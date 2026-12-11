@@ -747,10 +747,12 @@ def _esc(s: object) -> str:
     return _html.escape(str(s), quote=True)
 
 
-def _js_number(v: object) -> str:
+def js_number(v: object) -> str:
     """A value as JavaScript's String(v) writes it (6.0 -> "6", 1.5e-05 ->
-    "0.000015"), so the stub, the /l/ Worker page, and the datasheet print
-    the same digits. Non-numbers fall back to str()."""
+    "0.000015"). Two contracts rest on it. The stub, the /l/ Worker page and
+    the datasheet print the same digits, and the sweep join (sweep_curves)
+    joins runs on these strings, so a change here moves curves too.
+    Non-numbers fall back to str()."""
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return str(v)
     x = float(v)
@@ -774,11 +776,11 @@ def _js_number(v: object) -> str:
 def _card_number(v: object) -> str:
     """The datasheet's fmtSig, String(Number(v.toPrecision(6))): six
     significant digits, ties away from zero, printed as JavaScript prints the
-    number. Zero and non-numbers go straight to _js_number."""
+    number. Zero and non-numbers go straight to js_number."""
     if isinstance(v, bool) or not isinstance(v, (int, float)) or v == 0:
-        return _js_number(v)
+        return js_number(v)
     d = Decimal(v)
-    return _js_number(float(d.quantize(Decimal(1).scaleb(d.adjusted() - 5),
+    return js_number(float(d.quantize(Decimal(1).scaleb(d.adjusted() - 5),
                                        rounding=ROUND_HALF_UP)))
 
 
@@ -807,7 +809,7 @@ def _condition_text(v: object) -> str:
     if isinstance(v, str):
         return v
     if isinstance(v, (int, float)) and not isinstance(v, bool):
-        return _js_number(v)
+        return js_number(v)
     return json.dumps(v, sort_keys=True, ensure_ascii=False)
 
 

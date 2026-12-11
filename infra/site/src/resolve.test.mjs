@@ -95,6 +95,9 @@ test("source-first paths parse and resolve: listing, pair, namespace mismatch", 
   const page = sourceListingHTML(ref, family, "https://openmaterials.ai");
   for (const e of family) assert.ok(page.includes(e.id.slice(0, 12)));
   assert.ok(page.includes(`${family.length} committed value`));
+  // the listing names the site's icons, as the /i/ pages do
+  assert.ok(page.includes('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">'));
+  assert.ok(page.includes('<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">'));
   // the namespace check: a claimed namespace that is not the id's own refuses
   const other = instances.find((e) => entrySourceRef(e) !== ref);
   if (other) {
