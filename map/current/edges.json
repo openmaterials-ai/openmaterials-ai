@@ -43,6 +43,9 @@
     "definition": "irving_kirkwood"
    }
   },
+  "superseded_by": [
+   "bea69e7902f6e395978143d9334e4b14e3323b4106fa426b86ab0ec91c3ba002"
+  ],
   "uid": "02678de87aa09f341bbac81cbc6b0504afe2c8f889e4eab5d0700c3fe09f7dd0"
  },
  "0438b30a3ed499df2f925e42d7b0ffc9bcff837ab8fdaa3f83985ce27c29421c": {
@@ -353,6 +356,32 @@
   },
   "uid": "15a6a24bb6b4ad6d1c1b44ef4d56407bd37565a4fa21a97efb99b763d75f3771"
  },
+ "17567e108322ef6d22d5b0461861dd681d2e933df9f1fb01e515284b547df098": {
+  "identity": {
+   "formula": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Integer(-1), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Pow(Indexed(IndexedBase(Symbol('\\\\nabla T')), Symbol('\\\\beta', integer=True)), Integer(-1))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "aab7019fbc014398b74ece01428527aa95e89da6f6d51efc0323b0acf59248c6"
+   ],
+   "output": "d3e529fd2e7fa0a009440c21bd64949d6326c04eaa109fbed4cafac798608118",
+   "outputs": [
+    "d3e529fd2e7fa0a009440c21bd64949d6326c04eaa109fbed4cafac798608118"
+   ],
+   "schemes": {
+    "nemd_method": "muller_plathe"
+   }
+  },
+  "meta": {
+   "description": "Direct NEMD \u03ba = \u2212\u27e8J_\u03b1\u27e9/(V \u2202T/\u2202x_\u03b2) from the steady-state \u27e8J\u27e9 and dT/dz. J is the extensive current of compute_heat_current, so \u27e8J\u27e9/V is the heat flux. Three method variants: `direct_two_reservoir` imposes T_hot/T_cold and measures J; `muller_plathe` imposes the swap-rate flux and measures dT/dz; `ehex` is an energy-conserving alternative to M\u00fcller-Plathe. Finite-size scaling (\u03ba vs 1/L_z) is required to extract bulk \u03ba; left to user post-processing. `imposed_gradient` and `imposed_flux` are alternatives: direct uses the former, M\u00fcller-Plathe the latter.",
+   "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = - \\frac{{J}_{\\alpha,t}}{V_{cell} {\\nabla T}_{\\beta}}",
+   "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Integer(-1), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Pow(Indexed(IndexedBase(Symbol('\\\\nabla T')), Symbol('\\\\beta', integer=True)), Integer(-1))))",
+   "name": "contract_kappa[transport_model=nemd]",
+   "schemes": {
+    "nemd_method": "muller_plathe"
+   }
+  },
+  "uid": "17567e108322ef6d22d5b0461861dd681d2e933df9f1fb01e515284b547df098"
+ },
  "1795d2610a857e1ab6d3fff4c3fa60712330c92f6e370899bcf63813a417f805": {
   "identity": {
    "formula": "Equality(Symbol('E_{BDE}'), Function('\\\\Delta_{BDE}')(Symbol('E_{tot}'), Symbol('\\\\mathcal{S}')))",
@@ -468,6 +497,32 @@
    "schemes": {}
   },
   "uid": "239c7dd3370e7b7e4456f1ade35c5d81edba69efda786d25e8e1e74f6fa297d9"
+ },
+ "2409fab7fcdfd179c1c2647954bb999c3849adcea4f1a13a40b10ed2f2d43c43": {
+  "identity": {
+   "formula": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Pow(Symbol('T', positive=True), Integer(-2)), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)), Integral(Indexed(IndexedBase(Symbol('Jcorr')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True), Symbol('\\\\tau', positive=True)), Tuple(Symbol('\\\\tau', positive=True), Integer(0), Symbol('\\\\tau_{max}', positive=True)))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "d8f44a4cce5e3dfea1ec9329189d49ac70e33d69cab222e2679f7791a30613ac"
+   ],
+   "output": "25dc9f7af8aec52efb6be16b7b7c76f8334b03056f8838c3ff432fdad8482fb6",
+   "outputs": [
+    "25dc9f7af8aec52efb6be16b7b7c76f8334b03056f8838c3ff432fdad8482fb6"
+   ],
+   "schemes": {
+    "transport_model": "green_kubo"
+   }
+  },
+  "meta": {
+   "description": "Classical Green-Kubo \u03ba from the heat-current ACF: \u03ba_\u03b1\u03b2 = 1/(V k_B T\u00b2) \u222b\u2080^{\u03c4_max} \u27e8J_\u03b1(0) J_\u03b2(\u03c4)\u27e9 d\u03c4, with J the extensive current of compute_heat_current (W m). The integration tail dominates the noise; production runs use multiple ensemble repeats and a \u03c4_max well past the ACF zero-crossing. `tau_min` is the lower bound (often 0); set to a few steps to skip the uncorrelated-noise spike at very short lag.",
+   "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = \\frac{\\int\\limits_{0}^{\\tau_{max}} {Jcorr}_{\\alpha,\\beta,\\tau}\\, d\\tau}{T^{2} V_{cell} k_{B}}",
+   "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Pow(Symbol('T', positive=True), Integer(-2)), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)), Integral(Indexed(IndexedBase(Symbol('Jcorr')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True), Symbol('\\\\tau', positive=True)), Tuple(Symbol('\\\\tau', positive=True), Integer(0), Symbol('\\\\tau_{max}', positive=True)))))",
+   "name": "contract_kappa[transport_model=green_kubo]",
+   "schemes": {
+    "transport_model": "green_kubo"
+   }
+  },
+  "uid": "2409fab7fcdfd179c1c2647954bb999c3849adcea4f1a13a40b10ed2f2d43c43"
  },
  "2444a4dc420004700fd7fe2e6b0f76ad69ac8799c7d8eb3ce2186e6ea138045b": {
   "identity": {
@@ -1733,6 +1788,9 @@
     "nemd_method": "muller_plathe"
    }
   },
+  "superseded_by": [
+   "17567e108322ef6d22d5b0461861dd681d2e933df9f1fb01e515284b547df098"
+  ],
   "uid": "7b9e21caad74ed2be7cf49af55b1e745bb8a2606b035bee37c46c37a09cf58fc"
  },
  "7cf53f521738578b03e17d568ddf5db3df454b0a47bd4d621390c5c9250dec73": {
@@ -1932,6 +1990,9 @@
     "transport_model": "green_kubo"
    }
   },
+  "superseded_by": [
+   "2409fab7fcdfd179c1c2647954bb999c3849adcea4f1a13a40b10ed2f2d43c43"
+  ],
   "uid": "89d2d05c87fbf2327a442b230ebc1349fbcc1ec158fb59ea5ab22f7727d915f7"
  },
  "8ad53af4eefce437872dd08ee834962e6db76f7803ab50771b4985c0782c64d4": {
@@ -2647,6 +2708,31 @@
   },
   "uid": "bb3f3ca8c5f842995d1e84cb06a7ebfc7073b0963abff93daba9352b5fe505ec"
  },
+ "bea69e7902f6e395978143d9334e4b14e3323b4106fa426b86ab0ec91c3ba002": {
+  "identity": {
+   "formula": "Equality(Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Add(Sum(Mul(Indexed(IndexedBase(Symbol('E')), Symbol('i', integer=True), Symbol('t', integer=True)), Indexed(IndexedBase(Symbol('v')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True))), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N_{atoms}', positive=True, integer=True))), Sum(Mul(Indexed(IndexedBase(Symbol('W')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True), Symbol('t', integer=True)), Indexed(IndexedBase(Symbol('v')), Symbol('i', integer=True), Symbol('\\\\beta', integer=True), Symbol('t', integer=True))), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N_{atoms}', positive=True, integer=True)), Tuple(Symbol('\\\\beta', integer=True), Integer(1), Integer(3)))))",
+   "inputs": [
+    "12cde23e9a333fdd03313c4cdbd82d51033f9bb3bd505466a8db5360faf166b4"
+   ],
+   "output": "aab7019fbc014398b74ece01428527aa95e89da6f6d51efc0323b0acf59248c6",
+   "outputs": [
+    "aab7019fbc014398b74ece01428527aa95e89da6f6d51efc0323b0acf59248c6"
+   ],
+   "schemes": {
+    "definition": "irving_kirkwood"
+   }
+  },
+  "meta": {
+   "description": "Per-timestep extensive heat current J_alpha(t) from the MD trajectory: the convective term sum_i E_i v_{i,alpha} plus the virial term sum_i sum_beta W_{i,alpha beta} v_{i,beta}, in energy times velocity (W m) and not divided by the cell volume. LAMMPS compute heat/flux writes this current (it leaves out the volume normalization) and GPUMD uses the same extensive J (Fan et al., Phys. Rev. B 99, 064308, 2019). J/V is the heat flux in W/m^2. E_i is the per-atom energy and W_{i,alpha beta} the per-atom virial: (1/2) sum_{j != i} r_{ij,alpha} F_{ij,beta} for a pair potential (r_ij = r_i - r_j under the minimum image, F_ij the force on i from j) and the Fan et al. form (Phys. Rev. B 92, 094301, 2015) for many-body potentials, which GPUMD evaluates in its force kernels (compute_hac correlates it); LAMMPS compute heat/flux gives the pair form with compute stress/atom and needs compute centroid/stress/atom for many-body potentials. Written with the per-atom virial the current is independent of the origin and well defined under periodic boundaries. Alternatives ('hardy', 'virial') differ in how E_i and W_i are decomposed for many-body potentials; the scheme `definition` records the choice. SUPERSEDES the condensed form (1/2) sum_i r_{i,alpha} F_{i,alpha} v_{i,alpha}, which multiplied each atom's total force by its own absolute position (origin dependent, ill defined under periodic images, off-diagonal stress dropped). Stays a HiddenSpace per-element (MD noise); the gauge-invariant content is the time correlation.",
+   "formula_latex": "{J}_{\\alpha,t} = \\sum_{i=1}^{N_{atoms}} {E}_{i,t} {v}_{i,\\alpha,t} + \\sum_{\\substack{1 \\leq i \\leq N_{atoms}\\\\1 \\leq \\beta \\leq 3}} {W}_{i,\\alpha,\\beta,t} {v}_{i,\\beta,t}",
+   "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Add(Sum(Mul(Indexed(IndexedBase(Symbol('E')), Symbol('i', integer=True), Symbol('t', integer=True)), Indexed(IndexedBase(Symbol('v')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True))), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N_{atoms}', positive=True, integer=True))), Sum(Mul(Indexed(IndexedBase(Symbol('W')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True), Symbol('t', integer=True)), Indexed(IndexedBase(Symbol('v')), Symbol('i', integer=True), Symbol('\\\\beta', integer=True), Symbol('t', integer=True))), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N_{atoms}', positive=True, integer=True)), Tuple(Symbol('\\\\beta', integer=True), Integer(1), Integer(3)))))",
+   "name": "compute_heat_current",
+   "schemes": {
+    "definition": "irving_kirkwood"
+   }
+  },
+  "uid": "bea69e7902f6e395978143d9334e4b14e3323b4106fa426b86ab0ec91c3ba002"
+ },
  "bed23822fc14b9f811e9d35b8361d56e0e38a34327b9e5b2c4e7f5aad6eebb72": {
   "identity": {
    "formula": "Equality(Indexed(IndexedBase(Symbol('\\\\Gamma')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True)), Mul(Rational(1, 2), pi, Pow(Symbol('N_q', positive=True, integer=True), Integer(-1)), Pow(Symbol('\\\\hbar', positive=True), Integer(-2)), Sum(Mul(Add(Mul(Add(Mul(Integer(-1), Integer(2), Function('n_{BE}')(Mul(Pow(Symbol('T', positive=True), Integer(-1)), Symbol('\\\\hbar', positive=True), Pow(Symbol('k_B', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('\\\\omega')), Add(Mul(Integer(-1), Symbol(\"\\\\mathbf{q'}\")), Symbol('\\\\mathbf{q}')), Symbol(\"\\\\nu''\", integer=True))))), Mul(Integer(2), Function('n_{BE}')(Mul(Pow(Symbol('T', positive=True), Integer(-1)), Symbol('\\\\hbar', positive=True), Pow(Symbol('k_B', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol(\"\\\\mathbf{q'}\"), Symbol(\"\\\\nu'\", integer=True)))))), Function('\\\\delta')(Add(Mul(Integer(-1), Indexed(IndexedBase(Symbol('\\\\omega')), Add(Mul(Integer(-1), Symbol(\"\\\\mathbf{q'}\")), Symbol('\\\\mathbf{q}')), Symbol(\"\\\\nu''\", integer=True))), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol(\"\\\\mathbf{q'}\"), Symbol(\"\\\\nu'\", integer=True)), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True))))), Mul(Add(Function('n_{BE}')(Mul(Pow(Symbol('T', positive=True), Integer(-1)), Symbol('\\\\hbar', positive=True), Pow(Symbol('k_B', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('\\\\omega')), Add(Mul(Integer(-1), Symbol(\"\\\\mathbf{q'}\")), Symbol('\\\\mathbf{q}')), Symbol(\"\\\\nu''\", integer=True)))), Function('n_{BE}')(Mul(Pow(Symbol('T', positive=True), Integer(-1)), Symbol('\\\\hbar', positive=True), Pow(Symbol('k_B', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol(\"\\\\mathbf{q'}\"), Symbol(\"\\\\nu'\", integer=True)))), Integer(1)), Function('\\\\delta')(Add(Mul(Integer(-1), Indexed(IndexedBase(Symbol('\\\\omega')), Add(Mul(Integer(-1), Symbol(\"\\\\mathbf{q'}\")), Symbol('\\\\mathbf{q}')), Symbol(\"\\\\nu''\", integer=True))), Mul(Integer(-1), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol(\"\\\\mathbf{q'}\"), Symbol(\"\\\\nu'\", integer=True))), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True)))))), Function('|V_3|^2')(Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True), Symbol(\"\\\\mathbf{q'}\"), Symbol(\"\\\\nu'\", integer=True), Add(Mul(Integer(-1), Symbol(\"\\\\mathbf{q'}\")), Symbol('\\\\mathbf{q}')), Symbol(\"\\\\nu''\", integer=True))), Tuple(Symbol(\"\\\\mathbf{q'}\"), Integer(1), Symbol('N_q', positive=True, integer=True)), Tuple(Symbol(\"\\\\nu'\", integer=True), Integer(1), Mul(Integer(3), Symbol('N', positive=True, integer=True))), Tuple(Symbol(\"\\\\nu''\", integer=True), Integer(1), Mul(Integer(3), Symbol('N', positive=True, integer=True))))))",
@@ -2807,7 +2893,7 @@
    }
   },
   "meta": {
-   "description": "Homogeneous-NEMD \u03ba: a uniform F_e applied to every atom biases the heat current; in the linear-response limit, \u03ba_\u03b1\u03b2 = \u27e8J_\u03b1\u27e9/(T \u00b7 V \u00b7 F_e^\u03b2). GPUMD's signature thermal-transport method. Avoids the boundary thermostats that introduce finite-size and reservoir artefacts in direct NEMD. `driving_force_magnitude` sets |F_e|; `driving_direction` picks the Cartesian axis the heat current is read along.",
+   "description": "Homogeneous-NEMD \u03ba: a uniform F_e applied to every atom biases the heat current; in the linear-response limit, \u03ba_\u03b1\u03b2 = \u27e8J_\u03b1\u27e9/(T \u00b7 V \u00b7 F_e^\u03b2). J is the extensive current of compute_heat_current (W m), the form of Fan et al., Phys. Rev. B 99, 064308 (2019), and F_e is in 1/length. GPUMD's signature thermal-transport method. Avoids the boundary thermostats that introduce finite-size and reservoir artefacts in direct NEMD. `driving_force_magnitude` sets |F_e|; `driving_direction` picks the Cartesian axis the heat current is read along.",
    "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = \\frac{{J}_{\\alpha,t}}{T V_{cell} {F_{e}}_{\\beta}}",
    "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Pow(Indexed(IndexedBase(Symbol('F_e')), Symbol('\\\\beta', integer=True)), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True))))",
    "name": "contract_kappa[transport_model=hnemd]",

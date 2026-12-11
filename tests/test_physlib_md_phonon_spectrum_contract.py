@@ -32,7 +32,7 @@ TRANCHES = {
             "compute_velocity_autocorrelation": ("catalogVACF", "def catalogVACF (N n : ℕ) (v : Fin N → Fin 3 → ℕ → ℝ) (tau : ℕ) : ℝ :=\n  (∑ t ∈ Icc 1 n, ∑ i, ∑ a, v i a t * v i a (t + tau)) / (N * n)"),
             "compute_msd": ("catalogMSD", "def catalogMSD (N n : ℕ) (r : Fin N → Fin 3 → ℕ → ℝ) (tau : ℕ) : ℝ :=\n  (∑ t ∈ Icc 1 n, ∑ i, ∑ a, (r i a (t + tau) - r i a t) ^ 2) / (N * n)"),
             "autocorrelate_heat_current": ("catalogHeatACF", "def catalogHeatACF (n : ℕ) (J : Fin 3 → ℕ → ℝ) (a b : Fin 3) (tau : ℕ) : ℝ :=\n  (∑ t ∈ Icc 1 n, J a t * J b (t + tau)) / n"),
-            "contract_kappa[transport_model=green_kubo]": ("greenKubo", "def greenKubo (V T kB tauMax : ℝ) (Jcorr : ℝ → ℝ) : ℝ :=\n  V * (∫ tau in (0 : ℝ)..tauMax, Jcorr tau) / (kB * T ^ 2)"),
+            "contract_kappa[transport_model=green_kubo]": ("greenKubo", "def greenKubo (V T kB tauMax : ℝ) (Jcorr : ℝ → ℝ) : ℝ :=\n  (∫ tau in (0 : ℝ)..tauMax, Jcorr tau) / (V * kB * T ^ 2)"),
         },
         "helpers": [
             "def helfandMoment (n : ℕ) (G : Fin 3 → ℕ → ℝ) (a b : Fin 3) (tau : ℕ) : ℝ :=\n  (∑ t ∈ Icc 1 n, (G a (t + tau) - G a t) * (G b (t + tau) - G b t)) / n",
@@ -43,7 +43,7 @@ TRANCHES = {
                     "ThermalConductivity[transport_model=green_kubo]"},
         "key_theorems": {
             "catalogMSD_eq_vacf": " {N n : ℕ} {dt : ℝ} {r v : Fin N → Fin 3 → ℕ → ℝ}\n    (hr : ∀ i a t, r i a (t + 1) = r i a t + dt * v i a t)\n    (hv : ∀ i a t, v i a (t + n) = v i a t) (tau : ℕ) :\n    catalogMSD N n r tau = dt ^ 2 * (tau * catalogVACF N n v 0 +\n      2 * ∑ k ∈ Ico 1 tau, ((tau : ℝ) - k) * catalogVACF N n v k)",
-            "greenKubo_symm_eq_helfand": " {n m : ℕ} {dt V T kB : ℝ} (hm : 1 ≤ m)\n    {J G : Fin 3 → ℕ → ℝ} (hG : ∀ a t, G a (t + 1) = G a t + dt * J a t)\n    (hJ : ∀ a t, J a (t + n) = J a t) (a b : Fin 3) :\n    (greenKubo V T kB (m * dt) (linearInterp dt (catalogHeatACF n J a b)) +\n        greenKubo V T kB (m * dt) (linearInterp dt (catalogHeatACF n J b a))) / 2 =\n      V / (4 * kB * T ^ 2 * dt) *\n        (helfandMoment n G a b (m + 1) - helfandMoment n G a b (m - 1))",
+            "greenKubo_symm_eq_helfand": " {n m : ℕ} {dt V T kB : ℝ} (hm : 1 ≤ m)\n    {J G : Fin 3 → ℕ → ℝ} (hG : ∀ a t, G a (t + 1) = G a t + dt * J a t)\n    (hJ : ∀ a t, J a (t + n) = J a t) (a b : Fin 3) :\n    (greenKubo V T kB (m * dt) (linearInterp dt (catalogHeatACF n J a b)) +\n        greenKubo V T kB (m * dt) (linearInterp dt (catalogHeatACF n J b a))) / 2 =\n      1 / (4 * V * kB * T ^ 2 * dt) *\n        (helfandMoment n G a b (m + 1) - helfandMoment n G a b (m - 1))",
             "catalogHeatACF_eq_invDFT": " {n : ℕ} [NeZero n] {J : Fin 3 → ℕ → ℝ}\n    (hJ : ∀ a t, J a (t + n) = J a t) (a b : Fin 3) (tau : ℕ) :\n    (catalogHeatACF n J a b tau : ℂ) =\n      𝓕⁻ (fun k => (starRingEnd ℂ) (𝓕 (fun j : ZMod n => (J a j.val : ℂ)) k) *\n        𝓕 (fun j : ZMod n => (J b j.val : ℂ)) k / n) (tau : ZMod n)",
         },
         "not_cited": {"sum_Icc_eq_sum_range", "sum_range_shift_periodic", "sum_Icc_shift_periodic",
@@ -248,7 +248,7 @@ def test_conventions_a_user_could_get_wrong_are_stated():
     md = " ".join(_binding("md-correlation-estimators")["conditions"])
     for phrase in ("circular-correlation hypothesis", "unpadded FFT of one period", "not periodic",
                    "finite-difference velocity of unwrapped positions", "dt^2 F/(2 m)",
-                   "energy moment per unit volume (Helfand)", "Jcorr(0)/2", "antisymmetric part",
+                   "extensive energy moment (Helfand)", "Jcorr(0)/2", "antisymmetric part",
                    "for a = b no symmetrization is needed", "not hypotheses of the theorem",
                    "exp(-2 pi i j k/n_lag)", "compute_heat_current is not covered"):
         assert phrase in md, phrase

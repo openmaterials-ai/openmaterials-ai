@@ -78,6 +78,13 @@ _INTERNAL_ENERGY_SPACE_NAMES = frozenset(
 )
 _INTERNAL_ENERGY_OVERRIDE_SYMBOL = "e"
 
+# The heat current's convective term uses IndexedBase ``E``, the per-atom MD
+# energy. Bare ``E`` stays unregistered globally because it also names Young's
+# modulus (mechanics spells it ``E_Y``) and the electric field. On the edge
+# that produces HeatCurrent, ``E`` binds to ENERGY.
+_HEAT_CURRENT_SPACE_NAME = "HeatCurrent"
+_HEAT_CURRENT_OVERRIDE_SYMBOL = "E"
+
 
 # Live registry: symbol base name -> Dimension. Domains populate it via
 # register_symbol_dimensions at import time; dimension_of reads it at call
@@ -294,7 +301,10 @@ def _edge_local_mapping(op) -> dict:
         is left globally unregistered because it also names the eigenvector,
         but eigenvectors never enter the internal-energy formulas);
       * phonon DOS: on any edge touching PhononDOS, ``g`` is bound to
-        INVERSE_FREQUENCY (globally it also names the isotope factor).
+        INVERSE_FREQUENCY (globally it also names the isotope factor);
+      * heat current: on the edge that produces HeatCurrent, the per-atom
+        energy ``E`` is bound to ENERGY (globally it also names Young's
+        modulus and the electric field).
     """
     local: dict = {}
     for p in op.parameters:
@@ -308,6 +318,8 @@ def _edge_local_mapping(op) -> dict:
     # isotope factor g, so unregistered): a density in frequency.
     if any(s.name == "PhononDOS" for s in (op.inputs + op.outputs)):
         local["g"] = INVERSE_FREQUENCY
+    if any(s.name == _HEAT_CURRENT_SPACE_NAME for s in op.outputs):
+        local[_HEAT_CURRENT_OVERRIDE_SYMBOL] = ENERGY
     return local
 
 

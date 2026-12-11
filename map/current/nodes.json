@@ -493,7 +493,7 @@
    "quantity": "thermal_conductivity"
   },
   "meta": {
-   "description": "Classical Green-Kubo \u03ba: time-integrated heat-flux autocorrelation. \u03ba_\u03b1\u03b2 = V/(k_B T\u00b2) \u222b\u2080^\u221e \u27e8J_\u03b1(0) J_\u03b2(\u03c4)\u27e9 d\u03c4. The ObservableSpace produced from the HeatCurrentACF gauge-invariant contraction of the MD Trajectory. Free of the perturbation a NEMD setup introduces; the equilibrium-MD reference value for \u03ba.",
+   "description": "Classical Green-Kubo \u03ba: time-integrated heat-flux autocorrelation. \u03ba_\u03b1\u03b2 = 1/(V k_B T\u00b2) \u222b\u2080^\u221e \u27e8J_\u03b1(0) J_\u03b2(\u03c4)\u27e9 d\u03c4, with J the extensive heat current. The ObservableSpace produced from the HeatCurrentACF gauge-invariant contraction of the MD Trajectory. Free of the perturbation a NEMD setup introduces; the equilibrium-MD reference value for \u03ba.",
    "name": "ThermalConductivity[transport_model=green_kubo]",
    "symbol": "\\kappa_{\\mathrm{gk}}",
    "tier": "Molecular dynamics"
@@ -2110,7 +2110,7 @@
    "quantity": "heat_current"
   },
   "meta": {
-   "description": "Instantaneous heat-current vector J(t) computed from a Trajectory via the Irving-Kirkwood (or Hardy, or virial) decomposition. Per-element J_\u03b1(t) is a stochastic MD snapshot, gauge-dependent. The cross-code observable is the time-correlation HeatCurrentACF, which is what enters Green-Kubo \u03ba.",
+   "description": "Instantaneous heat-current vector J(t) computed from a Trajectory via the Irving-Kirkwood (or Hardy, or virial) decomposition. J is the extensive current, energy times velocity (W m), with no 1/V, as LAMMPS compute heat/flux and GPUMD write it. J/V is the heat flux. Per-element J_\u03b1(t) is a stochastic MD snapshot, gauge-dependent. The cross-code observable is the time-correlation HeatCurrentACF, which is what enters Green-Kubo \u03ba.",
    "name": "HeatCurrent",
    "symbol": "\\mathbf{J}",
    "tier": "Molecular dynamics"
@@ -2503,7 +2503,7 @@
    "quantity": "thermal_conductivity"
   },
   "meta": {
-   "description": "Non-equilibrium MD \u03ba: steady-state response to an imposed temperature gradient or imposed heat flux. \u03ba = \u2212\u27e8J\u27e9 / (\u2202T/\u2202z) for direct two-reservoir; for M\u00fcller-Plathe (imposed flux), the swap-rate-derived flux divides by the measured gradient. Finite-size scaling (\u03ba vs 1/L_z) is a separate post-processing step left out of this space's definition. Gauge-invariant once the steady state has converged.",
+   "description": "Non-equilibrium MD \u03ba: steady-state response to an imposed temperature gradient or imposed heat flux. \u03ba = \u2212\u27e8J\u27e9 / (V \u2202T/\u2202z), with J the extensive heat current and \u27e8J\u27e9/V the heat flux, for direct two-reservoir; for M\u00fcller-Plathe (imposed flux), the swap-rate-derived flux divides by the measured gradient. Finite-size scaling (\u03ba vs 1/L_z) is a separate post-processing step left out of this space's definition. Gauge-invariant once the steady state has converged.",
    "name": "ThermalConductivity[transport_model=nemd]",
    "symbol": "\\kappa_{\\mathrm{nemd}}",
    "tier": "Molecular dynamics"
