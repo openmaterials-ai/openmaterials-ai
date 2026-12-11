@@ -741,19 +741,21 @@ def test_each_join_branch_holds():
 def test_curves_are_ordered_by_the_canonical_json_of_their_key():
     gk = _plot("md.kappa-temperature-gk")
     runs = [_run(_GK, 1.0, {"temperature_K": 300}, material=m, code=c)
-            for m, c in (("Si", "gpumd"), ("Bob's", "gpumd"), ("Al", "lammps"), ("Al", "gpumd"),
-                         ("Zr", "gpumd"))]
+            for m, c in (("Si", "gpumd"), ("Bob's", "gpumd"), ("Bob(s", "gpumd"), ("Al", "lammps"),
+                         ("Al", "gpumd"), ("Zr", "gpumd"))]
     runs.append(_run(_GK, 1.0, {"temperature_K": 300, "potential": "ü"}, material="Si"))
     curves = sweep_curves(runs, gk)["curves"]
     keys = [json.dumps({"code": c["code"], "conditions": c["conditions"],
                         "material": c["material"]},
                        sort_keys=True, separators=(",", ":"), ensure_ascii=False) for c in curves]
     assert keys == sorted(keys)
-    # '"' (U+0022) sorts before '}' (U+007D), so a stated condition comes first,
-    # and "Bob's" sorts after "Al", which a repr order would not give
+    # '"' (U+0022) sorts before '}' (U+007D), so a stated condition comes first.
+    # "'" (U+0027) sorts before "(" (U+0028), so "Bob's" precedes "Bob(s". Sorting
+    # by the repr of the key would reverse that pair, because repr writes the
+    # apostrophe after a backslash, and the backslash (U+005C) sorts after "(".
     assert [(c["code"], c["material"]) for c in curves] == [
-        ("gpumd", "Si"), ("gpumd", "Al"), ("gpumd", "Bob's"), ("gpumd", "Si"),
-        ("gpumd", "Zr"), ("lammps", "Al")]
+        ("gpumd", "Si"), ("gpumd", "Al"), ("gpumd", "Bob's"), ("gpumd", "Bob(s"),
+        ("gpumd", "Si"), ("gpumd", "Zr"), ("lammps", "Al")]
     assert curves[0]["conditions"] == {"potential": "ü"}
 
 
