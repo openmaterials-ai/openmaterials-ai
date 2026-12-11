@@ -20,8 +20,8 @@
     },
     {
       "glyph": "grid",
-      "title": "Volumetric heat capacity scaling",
-      "text": "alma::calc_cv returns the harmonic heat capacity in J/(nm^3*K), and kappa_Tsweep multiplies it by 1e27 to write Cbulk[J/m^3-K] (almaBTE release)."
+      "title": "Volumetric heat capacity at Gamma",
+      "text": "Cbulk is 1e27 times alma::calc_cv. It gives each zero-frequency Gamma acoustic mode kB, so 3 kB/(N_q V) is subtracted before serving (almaBTE release)."
     },
     {
       "glyph": "layers",
@@ -44,7 +44,7 @@
   "workflow": [
     {
       "title": "Build .h5 via VCAbuilder",
-      "text": "Build an HDF5 phonon file from POSCAR, FORCE_CONSTANTS and FORCE_CONSTANTS_3RD."
+      "text": "Build the .h5 from POSCAR, FORCE_CONSTANTS, _3RD, _metadata and BORN (polar only)."
     },
     {
       "title": "Configure kappa_Tsweep",
@@ -89,8 +89,8 @@
       "text": "almaBTE solves the space- and time-dependent phonon Boltzmann transport equation from ab initio harmonic and anharmonic force constants for bulk crystals, alloys and layered nanostructures (Carrete 2017). Release 1.3.2 is distributed under Apache-2.0 (almaBTE release)."
     },
     {
-      "heading": "CSV conventions and map coverage",
-      "text": "kappa_Tsweep writes the RTA tensor from alma::calc_kappa and the full-BTE tensor from alma::beyondRTA::calc_kappa in W/(m*K) (almaBTE release). A full-BTE run whose linear solve leaves a relative residual above 1e-3 prints a warning and is not served. Cbulk[J/m^3-K] is 1e27 times alma::calc_cv, the harmonic heat capacity in J/(nm^3*K). In unprojected full-BTE mode, line 412 writes the kappaRTA_zz and kappaBTE_zz labels with no comma between them, so columns are read by position. almaBTE reuses three existing map nodes (VolumetricHeatCapacity, ThermalConductivity[bte_solver=rta], and ThermalConductivity[bte_solver=direct_inverse]) with zero new map identities."
+      "heading": "CSV conventions and served values",
+      "text": "kappa_Tsweep writes the RTA tensor from alma::calc_kappa and the full-BTE tensor from alma::beyondRTA::calc_kappa in W/(m*K) (almaBTE release). A full-BTE run whose linear solve leaves a relative residual above 1e-3 prints a warning to stdout. The log is kept, and such a run is not served. Superlattice runs and projected single-axis output are not served. Cbulk[J/m^3-K] is 1e27 times alma::calc_cv, which counts the three Gamma acoustic modes at kB each, so 3 kB/(N_q V) is subtracted. kappa_Tsweep.cpp line 412 writes the kappaRTA_zz and kappaBTE_zz labels with no comma between them, so columns are read by position."
     }
   ]
 }
