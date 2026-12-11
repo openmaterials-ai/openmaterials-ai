@@ -559,7 +559,7 @@ def _validate_markers(record: dict, *, where: str) -> set:
     returns the ``(kind, uid)`` pairs ``unregistered`` lists.
 
     ``unregistered`` is a list of ``{kind, uid}``, kind ``configuration``,
-    ``dataset`` or ``model``, uid the bare 64-hex uid; ``lineage_version`` and
+    ``dataset`` or ``model``, uid the bare 64-hex uid. ``lineage_version`` and
     ``overlay_version`` are 64-hex lowercase strings. Writers omit a field they
     have no value for, so a null is malformed.
     """

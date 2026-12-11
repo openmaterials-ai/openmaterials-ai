@@ -652,6 +652,9 @@ _PRIVATE_CASES = [
     ("structure_set_prefixed", _member({"structure_set_sha256": "sha256:" + _D})),
     ("structure_set_null", _member({"structure_set_sha256": None})),
     ("structure_set_object_key", _member({"structure_set_sha256": "__proto__"})),
+    # A one-element array whose element is registered: JS coerces the array to
+    # that uid as an object key, so only the string test keeps it a reason.
+    ("structure_set_array_of_registered", _member({"structure_set_sha256": [_D]})),
     ("training_set_not_a_dataset_key", _member({"training_set_sha256": _W})),
     ("legacy_recipe_structure_set",
      {"recipe": {"conditions": {"structure_set_sha256": _W}}}),
@@ -680,6 +683,8 @@ _REFUSED_REGISTRIES = [
     ("dataset_not_an_object", {**_PRIVATE_REGISTRY, "dataset": [_D]}),
     ("dataset_keys_missing",
      {k: v for k, v in _PRIVATE_REGISTRY.items() if k != "dataset_keys"}),
+    ("dataset_keys_missing_a_node", {**_PRIVATE_REGISTRY, "dataset_keys": {
+        "Forces": ["structure_set_sha256"]}}),
     ("dataset_keys_value_a_string", {**_PRIVATE_REGISTRY, "dataset_keys": {
         "Forces": "structure_set_sha256",
         "PotentialForceFitError": ["heldout_set_sha256"]}}),

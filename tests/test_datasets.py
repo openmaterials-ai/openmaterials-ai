@@ -339,13 +339,16 @@ def test_the_vectors_cover_the_dataset_rules():
     assert by["structure_set_a_model_uid"] == [
         {"field": "conditions.structure_set_sha256", "kind": "dataset"}]
     assert by["training_set_not_a_dataset_key"] == []
+    assert by["structure_set_array_of_registered"] == [
+        {"field": "conditions.structure_set_sha256", "kind": "dataset"}]
     # Both predicates read a legacy record's recipe as its lineage, so a dataset
     # key there is a citation like one under lineage.
     assert by["legacy_recipe_structure_set"] == [
         {"field": "conditions.structure_set_sha256", "kind": "dataset"}]
     refused = {r["name"] for r in _PRIVATE["refused_registries"]}
     assert {"dataset_missing", "dataset_not_an_object", "dataset_keys_missing",
-            "dataset_keys_value_a_string", "dataset_keys_extra_node"} <= refused
+            "dataset_keys_missing_a_node", "dataset_keys_value_a_string",
+            "dataset_keys_extra_node"} <= refused
 
 
 def test_a_registry_with_reordered_nodes_is_accepted():

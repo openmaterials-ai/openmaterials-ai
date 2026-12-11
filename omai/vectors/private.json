@@ -1074,6 +1074,25 @@
    "member": {
     "lineage": {
      "conditions": {
+      "structure_set_sha256": [
+       "7777777777777777777777777777777777777777777777777777777777777777"
+      ]
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "structure_set_array_of_registered",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
       "training_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
      },
      "node": "SetVoltage"
@@ -1620,6 +1639,56 @@
     },
     "dataset": {
      "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "model": {
+     "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
+    },
+    "model_labels": {
+     "fixture-model-1.0": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  {
+   "name": "dataset_keys_missing_a_node",
+   "registry": {
+    "citation_keys": {
+     "Potential": [
+      "potential_sha256",
+      "base_potential_sha256"
+     ],
+     "SetVoltage": [
+      "calibration_sha256"
+     ]
+    },
+    "code": {
+     "fixture-private": {
+      "aliases": [],
+      "releases": [],
+      "visibility": "private"
+     },
+     "fixture-public": {
+      "aliases": [
+       "fixture-alias"
+      ],
+      "releases": [
+       {
+        "tag": "v1.0",
+        "version": "1.0"
+       }
+      ]
+     }
+    },
+    "configuration": {
+     "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
+     "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ]
     },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
