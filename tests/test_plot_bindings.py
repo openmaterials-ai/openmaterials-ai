@@ -822,5 +822,26 @@ def test_a_recorded_temperature_at_or_below_0_k_is_refused():
     runs = [_run(_GK, 1.0, {}, x={"Temperature": t}) for t in (0.0, -5.0, 300.0)]
     out = sweep_curves(runs, gk)
     assert [u["run"] for u in out["unplaced"]] == [0, 1]
-    assert out["unplaced"][0]["reason"] == "no number for Temperature"
+    assert [u["reason"] for u in out["unplaced"]] == ["Temperature at or below 0 K"] * 2
     assert [p["x"] for p in out["curves"][0]["points"]] == [300.0]
+
+
+def test_a_recorded_x_of_0_places_on_a_sweep_that_is_not_temperature():
+    composite = _plot("materials.composite-kappa")
+    k = "ThermalConductivity[effective_medium=nan,orientation=random]"
+    runs = [_run(k, 0.2 + f, {"km_W_per_mK": 0.2}, x={"FillerVolumeFraction": f},
+                 code="composite_emt") for f in (0.0, 0.1)]
+    out = sweep_curves(runs, composite)
+    assert out["unplaced"] == []
+    assert [p["x"] for p in out["curves"][0]["points"]] == [0.0, 0.1]
+
+
+def test_a_recorded_x_that_is_not_a_finite_number_never_falls_back():
+    gk = _plot("md.kappa-temperature-gk")
+    bad = (None, float("nan"), "0 K", True, 10 ** 400)
+    runs = [_run(_GK, 1.0, {"temperature_K": 300}, x={"Temperature": t}) for t in bad]
+    runs.append(_run(_GK, 1.0, {"temperature_K": 300}))
+    out = sweep_curves(runs, gk)
+    assert [(u["run"], u["reason"]) for u in out["unplaced"]] == [
+        (i, "the recorded Temperature is not a finite number") for i in range(len(bad))]
+    assert [p["runs"] for c in out["curves"] for p in c["points"]] == [[len(bad)]]

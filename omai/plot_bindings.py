@@ -639,8 +639,6 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
 
     def x_of(values: dict, conditions: dict) -> float | None:
         x = _number(values.get(x_node))
-        if x is not None and x_node == "Temperature" and x <= 0:
-            return None  # as temperature_k refuses a condition at or below 0 K
         if x is not None or not given:
             return x
         if x_node == "Temperature" and any(k in conditions for k in TEMPERATURE_KEYS):
@@ -664,6 +662,12 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
             reason = f"no number for {y_node}"
         elif whole and conditions.get("component", "mean_diagonal") != "mean_diagonal":
             reason = f"component {conditions['component']!r} is one element, not the mean"
+        elif x_node in values and _number(values[x_node]) is None:
+            # a recorded x slot that holds no finite number never falls back to a condition
+            reason = f"the recorded {x_node} is not a finite number"
+        elif x_node == "Temperature" and (t := _number(values.get(x_node))) is not None and t <= 0:
+            # temperature_k refuses a condition at or below 0 K, and a record the same
+            reason = "Temperature at or below 0 K"
         elif (x := x_of(values, conditions)) is None:
             reason = f"no number for {x_node}"
         else:
