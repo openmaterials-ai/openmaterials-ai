@@ -2,7 +2,7 @@
   "schema_version": 1,
   "code": "siesta",
   "display_name": "SIESTA",
-  "scan_date": "2026-12-10",
+  "scan_date": "2026-12-11",
   "upstream_sources": [
     {
       "repo": "https://gitlab.com/siesta-project/siesta",
@@ -30,7 +30,7 @@
         "node_uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
         "tier": "Sources",
         "unit": null,
-        "native_unit": "Angstrom (.fdf)",
+        "native_unit": "Angstrom (.fdf), pseudopotentials .vps, .psf or .psml (Src/ncps/src/m_ncps_reader.f:53)",
         "api": "input.fdf LatticeConstant, LatticeVectors, ChemicalSpeciesLabel, AtomicCoordinatesAndAtomicSpecies"
       },
       {
@@ -38,24 +38,24 @@
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV. 'siesta: Total =' is (Etot + Ekinion)/eV (write_subs.F:627), so subtract the printed Ekinion (line 625) in MD",
-        "api": "stdout 'siesta: Total =' ((Etot+Ekinion)/eV, Src/write_subs.F:627)"
+        "native_unit": "eV. FreeE = Etot - kB*T*Entropy (Src/m_energies.F90:167), the energy the forces differentiate (Docs/tex/sections/Options/Electronic_structure.tex:531-534). 'siesta: Total =' (line 627) is Etot + Ekinion and is not served",
+        "api": "last stdout 'siesta: FreeEng =' line ((FreeE + Ekinion)/eV, Src/write_subs.F:337-361) minus 'siesta: Ekinion =' (line 358)"
       },
       {
         "node_id": "Forces",
         "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
         "tier": "Ground state",
         "unit": "eV_per_A",
-        "native_unit": "eV/Ang",
-        "api": "stdout 'siesta: Atomic forces (eV/Ang):' block (Src/write_subs.F:781,818)"
+        "native_unit": "eV/Ang. Stdout rows print only with Write.Forces (Src/read_options.F90:1858) or, at the end, when the largest force exceeds MD.MaxForceTol (write_subs.F:817-822)",
+        "api": "<SystemLabel>.FA, rewritten by iofa at every geometry step (Src/write_subs.F:786, Src/iofa.f90:43-51)"
       },
       {
         "node_id": "Stress",
         "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
         "tier": "Ground state",
         "unit": "eV_per_A3",
-        "native_unit": "tensile-positive eV/Ang^3 (Psol = -Tr(stress)/3 in Src/write_subs.F:151,251), negate by -1 for map compression-positive Stress",
-        "api": "stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block (Src/write_subs.F:149-153,230-252)"
+        "native_unit": "tensile-positive eV/Ang^3 (Psol = -Tr(stress)/3, Src/write_subs.F:251), served times -1, static part without the ionic kinetic stress (Src/state_analysis.F:160-171), periodic structures only",
+        "api": "final stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block (Src/write_subs.F:229-231)"
       }
     ]
   }

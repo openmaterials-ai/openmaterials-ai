@@ -38,10 +38,10 @@ def test_siesta_credits_brief_and_anchors():
     assert cr["license"] == "GPL-3.0-only"
     assert cr["doi"] == "10.1063/5.0005077"
     assert briefs.validate(briefs.load("siesta")) == []
-    assert "write_subs.F:149-153" in SIESTA_STRESS.code_api["sigma"]
+    assert "write_subs.F:229-231" in SIESTA_STRESS.code_api["sigma"]
     assert "tensile-positive" in SIESTA_STRESS.code_api["sigma"]
-    assert "write_subs.F:781,818" in SIESTA_FORCES.code_api["F"]
-    assert "write_subs.F:627" in SIESTA_TOTAL_ENERGY.code_api["E_tot"]
+    assert "iofa.f90:43-51" in SIESTA_FORCES.code_api["F"]
+    assert "'siesta: FreeEng ='" in SIESTA_TOTAL_ENERGY.code_api["E_tot"]
 
 
 def test_siesta_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
@@ -58,3 +58,46 @@ def test_siesta_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
         assert uid_by_id[nid] == row["node_uid"], nid
         assert EXPECTED_UNITS[nid] == row["unit"], nid
     assert scanned_ids == set(EXPECTED_UNITS)
+
+
+def test_siesta_serves_the_free_energy_the_forces_differentiate():
+    # FreeE = Etot - kB*T*Entropy (m_energies.F90:167), default 300 K
+    # Fermi-Dirac (read_options.F90:1020), forces are dFreeE/dR (manual 531-534)
+    notes = SIESTA_TOTAL_ENERGY.notes
+    assert "m_energies.F90:167" in notes
+    assert "Electronic_structure.tex:531-534" in notes
+    assert "'siesta: Total =' (write_subs.F:627)" in notes and "not this node" in notes
+    assert "Electronic_structure.tex:531-534" in SIESTA_FORCES.notes
+
+
+def test_siesta_forces_come_from_the_fa_file_not_stdout():
+    notes = SIESTA_FORCES.notes
+    # stdout rows need Write.Forces (read_options.F90:1858), the final block
+    # needs fmax > MD.MaxForceTol (write_subs.F:817-822)
+    assert "read_options.F90:1858" in notes and "write_subs.F:817-822" in notes
+    assert ".FAC" in notes and "not served" in notes
+
+
+def test_siesta_conditions_and_scope():
+    import omai.dft_ground_state.representation.siesta as si
+
+    for spec in (si.SIESTA_STRUCTURE, si.SIESTA_TOTAL_ENERGY, si.SIESTA_FORCES, si.SIESTA_STRESS):
+        assert spec.notes.endswith(si.CONDITIONS), spec.space.name
+    for key in ("SHA-256", "XC.functional", "PAO.BasisSize", "MeshCutoff",
+                "kgrid.MonkhorstPack", "ElectronicTemperature", "OccupationFunction",
+                "Spin", "SolutionMethod", "DFTD3", "EggBoxRemove", "TranSiesta"):
+        assert key in si.CONDITIONS, key
+    assert "periodic in three" in SIESTA_STRESS.notes
+    assert "state_analysis.F:160-171" in SIESTA_STRESS.notes
+
+
+def test_siesta_rendered_text_has_no_internal_wording():
+    brief = briefs.load("siesta")
+    text = " ".join(
+        [brief["claim"], brief["hero"]["text"]]
+        + [f["text"] for f in brief["features"]]
+        + [d["text"] for d in brief["detail"]]
+        + [a["text"] for a in brief["applications"]]
+    )
+    for phrase in ("map identit", "zero new", "strictly localized", "PSML"):
+        assert phrase not in text, phrase

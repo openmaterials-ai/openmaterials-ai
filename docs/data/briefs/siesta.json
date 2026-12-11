@@ -1,27 +1,27 @@
 {
   "key": "siesta",
   "headline": "SIESTA: numerical atomic-orbital Kohn-Sham DFT suite",
-  "claim": "A GPL-3.0-only Fortran electronic structure package using strictly localized numerical atomic orbitals and norm-conserving pseudopotentials for periodic DFT.",
+  "claim": "A GPL-3.0-only Fortran Kohn-Sham DFT code using finite-support numerical atomic orbitals, norm-conserving pseudopotentials and a real-space grid.",
   "hero": {
     "glyph": "orbital",
-    "title": "Localized numerical atomic-orbital DFT",
-    "text": "SIESTA solves Kohn-Sham DFT with strictly localized numerical atomic orbitals and norm-conserving pseudopotentials for energies, forces, and stress (Garcia 2020; Soler 2002; SIESTA write_subs.F)."
+    "title": "Numerical atomic-orbital Kohn-Sham DFT",
+    "text": "SIESTA combines finite-support pseudo-atomic orbitals, norm-conserving pseudopotentials and a real-space grid to compute energies, forces and stress (Garcia 2020; Soler 2002)."
   },
   "features": [
     {
       "glyph": "pressure",
       "title": "Tensile-positive static stress tensor",
-      "text": "write_subs.F prints Stress tensor (static) in eV/Ang^3 and sets Psol = -Tr(stress)/3, so map compression-positive Stress negates printed stress (SIESTA write_subs.F)."
+      "text": "write_subs.F prints the static stress in eV/Ang^3 with Psol = -Tr(stress)/3, so the compression-positive value is the printed tensor times -1 (SIESTA write_subs.F)."
     },
     {
       "glyph": "crystal",
-      "title": "Direct eV and eV/Ang ground-state output",
-      "text": "write_subs.F prints 'siesta: Total =' directly in eV and 'siesta: Atomic forces (eV/Ang):' in eV/A (SIESTA write_subs.F)."
+      "title": "Free energy and its forces",
+      "text": "FreeEng = Etot - kB*T*S (SIESTA m_energies.F90). The default is 300 K Fermi-Dirac smearing, and the forces are derivatives of FreeEng (SIESTA manual)."
     },
     {
       "glyph": "orbital",
-      "title": "Matched pseudopotentials and NAO basis",
-      "text": "SIESTA pairs PAO.BasisSize (SZ/DZ/DZP) and MeshCutoff with norm-conserving .psf or .psml pseudopotentials matched to XC.functional and XC.authors (Garcia 2020)."
+      "title": "Pseudopotentials and NAO basis",
+      "text": "SIESTA reads norm-conserving .vps, .psf or .psml files. The default basis is DZP (SIESTA basis_specs.f) and the default MeshCutoff 300 Ry (SIESTA read_options.F90)."
     },
     {
       "glyph": "layers",
@@ -36,41 +36,41 @@
       "source": "SIESTA COPYING"
     },
     {
-      "value": "P = -Tr/3",
-      "label": "tensile-positive stress in write_subs.F",
-      "source": "SIESTA write_subs.F"
+      "value": "300 K",
+      "label": "default electronic temperature, Fermi-Dirac",
+      "source": "SIESTA read_options.F90"
     }
   ],
   "workflow": [
     {
       "title": "Prepare .fdf deck",
-      "text": "Define cell, coordinates, PAO.BasisSize, MeshCutoff, kgrid, and XC."
+      "text": "Define cell, coordinates, basis, MeshCutoff, kgrid, XC and electronic temperature."
     },
     {
-      "title": "Stage matched .psf/.psml",
-      "text": "Match norm-conserving pseudopotential XC to XC.functional/XC.authors."
+      "title": "Stage pseudopotentials",
+      "text": "Match each .psf or .psml file to XC.functional and XC.authors."
     },
     {
       "title": "Run siesta",
-      "text": "Execute standalone siesta with MPI/OpenMP to converge the density matrix."
+      "text": "Execute standalone siesta with MPI or OpenMP to converge the density matrix."
     },
     {
       "title": "Parse outputs",
-      "text": "Read Total (eV), Atomic forces (eV/Ang), and negate printed static stress."
+      "text": "Read FreeEng, the .FA forces and the static stress, and negate the stress."
     }
   ],
   "applications": [
     {
       "glyph": "orbital",
-      "title": "Modern SIESTA and PSML developments",
-      "text": "Garcia et al. (2020) document SIESTA developments spanning PSML pseudopotentials, hybrid functionals, spin-orbit coupling, and large-scale parallel solvers.",
-      "source": "Garcia 2020"
+      "title": "Recent SIESTA developments",
+      "source": "Garcia 2020",
+      "text": "Garcia et al. (2020) describe spin-orbit coupling, ballistic transport, DFT+U and hybrid functionals, TDDFT, reduced-scaling solvers and DFPT built on the SIESTA core."
     },
     {
       "glyph": "crystal",
-      "title": "Linear-scaling localized orbital DFT",
-      "text": "Soler et al. (2002) formulate SIESTA's strictly localized numerical atomic-orbital basis and real-space grid integration for periodic crystals and nanostructures.",
-      "source": "Soler 2002"
+      "title": "Order-N atomic-orbital DFT",
+      "source": "Soler 2002",
+      "text": "Soler et al. (2002) describe a numerical LCAO basis on a real-space grid with order-N cost, and forces and stresses for relaxation and molecular dynamics."
     }
   ],
   "sources": [
@@ -93,16 +93,32 @@
     {
       "label": "SIESTA write_subs.F",
       "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/write_subs.F"
+    },
+    {
+      "label": "SIESTA m_energies.F90",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/m_energies.F90"
+    },
+    {
+      "label": "SIESTA read_options.F90",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/read_options.F90"
+    },
+    {
+      "label": "SIESTA basis_specs.f",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/basis_specs.f"
+    },
+    {
+      "label": "SIESTA manual",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Docs/tex/sections/Options/Electronic_structure.tex"
     }
   ],
   "detail": [
     {
-      "heading": "Numerical atomic-orbital DFT and pseudopotential pairing",
-      "text": "SIESTA 5.4.2 (GPL-3.0-only, source headers refer to COPYING, the GNU GPL version 3) performs Kohn-Sham DFT with strictly localized numerical atomic orbitals and norm-conserving .psf or .psml pseudopotentials (Garcia 2020; Soler 2002; SIESTA COPYING; SIESTA siesta.F)."
+      "heading": "Numerical atomic-orbital DFT and pseudopotentials",
+      "text": "SIESTA 5.4.2 (GPL-3.0-only, source headers refer to COPYING, the GNU GPL version 3) performs Kohn-Sham DFT with finite-support pseudo-atomic orbitals, norm-conserving pseudopotentials and a real-space grid for the density and potentials (Garcia 2020; Soler 2002; SIESTA COPYING; SIESTA siesta.F)."
     },
     {
-      "heading": "Stress sign convention and map coverage",
-      "text": "In Src/write_subs.F, SIESTA prints 'siesta: Total =' in eV, 'siesta: Atomic forces (eV/Ang):' in eV/A, and 'siesta: Stress tensor (static) (eV/Ang**3):' alongside Psol = -((stress(1,1)+stress(2,2)+stress(3,3))/3). The printed stress is therefore tensile-positive, and map compression-positive Stress is its negation (SIESTA write_subs.F). The printed Total includes the ionic kinetic energy, which is zero outside MD. SIESTA reuses four existing map nodes (Structure, TotalEnergy, Forces, and Stress) with zero new map identities."
+      "heading": "Served values and sign conventions",
+      "text": "The served energy is the last 'siesta: FreeEng =' line minus the ionic kinetic energy Ekinion, which is zero outside molecular dynamics. FreeE = Etot - kB*T*Entropy (SIESTA m_energies.F90), and the forces are its derivatives (SIESTA manual). The 'Total' line prints Etot, the internal energy at the smeared occupations. Forces come from the .FA file in eV/Ang, because stdout prints them only with Write.Forces. The static stress prints with Psol = -Tr(stress)/3, so the compression-positive value is its negation (SIESTA write_subs.F). Stress is served only for structures periodic in three dimensions, and TranSiesta runs are not served."
     }
   ]
 }
