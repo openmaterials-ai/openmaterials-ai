@@ -10,8 +10,8 @@
   "features": [
     {
       "glyph": "wave",
-      "title": "Onsager K vs open-circuit kappa_e",
-      "text": "seedname_kappa.dat prints the zero-field Onsager K in W/(m*K), so open-circuit kappa_e needs K - S * sigma * S * T (Wannier90 boltzwann.md; Wannier90 boltzwann.F90)."
+      "title": "Zero-field K vs open-circuit kappa_e",
+      "text": "_kappa.dat prints the zero-field K in W/(m*K). Open-circuit kappa_e is the full tensor K - T S^T sigma S (Wannier90 boltzwann.md; Wannier90 boltzwann.F90)."
     },
     {
       "glyph": "grid",
@@ -52,11 +52,11 @@
     },
     {
       "title": "Run postw90.x",
-      "text": "Generate _elcond.dat, _seebeck.dat, _sigmas.dat, and _kappa.dat."
+      "text": "Write _elcond.dat, _seebeck.dat, _kappa.dat, _sigmas.dat and _tdf.dat."
     },
     {
       "title": "Reduce to kappa_e",
-      "text": "Convert Seebeck V/K to uV/K and compute kappa_e = K - S * sigma * S * T."
+      "text": "Form kappa_e = K - T S^T sigma S, then take trace/3 of each tensor."
     }
   ],
   "applications": [
@@ -105,8 +105,8 @@
       "text": "Wannier90 v4.0.4 is distributed under LGPL-2.1-or-later (Wannier90 CITATION.cff; Wannier90 LICENSE). It constructs maximally-localised Wannier functions and evaluates band-interpolated properties in postw90.x (Pizzi 2020). BoltzWann, the postw90 module for thermoelectric transport tensors, is from Pizzi 2014."
     },
     {
-      "heading": "Onsager reduction, tensor layouts, and map coverage",
-      "text": "In src/postw90/boltzwann.F90, _elcond.dat writes SI 1/(Ohm*m) in 6 columns (xx, xy, yy, xz, yz, zz), _seebeck.dat writes SI V/K as a general 3x3 matrix, and _kappa.dat writes the zero-electric-field Onsager tensor K rather than open-circuit kappa_e = K - S * sigma * S * T (Wannier90 boltzwann.F90; Wannier90 boltzwann.md). sigma, K and kappa_e scale with the relaxation time and S does not. The transport distribution carries a spin factor of 2 without spinors and is divided by the cell volume (Wannier90 boltzwann.F90). Wannier90 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
+      "heading": "Open-circuit reduction, tensor layouts, and map coverage",
+      "text": "_elcond.dat writes sigma in SI 1/(Ohm*m) as 6 columns (xx, xy, yy, xz, yz, zz). _seebeck.dat writes S in V/K as a general 3x3 matrix. _kappa.dat writes the zero-field tensor K, not the open-circuit kappa_e (Wannier90 boltzwann.F90). Setting the current to zero gives kappa_e = K - T S^T sigma S (Wannier90 boltzwann.md). sigma, K and kappa_e scale with the relaxation time, and S does not. The map serves trace/3 of each tensor. Wannier90 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
     }
   ]
 }
