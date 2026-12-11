@@ -8,11 +8,13 @@
 // omai.evidence.private_reasons; omai/vectors/private.json holds the cases both
 // must agree on. Fail closed on shape:
 //   - `unregistered` present and not []: one reason per entry, kind the entry's
-//     kind (configuration or model, else null); a non-list is one reason
+//     kind (configuration, dataset or model, else null); a non-list is one reason
 //   - `overlay_version` present and not null: kind "node"
 //   - lineage.material.configuration ("sha256:" stripped) not in the registry
 //   - a registry citation key in lineage.conditions whose value is not a
 //     registered model uid
+//   - a registry dataset key in lineage.conditions whose value is not a
+//     registered dataset uid, kind "dataset"
 //   - execution.registry present: one reason per row whose id is no
 //     representation or alias in registry.code, or whose code row has a
 //     visibility other than "public" (absent: public); a non-list is one
@@ -21,7 +23,8 @@
 //   - a member that is not an object: field "record"
 // `registry` is data/registry.json. One lacking its tables, or whose
 // citation_keys is not exactly BOUND (the keys omai.evidence.CITATION_KEYS
-// binds, same nodes, same keys in order), throws, so a caller that cannot read
+// binds, same nodes, same keys in order) or whose dataset_keys is not exactly
+// DATASET_BOUND (omai.evidence.DATASET_KEYS), throws, so a caller that cannot read
 // it refuses rather than checking fewer keys. A stale copy (the one bundled into
 // the Worker) over-refuses a uid registered after it was built; a key bound
 // later makes the registry and this module disagree, which throws until both
@@ -30,12 +33,13 @@
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-const KINDS = ["configuration", "model"];
+const KINDS = ["configuration", "dataset", "model"];
 const BOUND = { Potential: ["potential_sha256", "base_potential_sha256"], SetVoltage: ["calibration_sha256"] };
-const bindsExactly = (table) =>
+const DATASET_BOUND = { Forces: ["structure_set_sha256"], PotentialForceFitError: ["heldout_set_sha256"] };
+const bindsExactly = (table, bound) =>
   isObj(table) &&
-  Object.keys(table).length === Object.keys(BOUND).length &&
-  Object.entries(BOUND).every(
+  Object.keys(table).length === Object.keys(bound).length &&
+  Object.entries(bound).every(
     ([node, keys]) => has(table, node) && Array.isArray(table[node]) &&
       table[node].length === keys.length && keys.every((k, i) => table[node][i] === k),
   );
@@ -43,10 +47,11 @@ const bindsExactly = (table) =>
 export function privateReasons(member, registry) {
   if (
     !isObj(registry) ||
-    !["citation_keys", "code", "configuration", "model", "model_labels"].every((t) => isObj(registry[t])) ||
-    !bindsExactly(registry.citation_keys)
+    !["citation_keys", "code", "configuration", "dataset", "dataset_keys", "model", "model_labels"].every((t) => isObj(registry[t])) ||
+    !bindsExactly(registry.citation_keys, BOUND) ||
+    !bindsExactly(registry.dataset_keys, DATASET_BOUND)
   ) {
-    throw new Error("registry lacks code, configuration, model or model_labels, or its citation_keys is not the bound table");
+    throw new Error("registry lacks code, configuration, dataset, model or model_labels, or its citation_keys or dataset_keys is not the bound table");
   }
   if (!isObj(member)) return [{ field: "record", kind: null }];
   const out = [];
@@ -77,6 +82,14 @@ export function privateReasons(member, registry) {
       }
     }
   }
+  for (const keys of Object.values(registry.dataset_keys)) {
+    for (const key of keys) {
+      const uid = conditions[key];
+      if (has(conditions, key) && !(typeof uid === "string" && has(registry.dataset, uid))) {
+        out.push({ field: `conditions.${key}`, kind: "dataset" });
+      }
+    }
+  }
   if (isObj(member.execution) && has(member.execution, "registry")) {
     const codes = new Map();
     for (const [rep, entry] of Object.entries(registry.code)) {
@@ -98,7 +111,7 @@ export function privateReasons(member, registry) {
 
 // The reader's label for lineage n (numbered from 1) given its reasons, "" when
 // there are none: one wording for the playground and the Worker's shell.
-const WORDS = { configuration: "a configuration", model: "a model", node: "a map node", code: "a code" };
+const WORDS = { configuration: "a configuration", dataset: "a dataset", model: "a model", node: "a map node", code: "a code" };
 export function memberLabel(n, reasons) {
   const kinds = [...new Set(reasons.map((r) => WORDS[r.kind] || "evidence"))];
   if (!kinds.length) return "";

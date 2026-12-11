@@ -852,6 +852,251 @@
      "kind": "code"
     }
    ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "structure_set_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "structure_set_registered",
+   "reasons": []
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "structure_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "structure_set_unregistered",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "structure_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+     },
+     "node": "SetVoltage"
+    },
+    "unregistered": [
+     {
+      "kind": "dataset",
+      "uid": "8888888888888888888888888888888888888888888888888888888888888888"
+     }
+    ]
+   },
+   "name": "structure_set_listed",
+   "reasons": [
+    {
+     "field": "unregistered",
+     "kind": "dataset"
+    },
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "T_K": 300
+     },
+     "node": "SetVoltage"
+    },
+    "unregistered": [
+     {
+      "kind": "dataset",
+      "uid": "8888888888888888888888888888888888888888888888888888888888888888"
+     }
+    ]
+   },
+   "name": "unregistered_dataset",
+   "reasons": [
+    {
+     "field": "unregistered",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "heldout_set_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "potential_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "heldout_set_registered",
+   "reasons": []
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "heldout_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "potential_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "heldout_set_unregistered_with_model",
+   "reasons": [
+    {
+     "field": "conditions.heldout_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "heldout_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "structure_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "heldout_and_structure_set_unregistered",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    },
+    {
+     "field": "conditions.heldout_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "structure_set_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "structure_set_a_model_uid",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "potential_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "potential_a_dataset_uid",
+   "reasons": [
+    {
+     "field": "conditions.potential_sha256",
+     "kind": "model"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "structure_set_sha256": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "structure_set_prefixed",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "structure_set_sha256": null
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "structure_set_null",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "structure_set_sha256": "__proto__"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "structure_set_object_key",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
+  },
+  {
+   "member": {
+    "lineage": {
+     "conditions": {
+      "training_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+     },
+     "node": "SetVoltage"
+    }
+   },
+   "name": "training_set_not_a_dataset_key",
+   "reasons": []
+  },
+  {
+   "member": {
+    "recipe": {
+     "conditions": {
+      "structure_set_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+     }
+    }
+   },
+   "name": "legacy_recipe_structure_set",
+   "reasons": [
+    {
+     "field": "conditions.structure_set_sha256",
+     "kind": "dataset"
+    }
+   ]
   }
  ],
  "refused_registries": [
@@ -882,6 +1127,17 @@
     "configuration": {
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
     },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
@@ -918,6 +1174,17 @@
     "configuration": {
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
     },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
@@ -959,6 +1226,17 @@
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
     },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
+    },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
     },
@@ -992,6 +1270,17 @@
     "configuration": {
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
     },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
@@ -1031,6 +1320,17 @@
     "configuration": {
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
     },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
@@ -1077,6 +1377,17 @@
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
     },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
+    },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
     },
@@ -1100,6 +1411,17 @@
     "configuration": {
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
     },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
@@ -1143,8 +1465,274 @@
      "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
      "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
     },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
+    },
     "model": {
      "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
+    }
+   }
+  },
+  {
+   "name": "dataset_missing",
+   "registry": {
+    "citation_keys": {
+     "Potential": [
+      "potential_sha256",
+      "base_potential_sha256"
+     ],
+     "SetVoltage": [
+      "calibration_sha256"
+     ]
+    },
+    "code": {
+     "fixture-private": {
+      "aliases": [],
+      "releases": [],
+      "visibility": "private"
+     },
+     "fixture-public": {
+      "aliases": [
+       "fixture-alias"
+      ],
+      "releases": [
+       {
+        "tag": "v1.0",
+        "version": "1.0"
+       }
+      ]
+     }
+    },
+    "configuration": {
+     "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
+     "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
+    },
+    "model": {
+     "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
+    },
+    "model_labels": {
+     "fixture-model-1.0": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  {
+   "name": "dataset_not_an_object",
+   "registry": {
+    "citation_keys": {
+     "Potential": [
+      "potential_sha256",
+      "base_potential_sha256"
+     ],
+     "SetVoltage": [
+      "calibration_sha256"
+     ]
+    },
+    "code": {
+     "fixture-private": {
+      "aliases": [],
+      "releases": [],
+      "visibility": "private"
+     },
+     "fixture-public": {
+      "aliases": [
+       "fixture-alias"
+      ],
+      "releases": [
+       {
+        "tag": "v1.0",
+        "version": "1.0"
+       }
+      ]
+     }
+    },
+    "configuration": {
+     "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
+     "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": [
+     "7777777777777777777777777777777777777777777777777777777777777777"
+    ],
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
+    },
+    "model": {
+     "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
+    },
+    "model_labels": {
+     "fixture-model-1.0": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  {
+   "name": "dataset_keys_missing",
+   "registry": {
+    "citation_keys": {
+     "Potential": [
+      "potential_sha256",
+      "base_potential_sha256"
+     ],
+     "SetVoltage": [
+      "calibration_sha256"
+     ]
+    },
+    "code": {
+     "fixture-private": {
+      "aliases": [],
+      "releases": [],
+      "visibility": "private"
+     },
+     "fixture-public": {
+      "aliases": [
+       "fixture-alias"
+      ],
+      "releases": [
+       {
+        "tag": "v1.0",
+        "version": "1.0"
+       }
+      ]
+     }
+    },
+    "configuration": {
+     "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
+     "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "model": {
+     "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
+    },
+    "model_labels": {
+     "fixture-model-1.0": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  {
+   "name": "dataset_keys_value_a_string",
+   "registry": {
+    "citation_keys": {
+     "Potential": [
+      "potential_sha256",
+      "base_potential_sha256"
+     ],
+     "SetVoltage": [
+      "calibration_sha256"
+     ]
+    },
+    "code": {
+     "fixture-private": {
+      "aliases": [],
+      "releases": [],
+      "visibility": "private"
+     },
+     "fixture-public": {
+      "aliases": [
+       "fixture-alias"
+      ],
+      "releases": [
+       {
+        "tag": "v1.0",
+        "version": "1.0"
+       }
+      ]
+     }
+    },
+    "configuration": {
+     "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
+     "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": "structure_set_sha256",
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
+    },
+    "model": {
+     "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
+    },
+    "model_labels": {
+     "fixture-model-1.0": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  {
+   "name": "dataset_keys_extra_node",
+   "registry": {
+    "citation_keys": {
+     "Potential": [
+      "potential_sha256",
+      "base_potential_sha256"
+     ],
+     "SetVoltage": [
+      "calibration_sha256"
+     ]
+    },
+    "code": {
+     "fixture-private": {
+      "aliases": [],
+      "releases": [],
+      "visibility": "private"
+     },
+     "fixture-public": {
+      "aliases": [
+       "fixture-alias"
+      ],
+      "releases": [
+       {
+        "tag": "v1.0",
+        "version": "1.0"
+       }
+      ]
+     }
+    },
+    "configuration": {
+     "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
+     "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+    },
+    "dataset": {
+     "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+    },
+    "dataset_keys": {
+     "Forces": [
+      "structure_set_sha256"
+     ],
+     "Potential": [
+      "training_set_sha256"
+     ],
+     "PotentialForceFitError": [
+      "heldout_set_sha256"
+     ]
+    },
+    "model": {
+     "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"
+    },
+    "model_labels": {
+     "fixture-model-1.0": "1111111111111111111111111111111111111111111111111111111111111111"
     }
    }
   }
@@ -1180,6 +1768,17 @@
   "configuration": {
    "3333333333333333333333333333333333333333333333333333333333333333": "configurations/fixture.json",
    "4444444444444444444444444444444444444444444444444444444444444444": "configurations/fixture.json"
+  },
+  "dataset": {
+   "7777777777777777777777777777777777777777777777777777777777777777": "datasets/fixture.json"
+  },
+  "dataset_keys": {
+   "Forces": [
+    "structure_set_sha256"
+   ],
+   "PotentialForceFitError": [
+    "heldout_set_sha256"
+   ]
   },
   "model": {
    "1111111111111111111111111111111111111111111111111111111111111111": "models/fixture.json"

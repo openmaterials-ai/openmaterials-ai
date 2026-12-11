@@ -464,9 +464,9 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     record fact the map cannot see: the caller drops it when that node's record
     holds a q mesh, not a path. A parity plot's y carries requires
     {"structure_set": "sha256"}: the caller drops it unless that node's record
-    states the sha256 of the structure set it was evaluated on. The role is
-    primary_result when the y node is a target or
-    a plot operator writes one, derived_physics otherwise. The default targets are
+    cites structure_set_sha256, the dataset it was evaluated on. The role is
+    primary_result when the y node is a target or a plot operator writes one,
+    derived_physics otherwise. The default targets are
     the recorded nodes that lie upstream of no other recorded node. Plots are
     ordered by how far upstream of a target their y node lies, then by id. No code
     or engine name enters.

@@ -545,15 +545,20 @@ def build_releases(inputs: dict) -> dict:
 # docs/assets/private-members.js): record shapes and the reasons each gives
 # against a fixture registry. Uids are fixtures: 1 a registered model, 2 a
 # model no registry holds, 3 a registered configuration, 4 its former uid,
-# 5 a configuration no registry holds. Codes are fixtures too: fixture-public
+# 5 a configuration no registry holds, 7 a registered dataset, 8 a dataset no
+# registry holds. Codes are fixtures too: fixture-public
 # (alias fixture-alias) has a registered release, fixture-private's row marks
 # it private, no row names fixture-unlisted, and fixture-model-1.0 is the
 # release label of model 1.
 _M, _U, _C, _A, _V = ("1" * 64, "2" * 64, "3" * 64, "4" * 64, "5" * 64)
+_D, _W = ("7" * 64, "8" * 64)
 _PRIVATE_REGISTRY = {
-    # The bound table itself: both predicates refuse any other.
+    # The bound tables themselves: both predicates refuse any other.
     "citation_keys": {"Potential": ["potential_sha256", "base_potential_sha256"],
                       "SetVoltage": ["calibration_sha256"]},
+    "dataset_keys": {"Forces": ["structure_set_sha256"],
+                     "PotentialForceFitError": ["heldout_set_sha256"]},
+    "dataset": {_D: "datasets/fixture.json"},
     "code": {"fixture-public": {"aliases": ["fixture-alias"],
                                 "releases": [{"version": "1.0", "tag": "v1.0"}]},
              "fixture-private": {"aliases": [], "releases": [], "visibility": "private"}},
@@ -630,11 +635,32 @@ _PRIVATE_CASES = [
     ("calibration_and_code_unlisted",
      _ran(("fixture-unlisted", "1.0"), conditions={"calibration_sha256": _U},
           unregistered=[{"kind": "model", "uid": _U}])),
+    # Dataset keys (omai.evidence.DATASET_KEYS), read apart from the model keys.
+    ("structure_set_registered", _member({"structure_set_sha256": _D})),
+    ("structure_set_unregistered", _member({"structure_set_sha256": _W})),
+    ("structure_set_listed", _member({"structure_set_sha256": _W},
+                                     unregistered=[{"kind": "dataset", "uid": _W}])),
+    ("unregistered_dataset", _member(unregistered=[{"kind": "dataset", "uid": _W}])),
+    ("heldout_set_registered", _member({"heldout_set_sha256": _D,
+                                        "potential_sha256": _M})),
+    ("heldout_set_unregistered_with_model",
+     _member({"heldout_set_sha256": _W, "potential_sha256": _M})),
+    ("heldout_and_structure_set_unregistered",
+     _member({"heldout_set_sha256": _W, "structure_set_sha256": _W})),
+    ("structure_set_a_model_uid", _member({"structure_set_sha256": _M})),
+    ("potential_a_dataset_uid", _member({"potential_sha256": _D})),
+    ("structure_set_prefixed", _member({"structure_set_sha256": "sha256:" + _D})),
+    ("structure_set_null", _member({"structure_set_sha256": None})),
+    ("structure_set_object_key", _member({"structure_set_sha256": "__proto__"})),
+    ("training_set_not_a_dataset_key", _member({"training_set_sha256": _W})),
+    ("legacy_recipe_structure_set",
+     {"recipe": {"conditions": {"structure_set_sha256": _W}}}),
 ]
 
 
-# Registries both predicates refuse (fail closed): any citation_keys table
-# other than the bound one, which would check fewer or other keys.
+# Registries both predicates refuse (fail closed): any citation_keys or
+# dataset_keys table other than the bound one, which would check fewer or
+# other keys, and a registry without a dataset table that is an object.
 _REFUSED_REGISTRIES = [
     ("citation_keys_value_a_string",
      {**_PRIVATE_REGISTRY, "citation_keys": {"Potential": "potential_sha256"}}),
@@ -650,6 +676,15 @@ _REFUSED_REGISTRIES = [
     ("code_missing", {k: v for k, v in _PRIVATE_REGISTRY.items() if k != "code"}),
     ("model_labels_missing",
      {k: v for k, v in _PRIVATE_REGISTRY.items() if k != "model_labels"}),
+    ("dataset_missing", {k: v for k, v in _PRIVATE_REGISTRY.items() if k != "dataset"}),
+    ("dataset_not_an_object", {**_PRIVATE_REGISTRY, "dataset": [_D]}),
+    ("dataset_keys_missing",
+     {k: v for k, v in _PRIVATE_REGISTRY.items() if k != "dataset_keys"}),
+    ("dataset_keys_value_a_string", {**_PRIVATE_REGISTRY, "dataset_keys": {
+        "Forces": "structure_set_sha256",
+        "PotentialForceFitError": ["heldout_set_sha256"]}}),
+    ("dataset_keys_extra_node", {**_PRIVATE_REGISTRY, "dataset_keys": {
+        **_PRIVATE_REGISTRY["dataset_keys"], "Potential": ["training_set_sha256"]}}),
 ]
 
 

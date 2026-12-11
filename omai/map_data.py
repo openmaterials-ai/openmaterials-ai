@@ -934,8 +934,8 @@ def write_configurations(path: Path | None = None) -> Path:
 
 
 def build_registry(data_dir: Path | None = None) -> dict:
-    """``{kind: {uid: record path under docs/data/}}`` for every configuration
-    and model record, each alias mapped to its record's path too
+    """``{kind: {uid: record path under docs/data/}}`` for every configuration,
+    dataset and model record, each alias mapped to its record's path too
     (omai/data/registry.json). The wheel ships no docs/data/, so an installed
     package resolves uids against this file. Each record is checked by its
     kind (omai.evidence.check); a uid or alias registered twice is refused.
@@ -943,7 +943,10 @@ def build_registry(data_dir: Path | None = None) -> dict:
     codes.json, checked by omai.evidence.check_releases. ``citation_keys``
     is ``{node: [condition keys]}``, omai.evidence.CITATION_KEYS: the keys
     under which a lineage cites a model, which the site reads to tell a record
-    citing unregistered evidence. ``retracted``, present when a record is,
+    citing unregistered evidence. ``dataset_keys`` is the same for datasets,
+    omai.evidence.DATASET_KEYS, and ``dataset`` maps each dataset uid to its
+    record. A model's ``training_set_sha256`` must name one of them.
+    ``retracted``, present when a record is,
     is ``{kind: {uid: {date, reason}}}`` over each uid and alias: those uids
     still resolve, and a reader never offers them as current. ``model_labels``
     is ``{release_label: uid}`` over the model records that state one: an
@@ -951,6 +954,7 @@ def build_registry(data_dir: Path | None = None) -> dict:
     a code."""
     from omai.evidence import (
         CITATION_KEYS,
+        DATASET_KEYS,
         KINDS,
         check,
         check_releases,
@@ -963,7 +967,8 @@ def build_registry(data_dir: Path | None = None) -> dict:
     codes = json.loads((data_dir / "codes.json").read_text())
     registry: dict[str, dict] = {
         "citation_keys": {node: list(keys) for node, keys in CITATION_KEYS.items()},
-        "code": check_releases(release_files(data_dir), codes)}
+        "code": check_releases(release_files(data_dir), codes),
+        "dataset_keys": {node: list(keys) for node, keys in DATASET_KEYS.items()}}
     for kind in KINDS:
         entries = registry.setdefault(kind, {})
         for path, record in records(kind, data_dir):
@@ -977,6 +982,10 @@ def build_registry(data_dir: Path | None = None) -> dict:
                         kind, {})[uid] = record["retracted"]
     registry["model_labels"] = {r["release_label"]: r["uid"]
                                 for _, r in records("model", data_dir) if r.get("release_label")}
+    for path, r in records("model", data_dir):
+        if "training_set_sha256" in r and r["training_set_sha256"] not in registry["dataset"]:
+            raise ValueError(f"{path}: training_set_sha256 "
+                             f"{r['training_set_sha256'][:12]} names no dataset record")
     return registry
 
 
