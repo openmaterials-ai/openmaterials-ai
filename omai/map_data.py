@@ -246,9 +246,13 @@ def build_instances(instances_dir: Path | None = None,
     # parameters). The uid pin is injected AT BUILD TIME against the live map,
     # never stored in the hashed lineage, so a value follows its node through
     # supersede chains without stranding its identity.
-    name_to_uid = {n["id"]: n["uid"] for n in build_graph_dict(_domains())["nodes"]}
+    graph = build_graph_dict(_domains())
+    name_to_uid = {n["id"]: n["uid"] for n in graph["nodes"]}
     sim_ids: set[str] | None = None
     out = []
+    by_id: dict[str, dict] = {}
+    names: dict[str, str] = {}
+    derived: list[tuple[str, dict]] = []
     for f in sorted(instances_dir.glob("*.json")):
         rec = json.loads(f.read_text())
         lineage = rec.get("lineage")
@@ -258,6 +262,9 @@ def build_instances(instances_dir: Path | None = None,
         if rec.get("id") != lineage_id(lineage):
             raise ValueError(f"{f.name}: stated id does not recompute from "
                              f"the lineage (identity is the lineage alone)")
+        if rec["id"] in names:
+            raise ValueError(f"{f.name}: id {rec['id'][:12]} is already held by "
+                             f"{names[rec['id']]}")
         if rec.get("kind") not in ("simulation", "measurement"):
             raise ValueError(f"{f.name}: kind must be simulation|measurement")
         node = lineage.get("node")
@@ -308,8 +315,22 @@ def build_instances(instances_dir: Path | None = None,
             flat["configuration"] = rec["configuration"]
         if backref is not None:
             flat["simulation"] = backref
+        if rec.get("derived_from") is not None:
+            flat["derived_from"] = rec["derived_from"]
         flat["node_uid"] = name_to_uid[node]
         out.append(flat)
+        by_id[rec["id"]] = rec
+        names[rec["id"]] = f.name
+        if rec.get("derived_from") is not None:
+            derived.append((f.name, rec))
+    if derived:
+        from omai.derived import check_derived, load_table
+
+        table = load_table()
+        operator_uids = {link["op"]: link["uid"] for link in graph["links"]}
+        for name, rec in derived:
+            check_derived(rec, by_id=by_id, operator_uids=operator_uids,
+                          table=table, where=name)
     return out
 
 
@@ -437,8 +458,8 @@ def _validate_spectrum(rec: dict, *, name_to_uid: dict, axis_by_var, where: str)
 
 def record_instance(*, domains, variable, material, value, units, source_kind,
                     source_ref, conditions=None, uncertainty=None, detail=None,
-                    configuration=None, simulation=None, instances_dir=None,
-                    slug_hint=None):
+                    configuration=None, simulation=None, derived_from=None,
+                    instances_dir=None, slug_hint=None):
     known = {n["id"] for n in build_graph_dict(domains)["nodes"]}
     if variable not in known:
         raise ValueError(f"unknown variable {variable!r}")
@@ -480,6 +501,17 @@ def record_instance(*, domains, variable, material, value, units, source_kind,
             raise ValueError(
                 "simulation backref must be a 64-hex sha256 record id")
         rec["simulation"] = simulation
+    # Input membership and the condition rules are build_instances' gate.
+    if derived_from is not None:
+        from omai.derived import check_shape, load_table
+
+        entry = check_shape(derived_from, load_table(), where="derived_from")
+        if variable != entry["output"]:
+            raise ValueError(f"{derived_from['operator']} produces "
+                             f"{entry['output']}, not {variable}")
+        rec["derived_from"] = {"operator": derived_from["operator"],
+                               "operator_uid": derived_from["operator_uid"],
+                               "inputs": list(derived_from["inputs"])}
     # The slug is (material, variable, source_ref) plus an optional caller
     # hint (k-mesh, cell size...). One paper legitimately reports several
     # values on the same node for the same material, so an existing file with
