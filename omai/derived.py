@@ -2,7 +2,8 @@
 
 derived_from sits outside the lineage, so it changes no id. Its inputs follow
 the order of the operator's entry in omai/data/derived_reductions.json. A
-record without derived_from is never checked.
+record without derived_from is never checked. A run is named by a record's
+simulation backref, else by its source.ref.
 """
 from __future__ import annotations
 
@@ -72,6 +73,37 @@ def check_shape(derived_from, table: dict, *, where: str) -> dict:
     return entry
 
 
+def run_identity(rec: dict) -> tuple[str, str]:
+    """The run a record came from: ("simulation", backref) when it carries one, else ("source", source.ref)."""
+    if rec.get("simulation") is not None:
+        return ("simulation", rec["simulation"])
+    return ("source", rec["source"]["ref"])
+
+
+def electronic_runs(rec: dict, *, by_id: dict, table: dict, where: str,
+                    _seen: frozenset = frozenset()) -> set[tuple[str, str]]:
+    """The run identities of the electronic records rec traces to through derived_from.
+
+    A record without derived_from is its own electronic run. A derived record
+    follows the inputs its entry lists under electronic_inputs.
+    """
+    derived_from = rec.get("derived_from")
+    if derived_from is None:
+        return {run_identity(rec)}
+    if rec["id"] in _seen:
+        raise ValueError(f"{where}: derived_from loops back to {rec['id'][:12]}")
+    entry = check_shape(derived_from, table, where=where)
+    runs: set[tuple[str, str]] = set()
+    for slot in entry.get("electronic_inputs", ()):
+        source = by_id.get(derived_from["inputs"][slot])
+        if source is None:
+            raise ValueError(f"{where}: derived_from input "
+                             f"{derived_from['inputs'][slot][:12]} matches no committed instance")
+        runs |= electronic_runs(source, by_id=by_id, table=table, where=where,
+                                _seen=_seen | {rec["id"]})
+    return runs
+
+
 def check_derived(rec: dict, *, by_id: dict, operator_uids: dict, table: dict,
                   where: str) -> None:
     """Refuse a derived record whose inputs, components or conditions do not fit its entry."""
@@ -134,5 +166,14 @@ def check_derived(rec: dict, *, by_id: dict, operator_uids: dict, table: dict,
     if any(s["lineage"].get("material") != lineage.get("material") for s in inputs):
         raise ValueError(f"{where}: the inputs and the output name different materials")
     configs = [s["configuration"] for s in inputs if s.get("configuration") is not None]
-    if configs and any(c != rec.get("configuration") for c in configs):
-        raise ValueError(f"{where}: the output must carry the inputs' configuration uid")
+    if (any(c != configs[0] for c in configs)
+            or rec.get("configuration") != (configs[0] if configs else None)):
+        raise ValueError(f"{where}: the output must carry the configuration uid its "
+                         f"inputs share, and none when no input carries one")
+
+    if entry.get("one_electronic_run"):
+        runs = electronic_runs(rec, by_id=by_id, table=table, where=where)
+        if len(runs) != 1:
+            named = ", ".join(f"{kind} {ref}" for kind, ref in sorted(runs))
+            raise ValueError(f"{where}: {op} needs its electronic inputs from one run, "
+                             f"and they trace to {len(runs)}: {named}")

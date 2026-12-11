@@ -59,6 +59,8 @@ non-exclusive license to redistribute it under CC BY 4.0, and the raw simulation
 or experimental artifacts behind it are never ingested (GOVERNANCE.md, "Data
 ownership and fairness").
 
+A value computed from other committed values is a derived record. It carries `derived_from = {operator, operator_uid, inputs}` beside `simulation`, outside the lineage, so it changes no id. `omai/data/derived_reductions.json` lists the operators that may derive a value, `contract_power_factor`, `sum_thermal_conductivity` and `contract_zt`, each with its output node, its ordered input nodes and the component rows it admits. The build refuses a derived record whose operator uid is not live, whose inputs are not committed records on the listed nodes, whose components form no row, whose inputs and output are not at one temperature to 1e-6 K, or whose other conditions or materials disagree. The output carries the configuration uid its inputs share, and none when no input carries one. A run is named by a record's `simulation` backref, else by its `source.ref`. The power factor needs sigma, S and the output at equal conditions apart from component and temperature, and sigma and S from one run. `contract_zt` follows `derived_from` from the power factor to sigma and S and from the total to kappa_e, and refuses the ZT unless the three trace to one run. A power factor or total recorded without `derived_from` counts as its own run. A `source.ref` names one run only as far as its writer made it specific: `paper:<key>` covers every run the paper reports. The build does not recompute a derived value from its inputs.
+
 ## Share a result with a link
 
 OpenMaterials provides templates and lineages; MaterialsCodeGraph stores
