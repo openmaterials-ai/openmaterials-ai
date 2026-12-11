@@ -1,0 +1,31 @@
+{
+ "representation": "siesta",
+ "lineage_version": "1d9563902e5143b4e00fae970d650636d0c6a2fb0876e94ff8c8ddaf747295a3",
+ "map_version": "dc71dd2bd063643c5d4c3a419c4c172af341ca2609fff97072b373e077396991",
+ "covers": [
+  {
+   "node": "Forces",
+   "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+   "api": "<SystemLabel>.FA file, one row per atom in eV/Ang written by iofa at every geometry step (Src/write_subs.F:786, Src/iofa.f90:43-51)",
+   "unit": "eV_per_A"
+  },
+  {
+   "node": "Stress",
+   "uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
+   "api": "final stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block with 'siesta: ' row prefixes (Src/write_subs.F:229-231), tensile-positive since Psol = -Tr(stress)/3 (line 251), served times -1",
+   "unit": "eV_per_A3"
+  },
+  {
+   "node": "Structure",
+   "uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
+   "api": "input.fdf LatticeConstant, LatticeVectors, ChemicalSpeciesLabel, and AtomicCoordinatesAndAtomicSpecies",
+   "unit": null
+  },
+  {
+   "node": "TotalEnergy",
+   "uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+   "api": "last stdout 'siesta: FreeEng =' line ((FreeE + Ekinion)/eV, Src/write_subs.F:361) minus 'siesta: Ekinion =' (write_subs.F:358), eV per cell",
+   "unit": "ev"
+  }
+ ]
+}
