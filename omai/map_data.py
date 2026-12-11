@@ -246,7 +246,12 @@ def _json_value_kind(v: object) -> str:
     if isinstance(v, bool):
         return "boolean"
     if isinstance(v, (int, float)):
-        return "number" if math.isfinite(v) else f"non-finite number {v!r}"
+        try:
+            finite = math.isfinite(v)
+        except OverflowError:
+            # an integer too large for a double: JavaScript reads it as Infinity
+            return "non-finite number"
+        return "number" if finite else f"non-finite number {v!r}"
     return {str: "string", list: "array", dict: "object"}.get(type(v), type(v).__name__)
 
 
@@ -300,6 +305,10 @@ def build_instances(instances_dir: Path | None = None,
         if kind_of_value not in ("number", "null"):
             raise ValueError(f"{f.name}: lineage.values.value must be a JSON number or "
                              f"null, got {kind_of_value}")
+        kind_of_unc = _json_value_kind(values.get("uncertainty"))
+        if kind_of_unc not in ("number", "null"):
+            raise ValueError(f"{f.name}: lineage.values.uncertainty must be a JSON number "
+                             f"or null, got {kind_of_unc}")
         legacy_source = rec.get("source")
         if not isinstance(legacy_source, dict) or "ref" not in legacy_source:
             raise ValueError(f"{f.name}: the verbatim source block "
@@ -891,6 +900,8 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             "CC BY 4.0 and code Apache 2.0.\">\n"
             "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
             f"<link rel=\"canonical\" href=\"{_esc(canonical)}\">\n"
+            "<link rel=\"icon\" href=\"/assets/favicon.svg\" type=\"image/svg+xml\">\n"
+            "<link rel=\"apple-touch-icon\" href=\"/assets/apple-touch-icon.png\">\n"
             "<link rel=\"stylesheet\" href=\"/assets/site.css\">\n"
             "</head>\n"
             "<body>\n"
