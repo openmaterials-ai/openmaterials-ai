@@ -256,9 +256,10 @@ def test_dft_representation_package_discovery_finds_the_specs():
     assert by_rep_space["ase"] == {"Structure"}
     assert "ase" not in by_rep_op
     # gpumd (2026-10-23): the three held-out fit errors, read from nep
-    # prediction mode; no operator spec.
+    # prediction mode, and (2026-12-11) the NEP forces of the same force file.
+    # No operator spec.
     assert by_rep_space["gpumd"] == {
-        "PotentialEnergyFitError", "PotentialForceFitError",
+        "Forces", "PotentialEnergyFitError", "PotentialForceFitError",
         "PotentialVirialFitError"}
     assert "gpumd" not in by_rep_op
     # allegro (2026-12-10): strictly local E(3)-equivariant MLIP in NequIP;
@@ -324,12 +325,12 @@ def test_dft_representation_package_discovery_finds_the_specs():
     assert by_rep_op["siesta"] == {
         "solve_ground_state", "compute_forces_hf", "compute_stress_cell",
     }
-    # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 + deepmd-kit 4
-    # + sevennet 4 + gpaw 6 + nequip 6 + dftbplus 4 + siesta 4 = 84 space specs;
+    # + ase 1 + gpumd 4 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 + deepmd-kit 4
+    # + sevennet 4 + gpaw 6 + nequip 6 + dftbplus 4 + siesta 4 = 85 space specs.
     # 2 (qe, pymatgen operator) + 3 MLIP + 4 vasp + 1 allegro + 4 cp2k + 4 abinit + 1 chgnet
     # + 1 deepmd-kit + 1 sevennet + 4 gpaw + 1 nequip + 3 dftbplus + 3 siesta = 32
     # operator specs.
-    assert len(space_specs) == 84, [a for a, _ in space_specs]
+    assert len(space_specs) == 85, [a for a, _ in space_specs]
     assert len(op_specs) == 32, [a for a, _ in op_specs]
 
 

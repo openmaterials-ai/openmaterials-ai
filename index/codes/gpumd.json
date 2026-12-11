@@ -4,6 +4,12 @@
  "map_version": "8491d0b6ad048cea62b7cdfac631632debb08a3d354bb25fb9f08191b4cedc66",
  "covers": [
   {
+   "node": "Forces",
+   "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+   "api": "nep, prediction 1 added to the training nep.in: force_train.out (structure set as train.xyz), or force_test.out of a training run (structure set as test.xyz), columns 1-3, the NEP force -dE_NEP/dR, one row per atom in file order, eV/A",
+   "unit": "eV_per_A"
+  },
+  {
    "node": "HeatCurrent",
    "uid": "aab7019fbc014398b74ece01428527aa95e89da6f6d51efc0323b0acf59248c6",
    "api": "run.in: compute_hac <step1> <step2> <Nc>  (writes hac.out, J(t) implicit)",
