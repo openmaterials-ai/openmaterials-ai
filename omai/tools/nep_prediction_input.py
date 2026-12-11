@@ -108,7 +108,7 @@ def translate(nep_txt: str) -> tuple[str, str | None]:
     version, zbl, temperature, charge = match.groups()
     if charge is not None and (version != "4" or not 1 <= int(charge) <= 3):
         raise NepInputError(f"{head[0]}: charge_mode must be 1 to 3 on a nep4 model")
-    if len(head) < 2 or not head[1].isdigit() or int(head[1]) < 1:
+    if len(head) < 2 or not (head[1].isascii() and head[1].isdigit()) or int(head[1]) < 1:
         raise NepInputError("the first line needs the number of types after the model")
     n = int(head[1])
     elements = head[2:]

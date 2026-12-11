@@ -126,6 +126,12 @@ def test_a_header_outside_the_translation_is_refused(text, match):
         translate(text)
 
 
+def test_a_non_ascii_type_count_is_refused():
+    # str.isdigit accepts superscript digits, which int() refuses.
+    with pytest.raises(NepInputError, match="number of types"):
+        translate("nep4 \u00b2 Si\n")
+
+
 @pytest.mark.parametrize("zbl, ok", [
     ("zbl 1 2", True), ("zbl 1.25 2.5", True), ("zbl 0.5 1", True),
     # %g of rout/2 is not half the printed rout: parse_zbl would use
