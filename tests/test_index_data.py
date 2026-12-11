@@ -71,7 +71,7 @@ def test_write_index_emits_one_file_per_representation(tmp_path):
     # suffixing, because '-' < '.').
     assert set(files) == {f"{r}.json" for r in reps}
     assert len(files) == len(reps)
-    assert len(files) == 47  # 46 with dftbplus (2026-12-10), 47 with wannier90 (2026-12-11)
+    assert len(files) == 48  # 47 with wannier90 (2026-12-11), 48 with almabte (2026-12-11)
 
 
 def test_each_index_entry_uid_matches_live_node_id(tmp_path):

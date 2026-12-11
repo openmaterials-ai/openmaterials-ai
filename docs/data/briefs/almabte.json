@@ -21,7 +21,7 @@
     {
       "glyph": "grid",
       "title": "Volumetric heat capacity scaling",
-      "text": "alma::calc_cv returns J/(nm^3*K), and kappa_Tsweep multiplies it by 1e27 to write Cbulk[J/m^3-K], the canonical J_per_m3_per_K (almaBTE release)."
+      "text": "alma::calc_cv returns the harmonic heat capacity in J/(nm^3*K), and kappa_Tsweep multiplies it by 1e27 to write Cbulk[J/m^3-K] (almaBTE release)."
     },
     {
       "glyph": "layers",
