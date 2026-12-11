@@ -834,3 +834,14 @@ def test_a_recorded_x_of_0_places_on_a_sweep_that_is_not_temperature():
     out = sweep_curves(runs, composite)
     assert out["unplaced"] == []
     assert [p["x"] for p in out["curves"][0]["points"]] == [0.0, 0.1]
+
+
+def test_a_recorded_x_that_is_not_a_finite_number_never_falls_back():
+    gk = _plot("md.kappa-temperature-gk")
+    bad = (None, float("nan"), "0 K", True, 10 ** 400)
+    runs = [_run(_GK, 1.0, {"temperature_K": 300}, x={"Temperature": t}) for t in bad]
+    runs.append(_run(_GK, 1.0, {"temperature_K": 300}))
+    out = sweep_curves(runs, gk)
+    assert [(u["run"], u["reason"]) for u in out["unplaced"]] == [
+        (i, "the recorded Temperature is not a finite number") for i in range(len(bad))]
+    assert [p["runs"] for c in out["curves"] for p in c["points"]] == [[len(bad)]]

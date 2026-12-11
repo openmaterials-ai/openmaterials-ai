@@ -662,6 +662,9 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
             reason = f"no number for {y_node}"
         elif whole and conditions.get("component", "mean_diagonal") != "mean_diagonal":
             reason = f"component {conditions['component']!r} is one element, not the mean"
+        elif x_node in values and _number(values[x_node]) is None:
+            # a recorded x slot that holds no finite number never falls back to a condition
+            reason = f"the recorded {x_node} is not a finite number"
         elif x_node == "Temperature" and (t := _number(values.get(x_node))) is not None and t <= 0:
             # temperature_k refuses a condition at or below 0 K, and a record the same
             reason = "Temperature at or below 0 K"
