@@ -4,6 +4,7 @@ from __future__ import annotations
 import html as _html
 import importlib
 import json
+import math
 import pkgutil
 import re
 from dataclasses import dataclass
@@ -236,6 +237,19 @@ def build_codes(domains: tuple[Domain, ...]) -> dict:
     return codes
 
 
+def _json_value_kind(v: object) -> str:
+    """The JSON type of a loaded value: number, null, boolean, string, array or
+    object. json.loads also yields NaN and the infinities, which JSON cannot
+    hold, so they read as non-finite numbers."""
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "boolean"
+    if isinstance(v, (int, float)):
+        return "number" if math.isfinite(v) else f"non-finite number {v!r}"
+    return {str: "string", list: "array", dict: "object"}.get(type(v), type(v).__name__)
+
+
 def build_instances(instances_dir: Path | None = None,
                     simulations_dir: Path | None = None) -> list[dict]:
     """Project the committed evidence, which since the Lineage refactor is
@@ -282,6 +296,10 @@ def build_instances(instances_dir: Path | None = None,
         values = lineage.get("values") or {}
         if "value" not in values or "units" not in values:
             raise ValueError(f"{f.name}: lineage.values must carry value and units")
+        kind_of_value = _json_value_kind(values["value"])
+        if kind_of_value not in ("number", "null"):
+            raise ValueError(f"{f.name}: lineage.values.value must be a JSON number or "
+                             f"null, got {kind_of_value}")
         legacy_source = rec.get("source")
         if not isinstance(legacy_source, dict) or "ref" not in legacy_source:
             raise ValueError(f"{f.name}: the verbatim source block "

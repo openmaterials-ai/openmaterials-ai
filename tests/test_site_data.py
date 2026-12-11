@@ -309,3 +309,51 @@ def test_record_instance_never_silently_overwrites(tmp_path):
     # slug_hint: human-readable disambiguation up front
     p3 = record_instance(value=166.0, slug_hint="extrapolated", **common)
     assert "extrapolated" in p3.name
+
+
+def _raw_instance(tmp_path, value_text):
+    """One instance file whose value is written as raw JSON text, id recomputed."""
+    import json
+
+    from omai.lineages import lineage_id
+
+    lineage = json.loads('{"node": "ThermalConductivity[bte_solver=rta]", "material": "Si", '
+                         '"conditions": {}, "values": {"value": ' + value_text
+                         + ', "units": "W/(m K)"}}')
+    rec = {"id": lineage_id(lineage), "kind": "simulation", "lineage": lineage,
+           "source": {"kind": "simulation", "ref": "kaldo", "detail": None}}
+    (tmp_path / "si.json").write_text(json.dumps(rec))
+
+
+@pytest.mark.parametrize(("value_text", "kind"), [
+    ("true", "boolean"), ("false", "boolean"), ('"1.0"', "string"),
+    ("[1, 2]", "array"), ('{"a": 1}', "object"), ("NaN", "non-finite number nan"),
+    ("Infinity", "non-finite number inf"), ("-Infinity", "non-finite number -inf"),
+])
+def test_a_value_that_is_not_a_json_number_or_null_is_refused(tmp_path, value_text, kind):
+    """schema.py states value as number or null. bool is not a number, and
+    json.loads reads NaN and the infinities, which JSON cannot hold."""
+    _raw_instance(tmp_path, value_text)
+    import re
+
+    message = "si.json: lineage.values.value must be a JSON number or null, got " + kind
+    with pytest.raises(ValueError, match="^" + re.escape(message) + "$"):
+        build_instances(tmp_path)
+
+
+@pytest.mark.parametrize("value_text", ["2", "1.5", "-3e-07", "null"])
+def test_a_json_number_or_null_value_builds(tmp_path, value_text):
+    import json
+
+    _raw_instance(tmp_path, value_text)
+    assert build_instances(tmp_path)[0]["value"] == json.loads(value_text)
+
+
+def test_the_committed_values_are_numbers_and_build_unchanged():
+    import json
+    from pathlib import Path
+
+    instances = Path(__file__).resolve().parents[1] / "docs" / "data" / "instances.json"
+    built = build_instances()
+    assert len(built) == 90
+    assert json.dumps(built) == instances.read_text()
