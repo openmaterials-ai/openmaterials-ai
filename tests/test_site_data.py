@@ -311,15 +311,18 @@ def test_record_instance_never_silently_overwrites(tmp_path):
     assert "extrapolated" in p3.name
 
 
-def _raw_instance(tmp_path, value_text):
-    """One instance file whose value is written as raw JSON text, id recomputed."""
+def _raw_instance(tmp_path, value_text, uncertainty_text=None):
+    """One instance file whose value, and optionally uncertainty, is written as
+    raw JSON text, id recomputed."""
     import json
 
     from omai.lineages import lineage_id
 
     lineage = json.loads('{"node": "ThermalConductivity[bte_solver=rta]", "material": "Si", '
                          '"conditions": {}, "values": {"value": ' + value_text
-                         + ', "units": "W/(m K)"}}')
+                         + ', "units": "W/(m K)"'
+                         + ('' if uncertainty_text is None
+                            else ', "uncertainty": ' + uncertainty_text) + '}}')
     rec = {"id": lineage_id(lineage), "kind": "simulation", "lineage": lineage,
            "source": {"kind": "simulation", "ref": "kaldo", "detail": None}}
     (tmp_path / "si.json").write_text(json.dumps(rec))
@@ -329,6 +332,7 @@ def _raw_instance(tmp_path, value_text):
     ("true", "boolean"), ("false", "boolean"), ('"1.0"', "string"),
     ("[1, 2]", "array"), ('{"a": 1}', "object"), ("NaN", "non-finite number nan"),
     ("Infinity", "non-finite number inf"), ("-Infinity", "non-finite number -inf"),
+    ("1" + "0" * 400, "non-finite number"),
 ])
 def test_a_value_that_is_not_a_json_number_or_null_is_refused(tmp_path, value_text, kind):
     """schema.py states value as number or null. bool is not a number, and
@@ -357,3 +361,25 @@ def test_the_committed_values_are_numbers_and_build_unchanged():
     built = build_instances()
     assert len(built) == 90
     assert json.dumps(built) == instances.read_text()
+
+
+@pytest.mark.parametrize(("unc_text", "kind"), [
+    ("true", "boolean"), ('"0.1"', "string"), ("[0.1, 0.2]", "array"),
+    ("NaN", "non-finite number nan"), ("1" + "0" * 400, "non-finite number"),
+])
+def test_an_uncertainty_that_is_not_a_json_number_or_null_is_refused(tmp_path, unc_text, kind):
+    import re
+
+    _raw_instance(tmp_path, "1.5", unc_text)
+    message = ("si.json: lineage.values.uncertainty must be a JSON number or null, got "
+               + kind)
+    with pytest.raises(ValueError, match="^" + re.escape(message) + "$"):
+        build_instances(tmp_path)
+
+
+@pytest.mark.parametrize("unc_text", ["0.1", "2", "null"])
+def test_a_json_number_or_null_uncertainty_builds(tmp_path, unc_text):
+    import json
+
+    _raw_instance(tmp_path, "1.5", unc_text)
+    assert build_instances(tmp_path)[0]["uncertainty"] == json.loads(unc_text)
