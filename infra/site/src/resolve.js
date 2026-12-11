@@ -83,13 +83,14 @@ function permalinkHTML(entry, origin) {
   const mat = entry.material;
   const matName = String((mat && typeof mat === "object" ? mat.name : mat) || "");
   const name = `${prop}${matName ? " of " + matName : ""}`;
-  const title = `${name} | OpenMaterials`;
   let value = "";
   if (entry.value != null) {
     value = sig(entry.value);
     if (typeof entry.uncertainty === "number") value += ` \u00b1 ${sig(entry.uncertainty)}`;
     if (entry.units) value += ` ${entry.units}`;
   }
+  // Name and value together, so no two pages share a title.
+  const title = value ? `${name}: ${value} | OpenMaterials` : `${name} | OpenMaterials`;
   const src = entry.source || {};
   const ref = String(src.ref || "");
   const facts = [String(src.kind || ""), ref ? `source ${ref}` : ""].filter(Boolean).join(", ");
