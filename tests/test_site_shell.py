@@ -124,7 +124,10 @@ def test_robots_sitemap_and_llms_point_at_real_files():
         "the founder's content signals: search, AI input and AI training all allowed"
     assert "Sitemap: https://openmaterials.ai/sitemap.xml" in robots
     locs = re.findall(r"<loc>([^<]+)</loc>", (DOCS / "sitemap.xml").read_text())
-    assert locs and not [u for u in locs if "/i/" in u], "value pages stay out while they redirect"
+    values = [u for u in locs if "/i/" in u]
+    ids = {e["id"] for e in json.loads((DOCS / "data" / "instances.json").read_text())}
+    assert values == [f"https://openmaterials.ai/i/{rid}/" for rid in sorted(ids)], \
+        "one value page per committed value, in sorted id order"
     llms = re.findall(r"\((https://openmaterials\.ai/[^)]*)\)", (DOCS / "llms.txt").read_text())
     for url in locs + llms:
         assert _docs_file(url).is_file(), url

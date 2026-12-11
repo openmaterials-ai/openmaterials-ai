@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from types import ModuleType
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 import sympy as sp
 
@@ -697,9 +698,9 @@ def write_instances(path: Path | None = None) -> Path:
 # /play/#id=<hash> is client-side (a crawler that pastes the link into Slack or
 # a social card never runs the JS, so the permalink unfurls to nothing). These
 # tiny static pages, one per committed value, carry the OG metadata a crawler
-# reads and then redirect a human to the live datasheet: the SAME resolver the
-# playground already speaks (#id=<hash>), so /i/<id>/ is a static shell over the
-# one renderer, never a second one. Byte-consistent with the /l/<id> Worker
+# reads and the value itself, with an ordinary link to the live datasheet: the
+# SAME resolver the playground already speaks (#id=<hash>). The page holds no
+# script, so a reader and a crawler see one document. Byte-consistent with the /l/<id> Worker
 # route (infra/site): both name the value the same way, one at request time for
 # the edge deployment, one at build time for any static host (GitHub Pages).
 def _share_prop(variable: str) -> str:
@@ -759,24 +760,53 @@ def _card_number(v: object) -> str:
 _SHARE_ID_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
-def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
-    """One crawler-facing stub page per committed value, keyed by canonical id.
+# The fixed text of the value page and its MaterialsCodeGraph link, as
+# {"text": ..., "link_text": ..., "url": ...}, the one home of that wording.
+# It is not written yet. While this is None the page renders without the block.
+VALUE_PAGE_TEXT: dict[str, str] | None = None
+# The query parameter that marks a visit to the MaterialsCodeGraph link as
+# coming from a value page.
+VALUE_PAGE_REF = "omai-value"
 
-    Projects the same flat instances the site serves into a compact static
-    document each: a title naming the property and material (e.g. "Thermal
-    conductivity of Si | OpenMaterials"), an ``og:description`` carrying the
-    value with units, the record's kind and its source ref, the site's share
-    image, a ``canonical`` link and an instant redirect to the ``/play/#id=<id>``
-    datasheet, plus a visible paragraph with the value and a ``<noscript>`` link
-    so a reader with no JS still sees the value and reaches the datasheet. Every
-    interpolated field is HTML-escaped. Pure: a function of the projection
-    alone, so the wire is testable without touching the tree."""
+
+def _with_ref(url: str) -> str:
+    """url with ref=omai-value as its only ref parameter."""
+    parts = urlsplit(url)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "ref"]
+    return urlunsplit(parts._replace(query=urlencode(query + [("ref", VALUE_PAGE_REF)])))
+
+
+def _condition_text(v: object) -> str:
+    """A condition value as the page prints it: a string as written, a number as
+    the datasheet prints it, anything else as JSON."""
+    if isinstance(v, str):
+        return v
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return _js_number(v)
+    return json.dumps(v, sort_keys=True, ensure_ascii=False)
+
+
+def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
+    """One static value page per committed value, keyed by canonical id.
+
+    Projects the same flat instances the site serves into a static document
+    each: a title naming the property and material (e.g. "Thermal conductivity
+    of Si | OpenMaterials"), an ``og:description`` carrying the value with
+    units, the record's kind and its source ref, the site's share image and a
+    ``canonical`` link. The body gives the name as a heading, the paragraph the
+    /l/ Worker page shares byte for byte, a field list (the node linked to its
+    place on /map/, the material, the value, the kind, the source ref, the
+    conditions and the record id), an ordinary link to the ``/play/#id=<id>``
+    datasheet and, once VALUE_PAGE_TEXT is set, its text and link. No
+    redirect and no script. Every interpolated field is HTML-escaped. Pure: a
+    function of the projection and VALUE_PAGE_TEXT alone."""
     if instances is None:
         instances = build_instances()
     stubs: dict[str, str] = {}
     for e in instances:
         rid = e["id"]
-        prop = _share_prop(e.get("variable"))
+        variable = e.get("variable")
+        prop = _share_prop(variable)
         mat = e.get("material")
         mat_name = mat.get("name") if isinstance(mat, dict) else mat
         mat_name = str(mat_name) if mat_name else ""
@@ -792,18 +822,42 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
                 value += f" {e['units']}"
         # The record's own kind and source ref; nothing is inferred.
         src = e.get("source") or {}
+        kind = str(src.get("kind") or "")
         ref = str(src.get("ref") or "")
-        facts = ", ".join(x for x in (str(src.get("kind") or ""),
-                                      f"source {ref}" if ref else "") if x)
+        facts = ", ".join(x for x in (kind, f"source {ref}" if ref else "") if x)
         said = (value or "This value") + (f" ({facts})" if facts else "")
         desc = f"{said} is a committed value on the OpenMaterials map."
         target = f"/play/#id={rid}"
         canonical = f"https://openmaterials.ai/i/{rid}/"
+        fields = []
+        if variable:
+            node_href = "/map/#node=" + quote(str(variable), safe="")
+            fields.append(("Property", f"<a href=\"{_esc(node_href)}\">{_esc(variable)}</a>"))
+        if mat_name:
+            fields.append(("Material", _esc(mat_name)))
+        if value:
+            fields.append(("Value", _esc(value)))
+        if kind:
+            fields.append(("Kind", _esc(kind)))
+        if ref:
+            fields.append(("Source", _esc(ref)))
+        conditions = e.get("conditions") or {}
+        for key in sorted(conditions):
+            fields.append(("Condition",
+                           f"{_esc(key)} = {_esc(_condition_text(conditions[key]))}"))
+        fields.append(("Record id", f"<code>{_esc(rid)}</code>"))
+        field_list = "".join(f"<dt>{label}</dt><dd>{dd}</dd>\n" for label, dd in fields)
+        aside = ""
+        if VALUE_PAGE_TEXT is not None:
+            aside = (f"<aside><p>{_esc(VALUE_PAGE_TEXT['text'])} "
+                     f"<a href=\"{_esc(_with_ref(VALUE_PAGE_TEXT['url']))}\">"
+                     f"{_esc(VALUE_PAGE_TEXT['link_text'])}</a></p></aside>\n")
         stubs[rid] = (
             "<!DOCTYPE html>\n"
             "<html lang=\"en\">\n"
             "<head>\n"
             "<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>{_esc(title)}</title>\n"
             "<meta property=\"og:type\" content=\"website\">\n"
             "<meta property=\"og:site_name\" content=\"openmaterials.ai\">\n"
@@ -820,13 +874,18 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             "CC BY 4.0 and code Apache 2.0.\">\n"
             "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
             f"<link rel=\"canonical\" href=\"{_esc(canonical)}\">\n"
-            f"<meta http-equiv=\"refresh\" content=\"0;url={_esc(target)}\">\n"
-            f"<script>location.replace({json.dumps(target)});</script>\n"
+            "<link rel=\"stylesheet\" href=\"/assets/site.css\">\n"
             "</head>\n"
             "<body>\n"
+            "<main>\n"
+            f"<h1>{_esc(name)}</h1>\n"
             f"<p>{_esc(name)}: {_esc(said)}.</p>\n"
-            f"<noscript><a href=\"{_esc(target)}\">Open the datasheet: "
-            f"{_esc(name)}</a></noscript>\n"
+            "<dl>\n"
+            f"{field_list}"
+            "</dl>\n"
+            f"<p><a href=\"{_esc(target)}\">Open the datasheet</a></p>\n"
+            f"{aside}"
+            "</main>\n"
             "</body>\n"
             "</html>\n"
         )
@@ -852,6 +911,45 @@ def write_share_stubs(out_dir: Path | None = None) -> Path:
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(doc)
     return out_dir
+
+
+# The hand-listed pages of the sitemap, in their order, before the value pages.
+SITEMAP_PATHS = (
+    "", "map/", "map-3d/", "map-trace/", "play/", "guide/", "document/", "openmaterials.pdf",
+    "codes/", "codes/abinit/", "codes/allegro/", "codes/almabte/", "codes/amset/",
+    "codes/ase/", "codes/bamboo/", "codes/boltztrap2/", "codes/chgnet/", "codes/cp2k/",
+    "codes/deepmd-kit/", "codes/dftbplus/", "codes/diffcsp/", "codes/eon/", "codes/fairchem/",
+    "codes/gpaw/", "codes/gpumd/", "codes/gromacs/", "codes/i-pi/", "codes/kaldo/",
+    "codes/lammps/", "codes/mace/", "codes/mat-diffusion-analysis/", "codes/mat-elasticity/",
+    "codes/mat-equation-of-state/", "codes/mat-surface-adsorption/", "codes/matgl/",
+    "codes/mattergen/", "codes/mp-api/", "codes/nequip/", "codes/ngspice/",
+    "codes/openmaterials-ai/", "codes/openmm/", "codes/orca/", "codes/phono3py/",
+    "codes/phonopy/", "codes/plumed/", "codes/pycalphad/", "codes/pymatgen/",
+    "codes/pymatgen-analysis-diffusion/", "codes/pyscf/", "codes/qe/", "codes/qe-d3q/",
+    "codes/rxn-network/", "codes/sevennet/", "codes/shengbte/", "codes/siesta/", "codes/smol/",
+    "codes/vasp/", "codes/wannier90/", "codes/xtb/", "lean/", "lean/roadmap/", "lean/bridge/",
+    "agreement/", "lineage/",
+)
+
+
+def build_sitemap(instances: list[dict] | None = None) -> str:
+    """docs/sitemap.xml: SITEMAP_PATHS, then one /i/<id>/ value page per
+    committed value in sorted id order. Pure."""
+    if instances is None:
+        instances = build_instances()
+    urls = [f"https://openmaterials.ai/{path}" for path in SITEMAP_PATHS]
+    urls += [f"https://openmaterials.ai/i/{rid}/" for rid in sorted(e["id"] for e in instances)]
+    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+            + "".join(f"  <url><loc>{_esc(u)}</loc></url>\n" for u in urls)
+            + "</urlset>\n")
+
+
+def write_sitemap(path: Path | None = None) -> Path:
+    """Write docs/sitemap.xml, so a new or removed value moves it in the same build."""
+    path = path or (_DOCS / "sitemap.xml")
+    path.write_text(build_sitemap())
+    return path
 
 
 def write_spectra(path: Path | None = None) -> Path:
@@ -1189,9 +1287,11 @@ if __name__ == "__main__":
     print("wrote", write_graph())
     print("wrote", write_instances())
     # The per-value share stubs (docs/i/<id>/) are projected from the same
-    # instances, so they regenerate right after instances.json: a crawler-facing
-    # unfurl surface that redirects into the #id= resolver the playground speaks.
+    # instances, so they regenerate right after instances.json: one static
+    # value page each, linking the #id= datasheet the playground speaks.
     print("wrote", write_share_stubs())
+    # after the value pages: one /i/<id>/ loc per value, beside the hand-listed pages
+    print("wrote", write_sitemap())
     print("wrote", write_spectra())
     print("wrote", write_simulations())
     print("wrote", write_configurations())

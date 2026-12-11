@@ -106,6 +106,8 @@ datasheet. An uncommitted bundle can be stored for a short link instead:
 rate-limited KV store on the Worker), which unfurls from the stored envelope
 and reopens the full datasheet page anywhere, with no URL-length limit.
 
+Each committed value also has a static page at `/i/<id>/`, built into `docs/i/` by `python -m omai.map_data` and served without the Worker. It names the value under a heading and lists the node, linked to `/map/#node=<node id>`, the material, the value with its uncertainty and units, the kind, the source ref, each condition as key = value and the record id. An ordinary link opens the datasheet at `/play/#id=<id>`. The page holds no redirect and no script. Its paragraph naming the value matches the `/l/` Worker page byte for byte. The same build writes `docs/sitemap.xml`: the 64 pages listed in `SITEMAP_PATHS`, then one `/i/<id>/` per committed value in sorted id order, so a new or removed value moves the sitemap in the same commit. A fixed text block with a MaterialsCodeGraph link reads `VALUE_PAGE_TEXT` in `omai/map_data.py`. It is None for now, and the page renders without the block.
+
 Opening the link renders straight into a **full-width, dense, plain datasheet**:
 a lineage is a data container, and OpenMaterials (the static site) is the
 container's viewer, so the view shows the information the record holds, plainly,
