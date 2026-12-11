@@ -1,0 +1,25 @@
+{
+ "representation": "boltztrap2",
+ "lineage_version": "9adbdd1c57531016a45b922b7a3d9bacd07494db4232eddf6a268f4b1969ec0b",
+ "map_version": "eacbcfe3d3aafedbc7c627f3676b2415cb5fd0f3bb772cd8cf720dee388a41f8",
+ "covers": [
+  {
+   "node": "ElectricalConductivity[carrier=electronic]",
+   "uid": "c4a81f649b3964aed4d4b3c48dfec4f252958c9560332286e2105b175794144b",
+   "api": "tr(sigma)/3 of the btp2 integrate <base>.condtens sigma tensor (BoltzTraP2/io.py:2012-2067, columns 3-11 counted from 0 in ravel order F, sigma/tau0 in 1/(ohm*m*s) times tau0 in s under the default uniform_tau), the sigma of the mean_window triple",
+   "unit": "s_per_m"
+  },
+  {
+   "node": "ElectronicThermalConductivity",
+   "uid": "960b38ae04ecc9fbaacb02d9ae832f15e84b8cac0563e7f6a62ddf32c61d725c",
+   "api": "tr(K)/3 - T * sigma * S^2 with K = kappa_e + T * sigma * S * S rebuilt from the btp2 integrate <base>.condtens tensors (BoltzTraP2/io.py:2060-2064, kappa = L22 - T * L11 * S * S per bandlib.py:832-838, kappae/tau0 in W/(m*K*s) times tau0 in s under uniform_tau), the kappa_e of the mean_window triple",
+   "unit": "W_per_m_per_K"
+  },
+  {
+   "node": "SeebeckCoefficient",
+   "uid": "80778c5d6cb9f0d1dd23d5c6cd6059acea161892532ce7c581c7477257debf02",
+   "api": "tr(sigma S)/tr(sigma) with sigma and S from the btp2 integrate <base>.condtens columns 3-11 and 12-20 counted from 0 (BoltzTraP2/io.py:2060-2062, S = pinv(L11) L12 in V/K per bandlib.py:830-831, times 1e6 -> uV/K), the S of the mean_window triple",
+   "unit": "muv_per_k"
+  }
+ ]
+}

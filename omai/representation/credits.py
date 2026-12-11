@@ -455,6 +455,22 @@ CODE_CREDITS: dict[str, dict] = {
         "lines 46 and 107, and src/postw90/boltzwann.F90 lines 5-9 (version 2.1 or any later version)",
         "url": "https://www.wannier.org",
     },
+    "boltztrap2": {
+        "name": "BoltzTraP2",
+        "citation": "G. K. H. Madsen, J. Carrete, and M. J. Verstraete, "
+        "BoltzTraP2, a program for interpolating band structures and "
+        "calculating semi-classical transport coefficients, Comput. Phys. "
+        "Commun. 231, 140-145 (2018)",
+        "doi": "10.1016/j.cpc.2018.05.010",
+        "license": "GPL-3.0-or-later",
+        "license_source": "gitlab.com/sousaw/BoltzTraP2 tag v26.11.5 (commit "
+        "c3144856a136b707ec7e3949273ab2482af23b7f, 2026-11-30, "
+        "https://gitlab.com/sousaw/BoltzTraP2/-/commit/c3144856a136b707ec7e3949273ab2482af23b7f): "
+        "pyproject.toml line 17 (license = 'GPL-3.0-or-later'), LICENSE.txt "
+        "(GNU GPL v3 text), and source headers such as BoltzTraP2/bandlib.py "
+        "lines 15-18 (version 3 or any later version)",
+        "url": "https://gitlab.com/sousaw/BoltzTraP2",
+    },
     # --- materials / structure & configuration -------------------------------
     "pymatgen": {
         "name": "pymatgen",
