@@ -547,6 +547,135 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     return out
 
 
+# A sweep line needs this many distinct x. One distinct x is drawn as a marker
+# with its replica spread and no line.
+MIN_LINE_POINTS = 2
+
+
+def _canonical_json(v) -> str:
+    """The canonical JSON of a condition value: object keys sorted, no spaces,
+    non-ASCII kept, and every number at every depth written as JavaScript's
+    String(number) writes it, so 300 and 300.0 give one string. A boolean is
+    not a number. Raises ValueError on NaN, an infinity, or an integer no
+    double can hold."""
+    from omai.map_data import _js_number
+
+    if isinstance(v, bool) or v is None or isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, (int, float)):
+        if _number(v) is None:
+            raise ValueError(f"{v!r} is not a finite number")
+        return _js_number(v)
+    if isinstance(v, dict):
+        return "{" + ",".join(json.dumps(str(k), ensure_ascii=False) + ":" + _canonical_json(x)
+                              for k, x in sorted(v.items())) + "}"
+    if isinstance(v, (list, tuple)):
+        return "[" + ",".join(_canonical_json(x) for x in v) + "]"
+    raise ValueError(f"{type(v).__name__} is not a JSON value")
+
+
+def _number(v) -> float | None:
+    """v as a finite float, else None. A boolean is not a number."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    try:
+        x = float(v)
+    except OverflowError:
+        return None
+    return x if math.isfinite(x) else None
+
+
+def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
+    """Join the runs of a sweep binding into curves, one point per run.
+
+    Each run is a mapping with ``material``, ``code`` (the name of the code
+    that made it, its version being a condition), ``conditions`` and
+    ``values`` ({map node id: number}, the nodes it recorded). y is
+    ``values[y node]``. x is ``values[x node]`` when the run recorded it.
+    Otherwise, only for a source or a Structure parameter, x is a condition:
+    Temperature as omai.derived.temperature_k reads ``temperature_K`` and
+    ``T``, any other x from the first of ``x_keys`` the run states. A derived
+    x, such as CureConversion, is never read from a condition.
+
+    The join key is the material, the code and the conditions less the keys
+    that set x (``x_keys``, and the temperature keys of a Temperature sweep)
+    and, under a mean_diagonal y, less a ``component`` of mean_diagonal.
+    Runs share a curve when the canonical JSON of their keys is equal (see
+    _canonical_json), so numbers compare by value at every depth. Runs at one
+    x on one curve are replicas of one point, never joined by a line: the
+    point keeps every y and their mean. A curve is drawable as a line with
+    MIN_LINE_POINTS distinct x or more. A run with no material, no code, no
+    finite number for y or x, a condition holding a non-finite number, or,
+    under a mean_diagonal y, a ``component`` other than mean_diagonal, is
+    returned under ``unplaced`` with the reason. Returns {"curves":
+    [{material, code, conditions, points, drawable}], "unplaced": [{run,
+    reason}]}, curves ordered by the canonical JSON of their key by Unicode
+    code point, points by x.
+    """
+    from omai.derived import TEMPERATURE_KEYS, temperature_k
+
+    if plot.get("relation") != "sweep":
+        raise ValueError(f"{plot.get('id')} is a {plot.get('relation')} plot, not a sweep")
+    _, _, _, sources, parameters = _live_map()
+    x_node, y_node = plot["x"]["node"], plot["y"]["node"]
+    given = x_node in sources or x_node in parameters
+    dropped = set(x_keys) | (set(TEMPERATURE_KEYS) if x_node == "Temperature" else set())
+    whole = plot["y"].get("reduce", {}).get("rule") == "mean_diagonal"
+
+    def x_of(values: dict, conditions: dict) -> float | None:
+        x = _number(values.get(x_node))
+        if x is not None or not given:
+            return x
+        if x_node == "Temperature" and any(k in conditions for k in TEMPERATURE_KEYS):
+            return temperature_k(conditions)
+        key = next((k for k in x_keys if k in conditions), None)
+        return None if key is None else _number(conditions[key])
+
+    curves: dict = {}
+    unplaced = []
+    for i, run in enumerate(runs):
+        conditions = run.get("conditions") or {}
+        values = run.get("values") or {}
+        material, code = run.get("material"), run.get("code")
+        y = _number(values.get(y_node))
+        x = None
+        if not isinstance(material, str) or not material:
+            reason = "no material"
+        elif not isinstance(code, str) or not code:
+            reason = "no code"
+        elif y is None:
+            reason = f"no number for {y_node}"
+        elif whole and conditions.get("component", "mean_diagonal") != "mean_diagonal":
+            reason = f"component {conditions['component']!r} is one element, not the mean"
+        elif (x := x_of(values, conditions)) is None:
+            reason = f"no number for {x_node}"
+        else:
+            reason = None
+        if reason is not None:
+            unplaced.append({"run": i, "reason": reason})
+            continue
+        kept = {k: v for k, v in conditions.items() if k not in dropped
+                and not (whole and k == "component" and v == "mean_diagonal")}
+        try:
+            key = _canonical_json({"code": code, "conditions": kept, "material": material})
+        except ValueError as err:
+            unplaced.append({"run": i, "reason": f"a condition is not JSON: {err}"})
+            continue
+        curve = curves.setdefault(key, {
+            "material": material, "code": code, "conditions": kept, "points": {}})
+        point = curve["points"].setdefault(x, {"x": x, "y": [], "runs": []})
+        point["y"].append(y)
+        point["runs"].append(i)
+
+    out = []
+    for key in sorted(curves):
+        curve = curves[key]
+        points = [{**p, "y_mean": sum(p["y"]) / len(p["y"])}
+                  for _, p in sorted(curve["points"].items())]
+        out.append({**curve, "points": points, "drawable": len(points) >= MIN_LINE_POINTS})
+    return {"curves": out, "unplaced": unplaced}
+
+
 def _text(payload: dict) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 

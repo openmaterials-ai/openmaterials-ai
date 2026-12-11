@@ -168,6 +168,75 @@
       "why": "Where T_g reaches the cure temperature the resin vitrifies, and the reaction slows to diffusion control. The crossing marks the degree of cure an isothermal hold reaches quickly, and cure continues slowly beyond it."
     },
     {
+      "id": "md.interface-conductance-temperature",
+      "title": "Interface thermal conductance against temperature, NEMD",
+      "operators": [
+        {
+          "id": "contract_interface_conductance[transport_model=nemd]",
+          "uid": "46112f04a2831058c99b74c42a6daa0484ff1bcd14fce01c08deec4b05ffe73b"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "linear",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "InterfaceConductance[transport_model=nemd]",
+        "field": "G_int",
+        "label": "Interface thermal conductance",
+        "unit": "MW_per_m2_k",
+        "scale": "linear",
+        "node_uid": "9dabd5c3e66ac0b87479050482b623c9d72de947eb2aa74730dcb7ad7b4c8d81",
+        "dimension": "interface_conductance"
+      },
+      "style": "line+markers",
+      "why": "NEMD gives the interface conductance G = q / dT_i from the heat flux q and the temperature jump dT_i at the interface plane, one point per run. Classical MD fills every mode with k_B T, so G lacks the quantum fall-off below the Debye temperature. Each run is taken at a fixed thermostat difference delta_T_K (60 K on the live engine), so delta_T/T changes along the curve, from 20 % at 300 K to 60 % at 100 K, and the curve mixes the temperature dependence with the bias dependence. G from NEMD depends on lead length until the leads are longer than the phonon mean free paths, so the lead length and the cross-section (nx, ny) split curves."
+    },
+    {
+      "id": "md.kappa-temperature-gk",
+      "title": "Thermal conductivity against temperature, Green-Kubo",
+      "operators": [
+        {
+          "id": "contract_kappa[transport_model=green_kubo]",
+          "uid": "2409fab7fcdfd179c1c2647954bb999c3849adcea4f1a13a40b10ed2f2d43c43"
+        }
+      ],
+      "relation": "sweep",
+      "x": {
+        "node": "Temperature",
+        "label": "Temperature",
+        "unit": "kelvin",
+        "scale": "log",
+        "node_uid": "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+        "field": "temperature",
+        "dimension": "temperature"
+      },
+      "y": {
+        "node": "ThermalConductivity[transport_model=green_kubo]",
+        "field": "kappa",
+        "reduce": {
+          "rule": "mean_diagonal",
+          "indices": [
+            "alpha",
+            "beta"
+          ]
+        },
+        "label": "Thermal conductivity, mean of the diagonal",
+        "unit": "W_per_m_per_K",
+        "scale": "log",
+        "node_uid": "25dc9f7af8aec52efb6be16b7b7c76f8334b03056f8838c3ff432fdad8482fb6",
+        "dimension": "thermal_conductivity"
+      },
+      "style": "line+markers",
+      "why": "Green-Kubo gives the conductivity tensor from equilibrium heat-current fluctuations, one point per run. In a crystal whose phonons scatter mainly by three-phonon processes, the slope on log axes is near -1. Four-phonon scattering and thermal expansion steepen it at high T, and in an alloy or amorphous solid the curve is nearly flat. Classical MD fills every mode with k_B T, so below the Debye temperature (about 645 K for Si) the values carry no quantum statistics. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean. Runs that differ in cell size, potential or correlation window are separate curves."
+    },
+    {
       "id": "md.msd",
       "title": "Mean squared displacement against lag time",
       "operators": [

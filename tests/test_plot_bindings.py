@@ -16,6 +16,7 @@ from omai.plot_bindings import (
     build_plot_bindings,
     plot_bindings_for,
     plot_bindings_for_path,
+    sweep_curves,
     validate_plot_bindings,
 )
 
@@ -208,7 +209,7 @@ def test_references_quote_the_caption_opening(inventory, built):
         "phonon.kappa-temperature": ["arXiv:1212.0470v2", "arXiv:2104.04895v1"],
         "phonon.kappa-temperature-rta": ["arXiv:1107.5288v1"],
         "phonon.linewidth": ["arXiv:1304.2626v1"]}
-    assert len(cited) == 22
+    assert len(cited) == 24
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
@@ -554,3 +555,202 @@ def test_parity_moves_no_other_plot_for_any_code(monkeypatch):
         if path.stem == "gpumd":
             assert resolve([n for n in nodes if n != "Forces"], payload) == kept
     assert parity == {"allegro", "gpumd", "nequip"}
+
+
+_GK = "ThermalConductivity[transport_model=green_kubo]"
+_TBC = "InterfaceConductance[transport_model=nemd]"
+
+
+def _plot(plot_id: str) -> dict:
+    return next(p for p in plot_bindings_module._packaged_bindings()["plots"]
+                if p["id"] == plot_id)
+
+
+def _run(node, value, conditions, *, x=None, material="Si", code="gpumd"):
+    values = {node: value} | (x or {})
+    return {"material": material, "code": code, "conditions": conditions, "values": values}
+
+
+@pytest.mark.parametrize("nodes, plot_id", [
+    ([_GK], "md.kappa-temperature-gk"),
+    ([_TBC], "md.interface-conductance-temperature"),
+    (["ThermalConductivity[bte_solver=rta]"], "phonon.kappa-temperature-rta"),
+    (["ThermalConductivity[bte_solver=direct_inverse]"], "phonon.kappa-temperature"),
+    (["MolarHeatCapacity"], "phonon.heat-capacity-temperature"),
+    (["MolarHelmholtzFreeEnergy"], "phonon.free-energy-temperature"),
+    (["MolarEntropy"], "phonon.entropy-temperature"),
+    (["MolarInternalEnergy"], "phonon.internal-energy-temperature"),
+    (["TotalEnergy", "BulkModulus"], "dft.energy-volume"),
+    (_COMPOSITE + ["DepolarizationFactor"], "materials.composite-kappa"),
+    (["CureConversion", "GlassTransitionTemperature"], "materials.cure-tg"),
+    (["SetVoltage"], "device.vset-barrier"),
+])
+def test_every_sweep_resolves_from_its_records(nodes, plot_id):
+    """The two MD sweeps resolve from the one node their runs record, and the
+    earlier sweeps resolve as before."""
+    got = plot_bindings_for_path(nodes)
+    assert plot_id in [p["id"] for plots in got.values() for p in plots]
+
+
+def test_the_md_sweeps_state_their_caveats(built):
+    plots = {p["id"]: p for p in built["plots"]}
+    assert len(plots) == 24
+    gk, tbc = plots["md.kappa-temperature-gk"], plots["md.interface-conductance-temperature"]
+    assert gk["y"]["reduce"] == {"rule": "mean_diagonal", "indices": ["alpha", "beta"]}
+    assert (gk["x"]["scale"], gk["y"]["scale"], gk["y"]["unit"]) == ("log", "log", "W_per_m_per_K")
+    assert (tbc["x"]["scale"], tbc["y"]["scale"]) == ("linear", "linear")
+    assert (tbc["x"]["unit"], tbc["y"]["unit"]) == ("kelvin", "MW_per_m2_k")
+    assert "references" not in gk and "references" not in tbc
+    assert "k_B T" in gk["why"] and "645 K" in gk["why"] and "one component" in gk["why"]
+    assert "k_B T" in tbc["why"] and "delta_T_K (60 K" in tbc["why"]
+    assert "cross-section (nx, ny) split curves" in tbc["why"]
+
+
+def test_runs_join_on_material_code_and_conditions_with_numbers_by_value():
+    gk = _plot("md.kappa-temperature-gk")
+    base = {"potential_sha256": "a" * 64, "atoms_per_cell": 8, "conv": 1e-8, "shc": 1}
+    runs = [
+        _run(_GK, 1.0, {**base, "temperature_K": 300}),
+        _run(_GK, 2.0, {**base, "atoms_per_cell": 8.0, "temperature_K": 300.0}),
+        _run(_GK, 3.0, {**base, "T": "500 K"}),
+        _run(_GK, 4.0, {**base, "temperature_K": 700}, code="lammps"),
+        _run(_GK, 5.0, {**base, "conv": 1e-10, "temperature_K": 700}),
+        _run(_GK, 6.0, {**base, "shc": True, "temperature_K": 700}),
+    ]
+    got = sweep_curves(runs, gk)
+    assert got["unplaced"] == []
+    by_points = sorted(([p["runs"] for p in c["points"]], c["code"], c["drawable"])
+                       for c in got["curves"])
+    assert by_points == [([[0, 1], [2]], "gpumd", True), ([[3]], "lammps", False),
+                         ([[4]], "gpumd", False), ([[5]], "gpumd", False)]
+    first = next(c for c in got["curves"] if len(c["points"]) == 2)
+    assert first["points"][0] == {"x": 300.0, "y": [1.0, 2.0], "runs": [0, 1], "y_mean": 1.5}
+    assert "temperature_K" not in first["conditions"] and "T" not in first["conditions"]
+
+
+def test_runs_a_sweep_cannot_place_are_named():
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [
+        _run(_GK, 1.0, {"temperature_K": 300}, code=""),
+        _run(_GK, 1.0, {"temperature_K": 300}, material=""),
+        _run(_GK, True, {"temperature_K": 300}),
+        _run(_GK, 1.0, {"temperature_K": 300, "component": "zz"}),
+        _run(_GK, 1.0, {"temperature_K": "room temperature"}),
+        _run(_GK, 1.0, {"temperature_K": 300, "T": 301}),
+        _run(_GK, 1.0, {"temperature_K": 300, "component": "mean_diagonal"}),
+    ]
+    got = sweep_curves(runs, gk)
+    assert [(u["run"], u["reason"]) for u in got["unplaced"]] == [
+        (0, "no code"), (1, "no material"), (2, f"no number for {_GK}"),
+        (3, "component 'zz' is one element, not the mean"),
+        (4, "no number for Temperature"), (5, "no number for Temperature")]
+    assert [p["runs"] for c in got["curves"] for p in c["points"]] == [[6]]
+    with pytest.raises(ValueError, match="not a sweep"):
+        sweep_curves(runs, _plot("phonon.dos"))
+
+
+def test_lead_length_and_cross_section_split_interface_curves():
+    tbc = _plot("md.interface-conductance-temperature")
+    base = {"interface_name": "Si/Ge", "lead_length_nm": 20, "nx": 4, "ny": 4,
+            "delta_T_K": 60, "potential_sha256": "b" * 64}
+    runs = [_run(_TBC, 300.0, {**base, "temperature_K": t}) for t in (100, 200, 300)]
+    runs += [_run(_TBC, 250.0, {**base, "lead_length_nm": 40, "temperature_K": 300}),
+             _run(_TBC, 260.0, {**base, "nx": 6, "temperature_K": 300})]
+    curves = sweep_curves(runs, tbc)["curves"]
+    assert sorted(len(c["points"]) for c in curves) == [1, 1, 3]
+    assert [p["x"] for c in curves if c["drawable"] for p in c["points"]] == [100, 200, 300]
+
+
+def test_x_of_the_earlier_sweeps():
+    """FillerVolumeFraction and MigrationBarrier are sources, read from a recorded
+    value or from the condition the caller names. CureConversion is derived, so
+    only a recorded value places it, and the conditions that set it leave the key."""
+    composite = _plot("materials.composite-kappa")
+    k = "ThermalConductivity[effective_medium=nan,orientation=random]"
+    runs = [_run(k, 0.3 + f, {"f": f, "km_W_per_mK": 0.2}, code="composite_emt")
+            for f in (0.05, 0.1)]
+    assert sweep_curves(runs, composite)["unplaced"][0]["reason"] == \
+        "no number for FillerVolumeFraction"
+    curve, = sweep_curves(runs, composite, x_keys=("f",))["curves"]
+    assert [p["x"] for p in curve["points"]] == [0.05, 0.1] and "f" not in curve["conditions"]
+
+    cure = _plot("materials.cure-tg")
+    runs = [_run("GlassTransitionTemperature", 300.0 + 100 * a,
+                 {"hold_time_s": 600 * (n + 1), "tg_params_sha256": "c" * 64},
+                 x={"CureConversion": a}, code="cure_kinetics")
+            for n, a in enumerate((0.2, 0.5, 0.8))]
+    runs.append(_run("GlassTransitionTemperature", 400.0,
+                     {"hold_time_s": 600, "tg_params_sha256": "d" * 64},
+                     x={"CureConversion": 0.5}, code="cure_kinetics"))
+    runs.append(_run("GlassTransitionTemperature", 400.0,
+                     {"hold_time_s": 600, "tg_params_sha256": "c" * 64, "CureConversion": 0.4},
+                     code="cure_kinetics"))
+    got = sweep_curves(runs, cure, x_keys=("hold_time_s", "CureConversion"))
+    assert sorted(len(c["points"]) for c in got["curves"]) == [1, 3]
+    assert got["unplaced"] == [{"run": 4, "reason": "no number for CureConversion"}]
+    assert sorted(len(c["points"]) for c in sweep_curves(runs[:3], cure)["curves"]) == [1, 1, 1]
+
+    vset = _plot("device.vset-barrier")
+    runs = [_run("SetVoltage", 5.0, {"calibration": "mos2", "temperature_k": 300},
+                 code="kmc_device")]
+    assert sweep_curves(runs, vset)["unplaced"][0]["reason"] == "no number for MigrationBarrier"
+    runs = [_run("SetVoltage", v, {"temperature_k": 300}, x={"MigrationBarrier": e},
+                 code="kmc_device") for v, e in ((5.0, 1.0), (7.0, 1.2))]
+    assert sweep_curves(runs, vset)["curves"][0]["drawable"]
+
+
+def test_an_absent_component_and_mean_diagonal_share_a_curve():
+    """Under a mean_diagonal y, no component and component mean_diagonal are the
+    same quantity, so they join one line."""
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": 400}),
+            _run(_GK, 2.0, {"temperature_K": 300, "component": "mean_diagonal"})]
+    curve, = sweep_curves(runs, gk)["curves"]
+    assert curve["drawable"] and curve["conditions"] == {}
+
+
+def test_each_join_branch_holds():
+    gk, tbc = _plot("md.kappa-temperature-gk"), _plot("md.interface-conductance-temperature")
+    # the material is in the key
+    two = sweep_curves([_run(_GK, 1.0, {"temperature_K": 300}, material="Si"),
+                        _run(_GK, 1.0, {"temperature_K": 400}, material="Ge")], gk)
+    assert sorted(c["material"] for c in two["curves"]) == ["Ge", "Si"]
+    # the component check belongs to a mean_diagonal y only
+    placed = sweep_curves([_run(_TBC, 300.0, {"temperature_K": 300, "component": "zz"})], tbc)
+    assert placed["unplaced"] == [] and placed["curves"][0]["conditions"] == {"component": "zz"}
+    # a NaN or infinite y is not placed, and neither is a NaN condition or a huge integer
+    bad = sweep_curves([_run(_GK, float("nan"), {"temperature_K": 300}),
+                        _run(_GK, float("inf"), {"temperature_K": 300}),
+                        _run(_GK, 1.0, {"temperature_K": 300, "a": float("nan")}),
+                        _run(_GK, 1.0, {"temperature_K": 300, "a": [1, 10 ** 400]})], gk)
+    assert [u["run"] for u in bad["unplaced"]] == [0, 1, 2, 3] and bad["curves"] == []
+    assert bad["unplaced"][2]["reason"] == "a condition is not JSON: nan is not a finite number"
+    # x is read from the first of x_keys the run states
+    composite = _plot("materials.composite-kappa")
+    k = "ThermalConductivity[effective_medium=nan,orientation=random]"
+    run = _run(k, 0.4, {"f": 0.05, "phi": 0.3}, code="composite_emt")
+    curve, = sweep_curves([run], composite, x_keys=("f", "phi"))["curves"]
+    assert curve["points"][0]["x"] == 0.05
+    # numbers compare by value inside arrays and objects too
+    nested = sweep_curves([_run(_GK, 1.0, {"temperature_K": 300, "cell": [8, {"n": 2}]}),
+                           _run(_GK, 2.0, {"temperature_K": 400, "cell": [8.0, {"n": 2.0}]})], gk)
+    assert len(nested["curves"]) == 1 and nested["curves"][0]["drawable"]
+
+
+def test_curves_are_ordered_by_the_canonical_json_of_their_key():
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": 300}, material=m, code=c)
+            for m, c in (("Si", "gpumd"), ("Bob's", "gpumd"), ("Al", "lammps"), ("Al", "gpumd"),
+                         ("Zr", "gpumd"))]
+    runs.append(_run(_GK, 1.0, {"temperature_K": 300, "potential": "ü"}, material="Si"))
+    curves = sweep_curves(runs, gk)["curves"]
+    keys = [json.dumps({"code": c["code"], "conditions": c["conditions"],
+                        "material": c["material"]},
+                       sort_keys=True, separators=(",", ":"), ensure_ascii=False) for c in curves]
+    assert keys == sorted(keys)
+    # '"' (U+0022) sorts before '}' (U+007D), so a stated condition comes first,
+    # and "Bob's" sorts after "Al", which a repr order would not give
+    assert [(c["code"], c["material"]) for c in curves] == [
+        ("gpumd", "Si"), ("gpumd", "Al"), ("gpumd", "Bob's"), ("gpumd", "Si"),
+        ("gpumd", "Zr"), ("lammps", "Al")]
+    assert curves[0]["conditions"] == {"potential": "ü"}
