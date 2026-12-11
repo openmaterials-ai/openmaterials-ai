@@ -43,7 +43,7 @@
       ],
       "conventions": {
         "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
-        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice conductivity uses mean_diagonal with mean_window, or the same axis. The total of the direction-mean model is recorded as mean_window. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
@@ -102,7 +102,7 @@
       ],
       "conventions": {
         "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
-        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice conductivity uses mean_diagonal with mean_window, or the same axis. The total of the direction-mean model is recorded as mean_window. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
@@ -160,7 +160,7 @@
       ],
       "conventions": {
         "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
-        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice conductivity uses mean_diagonal with mean_window, or the same axis. The total of the direction-mean model is recorded as mean_window. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
@@ -235,7 +235,7 @@
       ],
       "conventions": {
         "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
-        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice conductivity uses mean_diagonal with mean_window, or the same axis. The total of the direction-mean model is recorded as mean_window. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
