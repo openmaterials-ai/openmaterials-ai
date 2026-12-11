@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "code": "almabte",
+  "display_name": "almaBTE",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://almabte.bitbucket.io/downloads/almabte-v1.3.2.tar.gz",
+      "tag": "v1.3.2 (downloads-page label, no VCS tag)",
+      "sha256": "06b072a35725d63c87b8705dad3101328c8eb4ab026b0da83797bc251ae2034d",
+      "spdx": "Apache-2.0",
+      "license_evidence": "LICENSE (Apache-2.0), NOTICE (Copyright 2015-2018 The ALMA Project Developers) and the Apache-2.0 header of each source file inside almabte-v1.3.2.tar.gz. Bundled code in external/: Eigen (primarily MPL-2.0, some BSD and LGPL-2.1 files per COPYING.README), base-n and randutils (MIT), spglib 1.9.4 and gmock 1.7.0 (BSD-3-Clause).",
+      "release_file_date": "2018-10-19 (newest file mtime in the tarball)",
+      "version_evidence": "The downloads page https://almabte.bitbucket.io/downloads/ lists almabte-v1.3.2.tar.gz as the v1.3.2 source code. The tarball itself states version 1.3 (CMakeLists.txt:86-87, doc/manual_1.3.md), and no VCS tag exists."
+    }
+  ],
+  "primary_citation": {
+    "citation": "J. Carrete, B. Vermeersch, A. Katre, A. van Roekeghem, T. Wang, G. K. H. Madsen, and N. Mingo, almaBTE: A solver of the space-time dependent Boltzmann transport equation for phonons in structured materials, Comput. Phys. Commun. 220, 351-362 (2017), doi:10.1016/j.cpc.2017.06.023",
+    "doi": "10.1016/j.cpc.2017.06.023"
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "VolumetricHeatCapacity",
+        "node_uid": "29e324b97f31cdb7d3cd8ef6aec5668fff111fd7ee96bd19dd0426b8728c1d47",
+        "tier": "Thermodynamics",
+        "unit": "J_per_m3_per_K",
+        "native_unit": "J/(m^3*K) in CSV (1e27 * alma::calc_cv in J/(nm^3*K))",
+        "api": "kappa_Tsweep CSV Cbulk[J/m^3-K] (1e27 * alma::calc_cv, src/kappa_Tsweep.cpp:416-417,505-506) minus 3 kB / (N_q V_cell) for the zero-frequency Gamma acoustic modes"
+      },
+      {
+        "node_id": "ThermalConductivity[bte_solver=rta]",
+        "node_uid": "d79d88d53266c147ea8d806cdbd30df309199469351ee13bcc9040a98745ebc4",
+        "tier": "Transport",
+        "unit": "W_per_m_per_K",
+        "native_unit": "W/(m*K)",
+        "api": "kappa_Tsweep CSV kappaRTA_*[W/m-K] (alma::calc_kappa, src/kappa_Tsweep.cpp:453), RTA-only lines 400-404 and 482-487 or full-BTE lines 405-412 and 490-501. Not served from projected transportAxis output or superlattice runs"
+      },
+      {
+        "node_id": "ThermalConductivity[bte_solver=direct_inverse]",
+        "node_uid": "a369d33e9643b9f8766b111cde72c44fbf34a13ae46dfab31e1afab1c2129ca9",
+        "tier": "Transport",
+        "unit": "W_per_m_per_K",
+        "native_unit": "W/(m*K)",
+        "api": "kappa_Tsweep CSV kappaBTE_*[W/m-K] (alma::beyondRTA::calc_kappa, BiCGSTAB or partial-pivot LU, src/kappa_Tsweep.cpp:405-412,457,490-501, src/beyondRTA.cpp:412-431). Not served when the stdout log has the residual warning (beyondRTA.cpp:435-439), from projected transportAxis output, or from superlattice runs"
+      }
+    ]
+  }
+}

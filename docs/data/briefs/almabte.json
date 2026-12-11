@@ -1,0 +1,96 @@
+{
+  "key": "almabte",
+  "headline": "almaBTE: space-time phonon BTE thermal transport solver",
+  "claim": "An Apache-2.0 C++ solver for bulk and nanostructured phonon Boltzmann transport computing RTA and full-BTE thermal conductivity and volumetric heat capacity.",
+  "hero": {
+    "glyph": "wave",
+    "title": "Bulk and structured phonon BTE solver",
+    "text": "almaBTE solves the phonon Boltzmann transport equation from ab initio force constants (Carrete 2017). Release 1.3.2 tabulates RTA and full-BTE thermal conductivity with kappa_Tsweep (almaBTE release)."
+  },
+  "features": [
+    {
+      "glyph": "wave",
+      "title": "RTA and beyond-RTA phonon BTE",
+      "text": "kappa_Tsweep computes RTA and full-BTE kappa tensors in W/(m*K). The full BTE is solved by BiCGSTAB or by an LU factorisation (almaBTE release)."
+    },
+    {
+      "glyph": "code",
+      "title": "Full-BTE CSV header in v1.3.2",
+      "text": "kappa_Tsweep.cpp:412 writes the two zz labels with no comma between them and ends with a comma, so data columns are read by position (almaBTE release)."
+    },
+    {
+      "glyph": "grid",
+      "title": "Volumetric heat capacity at Gamma",
+      "text": "Cbulk is 1e27 times alma::calc_cv. It gives each zero-frequency Gamma acoustic mode kB, so 3 kB/(N_q V) is subtracted before serving (almaBTE release)."
+    },
+    {
+      "glyph": "layers",
+      "title": "Apache-2.0 open-source license",
+      "text": "almaBTE v1.3.2 is distributed under Apache-2.0 per LICENSE and NOTICE. It bundles Eigen (mainly MPL-2.0), base-n, randutils, spglib and gmock (almaBTE release)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "Apache-2.0",
+      "label": "license in LICENSE and NOTICE (v1.3.2)",
+      "source": "almaBTE release"
+    },
+    {
+      "value": "1e27",
+      "label": "nm^-3 to m^-3 factor on Cbulk in kappa_Tsweep",
+      "source": "almaBTE release"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Build .h5 via VCAbuilder",
+      "text": "Build the .h5 from POSCAR, FORCE_CONSTANTS, _3RD, _metadata and BORN (polar only)."
+    },
+    {
+      "title": "Configure kappa_Tsweep",
+      "text": "Write an XML deck selecting temperature sweep, fullBTE, and heat capacity."
+    },
+    {
+      "title": "Run kappa_Tsweep",
+      "text": "Execute MPI kappa_Tsweep to solve RTA and beyond-RTA phonon BTE."
+    },
+    {
+      "title": "Parse CSV rows safely",
+      "text": "Read kappaRTA, kappaBTE and Cbulk by column position, not header name."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "wave",
+      "title": "Phonon transport in structured materials",
+      "text": "Carrete et al. (2017) describe almaBTE for phonon transport from ab initio inputs in bulk crystals, alloys, thin films, superlattices and nm to um structures.",
+      "source": "Carrete 2017"
+    },
+    {
+      "glyph": "grid",
+      "title": "Temperature sweeps of kappa and C_V",
+      "text": "kappa_Tsweep writes the RTA and full-BTE conductivity tensors and the bulk volumetric heat capacity on a linear or logarithmic temperature grid.",
+      "source": "almaBTE release"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Carrete 2017",
+      "doi": "10.1016/j.cpc.2017.06.023"
+    },
+    {
+      "label": "almaBTE release",
+      "url": "https://almabte.bitbucket.io/downloads/almabte-v1.3.2.tar.gz"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Space-time phonon Boltzmann transport in C++",
+      "text": "almaBTE solves the space- and time-dependent phonon Boltzmann transport equation from ab initio harmonic and anharmonic force constants for bulk crystals, alloys and layered nanostructures (Carrete 2017). Release 1.3.2 is distributed under Apache-2.0 (almaBTE release)."
+    },
+    {
+      "heading": "CSV conventions and served values",
+      "text": "kappa_Tsweep writes the RTA tensor from alma::calc_kappa and the full-BTE tensor from alma::beyondRTA::calc_kappa in W/(m*K) (almaBTE release). A full-BTE run whose linear solve leaves a relative residual above 1e-3 prints a warning to stdout. The log is kept, and such a run is not served. Superlattice runs and projected single-axis output are not served. Cbulk[J/m^3-K] is 1e27 times alma::calc_cv, which counts the three Gamma acoustic modes at kB each, so 3 kB/(N_q V) is subtracted. kappa_Tsweep.cpp line 412 writes the kappaRTA_zz and kappaBTE_zz labels with no comma between them, so columns are read by position."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+ "representation": "almabte",
+ "lineage_version": "1d9563902e5143b4e00fae970d650636d0c6a2fb0876e94ff8c8ddaf747295a3",
+ "map_version": "dc71dd2bd063643c5d4c3a419c4c172af341ca2609fff97072b373e077396991",
+ "covers": [
+  {
+   "node": "ThermalConductivity[bte_solver=direct_inverse]",
+   "uid": "a369d33e9643b9f8766b111cde72c44fbf34a13ae46dfab31e1afab1c2129ca9",
+   "api": "kappa_Tsweep CSV kappaBTE_*[W/m-K] columns at positions 3, 5, ..., 13 in full-BTE mode (alma::beyondRTA::calc_kappa, src/kappa_Tsweep.cpp:405-412,457,490-501)",
+   "unit": "W_per_m_per_K"
+  },
+  {
+   "node": "ThermalConductivity[bte_solver=rta]",
+   "uid": "d79d88d53266c147ea8d806cdbd30df309199469351ee13bcc9040a98745ebc4",
+   "api": "kappa_Tsweep CSV kappaRTA_*[W/m-K] columns (alma::calc_kappa, src/kappa_Tsweep.cpp:453): positions 2-7 in RTA-only mode (lines 400-404, 482-487) or 2, 4, ..., 12 in full-BTE mode (lines 405-412, 490-501)",
+   "unit": "W_per_m_per_K"
+  },
+  {
+   "node": "VolumetricHeatCapacity",
+   "uid": "29e324b97f31cdb7d3cd8ef6aec5668fff111fd7ee96bd19dd0426b8728c1d47",
+   "api": "kappa_Tsweep CSV column Cbulk[J/m^3-K] (1e27 * alma::calc_cv, src/kappa_Tsweep.cpp:416-417,505-506) minus 3 kB / (N_q V_cell) for the three zero-frequency Gamma acoustic modes",
+   "unit": "J_per_m3_per_K"
+  }
+ ]
+}
