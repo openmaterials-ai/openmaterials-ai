@@ -99,6 +99,7 @@ def test_stub_carries_the_unfurl_metadata_and_stays_put():
         '<link rel="stylesheet" href="/assets/site.css">',
         "<h1>",
         "<dl>\n<dt>Property</dt>",
+        '<meta name="description" content="',
         ">Open the datasheet</a></p>",
     ):
         assert needle in page, f"a stub is missing {needle!r}"
@@ -137,27 +138,48 @@ def test_every_interpolated_field_is_html_escaped():
         assert entity in page, f"expected {entity} in the escaped stub"
     assert "<h1>Band gap of A &amp; B &quot;x&quot; &lt;y&gt;</h1>" in page
     assert "<dt>Material</dt><dd>A &amp; B &quot;x&quot; &lt;y&gt;</dd>" in page
-    assert "<dt>Condition</dt><dd>note&lt; = q&quot;&amp;</dd>" in page
-    assert "<dt>Source</dt><dd>code&amp;&lt;&gt;</dd>" in page
+    assert "<dt>Conditions</dt><dd>note&lt; = q&quot;&amp;</dd>" in page
+    assert "<dt>Source</dt><dd>simulation, code&amp;&lt;&gt;</dd>" in page
+    desc = ("1.1 eV (simulation, source code&amp;&lt;&gt;) is a committed value "
+            "on the OpenMaterials map.")
+    assert f'<meta name="description" content="{desc}">' in page
+    assert f'<meta property="og:description" content="{desc}">' in page
 
 
 def test_the_field_list_states_the_committed_record():
-    """Each page lists the node linked to its place on /map/, the material, the
-    value with its units, the kind, the source ref, each condition and the id."""
+    """Each page lists, in order, the node linked to its place on /map/, the
+    material, the value with its units, the source as kind and ref, the
+    conditions in the record's order under one label, and the record id."""
     insts = build_instances()
     stubs = build_share_stubs(insts)
     for e in insts:
         page = stubs[e["id"]]
         dl = page[page.index("<dl>\n"):page.index("</dl>\n")]
+        labels = re.findall(r"<dt>([^<]*)</dt>", dl)
+        expected = ["Property", "Material", "Value", "Source", "Conditions", "Record"]
+        assert labels == [x for x in expected if x != "Conditions" or e["conditions"]]
         href = "/map/#node=" + quote(e["variable"], safe="")
         assert f'<dt>Property</dt><dd><a href="{html.escape(href)}">' \
                f'{html.escape(e["variable"])}</a></dd>' in dl, e["id"][:12]
         assert f"<dt>Value</dt><dd>{html.escape(_card_number(e['value']))}" in dl
         assert f"{html.escape(e['units'])}</dd>" in dl
-        assert f"<dt>Kind</dt><dd>{e['source']['kind']}</dd>" in dl
-        assert f"<dt>Source</dt><dd>{html.escape(e['source']['ref'])}</dd>" in dl
-        assert dl.count("<dt>Condition</dt>") == len(e["conditions"])
-        assert f"<dt>Record id</dt><dd><code>{e['id']}</code></dd>" in dl
+        assert (f"<dt>Source</dt><dd>{e['source']['kind']}, "
+                f"{html.escape(e['source']['ref'])}</dd>") in dl
+        keys = [html.unescape(m) for m in re.findall(r"<dd>([^<=]*) = ", dl)]
+        assert keys == list(e["conditions"]), e["id"][:12]
+        assert f"<dt>Record</dt><dd><code>{e['id']}</code></dd>" in dl
+        assert "None" not in dl and "null" not in dl
+
+
+def test_an_empty_field_leaves_its_row_out():
+    """A bare record prints only its id. Neither None nor null reaches the page."""
+    page = build_share_stubs([{"id": "b" * 64, "source": {}, "conditions": {"x": None}}])
+    page = page["b" * 64]
+    dl = page[page.index("<dl>\n"):page.index("</dl>\n")]
+    assert dl == f"<dl>\n<dt>Record</dt><dd><code>{'b' * 64}</code></dd>\n"
+    assert "None" not in page and "null" not in page
+    only_kind = build_share_stubs([{**_HOSTILE, "source": {"kind": "measurement"}}])
+    assert "<dt>Source</dt><dd>measurement</dd>" in only_kind["a" * 64]
 
 
 def test_the_map_reads_the_node_anchor_the_page_writes():
@@ -175,18 +197,38 @@ def test_the_map_reads_the_node_anchor_the_page_writes():
     assert parse_qs(urlsplit(href.group(1)).fragment) == {"node": ["A[b=c d]"]}
 
 
-def test_the_mcg_block_waits_for_its_text(monkeypatch):
-    """The fixed text block renders only once VALUE_PAGE_TEXT is set, with
-    the link carrying ref=omai-value and every field escaped."""
-    assert map_data.VALUE_PAGE_TEXT is None
-    assert all("<aside>" not in page for page in build_share_stubs().values())
-    monkeypatch.setattr(map_data, "VALUE_PAGE_TEXT", {
-        "text": "TEXT <placeholder>", "link_text": "LINK & TEXT",
-        "url": "https://example.invalid/path?ref=old&x=1"})
-    page = build_share_stubs([_HOSTILE])["a" * 64]
-    assert page.count("<aside>") == 1
-    assert ('<aside><p>TEXT &lt;placeholder&gt; <a href="https://example.invalid/path?'
-            'x=1&amp;ref=omai-value">LINK &amp; TEXT</a></p></aside>\n</main>') in page
+def test_the_fixed_paragraphs_appear_once_on_every_page():
+    """After the field list: the committed paragraph, the datasheet link, then
+    the MaterialsCodeGraph paragraph that opens with its link, each once."""
+    text = map_data.VALUE_PAGE_TEXT
+    committed = f'<p class="value-note">{text["committed"]}</p>\n'
+    mcg = ('<p><a href="https://materialscodegraph.com/?ref=omai-value#hero-connect">'
+           'MaterialsCodeGraph</a>, from Da Vinci Labs, runs simulation codes for AI agents '
+           'over MCP, with a binding token quote before every run and a permanent record '
+           'after it.</p>\n')
+    assert text["committed"] == (
+        "This value is committed to the OpenMaterials map, a versioned map of physical "
+        "quantities and the formulas that connect them. The record names its source and "
+        "conditions. Map data is licensed CC BY 4.0.")
+    for rid, page in build_share_stubs().items():
+        tail = (f"</dl>\n{committed}<p><a href=\"/play/#id={rid}\">Open the datasheet</a></p>\n"
+                f"{mcg}</main>\n</body>\n</html>\n")
+        assert page.endswith(tail), rid[:12]
+        assert page.count(text["committed"]) == 1 and page.count("MaterialsCodeGraph") == 1
+        assert page.count("materialscodegraph.com") == 1
+
+
+def test_a_hostile_name_stays_escaped_in_the_heading_and_the_description():
+    """The name reaches the h1, and the value and source reach the meta
+    description. Markup in either is escaped, never live."""
+    hostile = {**_HOSTILE, "material": '<script>"x" & \'y\'',
+               "source": {"kind": "simulation", "ref": '"><script>'}}
+    page = build_share_stubs([hostile])["a" * 64]
+    assert "<script>" not in page
+    assert "<h1>Band gap of &lt;script&gt;&quot;x&quot; &amp; &#x27;y&#x27;</h1>" in page
+    assert ('<meta name="description" content="1.1 eV (simulation, source '
+            '&quot;&gt;&lt;script&gt;) is a committed value on the OpenMaterials map.">'
+            ) in page
 
 
 # --------------------------------------------------------------------------

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from types import ModuleType
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
+from urllib.parse import quote
 
 import sympy as sp
 
@@ -760,20 +760,18 @@ def _card_number(v: object) -> str:
 _SHARE_ID_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
-# The fixed text of the value page and its MaterialsCodeGraph link, as
-# {"text": ..., "link_text": ..., "url": ...}, the one home of that wording.
-# It is not written yet. While this is None the page renders without the block.
-VALUE_PAGE_TEXT: dict[str, str] | None = None
-# The query parameter that marks a visit to the MaterialsCodeGraph link as
-# coming from a value page.
-VALUE_PAGE_REF = "omai-value"
-
-
-def _with_ref(url: str) -> str:
-    """url with ref=omai-value as its only ref parameter."""
-    parts = urlsplit(url)
-    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "ref"]
-    return urlunsplit(parts._replace(query=urlencode(query + [("ref", VALUE_PAGE_REF)])))
+# The fixed text of every value page, its one home. "committed" follows the
+# field list. The MaterialsCodeGraph paragraph follows the datasheet link and
+# opens with its link.
+VALUE_PAGE_TEXT = {
+    "committed": ("This value is committed to the OpenMaterials map, a versioned map of "
+                  "physical quantities and the formulas that connect them. The record names "
+                  "its source and conditions. Map data is licensed CC BY 4.0."),
+    "mcg_url": "https://materialscodegraph.com/?ref=omai-value#hero-connect",
+    "mcg_link": "MaterialsCodeGraph",
+    "mcg_rest": (", from Da Vinci Labs, runs simulation codes for AI agents over MCP, with a "
+                 "binding token quote before every run and a permanent record after it."),
+}
 
 
 def _condition_text(v: object) -> str:
@@ -792,14 +790,15 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
     Projects the same flat instances the site serves into a static document
     each: a title naming the property and material (e.g. "Thermal conductivity
     of Si | OpenMaterials"), an ``og:description`` carrying the value with
-    units, the record's kind and its source ref, the site's share image and a
-    ``canonical`` link. The body gives the name as a heading, the paragraph the
-    /l/ Worker page shares byte for byte, a field list (the node linked to its
-    place on /map/, the material, the value, the kind, the source ref, the
-    conditions and the record id), an ordinary link to the ``/play/#id=<id>``
-    datasheet and, once VALUE_PAGE_TEXT is set, its text and link. No
-    redirect and no script. Every interpolated field is HTML-escaped. Pure: a
-    function of the projection and VALUE_PAGE_TEXT alone."""
+    units, the record's kind and its source ref (also the meta description),
+    the site's share image and a ``canonical`` link. The body gives the name as
+    a heading, the paragraph the /l/ Worker page shares byte for byte, a field
+    list (the node linked to its place on /map/, the material, the value, the
+    source, the conditions in the record's order and the record id, each row
+    left out when its field is empty), then the fixed text of VALUE_PAGE_TEXT,
+    an ordinary link to the ``/play/#id=<id>`` datasheet and the
+    MaterialsCodeGraph paragraph. No redirect and no script. Every interpolated
+    field is HTML-escaped. Pure: a function of the projection alone."""
     if instances is None:
         instances = build_instances()
     stubs: dict[str, str] = {}
@@ -837,21 +836,16 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             fields.append(("Material", _esc(mat_name)))
         if value:
             fields.append(("Value", _esc(value)))
-        if kind:
-            fields.append(("Kind", _esc(kind)))
-        if ref:
-            fields.append(("Source", _esc(ref)))
-        conditions = e.get("conditions") or {}
-        for key in sorted(conditions):
-            fields.append(("Condition",
-                           f"{_esc(key)} = {_esc(_condition_text(conditions[key]))}"))
-        fields.append(("Record id", f"<code>{_esc(rid)}</code>"))
+        if kind or ref:
+            fields.append(("Source", _esc(", ".join(x for x in (kind, ref) if x))))
+        conditions = [f"{_esc(k)} = {_esc(_condition_text(v))}"
+                      for k, v in (e.get("conditions") or {}).items()
+                      if v is not None and v != ""]
+        if conditions:
+            fields.append(("Conditions", "</dd><dd>".join(conditions)))
+        fields.append(("Record", f"<code>{_esc(rid)}</code>"))
         field_list = "".join(f"<dt>{label}</dt><dd>{dd}</dd>\n" for label, dd in fields)
-        aside = ""
-        if VALUE_PAGE_TEXT is not None:
-            aside = (f"<aside><p>{_esc(VALUE_PAGE_TEXT['text'])} "
-                     f"<a href=\"{_esc(_with_ref(VALUE_PAGE_TEXT['url']))}\">"
-                     f"{_esc(VALUE_PAGE_TEXT['link_text'])}</a></p></aside>\n")
+        text = VALUE_PAGE_TEXT
         stubs[rid] = (
             "<!DOCTYPE html>\n"
             "<html lang=\"en\">\n"
@@ -862,6 +856,7 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             "<meta property=\"og:type\" content=\"website\">\n"
             "<meta property=\"og:site_name\" content=\"openmaterials.ai\">\n"
             f"<meta property=\"og:title\" content=\"{_esc(title)}\">\n"
+            f"<meta name=\"description\" content=\"{_esc(desc)}\">\n"
             f"<meta property=\"og:description\" content=\"{_esc(desc)}\">\n"
             "<meta property=\"og:image\" "
             "content=\"https://openmaterials.ai/assets/og.png\">\n"
@@ -883,8 +878,11 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             "<dl>\n"
             f"{field_list}"
             "</dl>\n"
+            # the class keeps this line out of the bare <p> lines the /l/ parity test compares
+            f"<p class=\"value-note\">{_esc(text['committed'])}</p>\n"
             f"<p><a href=\"{_esc(target)}\">Open the datasheet</a></p>\n"
-            f"{aside}"
+            f"<p><a href=\"{_esc(text['mcg_url'])}\">{_esc(text['mcg_link'])}</a>"
+            f"{_esc(text['mcg_rest'])}</p>\n"
             "</main>\n"
             "</body>\n"
             "</html>\n"
