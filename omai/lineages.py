@@ -558,8 +558,8 @@ def _validate_markers(record: dict, *, where: str) -> set:
     """The top-level fields outside identity that 0.2.0 adds, shape-checked;
     returns the ``(kind, uid)`` pairs ``unregistered`` lists.
 
-    ``unregistered`` is a list of ``{kind, uid}``, kind ``configuration`` or
-    ``model``, uid the bare 64-hex uid; ``lineage_version`` and
+    ``unregistered`` is a list of ``{kind, uid}``, kind ``configuration``,
+    ``dataset`` or ``model``, uid the bare 64-hex uid. ``lineage_version`` and
     ``overlay_version`` are 64-hex lowercase strings. Writers omit a field they
     have no value for, so a null is malformed.
     """
@@ -582,13 +582,14 @@ def _validate_markers(record: dict, *, where: str) -> set:
 
 
 def _citations(lineage, *, where: str) -> list[tuple[str, str, str, bool]]:
-    """``(kind, field, uid, ruled)`` for every configuration and model a
-    lineage cites: the configuration pin (``material.configuration``, bare or
-    ``sha256:``-prefixed, returned bare) and each model citation key
-    (:data:`omai.evidence.CITATION_KEYS`, a bare 64-hex uid). ``ruled`` marks
-    a key fixed by ruling, whose evidence is never registered. A malformed
-    value raises."""
-    from omai.evidence import CITATION_KEYS, RULED_NODES
+    """``(kind, field, uid, ruled)`` for every configuration, model and
+    dataset a lineage cites: the configuration pin (``material.configuration``,
+    bare or ``sha256:``-prefixed, returned bare), each model citation key
+    (:data:`omai.evidence.CITATION_KEYS`, a bare 64-hex uid) and each dataset
+    key (:data:`omai.evidence.DATASET_KEYS`, a bare 64-hex uid, kind
+    ``dataset``). ``ruled`` marks a key fixed by ruling, whose evidence is
+    never registered. A malformed value raises."""
+    from omai.evidence import CITATION_KEYS, DATASET_KEYS, RULED_NODES
 
     if not isinstance(lineage, dict):
         raise LineageError(f"{where}: lineage must be an object")
@@ -611,12 +612,20 @@ def _citations(lineage, *, where: str) -> list[tuple[str, str, str, bool]]:
                     raise LineageError(f"{where}: conditions.{key} must be a bare "
                                        f"64-hex model uid")
                 out.append(("model", f"conditions.{key}", uid, node in RULED_NODES))
+    for keys in DATASET_KEYS.values():
+        for key in keys:
+            if key in conditions:
+                uid = conditions[key]
+                if not isinstance(uid, str) or not _SHA256_RE.fullmatch(uid):
+                    raise LineageError(f"{where}: conditions.{key} must be a bare "
+                                       f"64-hex dataset uid")
+                out.append(("dataset", f"conditions.{key}", uid, False))
     return out
 
 
 def unregistered_for(lineage: dict, roots: list[Path] | None = None) -> list[dict]:
     """The ``unregistered`` list a producer declares for ``lineage``: each
-    configuration or model uid it cites that no root registers, as ``{kind,
+    configuration, model or dataset uid it cites that no root registers, as ``{kind,
     uid}`` (a configuration pin without its ``sha256:`` prefix), in citation
     order, once each. Pass it to :func:`record_light` or
     :func:`record_simulation`; ``[]`` when everything cited is registered."""
@@ -632,8 +641,8 @@ def unregistered_for(lineage: dict, roots: list[Path] | None = None) -> list[dic
 
 
 def _validate_evidence(lineage, listed: set, *, roots, config_dir, where: str) -> None:
-    """Every configuration and model the lineage cites (:func:`_citations`)
-    resolves, or is listed.
+    """Every configuration, model and dataset the lineage cites
+    (:func:`_citations`) resolves, or is listed.
 
     Uids resolve against ``roots`` (default: ``docs/data/`` in a source tree,
     the registry the wheel ships otherwise) and, for configurations, the
@@ -911,7 +920,8 @@ def validate_light(record: dict, *, name_to_uid: dict | None = None,
       (who holds the bytes) are strings. Outside identity; a shape check only.
     - A named ``material.configuration`` and every model citation key
       (``conditions.potential_sha256`` and the rest of
-      :data:`omai.evidence.CITATION_KEYS`) MUST resolve against ``roots``
+      :data:`omai.evidence.CITATION_KEYS`) and every dataset key
+      (:data:`omai.evidence.DATASET_KEYS`) MUST resolve against ``roots``
       (default: ``docs/data/`` in a source tree, the registry the wheel ships
       in an installed package; ``config_dir``, deprecated, adds a directory of
       configuration records) or be listed in the record's top-level
@@ -1010,7 +1020,7 @@ def validate_light(record: dict, *, name_to_uid: dict | None = None,
 
 
 def _retracted_citations(lineage, roots, *, where: str) -> list[dict]:
-    """Each configuration or model the lineage cites whose record is
+    """Each configuration, model or dataset the lineage cites whose record is
     retracted, ``{field, uid, reason}``: a report, never a refusal."""
     from omai.evidence import _lookup
 
@@ -1073,12 +1083,12 @@ def record_light(*, lineage, execution=None, artifacts=None, mirrors=None,
         Deprecated: a directory of configuration records the configuration
         pin may also resolve in, beside ``roots``.
     roots : list[Path] | None
-        Where cited configuration and model uids resolve (default:
+        Where cited configuration, model and dataset uids resolve (default:
         ``docs/data/`` in a source tree, the registry the wheel ships in an
         installed package); private overlays listed after the public root
         extend the map (:mod:`omai.overlays`).
     unregistered : list[dict] | None
-        ``[{kind, uid}]``: each cited configuration or model uid that no root
+        ``[{kind, uid}]``: each cited configuration, model or dataset uid that no root
         registers (:func:`unregistered_for` computes it). Outside identity;
         omitted when None or empty.
     lineage_version, overlay_version : str | None
