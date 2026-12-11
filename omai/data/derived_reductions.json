@@ -1,0 +1,23 @@
+{
+  "operators": {
+    "contract_power_factor": {
+      "output": "PowerFactor",
+      "inputs": ["ElectricalConductivity[carrier=electronic]", "SeebeckCoefficient"],
+      "rows": [{"inputs": ["mean_window", "mean_window"], "output": "mean_window"}],
+      "same_run": true,
+      "notes": "same_run: sigma and S come from one transport run, so method and scattering must match. Source: thermoelectric-power-factor conventions.held_fixed, \"All coefficients evaluated at the same T, carrier density/doping, composition, and model.\""
+    },
+    "sum_thermal_conductivity": {
+      "output": "ThermalConductivity[contribution=total]",
+      "inputs": ["ThermalConductivity[bte_solver=direct_inverse]", "ElectronicThermalConductivity"],
+      "rows": [{"inputs": ["mean_diagonal", "mean_window"], "output": "mean_window"}],
+      "same_run": false
+    },
+    "contract_zt": {
+      "output": "ZT",
+      "inputs": ["PowerFactor", "ThermalConductivity[contribution=total]"],
+      "rows": [{"inputs": ["mean_window", "mean_window"], "output": "mean_window"}],
+      "same_run": false
+    }
+  }
+}
