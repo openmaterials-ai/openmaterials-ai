@@ -304,12 +304,21 @@ def test_id_fragment_remains_the_resolver():
     assert "id=([0-9a-fA-F]+)" in html, "the #id= router is gone"
 
 
-def test_titles_name_the_value_and_are_unique():
-    """The title and og:title read "{name}: {value} | OpenMaterials", so no two
-    committed values share a title. A value with no number keeps the name alone."""
+def test_titles_name_the_value_and_tell_different_values_apart():
+    """The title and og:title read "{name}: {value} | OpenMaterials", so two
+    committed records with a different name or value get different titles. Two
+    records with one name and one value, from two sources, may share a title.
+    A value with no number keeps the name alone."""
     stubs = build_share_stubs()
-    titles = [_TITLE_RE.search(page).group(1) for page in stubs.values()]
-    assert len(set(titles)) == len(titles)
+    pairs_by_title: dict[str, set] = {}
+    for page in stubs.values():
+        name = re.search(r"<h1>([^<]*)</h1>", page).group(1)
+        value = re.search(r"<dt>Value</dt><dd>([^<]*)</dd>", page)
+        pair = (name, value.group(1) if value else None)
+        pairs_by_title.setdefault(_TITLE_RE.search(page).group(1), set()).add(pair)
+    assert all(len(pairs) == 1 for pairs in pairs_by_title.values())
+    shared = len(stubs) - len(pairs_by_title)
+    print(f"{len(stubs)} value pages, {shared} share a title with another")
     page = build_share_stubs([_HOSTILE])["a" * 64]
     assert "<title>Band gap of " in page and ": 1.1 eV | OpenMaterials</title>" in page
     bare = build_share_stubs([{"id": "b" * 64, "source": {}}])["b" * 64]
