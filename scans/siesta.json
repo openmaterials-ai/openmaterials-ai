@@ -47,7 +47,7 @@
         "tier": "Ground state",
         "unit": "eV_per_A",
         "native_unit": "eV/Ang. Stdout rows print only with Write.Forces (Src/read_options.F90:1858) or, at the end, when the largest force exceeds MD.MaxForceTol (Src/write_subs.F:817-822)",
-        "api": "<SystemLabel>.FA, rewritten by iofa at every geometry step (Src/write_subs.F:786, Src/iofa.f90:43-51)"
+        "api": "<SystemLabel>.FA, written by iofa (Src/write_subs.F:786, Src/iofa.f90:43-51)"
       },
       {
         "node_id": "Stress",

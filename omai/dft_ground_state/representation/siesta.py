@@ -34,7 +34,12 @@ Conventions pinned by this module:
     'siesta: Final energy (eV):' block (Src/write_subs.F:611). The energy
     decomposition also prints at the first SCF iteration
     (write_subs.F:337), so a run that stops early would leave an
-    unconverged FreeEng as the last such line.
+    unconverged FreeEng as the last such line. SCF.MustConverge defaults to
+    true (Src/read_options.F90:474), and then an unconverged SCF stops the
+    run. With SCF.MustConverge false, siesta prints 'SCF_NOT_CONV: SCF did
+    not converge' to stdout and MESSAGES and still reaches the final block
+    (Src/siesta_forces.F90:605-623, Src/siesta_handlers_m.F90:156-161).
+    Such a run is not served.
   * Energy variant. The final 'Program's energy decomposition' block
     (Src/write_subs.F:337-361) prints 'siesta: Etot =' as Etot + Ekinion and
     'siesta: FreeEng =' as FreeE + Ekinion, and the 'Final energy' block
@@ -84,7 +89,8 @@ Conventions pinned by this module:
   * Inputs. SIESTA reads norm-conserving .vps, .psf or .psml files
     (Src/ncps/src/m_ncps_reader.f:53), or with User.Basis the .ion basis
     files (Src/initatom.f:80). An .fdf can pull in other files with
-    %include and '%block ... < file' (Docs/tex/sections/FDF.tex:68-74), and
+    %include, a keyword redirection such as 'KgridCutoff < file' or a block
+    redirection '%block ... < file' (Docs/tex/sections/FDF.tex:68-74), and
     kgrid.File names a k-point file. The k-mesh comes from the
     kgrid.MonkhorstPack block, else kgrid.Cutoff, else kgrid.File, and is
     Gamma only when none is given (Src/kpoint_t.F90:132-153,264-286). The
@@ -120,9 +126,10 @@ from omai.representation.adapter import (
 CONDITIONS = (
     "Each served value comes from a completed single-point run: MD.TypeOfRun "
     "CG, Broyden or FIRE with MD.Steps 0, with MD.UseSaveXV, MD.UseSaveZM and "
-    "UseSaveData off, and stdout holding the 'siesta: Final energy (eV):' "
-    "block. It records the SHA-256 of the .fdf and of every file it reads in "
-    "through %include or a '<' block redirection, of every pseudopotential "
+    "UseSaveData off, SCF.MustConverge true (the default), and stdout holding "
+    "the 'siesta: Final energy (eV):' block and no 'SCF_NOT_CONV' line. It "
+    "records the SHA-256 of the .fdf and of every file it reads in through "
+    "%include or a '<' redirection of a keyword or block, of every pseudopotential "
     "file (.vps, .psf or .psml), of the .ion files with User.Basis, and of "
     "the kgrid.File if any. It also records AtomicCoordinatesFormat, "
     "XC.functional and XC.authors, the basis (PAO.BasisSize and "

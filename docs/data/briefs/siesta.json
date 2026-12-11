@@ -16,7 +16,7 @@
     {
       "glyph": "crystal",
       "title": "Free energy and its forces",
-      "text": "FreeEng is FreeE = Etot - kB*T*S plus the ionic kinetic energy (SIESTA m_energies.F90). The default is 300 K Fermi-Dirac, and forces derive from FreeE (SIESTA manual)."
+      "text": "FreeE = Etot - kB*T*S (SIESTA m_energies.F90), printed as FreeEng with the ionic kinetic energy added (SIESTA write_subs.F). Forces derive from FreeE (SIESTA manual)."
     },
     {
       "glyph": "orbital",
@@ -52,11 +52,11 @@
     },
     {
       "title": "Run siesta",
-      "text": "Run a single-point siesta (MD.Steps 0) with MPI or OpenMP to a converged density matrix."
+      "text": "Run a single-point siesta (MD.Steps 0) with SCF.MustConverge left true."
     },
     {
       "title": "Parse outputs",
-      "text": "After the Final energy block, read FreeEng, the .FA forces and the negated static stress."
+      "text": "Once the Final energy block is present, read FreeEng, the .FA forces and negated stress."
     }
   ],
   "applications": [

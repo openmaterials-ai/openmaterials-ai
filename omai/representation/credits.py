@@ -271,11 +271,12 @@ CODE_CREDITS: dict[str, dict] = {
     },
     "siesta": {
         "name": "SIESTA",
+        # Soler 2002 is the paper siesta 5.4.2 adds to its citations at run
+        # time (Src/siesta_init.F:272), so it is the primary doi.
         "citation": "J. M. Soler, E. Artacho, J. D. Gale, et al., The SIESTA "
         "method for ab initio order-N materials simulation, J. Phys.: Condens. "
-        "Matter 14, 2745-2779 (2002), the paper siesta cites at run time "
-        "(Src/siesta_init.F:272). Recent developments: A. Garcia et al., J. "
-        "Chem. Phys. 152, 204108 (2020), doi:10.1063/5.0005077",
+        "Matter 14, 2745-2779 (2002). Recent developments: A. Garcia et al., "
+        "J. Chem. Phys. 152, 204108 (2020), doi:10.1063/5.0005077",
         "doi": "10.1088/0953-8984/14/11/302",
         "license": "GPL-3.0-only",
         "license_source": "gitlab.com/siesta-project/siesta tag 5.4.2 (commit "
@@ -284,7 +285,8 @@ CODE_CREDITS: dict[str, dict] = {
         "SIESTA 5.4.2: GPL-3.0-only (source headers refer to COPYING, the "
         "GNU GPL version 3). COPYING lines 1-2 hold the GPL version 3 text, and "
         "Src/siesta.F and Src/write_subs.F lines 3-5 point to it without an "
-        "or-later clause. The GitLab project licence and the conda-forge "
+        "or-later clause. siesta adds the Soler 2002 citation at run time "
+        "(Src/siesta_init.F:272). The GitLab project licence and the conda-forge "
         "recipe both give GPL-3.0-only. Bundled components keep their own "
         "terms per NOTICE.txt, among them ELPA routines, the fdf library, "
         "fdict (MPL-2.0), ncdf (LGPL-3.0) and the BSD-style Src/Libs and "

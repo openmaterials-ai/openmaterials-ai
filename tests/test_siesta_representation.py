@@ -137,3 +137,24 @@ def test_siesta_scan_and_index_carry_no_bare_line_numbers():
     for rel in ("scans/siesta.md", "scans/siesta.json", "index/codes/siesta.json"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert not re.search(r"\(line \d+\)", text), rel
+
+
+def test_siesta_unconverged_scf_is_not_served():
+    import omai.dft_ground_state.representation.siesta as si
+
+    # SCF.MustConverge false only warns 'SCF_NOT_CONV' and still reaches the
+    # final block (read_options.F90:474, siesta_forces.F90:605-623)
+    assert "SCF.MustConverge true" in si.CONDITIONS
+    assert "no 'SCF_NOT_CONV' line" in si.CONDITIONS
+    assert "siesta_forces.F90:605-623" in si.__doc__
+    for spec in (si.SIESTA_TOTAL_ENERGY, si.SIESTA_FORCES, si.SIESTA_STRESS):
+        assert "SCF_NOT_CONV" in spec.notes, spec.space.name
+
+
+def test_siesta_rendered_citation_has_no_source_paths():
+    import re
+
+    citation = CODE_CREDITS["siesta"]["citation"]
+    assert not re.search(r"Src/|\.F:\d|\.F90:\d", citation)
+    assert citation.rstrip().endswith("doi:10.1063/5.0005077")
+    assert "siesta_init.F:272" in CODE_CREDITS["siesta"]["license_source"]
