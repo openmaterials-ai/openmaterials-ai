@@ -274,3 +274,21 @@ def test_md_kappa_formulas_prove_thermal_conductivity_with_the_extensive_heat_cu
     dims = {p.name: p.dimension for p in contract_kappa_hnemd.parameters}
     assert dims["driving_force_magnitude"] == LENGTH**-1
     assert dims["driving_direction"].exponents == (0, 0, 0, 0, 0, 0, 0)
+
+
+def test_nemd_divides_by_the_region_volume_not_the_cell():
+    """In a periodic NEMD box the two halves carry opposite flux, so the
+    whole-cell current averages to zero. The flux is the current of the atoms
+    between source and sink over their volume, V_{region}, which is not the
+    promoted CellVolume. The dimension cannot tell the two volumes apart."""
+    from omai.thermal_transport.domain import THERMAL_TRANSPORT
+
+    names = {s.name for s in contract_kappa_nemd.formula.free_symbols}
+    assert "V_{region}" in names
+    assert "V_{cell}" not in names
+    promoted = {sym.name for _pid, _psym, sym, *_ in THERMAL_TRANSPORT.param_promotions}
+    assert "V_{region}" not in promoted
+    # The imposed gradient is in K/m and the imposed flux Q/S in W/m^2.
+    dims = {p.name: p.dimension.exponents for p in contract_kappa_nemd.parameters}
+    assert dims["imposed_gradient"] == (0, -1, 0, 1, 0, 0, 0)
+    assert dims["imposed_flux"] == (1, 0, -3, 0, 0, 0, 0)

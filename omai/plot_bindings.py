@@ -32,8 +32,9 @@ _DATA = resources.files("omai").joinpath("data")
 _OUTPUTS = ("omai/data/plot_bindings.json", "docs/data/plot_bindings.json")
 
 # 2 added the mode relation and the norm reduce. 3 added the band relation, with an
-# axis series index and a requires record fact.
-SCHEMA_VERSION = 3
+# axis series index and a requires record fact. 4 added the parity relation, with an
+# axis source and a plot metric.
+SCHEMA_VERSION = 4
 # Index kinds that are a continuous axis, with the axis dimension.
 AXIS_KINDS = {"omega_bin": FREQUENCY, "energy_bin": ENERGY, "mfp_bin": LENGTH,
               "timestep": TIME, "lag": TIME}
@@ -41,6 +42,8 @@ AXIS_KINDS = {"omega_bin": FREQUENCY, "energy_bin": ENERGY, "mfp_bin": LENGTH,
 _MODE_KINDS = {"qpoint", "branch"}
 # Every promoted parameter is a view of a Structure value.
 _PARAMETER_SOURCE = "Structure"
+# A parity plot's operator compares the axis node with its value under this model.
+_MODEL = "Potential"
 
 
 def _read_resource(name: str) -> dict:
@@ -124,10 +127,59 @@ def _resolve_axis(axis: dict, plot_id: str, quantities: dict, uids: dict, relati
     return out, unit, free
 
 
+def _declared_units(node: str, field: str | None) -> set[str]:
+    """The units every code that grounds ``node`` declares for ``field``."""
+    from omai.map_data import _domains, space_specs
+
+    return {spec.observable_units[field] for spec in space_specs(_domains())
+            if spec.space.name == node and field in spec.observable_units}
+
+
+def _functional_arity(op_id: str) -> int | None:
+    """Argument count of the functional on the right of an operator's formula, else None."""
+    from sympy.core.function import AppliedUndef
+
+    from omai.map_data import _domains
+
+    op = next(op for domain in _domains() for op in domain.edges if op.name == op_id)
+    rhs = getattr(op.formula, "rhs", None)
+    return len(rhs.args) if isinstance(rhs, AppliedUndef) else None
+
+
+def _check_metric_unit(metric: dict, plot_id: str, axis: dict) -> None:
+    """The metric's unit is the axes' unit by name and the unit every code that
+    grounds it declares."""
+    where = f"{plot_id}: metric {metric['node']}"
+    if metric["unit"] != axis["unit"]:
+        raise ValueError(f"{where}: unit {metric['unit']} is not the axes' unit {axis['unit']}")
+    declared = _declared_units(metric["node"], metric["field"])
+    if declared != {metric["unit"]}:
+        raise ValueError(f"{where}: codes declare {sorted(declared)} for {metric['field']}, "
+                         f"not {metric['unit']}")
+
+
 def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
                  x_unit, y_unit) -> None:
     where = seed["id"]
-    if seed["relation"] == "field":
+    if seed["relation"] == "parity":
+        if ("index" in x or "index" in y or "reduce" in y or x["node"] != y["node"]
+                or x.get("field") != y.get("field") or x["unit"] != y["unit"]):
+            raise ValueError(f"{where}: a parity plot draws one field of one node in one unit "
+                             "on both axes, with no reduce")
+        if x["scale"] != "linear" or y["scale"] != "linear":
+            raise ValueError(f"{where}: a parity plot's axes are linear")
+        if (x.get("source"), y.get("source")) != ("reference", "model"):
+            raise ValueError(f"{where}: a parity plot draws the reference on x and the model on y")
+        if "metric" not in seed:
+            raise ValueError(f"{where}: a parity plot quotes a metric")
+        if y.get("requires") != {"structure_set": "sha256"}:
+            raise ValueError(f"{where}: a parity plot requires the structure set's sha256 on "
+                             "its y records")
+        declared = _declared_units(x["node"], x.get("field"))
+        if x["unit"] not in declared:
+            raise ValueError(f"{where}: no code that grounds {x['node']} declares {x['unit']}, "
+                             f"they declare {sorted(declared)}")
+    elif seed["relation"] == "field":
         if "index" not in x or x["node"] != y["node"] or y_free != (x["index"],):
             raise ValueError(f"{where}: a field plot draws one node along its one free index")
         if x_unit.dimension.exponents and y_unit.dimension.exponents == tuple(
@@ -155,8 +207,12 @@ def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
             raise ValueError(f"{where}: a band plot requires a q path on its y node")
     elif "index" in x or x_free or y_free or x["node"] == y["node"]:
         raise ValueError(f"{where}: a sweep plot draws two scalars of each instance")
-    if seed["relation"] != "band" and any(k in a for a in (x, y) for k in ("series", "requires")):
-        raise ValueError(f"{where}: series and requires belong to a band plot")
+    if seed["relation"] != "band" and ("series" in x or "series" in y):
+        raise ValueError(f"{where}: series belongs to a band plot")
+    if seed["relation"] not in ("band", "parity") and ("requires" in x or "requires" in y):
+        raise ValueError(f"{where}: requires belongs to a band or parity plot")
+    if seed["relation"] != "parity" and ("metric" in seed or "source" in x or "source" in y):
+        raise ValueError(f"{where}: source and metric belong to a parity plot")
     if "series" in x or "requires" in x:
         raise ValueError(f"{where}: series and requires belong on the y axis")
 
@@ -213,7 +269,9 @@ def _on_every_route(x: str, node: str, made: dict, seen: frozenset = frozenset()
 def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
                      quantities: dict) -> None:
     """Each operator reads or writes both axes, with two exceptions. A mode or band
-    plot's operator writes y.
+    plot's operator writes y. A parity plot's operator reads exactly the Potential
+    and the axis node, writes the metric node, and its formula's error functional
+    takes two arguments, the potential and the reference value of the axis node.
 
     A mode plot's operator writes y, and x is an input of it, on every route to
     one of its inputs, or made with one of them: Frequency for the total linewidth
@@ -242,6 +300,17 @@ def _check_operators(seed: dict, x_node: str, y_node: str, operators: dict,
         if op["uid"] != row["uid"]:
             raise ValueError(f"{seed['id']}: reviewed operator uid of {op['id']} is stale; "
                              "re-review required")
+        if seed["relation"] == "parity":
+            metric = seed["metric"]["node"]
+            if set(row["inputs"]) != {_MODEL, x_node} or metric not in row["outputs"]:
+                raise ValueError(f"{seed['id']}: {op['id']} does not read exactly {_MODEL} "
+                                 f"and {x_node} and write {metric}")
+            arity = _functional_arity(op["id"])
+            if arity != 2:
+                raise ValueError(f"{seed['id']}: the error functional of {op['id']} takes "
+                                 f"{arity} arguments, not the potential and the reference "
+                                 f"{x_node} alone")
+            continue
         if seed["relation"] in ("mode", "band") and y_node not in row["outputs"]:
             raise ValueError(f"{seed['id']}: {op['id']} does not write {y_node}")
         touched = set(row["inputs"]) | set(row["outputs"])
@@ -298,9 +367,20 @@ def build_plot_bindings(seeds: dict | None = None) -> dict:
         if "reduce" in x:
             raise ValueError(f"{seed['id']}: reduce belongs on the y axis")
         _check_shape(seed, x, y, x_free, y_free, x_unit, y_unit)
+        plot = {**seed, "x": x, "y": y}
+        if "metric" in seed:
+            metric, _, free = _resolve_axis({**seed["metric"], "scale": "linear"}, seed["id"],
+                                            quantities, node_uids, seed["relation"])
+            if free:
+                raise ValueError(f"{seed['id']}: metric {metric['node']} carries indices "
+                                 f"{list(free)}, not one scalar")
+            metric.pop("scale")
+            plot["metric"] = metric
         _check_operators(seed, x["node"], y["node"], operators, quantities)
+        if "metric" in seed:
+            _check_metric_unit(seed["metric"], seed["id"], x)
         _check_references(seed)
-        plots.append({**seed, "x": x, "y": y})
+        plots.append(plot)
     if len({p["id"] for p in plots}) != len(plots):
         raise ValueError("duplicate plot id")
     payload = {"schema_version": SCHEMA_VERSION, "plots": sorted(plots, key=lambda p: p["id"])}
@@ -315,6 +395,11 @@ def validate_plot_bindings(payload: dict) -> None:
         for axis in (plot["x"], plot["y"]):
             if "dimension" not in axis or ("index" in axis) != ("index_kind" in axis):
                 raise ValueError(f"{plot['id']}: {axis['node']} is not a built axis")
+        if (plot["relation"] == "parity") != ("dimension" in plot.get("metric", {})):
+            raise ValueError(f"{plot['id']}: a parity plot and only a parity plot has a built "
+                             "metric")
+        if plot["relation"] != "parity" and ("source" in plot["x"] or "source" in plot["y"]):
+            raise ValueError(f"{plot['id']}: source belongs to a parity plot")
 
 
 @lru_cache(maxsize=1)
@@ -325,14 +410,15 @@ def _packaged_bindings() -> dict:
 
 
 def plot_bindings_for(element_id: str, *, kind: str | None = None) -> list[dict]:
-    """Plots of a node (on either axis) or of an operator; a copy, safe to mutate."""
+    """Plots of a node (on either axis or as a metric) or of an operator, as copies."""
     if kind == "edge":
         kind = "operator"
     if kind not in (None, "node", "operator"):
         raise ValueError("kind must be node or operator")
     return copy.deepcopy([
         plot for plot in _packaged_bindings()["plots"]
-        if (kind != "operator" and element_id in (plot["x"]["node"], plot["y"]["node"]))
+        if (kind != "operator" and element_id in (
+            plot["x"]["node"], plot["y"]["node"], plot.get("metric", {}).get("node")))
         or (kind != "node" and any(op["id"] == element_id for op in plot["operators"]))
     ])
 
@@ -363,10 +449,12 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     operators it ran. A plot belongs to the run when the run recorded its y node,
     recorded its x node or has x as a source node (a condition such as
     Temperature) or a promoted Structure parameter (such as CellVolume), and ran
-    one of the plot's operators. Without ``operators``, an operator counts as run
-    when it writes a recorded node whose every producer the plot lists, or when the
-    run recorded one of its outputs and all of its inputs (the Structure every run
-    has aside) and no other producer of that output is fed as well. Where two
+    one of the plot's operators. A parity plot also needs its metric node
+    recorded, whether or not the run states its operators. Without
+    ``operators``, an operator counts as run when it writes a recorded node whose
+    every producer the plot lists, or when the run recorded one of its outputs
+    and all of its inputs (the Structure every run has aside) and no other
+    producer of that output is fed as well. Where two
     routes are both fed, as an equation of state and elastic constants both give
     BulkModulus, the plot is left out unless ``operators`` names the route. A
     route whose inputs include the other's wins: Nan's model with its
@@ -374,7 +462,10 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     tell whether x varies across a run's instances, so a run at one temperature
     still gets kappa(T). A band plot's y carries requires {"q_layout": "path"}, a
     record fact the map cannot see: the caller drops it when that node's record
-    holds a q mesh, not a path. The role is primary_result when the y node is a target or
+    holds a q mesh, not a path. A parity plot's y carries requires
+    {"structure_set": "sha256"}: the caller drops it unless that node's record
+    states the sha256 of the structure set it was evaluated on. The role is
+    primary_result when the y node is a target or
     a plot operator writes one, derived_physics otherwise. The default targets are
     the recorded nodes that lie upstream of no other recorded node. Plots are
     ordered by how far upstream of a target their y node lies, then by id. No code
@@ -441,6 +532,8 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     for plot in _packaged_bindings()["plots"]:
         x, y = plot["x"]["node"], plot["y"]["node"]
         if y not in recorded or not (x in recorded or x in sources or x in parameters):
+            continue
+        if "metric" in plot and plot["metric"]["node"] not in recorded:
             continue
         bound = {op["id"] for op in plot["operators"]}
         names = [name for name in sorted(bound) if did_run(name, bound)]

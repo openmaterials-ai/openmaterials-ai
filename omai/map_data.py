@@ -179,16 +179,11 @@ def build_graph_dict(domains: tuple[Domain, ...]) -> dict:
     return {"nodes": nodes, "links": links, "tiers": tiers}
 
 
-def build_codes(domains: tuple[Domain, ...]) -> dict:
-    # Every code representation on the map must be cited (paper/DOI) and carry its
-    # license (Giuseppe's rule). credits.CODE_CREDITS is the single source of
-    # truth; a representation missing from it gets license "UNKNOWN" here AND the
-    # enforcement test (tests/test_code_credits.py) fails, so no representation can land
-    # uncredited. Credits attach to every per-space entry of the representation so the
-    # site can read them from any of a representation's rows.
+def space_specs(domains: tuple[Domain, ...]):
+    """Every public SpaceRepresentationSpec of the domains' representation packages,
+    in package, module and attribute order."""
     from omai.representation.adapter import SpaceRepresentationSpec
-    from omai.representation.credits import CODE_CREDITS, PER_NODE_CREDITS
-    codes: dict[str, dict[str, dict]] = {}
+
     for d in domains:
         pkg = d.representation_package
         for m in pkgutil.iter_modules(pkg.__path__):
@@ -198,26 +193,39 @@ def build_codes(domains: tuple[Domain, ...]) -> dict:
                     continue
                 obj = getattr(mod, attr)
                 if isinstance(obj, SpaceRepresentationSpec):
-                    api = next(iter(obj.code_api.values()), None) if obj.code_api else None
-                    unit = next(iter(obj.observable_units.values()), None) if obj.observable_units else None
-                    cr = PER_NODE_CREDITS.get(
-                        (obj.representation_name, obj.space.name),
-                        CODE_CREDITS.get(obj.representation_name))
-                    # The display name rides on every entry, as the credits do:
-                    # a sibling key beside the node entries would read as a node.
-                    name = (CODE_CREDITS.get(obj.representation_name) or {}).get("name")
-                    entry = {"name": name or obj.representation_name, "api": api, "unit": unit}
-                    if cr is not None:
-                        entry["citation"] = cr["citation"]
-                        entry["doi"] = cr.get("doi")
-                        entry["license"] = cr["license"]
-                        entry["url"] = cr.get("url")
-                    else:
-                        entry["citation"] = ""
-                        entry["doi"] = None
-                        entry["license"] = "UNKNOWN"
-                        entry["url"] = None
-                    codes.setdefault(obj.representation_name, {})[obj.space.name] = entry
+                    yield obj
+
+
+def build_codes(domains: tuple[Domain, ...]) -> dict:
+    # Every code representation on the map must be cited (paper/DOI) and carry its
+    # license (Giuseppe's rule). credits.CODE_CREDITS is the single source of
+    # truth; a representation missing from it gets license "UNKNOWN" here AND the
+    # enforcement test (tests/test_code_credits.py) fails, so no representation can land
+    # uncredited. Credits attach to every per-space entry of the representation so the
+    # site can read them from any of a representation's rows.
+    from omai.representation.credits import CODE_CREDITS, PER_NODE_CREDITS
+    codes: dict[str, dict[str, dict]] = {}
+    for obj in space_specs(domains):
+        api = next(iter(obj.code_api.values()), None) if obj.code_api else None
+        unit = next(iter(obj.observable_units.values()), None) if obj.observable_units else None
+        cr = PER_NODE_CREDITS.get(
+            (obj.representation_name, obj.space.name),
+            CODE_CREDITS.get(obj.representation_name))
+        # The display name rides on every entry, as the credits do:
+        # a sibling key beside the node entries would read as a node.
+        name = (CODE_CREDITS.get(obj.representation_name) or {}).get("name")
+        entry = {"name": name or obj.representation_name, "api": api, "unit": unit}
+        if cr is not None:
+            entry["citation"] = cr["citation"]
+            entry["doi"] = cr.get("doi")
+            entry["license"] = cr["license"]
+            entry["url"] = cr.get("url")
+        else:
+            entry["citation"] = ""
+            entry["doi"] = None
+            entry["license"] = "UNKNOWN"
+            entry["url"] = None
+        codes.setdefault(obj.representation_name, {})[obj.space.name] = entry
     # Registered releases ride on every entry of their representation, as the
     # credits do, so a reader of codes.json finds them from any of its nodes.
     from omai.evidence import release_files
@@ -346,20 +354,9 @@ def _canonical_axis(domains: tuple[Domain, ...], variable: str):
     source of truth the spectrum bridge validates a record's axis and value
     units against. Returns the first declaration found (a node's canonical axis
     is a single physical convention; no two specs should disagree)."""
-    from omai.representation.adapter import SpaceRepresentationSpec
-
-    for d in domains:
-        pkg = d.representation_package
-        for m in pkgutil.iter_modules(pkg.__path__):
-            mod = importlib.import_module(f"{pkg.__name__}.{m.name}")
-            for attr in dir(mod):
-                if attr.startswith("_"):
-                    continue
-                obj = getattr(mod, attr)
-                if (isinstance(obj, SpaceRepresentationSpec)
-                        and obj.space.name == variable
-                        and obj.canonical_axis is not None):
-                    return obj.canonical_axis
+    for obj in space_specs(domains):
+        if obj.space.name == variable and obj.canonical_axis is not None:
+            return obj.canonical_axis
     return None
 
 

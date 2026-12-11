@@ -330,6 +330,32 @@
   },
   "uid": "1374919bed5b2ab25f700faf12ff8dc32b6fa3296fe92dd12092e3b9edd39e54"
  },
+ "15229eb22d9eabc578da222f5b9a5d7a993a3f37d7ca328fec8015c13ddf10cb": {
+  "identity": {
+   "formula": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Integer(-1), Pow(Symbol('V_{region}', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Pow(Indexed(IndexedBase(Symbol('\\\\nabla T')), Symbol('\\\\beta', integer=True)), Integer(-1))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "aab7019fbc014398b74ece01428527aa95e89da6f6d51efc0323b0acf59248c6"
+   ],
+   "output": "d3e529fd2e7fa0a009440c21bd64949d6326c04eaa109fbed4cafac798608118",
+   "outputs": [
+    "d3e529fd2e7fa0a009440c21bd64949d6326c04eaa109fbed4cafac798608118"
+   ],
+   "schemes": {
+    "nemd_method": "muller_plathe"
+   }
+  },
+  "meta": {
+   "description": "Direct NEMD \u03ba = \u2212\u27e8J_\u03b1\u27e9/(V_region \u2202T/\u2202x_\u03b2) from the steady-state current and dT/dz. J is the extensive current of compute_heat_current summed over the atoms of the region between source and sink, and V_region is that region's volume, so \u27e8J\u27e9/V_region is the heat flux. The cell volume does not serve: in a periodic box the two halves carry opposite flux, so the whole-cell current averages to zero. LAMMPS compute heat/flux on the region's group divides by that group's volume. Reservoir routes take the flux as the reservoirs' energy exchange rate over the cross-section (GPUMD heat_lan, LAMMPS fix thermal/conductivity). Three method variants: `direct_two_reservoir` imposes T_hot/T_cold and measures J, `muller_plathe` imposes the swap-rate flux and measures dT/dz, and `ehex` is an energy-conserving alternative to M\u00fcller-Plathe. Finite-size scaling (\u03ba vs 1/L_z) is required to extract bulk \u03ba and is left to user post-processing. `imposed_gradient` and `imposed_flux` are alternatives: direct uses the former, M\u00fcller-Plathe the latter.",
+   "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = - \\frac{{J}_{\\alpha,t}}{V_{region} {\\nabla T}_{\\beta}}",
+   "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Integer(-1), Pow(Symbol('V_{region}', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Pow(Indexed(IndexedBase(Symbol('\\\\nabla T')), Symbol('\\\\beta', integer=True)), Integer(-1))))",
+   "name": "contract_kappa[transport_model=nemd]",
+   "schemes": {
+    "nemd_method": "muller_plathe"
+   }
+  },
+  "uid": "15229eb22d9eabc578da222f5b9a5d7a993a3f37d7ca328fec8015c13ddf10cb"
+ },
  "15a6a24bb6b4ad6d1c1b44ef4d56407bd37565a4fa21a97efb99b763d75f3771": {
   "identity": {
    "formula": "Equality(Symbol('E_{barrier}'), Function('\\\\Delta_{NEB}')(Symbol('E_{tot}'), Symbol('\\\\mathcal{S}')))",
@@ -355,32 +381,6 @@
    }
   },
   "uid": "15a6a24bb6b4ad6d1c1b44ef4d56407bd37565a4fa21a97efb99b763d75f3771"
- },
- "17567e108322ef6d22d5b0461861dd681d2e933df9f1fb01e515284b547df098": {
-  "identity": {
-   "formula": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Integer(-1), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Pow(Indexed(IndexedBase(Symbol('\\\\nabla T')), Symbol('\\\\beta', integer=True)), Integer(-1))))",
-   "inputs": [
-    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
-    "aab7019fbc014398b74ece01428527aa95e89da6f6d51efc0323b0acf59248c6"
-   ],
-   "output": "d3e529fd2e7fa0a009440c21bd64949d6326c04eaa109fbed4cafac798608118",
-   "outputs": [
-    "d3e529fd2e7fa0a009440c21bd64949d6326c04eaa109fbed4cafac798608118"
-   ],
-   "schemes": {
-    "nemd_method": "muller_plathe"
-   }
-  },
-  "meta": {
-   "description": "Direct NEMD \u03ba = \u2212\u27e8J_\u03b1\u27e9/(V \u2202T/\u2202x_\u03b2) from the steady-state \u27e8J\u27e9 and dT/dz. J is the extensive current of compute_heat_current, so \u27e8J\u27e9/V is the heat flux. Three method variants: `direct_two_reservoir` imposes T_hot/T_cold and measures J; `muller_plathe` imposes the swap-rate flux and measures dT/dz; `ehex` is an energy-conserving alternative to M\u00fcller-Plathe. Finite-size scaling (\u03ba vs 1/L_z) is required to extract bulk \u03ba; left to user post-processing. `imposed_gradient` and `imposed_flux` are alternatives: direct uses the former, M\u00fcller-Plathe the latter.",
-   "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = - \\frac{{J}_{\\alpha,t}}{V_{cell} {\\nabla T}_{\\beta}}",
-   "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Integer(-1), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Pow(Indexed(IndexedBase(Symbol('\\\\nabla T')), Symbol('\\\\beta', integer=True)), Integer(-1))))",
-   "name": "contract_kappa[transport_model=nemd]",
-   "schemes": {
-    "nemd_method": "muller_plathe"
-   }
-  },
-  "uid": "17567e108322ef6d22d5b0461861dd681d2e933df9f1fb01e515284b547df098"
  },
  "1795d2610a857e1ab6d3fff4c3fa60712330c92f6e370899bcf63813a417f805": {
   "identity": {
@@ -514,7 +514,7 @@
    }
   },
   "meta": {
-   "description": "Classical Green-Kubo \u03ba from the heat-current ACF: \u03ba_\u03b1\u03b2 = 1/(V k_B T\u00b2) \u222b\u2080^{\u03c4_max} \u27e8J_\u03b1(0) J_\u03b2(\u03c4)\u27e9 d\u03c4, with J the extensive current of compute_heat_current (W m). The integration tail dominates the noise; production runs use multiple ensemble repeats and a \u03c4_max well past the ACF zero-crossing. `tau_min` is the lower bound (often 0); set to a few steps to skip the uncorrelated-noise spike at very short lag.",
+   "description": "Classical Green-Kubo \u03ba from the heat-current ACF: \u03ba_\u03b1\u03b2 = 1/(V k_B T\u00b2) \u222b\u2080^{\u03c4_max} \u27e8J_\u03b1(0) J_\u03b2(\u03c4)\u27e9 d\u03c4, with J the extensive current of compute_heat_current (W m). The integration tail dominates the noise, so production runs use multiple ensemble repeats and a \u03c4_max well past the ACF zero-crossing. `tau_min` is the lower bound (often 0). Set it to a few steps to skip the uncorrelated-noise spike at very short lag.",
    "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = \\frac{\\int\\limits_{0}^{\\tau_{max}} {Jcorr}_{\\alpha,\\beta,\\tau}\\, d\\tau}{T^{2} V_{cell} k_{B}}",
    "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Pow(Symbol('T', positive=True), Integer(-2)), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)), Integral(Indexed(IndexedBase(Symbol('Jcorr')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True), Symbol('\\\\tau', positive=True)), Tuple(Symbol('\\\\tau', positive=True), Integer(0), Symbol('\\\\tau_{max}', positive=True)))))",
    "name": "contract_kappa[transport_model=green_kubo]",
@@ -1122,7 +1122,7 @@
    }
   },
   "meta": {
-   "description": "Direct two-reservoir NEMD interface conductance G = q_int / Delta_T_int: the steady-state heat flux q_int (W/m^2) through the interface over the temperature jump Delta_T_int at the interface plane, from linear fits to the temperature profile on each side, not the thermostat setpoints. Schematic, in the form of contract_kappa[transport_model=nemd]: q_int comes from the heat current (or the reservoirs' energy exchange rate over the cross-section) and Delta_T_int from the binned temperature profile. The result is classical and size dependent, so no edge resolves it onto the neutral InterfaceConductance (the lumped, calibrated parameter): approximant routes relate through the shared interface_conductance tag, the resolve_thermal_conductivity ruling.",
+   "description": "Direct two-reservoir NEMD interface conductance G = q_int / Delta_T_int: the steady-state heat flux q_int (W/m^2) through the interface over the temperature jump Delta_T_int at the interface plane, from linear fits to the temperature profile on each side, not the thermostat setpoints. Schematic, in the form of contract_kappa[transport_model=nemd]: q_int = J_region/V_region, the extensive heat current of the atoms between the reservoirs over their volume (or the reservoirs' energy exchange rate over the cross-section), and Delta_T_int comes from the binned temperature profile. The result is classical and size dependent, so no edge resolves it onto the neutral InterfaceConductance (the lumped, calibrated parameter): approximant routes relate through the shared interface_conductance tag, the resolve_thermal_conductivity ruling.",
    "formula_latex": "G_{int} = \\frac{q_{\\mathrm{int}}}{\\Delta T_{\\mathrm{int}}}",
    "formula_srepr": "Equality(Symbol('G_{int}', positive=True), Mul(Pow(Symbol('\\\\Delta T_{\\\\mathrm{int}}', positive=True), Integer(-1)), Symbol('q_{\\\\mathrm{int}}', positive=True)))",
    "name": "contract_interface_conductance[transport_model=nemd]",
@@ -1789,7 +1789,7 @@
    }
   },
   "superseded_by": [
-   "17567e108322ef6d22d5b0461861dd681d2e933df9f1fb01e515284b547df098"
+   "15229eb22d9eabc578da222f5b9a5d7a993a3f37d7ca328fec8015c13ddf10cb"
   ],
   "uid": "7b9e21caad74ed2be7cf49af55b1e745bb8a2606b035bee37c46c37a09cf58fc"
  },
@@ -2723,7 +2723,7 @@
    }
   },
   "meta": {
-   "description": "Per-timestep extensive heat current J_alpha(t) from the MD trajectory: the convective term sum_i E_i v_{i,alpha} plus the virial term sum_i sum_beta W_{i,alpha beta} v_{i,beta}, in energy times velocity (W m) and not divided by the cell volume. LAMMPS compute heat/flux writes this current (it leaves out the volume normalization) and GPUMD uses the same extensive J (Fan et al., Phys. Rev. B 99, 064308, 2019). J/V is the heat flux in W/m^2. E_i is the per-atom energy and W_{i,alpha beta} the per-atom virial: (1/2) sum_{j != i} r_{ij,alpha} F_{ij,beta} for a pair potential (r_ij = r_i - r_j under the minimum image, F_ij the force on i from j) and the Fan et al. form (Phys. Rev. B 92, 094301, 2015) for many-body potentials, which GPUMD evaluates in its force kernels (compute_hac correlates it); LAMMPS compute heat/flux gives the pair form with compute stress/atom and needs compute centroid/stress/atom for many-body potentials. Written with the per-atom virial the current is independent of the origin and well defined under periodic boundaries. Alternatives ('hardy', 'virial') differ in how E_i and W_i are decomposed for many-body potentials; the scheme `definition` records the choice. SUPERSEDES the condensed form (1/2) sum_i r_{i,alpha} F_{i,alpha} v_{i,alpha}, which multiplied each atom's total force by its own absolute position (origin dependent, ill defined under periodic images, off-diagonal stress dropped). Stays a HiddenSpace per-element (MD noise); the gauge-invariant content is the time correlation.",
+   "description": "Per-timestep extensive heat current J_alpha(t) from the MD trajectory: the convective term sum_i E_i v_{i,alpha} plus the virial term sum_i sum_beta W_{i,alpha beta} v_{i,beta}, in energy times velocity (W m) and not divided by any volume. LAMMPS compute heat/flux writes this current (it leaves out the volume normalization). GPUMD's compute_hac and compute_hnemd use its extensive potential (virial) part, without the convective term (Fan et al., Phys. Rev. B 99, 064308, 2019). J over the volume of the atoms it sums is the heat flux in W/m^2. E_i is the per-atom energy and W_{i,alpha beta} the per-atom virial: (1/2) sum_{j != i} r_{ij,alpha} F_{ij,beta} for a pair potential (r_ij = r_i - r_j under the minimum image, F_ij the force on i from j) and the Fan et al. form (Phys. Rev. B 92, 094301, 2015) for many-body potentials, which GPUMD evaluates in its force kernels (compute_hac correlates it). LAMMPS compute heat/flux gives the pair form with compute stress/atom and needs compute centroid/stress/atom for many-body potentials. Written with the per-atom virial the current is independent of the origin and well defined under periodic boundaries. Alternatives ('hardy', 'virial') differ in how E_i and W_i are decomposed for many-body potentials, and the scheme `definition` records the choice. SUPERSEDES the condensed form (1/2) sum_i r_{i,alpha} F_{i,alpha} v_{i,alpha}, which multiplied each atom's total force by its own absolute position (origin dependent, ill defined under periodic images, off-diagonal stress dropped). Stays a HiddenSpace per-element (MD noise). The gauge-invariant content is the time correlation.",
    "formula_latex": "{J}_{\\alpha,t} = \\sum_{i=1}^{N_{atoms}} {E}_{i,t} {v}_{i,\\alpha,t} + \\sum_{\\substack{1 \\leq i \\leq N_{atoms}\\\\1 \\leq \\beta \\leq 3}} {W}_{i,\\alpha,\\beta,t} {v}_{i,\\beta,t}",
    "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True)), Add(Sum(Mul(Indexed(IndexedBase(Symbol('E')), Symbol('i', integer=True), Symbol('t', integer=True)), Indexed(IndexedBase(Symbol('v')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True))), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N_{atoms}', positive=True, integer=True))), Sum(Mul(Indexed(IndexedBase(Symbol('W')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True), Symbol('t', integer=True)), Indexed(IndexedBase(Symbol('v')), Symbol('i', integer=True), Symbol('\\\\beta', integer=True), Symbol('t', integer=True))), Tuple(Symbol('i', integer=True), Integer(1), Symbol('N_{atoms}', positive=True, integer=True)), Tuple(Symbol('\\\\beta', integer=True), Integer(1), Integer(3)))))",
    "name": "compute_heat_current",
@@ -2893,7 +2893,7 @@
    }
   },
   "meta": {
-   "description": "Homogeneous-NEMD \u03ba: a uniform F_e applied to every atom biases the heat current; in the linear-response limit, \u03ba_\u03b1\u03b2 = \u27e8J_\u03b1\u27e9/(T \u00b7 V \u00b7 F_e^\u03b2). J is the extensive current of compute_heat_current (W m), the form of Fan et al., Phys. Rev. B 99, 064308 (2019), and F_e is in 1/length. GPUMD's signature thermal-transport method. Avoids the boundary thermostats that introduce finite-size and reservoir artefacts in direct NEMD. `driving_force_magnitude` sets |F_e|; `driving_direction` picks the Cartesian axis the heat current is read along.",
+   "description": "Homogeneous-NEMD \u03ba: a uniform F_e applied to every atom biases the heat current. In the linear-response limit, \u03ba_\u03b1\u03b2 = \u27e8J_\u03b1\u27e9/(T \u00b7 V \u00b7 F_e^\u03b2). J is the extensive current of compute_heat_current (W m), the form of Fan et al., Phys. Rev. B 99, 064308 (2019), and F_e is in 1/length. GPUMD implements it as compute_hnemd, which keeps only the potential (virial) part of J. The method avoids the boundary thermostats that introduce finite-size and reservoir artefacts in direct NEMD. `driving_force_magnitude` sets |F_e|, and `driving_direction` picks the Cartesian axis the heat current is read along.",
    "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = \\frac{{J}_{\\alpha,t}}{T V_{cell} {F_{e}}_{\\beta}}",
    "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{MD}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Pow(Indexed(IndexedBase(Symbol('F_e')), Symbol('\\\\beta', integer=True)), Integer(-1)), Indexed(IndexedBase(Symbol('J')), Symbol('\\\\alpha', integer=True), Symbol('t', integer=True))))",
    "name": "contract_kappa[transport_model=hnemd]",

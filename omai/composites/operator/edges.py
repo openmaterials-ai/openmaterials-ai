@@ -306,9 +306,10 @@ resolve_effective_conductivity = Operator(
 # ---------------------------------------------------------------------------
 # NEMD interface conductance, in the form of contract_kappa[transport_model=nemd]
 # (HeatCurrent, Temperature in; schematic Eq out). q_{\mathrm{int}} is the
-# steady-state heat flux through the interface (J is the map's HeatCurrent
-# symbol) and \Delta T_{\mathrm{int}} the temperature jump at the interface
-# plane. No edge onto the neutral InterfaceConductance (see the module
+# steady-state heat flux through the interface, q = J_region/V_region with J the
+# map's extensive HeatCurrent summed over the atoms between the reservoirs and
+# V_region their volume, and \Delta T_{\mathrm{int}} the temperature jump at
+# the interface plane. No edge onto the neutral InterfaceConductance (see the module
 # docstring).
 # ---------------------------------------------------------------------------
 
@@ -327,9 +328,11 @@ contract_interface_conductance_nemd = Operator(
         "interface over the temperature jump Delta_T_int at the interface "
         "plane, from linear fits to the temperature profile on each side, not "
         "the thermostat setpoints. Schematic, in the form of "
-        "contract_kappa[transport_model=nemd]: q_int comes from the heat "
-        "current (or the reservoirs' energy exchange rate over the "
-        "cross-section) and Delta_T_int from the binned temperature profile. "
+        "contract_kappa[transport_model=nemd]: q_int = J_region/V_region, "
+        "the extensive heat current of the atoms between the reservoirs over "
+        "their volume (or the reservoirs' energy exchange rate over the "
+        "cross-section), and Delta_T_int comes from the binned temperature "
+        "profile. "
         "The result is classical and size dependent, so no edge resolves it "
         "onto the neutral InterfaceConductance (the lumped, calibrated "
         "parameter): approximant routes relate through the shared "
