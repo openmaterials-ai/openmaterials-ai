@@ -207,8 +207,9 @@ LAMMPS_HEAT_CURRENT = SpaceRepresentationSpec(
         "compute output. The output is the extensive current, the map's "
         "J in energy times velocity: 'normalization by volume is not "
         "included' (scan anchor: heat-flux-vector, "
-        "compute_heat_flux.cpp:114-117). Every downstream κ divides by V "
-        "exactly once, as κ = 1/(V k_B T²) ∫⟨J(0)J(t)⟩dt does. A code that "
+        "compute_heat_flux.cpp:114-117). Every downstream κ divides once "
+        "by the volume V of the atoms in the compute group (the cell for "
+        "the whole system), as κ = 1/(V k_B T²) ∫⟨J(0)J(t)⟩dt does. A code that "
         "writes the per-volume flux J/V needs a factor V before it meets "
         "this J. Per-atom stress chain caveat: the stress-ID input "
         "(`compute stress/atom`) returns S = -(virial+ke) in "
@@ -225,7 +226,8 @@ LAMMPS_HEAT_CURRENT = SpaceRepresentationSpec(
         "decompositions differ per-atom (a gauge) while summing to the "
         "same global virial. Alternate route to the same space: the "
         "TALLY package's `compute heat/flux/tally` and `compute "
-        "heat/flux/virial/tally` compute J·V by direct pairwise tally "
+        "heat/flux/virial/tally` compute the same extensive J of the "
+        "tallied atoms by direct pairwise tally "
         "during the force loop instead of the per-atom stress "
         "decomposition; exact for pairwise potentials, unavailable for "
         "bonded/kspace/many-body contributions (scan anchor: "
@@ -407,11 +409,11 @@ LAMMPS_THERMAL_CONDUCTIVITY_GREEN_KUBO = SpaceRepresentationSpec(
         "hac.out); the running κ appears as thermo custom columns "
         "(v_k11 v_k22 v_k33 v_kappa) in the log. Users who prefer "
         "post-processing may instead dump J(t) and run numpy.trapz "
-        "externally with the same V/(k_B T²) prefactor; both routes "
+        "externally with the same 1/(V k_B T²) prefactor. Both routes "
         "are numerically equivalent. Conventional input-script "
         "pattern: `fix JJ all ave/correlate Nevery Nrepeat Nfreq "
         "c_heatflux[1] c_heatflux[2] c_heatflux[3] type auto file "
-        "J0Jt.dat`, then κ = V/(k_B T²) · trap(f_JJ) (in-script) or "
+        "J0Jt.dat`, then κ = 1/(V k_B T²) · trap(f_JJ) (in-script) or "
         "numpy.trapz(JJ) (post-hoc)."
     ),
 )
@@ -453,7 +455,7 @@ LAMMPS_CONTRACT_KAPPA_GREEN_KUBO = OperatorRepresentationSpec(
         "The canonical examples/KAPPA/in.heatflux script performs the "
         "integration in-script via the trap() variable function on the "
         "`fix ave/correlate` vector, times a `scale` variable carrying "
-        "the V/(k_B T²) prefactor (scan anchor: green-kubo-kappa-"
+        "the 1/(V k_B T²) prefactor (scan anchor: green-kubo-kappa-"
         "workflow, examples/KAPPA/in.heatflux:68-72); this is not "
         "purely user-side post-processing. Equivalently, users may dump "
         "J(t) (or J(0)J(t)) via `fix ave/correlate` and integrate "
@@ -470,8 +472,9 @@ LAMMPS_CONTRACT_KAPPA_NEMD = OperatorRepresentationSpec(
     representation_name="lammps",
     scheme_overrides={"nemd_method": "muller_plathe"},
     # parameter_units deliberately undeclared: LAMMPS has no single unit for
-    # these parameters; the run's `units` style decides (imposed_flux: metal
-    # eV/ps, real kcal/(mol*fs), lj epsilon/tau; imposed_gradient: K/Angstrom
+    # these parameters. The run's `units` style decides (imposed_flux, a power
+    # per area: metal eV/(ps Angstrom^2), real kcal/(mol fs Angstrom^2), lj
+    # epsilon/(tau sigma^2); imposed_gradient: K/Angstrom
     # for metal/real, reduced for lj). declared_parameter_unit() raising is
     # the correct signal here; declaring one token would repeat the
     # hard-coding this spec used to have.

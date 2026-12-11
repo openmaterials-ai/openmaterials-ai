@@ -133,6 +133,8 @@ register_symbol_dimensions({
     # HNEMD driving force F_e (1/length) and the NEMD temperature gradient.
     "F_e": LENGTH**-1,
     r"\nabla T": TEMPERATURE / LENGTH,
+    # NEMD region volume: the atoms between source and sink, not the cell.
+    "V_{region}": VOLUME,
     # Force constants.
     r"\Phi^{(2)}": ENERGY_PER_LENGTH_SQUARED,
     r"\Phi^{(3)}": ENERGY_PER_LENGTH_CUBED,

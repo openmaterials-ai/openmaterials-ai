@@ -710,8 +710,9 @@ HEAT_CURRENT = HiddenSpace(
         "Instantaneous heat-current vector J(t) computed from a Trajectory "
         "via the Irving-Kirkwood (or Hardy, or virial) decomposition. "
         "J is the extensive current, energy times velocity (W m), with no "
-        "1/V, as LAMMPS compute heat/flux and GPUMD write it. J/V is the heat "
-        "flux. "
+        "1/V, as LAMMPS compute heat/flux writes it. GPUMD's compute_hac and "
+        "compute_hnemd use its potential (virial) part. J over the volume of "
+        "the atoms it sums is the heat flux. "
         "Per-element J_α(t) is a stochastic MD snapshot, gauge-dependent. "
         "The cross-code observable is the time-correlation HeatCurrentACF, "
         "which is what enters Green-Kubo κ."
@@ -775,7 +776,7 @@ THERMAL_CONDUCTIVITY_GREEN_KUBO = ObservableSpace(
         "heat current. The ObservableSpace "
         "produced from the HeatCurrentACF gauge-invariant contraction of "
         "the MD Trajectory. Free of the perturbation a NEMD setup "
-        "introduces; the equilibrium-MD reference value for κ."
+        "introduces, it is the equilibrium-MD reference value for κ."
     ),
     tier="Molecular dynamics",
 )
@@ -787,10 +788,11 @@ THERMAL_CONDUCTIVITY_NEMD = ObservableSpace(
     labels={"transport_model": "nemd"},
     description=(
         "Non-equilibrium MD κ: steady-state response to an imposed "
-        "temperature gradient or imposed heat flux. κ = −⟨J⟩ / (V ∂T/∂z), "
-        "with J the extensive heat current and ⟨J⟩/V the heat flux, "
-        "for direct two-reservoir; for Müller-Plathe (imposed flux), the "
-        "swap-rate-derived flux divides by the measured gradient. "
+        "temperature gradient or imposed heat flux. κ = −⟨J⟩ / (V_region "
+        "∂T/∂z), with J the extensive heat current of the atoms between "
+        "source and sink and V_region their volume, so ⟨J⟩/V_region is the "
+        "heat flux. For Müller-Plathe (imposed flux) the swap-rate flux over "
+        "the cross-section divides by the measured gradient. "
         "Finite-size scaling (κ vs 1/L_z) is a separate post-processing "
         "step left out of this space's definition. Gauge-invariant once "
         "the steady state has converged."
