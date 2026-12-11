@@ -697,3 +697,60 @@ def test_x_of_the_earlier_sweeps():
     runs = [_run("SetVoltage", v, {"temperature_k": 300}, x={"MigrationBarrier": e},
                  code="kmc_device") for v, e in ((5.0, 1.0), (7.0, 1.2))]
     assert sweep_curves(runs, vset)["curves"][0]["drawable"]
+
+
+def test_an_absent_component_and_mean_diagonal_share_a_curve():
+    """Under a mean_diagonal y, no component and component mean_diagonal are the
+    same quantity, so they join one line."""
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": 400}),
+            _run(_GK, 2.0, {"temperature_K": 300, "component": "mean_diagonal"})]
+    curve, = sweep_curves(runs, gk)["curves"]
+    assert curve["drawable"] and curve["conditions"] == {}
+
+
+def test_each_join_branch_holds():
+    gk, tbc = _plot("md.kappa-temperature-gk"), _plot("md.interface-conductance-temperature")
+    # the material is in the key
+    two = sweep_curves([_run(_GK, 1.0, {"temperature_K": 300}, material="Si"),
+                        _run(_GK, 1.0, {"temperature_K": 400}, material="Ge")], gk)
+    assert sorted(c["material"] for c in two["curves"]) == ["Ge", "Si"]
+    # the component check belongs to a mean_diagonal y only
+    placed = sweep_curves([_run(_TBC, 300.0, {"temperature_K": 300, "component": "zz"})], tbc)
+    assert placed["unplaced"] == [] and placed["curves"][0]["conditions"] == {"component": "zz"}
+    # a NaN or infinite y is not placed, and neither is a NaN condition or a huge integer
+    bad = sweep_curves([_run(_GK, float("nan"), {"temperature_K": 300}),
+                        _run(_GK, float("inf"), {"temperature_K": 300}),
+                        _run(_GK, 1.0, {"temperature_K": 300, "a": float("nan")}),
+                        _run(_GK, 1.0, {"temperature_K": 300, "a": [1, 10 ** 400]})], gk)
+    assert [u["run"] for u in bad["unplaced"]] == [0, 1, 2, 3] and bad["curves"] == []
+    assert bad["unplaced"][2]["reason"] == "a condition is not JSON: nan is not a finite number"
+    # x is read from the first of x_keys the run states
+    composite = _plot("materials.composite-kappa")
+    k = "ThermalConductivity[effective_medium=nan,orientation=random]"
+    run = _run(k, 0.4, {"f": 0.05, "phi": 0.3}, code="composite_emt")
+    curve, = sweep_curves([run], composite, x_keys=("f", "phi"))["curves"]
+    assert curve["points"][0]["x"] == 0.05
+    # numbers compare by value inside arrays and objects too
+    nested = sweep_curves([_run(_GK, 1.0, {"temperature_K": 300, "cell": [8, {"n": 2}]}),
+                           _run(_GK, 2.0, {"temperature_K": 400, "cell": [8.0, {"n": 2.0}]})], gk)
+    assert len(nested["curves"]) == 1 and nested["curves"][0]["drawable"]
+
+
+def test_curves_are_ordered_by_the_canonical_json_of_their_key():
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": 300}, material=m, code=c)
+            for m, c in (("Si", "gpumd"), ("Bob's", "gpumd"), ("Al", "lammps"), ("Al", "gpumd"),
+                         ("Zr", "gpumd"))]
+    runs.append(_run(_GK, 1.0, {"temperature_K": 300, "potential": "ü"}, material="Si"))
+    curves = sweep_curves(runs, gk)["curves"]
+    keys = [json.dumps({"code": c["code"], "conditions": c["conditions"],
+                        "material": c["material"]},
+                       sort_keys=True, separators=(",", ":"), ensure_ascii=False) for c in curves]
+    assert keys == sorted(keys)
+    # '"' (U+0022) sorts before '}' (U+007D), so a stated condition comes first,
+    # and "Bob's" sorts after "Al", which a repr order would not give
+    assert [(c["code"], c["material"]) for c in curves] == [
+        ("gpumd", "Si"), ("gpumd", "Al"), ("gpumd", "Bob's"), ("gpumd", "Si"),
+        ("gpumd", "Zr"), ("lammps", "Al")]
+    assert curves[0]["conditions"] == {"potential": "ü"}

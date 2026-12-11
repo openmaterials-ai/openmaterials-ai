@@ -234,7 +234,7 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line+markers",
-      "why": "Green-Kubo gives the conductivity tensor from equilibrium heat-current fluctuations, one point per run. On log axes three-phonon scattering gives a slope near -1. Classical MD fills every mode with k_B T, so below the Debye temperature (about 645 K for Si) the values carry no quantum statistics. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean. Runs that differ in cell size, potential or correlation window are separate curves."
+      "why": "Green-Kubo gives the conductivity tensor from equilibrium heat-current fluctuations, one point per run. In a crystal whose phonons scatter mainly by three-phonon processes, the slope on log axes is near -1. Four-phonon scattering and thermal expansion steepen it at high T, and in an alloy or amorphous solid the curve is nearly flat. Classical MD fills every mode with k_B T, so below the Debye temperature (about 645 K for Si) the values carry no quantum statistics. The mean of the diagonal hides the anisotropy of a non-cubic crystal. A record that holds one component cannot give the mean. Runs that differ in cell size, potential or correlation window are separate curves."
     },
     {
       "id": "md.msd",
