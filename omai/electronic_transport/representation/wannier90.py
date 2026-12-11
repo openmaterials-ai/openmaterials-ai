@@ -33,11 +33,11 @@ Conventions pinned by this module:
     J_Q = T sigma S E - K grad T (boltzwann.md:45-53), J = 0 gives
     kappa_e = K - T S^T sigma S as a full tensor. S is a general matrix,
     S = -sigma^-1 X (boltzwann.F90:490-496), so the products cannot be
-    reordered. boltzwann.md:60-71 writes the same quantity as K - S sigma S T
-    without the transpose. _sigmas.dat holds X = -sigma S, the integral
-    without the electron-charge sign (boltzwann.F90:479,496,555). It is not
-    used here. If it is, kappa_e = K - T X sigma^-1 X, which does not depend
-    on that sign.
+    reordered. boltzwann.md:66-67 writes K - S sigma S T without the
+    transpose, which differs for a general S and is not used. _sigmas.dat
+    holds X = -sigma S, the integral without the electron-charge sign
+    (boltzwann.F90:479,496,555). It is not used here. If it is, kappa_e =
+    K - T X sigma^-1 X, which does not depend on that sign.
   * Component order. _elcond.dat and _kappa.dat write the 6 symmetric
     components as (xx, xy, yy, xz, yz, zz) (boltzwann.F90:638,680), which is
     not Voigt order. _seebeck.dat writes all 9 components of the general
