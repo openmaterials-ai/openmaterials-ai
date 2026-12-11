@@ -1,7 +1,7 @@
 {
  "representation": "gpumd",
- "lineage_version": "90725755011cb89907f66f4d40616cf44c0d1a6607fef2d50f7b476a3a55f5a8",
- "map_version": "765bcce7714b35f276cd11510901b0ed25a06d727992ce24ba67f8070b8a2443",
+ "lineage_version": "4e3fe1491f0e97a2383a1da1013fa4df13a13df1366d8237a902efa155bc5ea0",
+ "map_version": "ef7dc10319b30081f9f94515f2ca7d379f62c83b654db585899ff3afc7cc1381",
  "covers": [
   {
    "node": "Forces",
@@ -72,13 +72,13 @@
   {
    "node": "ThermalConductivity[transport_model=green_kubo]",
    "uid": "25dc9f7af8aec52efb6be16b7b7c76f8334b03056f8838c3ff432fdad8482fb6",
-   "api": "hac.out  (columns kappa_xx, kappa_yy, kappa_zz vs t)",
+   "api": "hac.out columns 7-11 (kappa_x_in, kappa_x_out, kappa_y_in, kappa_y_out, kappa_z_tot in W/mK vs correlation time in column 1): kappa_xx = col 7 + col 8, kappa_yy = col 9 + col 10, kappa_zz = col 11 (hac_out.rst:21-25, 42)",
    "unit": null
   },
   {
    "node": "ThermalConductivity[transport_model=hnemd]",
    "uid": "e7157a52da5eb7d2ae79e57692acc30d7e63a3a0d1c731b14da4d6ab8fd5eb88",
-   "api": "kappa.out  (columns kappa_xx, kappa_xy, ..., kappa_zz vs t)",
+   "api": "kappa.out, 5 columns per output interval in W/mK for F_e along mu (kappa_out.rst:15-19): kappa_mu_x_in, kappa_mu_x_out, kappa_mu_y_in, kappa_mu_y_out, kappa_mu_z_tot. For F_e along x, kappa_xx = col 1 + col 2, kappa_yx = col 3 + col 4, kappa_zx = col 5 (compute_hnemd.rst:25-27)",
    "unit": null
   },
   {
