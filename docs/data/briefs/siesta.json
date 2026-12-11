@@ -1,0 +1,132 @@
+{
+  "key": "siesta",
+  "headline": "SIESTA: numerical atomic-orbital Kohn-Sham DFT suite",
+  "claim": "A GPL-3.0-only Fortran Kohn-Sham DFT code using finite-support numerical atomic orbitals, norm-conserving pseudopotentials and a real-space grid.",
+  "hero": {
+    "glyph": "orbital",
+    "title": "Numerical atomic-orbital Kohn-Sham DFT",
+    "text": "SIESTA combines finite-support pseudo-atomic orbitals, norm-conserving pseudopotentials and a real-space grid to compute energies, forces and stress (Garcia 2020; Soler 2002)."
+  },
+  "features": [
+    {
+      "glyph": "pressure",
+      "title": "Tensile-positive static stress tensor",
+      "text": "write_subs.F prints the static stress in eV/Ang^3 with Psol = -Tr(stress)/3, so the compression-positive value is the printed tensor times -1 (SIESTA write_subs.F)."
+    },
+    {
+      "glyph": "crystal",
+      "title": "Free energy and its forces",
+      "text": "FreeE = Etot - kB*T*S (SIESTA m_energies.F90), printed as FreeEng with the ionic kinetic energy added (SIESTA write_subs.F). Forces derive from FreeE (SIESTA manual)."
+    },
+    {
+      "glyph": "orbital",
+      "title": "Pseudopotentials and NAO basis",
+      "text": "SIESTA reads .vps, .psf or .psml pseudopotentials (SIESTA m_ncps_reader.f). Defaults are DZP (SIESTA basis_specs.f) and a 300 Ry MeshCutoff (SIESTA read_options.F90)."
+    },
+    {
+      "glyph": "layers",
+      "title": "GPL-3.0-only open-source license",
+      "text": "SIESTA 5.4.2 is GPL-3.0-only (SIESTA COPYING; SIESTA siesta.F). Bundled components such as fdf, fdict, ncdf and ELPA routines keep their own terms (SIESTA NOTICE.txt)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "GPLv3 only",
+      "label": "GPL-3.0-only, headers refer to COPYING",
+      "source": "SIESTA COPYING"
+    },
+    {
+      "value": "300 K",
+      "label": "default electronic temperature, Fermi-Dirac",
+      "source": "SIESTA read_options.F90"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Prepare .fdf deck",
+      "text": "Set cell, coordinate format, basis, MeshCutoff, k-mesh, XC and electronic temperature."
+    },
+    {
+      "title": "Stage pseudopotentials",
+      "text": "Match each .psf or .psml file to XC.functional. Each set carries its own terms."
+    },
+    {
+      "title": "Run siesta",
+      "text": "Run a single-point siesta (MD.Steps 0) with SCF.MustConverge left true."
+    },
+    {
+      "title": "Parse outputs",
+      "text": "Once the Final energy block is present, read FreeEng, the .FA forces and negated stress."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "orbital",
+      "title": "Recent SIESTA developments",
+      "source": "Garcia 2020",
+      "text": "Garcia et al. (2020) describe spin-orbit coupling, ballistic transport, DFT+U and hybrid functionals, TDDFT, reduced-scaling solvers and DFPT built on the SIESTA core."
+    },
+    {
+      "glyph": "crystal",
+      "title": "Order-N atomic-orbital DFT",
+      "source": "Soler 2002",
+      "text": "Soler et al. (2002) describe a numerical LCAO basis on a real-space grid with order-N cost, and forces and stresses for relaxation and molecular dynamics."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Garcia 2020",
+      "doi": "10.1063/5.0005077"
+    },
+    {
+      "label": "Soler 2002",
+      "doi": "10.1088/0953-8984/14/11/302"
+    },
+    {
+      "label": "SIESTA COPYING",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/COPYING"
+    },
+    {
+      "label": "SIESTA siesta.F",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/siesta.F"
+    },
+    {
+      "label": "SIESTA write_subs.F",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/write_subs.F"
+    },
+    {
+      "label": "SIESTA m_energies.F90",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/m_energies.F90"
+    },
+    {
+      "label": "SIESTA read_options.F90",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/read_options.F90"
+    },
+    {
+      "label": "SIESTA basis_specs.f",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/basis_specs.f"
+    },
+    {
+      "label": "SIESTA manual",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Docs/tex/sections/Options/Electronic_structure.tex"
+    },
+    {
+      "label": "SIESTA m_ncps_reader.f",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/ncps/src/m_ncps_reader.f"
+    },
+    {
+      "label": "SIESTA NOTICE.txt",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/NOTICE.txt"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Numerical atomic-orbital DFT and pseudopotentials",
+      "text": "SIESTA 5.4.2 (GPL-3.0-only, source headers refer to COPYING, the GNU GPL version 3) performs Kohn-Sham DFT with finite-support pseudo-atomic orbitals, norm-conserving pseudopotentials and a real-space grid for the density and potentials (Garcia 2020; Soler 2002; SIESTA COPYING; SIESTA siesta.F)."
+    },
+    {
+      "heading": "Served values and sign conventions",
+      "text": "The served energy is the 'siesta: FreeEng =' line of the final energy decomposition minus the ionic kinetic energy Ekinion, which is zero in a single-point run. FreeE = Etot - kB*T*Entropy (SIESTA m_energies.F90), and the forces are its derivatives (SIESTA manual). The 'Total' line prints Etot plus Ekinion, the internal energy. Values are read only from completed single-point runs. Forces come from the .FA file in eV/Ang, because stdout prints them only with Write.Forces or above the relaxation tolerance. The static stress prints with Psol = -Tr(stress)/3, so the compression-positive value is its negation (SIESTA write_subs.F). Stress is served for 3D-periodic structures only."
+    }
+  ]
+}

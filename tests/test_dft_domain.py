@@ -318,12 +318,19 @@ def test_dft_representation_package_discovery_finds_the_specs():
     assert by_rep_op["dftbplus"] == {
         "solve_ground_state", "compute_forces_hf", "compute_stress_cell",
     }
+    # siesta (2026-12-11): numerical atomic-orbital KS-DFT reusing the same 4
+    # nodes plus its own 3 ground-state operator specs.
+    assert by_rep_space["siesta"] == {"Structure", "TotalEnergy", "Forces", "Stress"}
+    assert by_rep_op["siesta"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell",
+    }
     # + ase 1 + gpumd 3 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 + deepmd-kit 4
-    # + sevennet 4 + gpaw 6 + nequip 6 + dftbplus 4 = 80 space specs;
+    # + sevennet 4 + gpaw 6 + nequip 6 + dftbplus 4 + siesta 4 = 84 space specs;
     # 2 (qe, pymatgen operator) + 3 MLIP + 4 vasp + 1 allegro + 4 cp2k + 4 abinit + 1 chgnet
-    # + 1 deepmd-kit + 1 sevennet + 4 gpaw + 1 nequip + 3 dftbplus = 29 operator specs.
-    assert len(space_specs) == 80, [a for a, _ in space_specs]
-    assert len(op_specs) == 29, [a for a, _ in op_specs]
+    # + 1 deepmd-kit + 1 sevennet + 4 gpaw + 1 nequip + 3 dftbplus + 3 siesta = 32
+    # operator specs.
+    assert len(space_specs) == 84, [a for a, _ in space_specs]
+    assert len(op_specs) == 32, [a for a, _ in op_specs]
 
 
 def test_qe_ground_state_units_are_the_declared_ones():

@@ -159,6 +159,16 @@ from omai.dft_ground_state.representation.dftbplus import (
     DFTBPLUS_TOTAL_ENERGY,
 )
 
+from omai.dft_ground_state.representation.siesta import (
+    SIESTA_COMPUTE_FORCES_HF,
+    SIESTA_COMPUTE_STRESS_CELL,
+    SIESTA_FORCES,
+    SIESTA_SOLVE_GROUND_STATE,
+    SIESTA_STRESS,
+    SIESTA_STRUCTURE,
+    SIESTA_TOTAL_ENERGY,
+)
+
 __all__ = [
     "QE_FORCES",
     "QE_SOLVE_GROUND_STATE",
@@ -267,4 +277,11 @@ __all__ = [
     "DFTBPLUS_STRESS",
     "DFTBPLUS_STRUCTURE",
     "DFTBPLUS_TOTAL_ENERGY",
+    "SIESTA_COMPUTE_FORCES_HF",
+    "SIESTA_COMPUTE_STRESS_CELL",
+    "SIESTA_FORCES",
+    "SIESTA_SOLVE_GROUND_STATE",
+    "SIESTA_STRESS",
+    "SIESTA_STRUCTURE",
+    "SIESTA_TOTAL_ENERGY",
 ]
