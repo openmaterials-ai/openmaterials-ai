@@ -235,6 +235,23 @@ CODE_CREDITS: dict[str, dict] = {
         "version 3 or later) and pyproject.toml line 10 (GPL-3.0-or-later)",
         "url": "https://gpaw.readthedocs.io",
     },
+    "dftbplus": {
+        "name": "DFTB+",
+        "citation": "B. Hourahine, M. Berdakin, J. Bich, et al., Recent "
+        "Developments in DFTB+, a Software Package for Efficient Atomistic "
+        "Quantum Mechanical Simulations, J. Phys. Chem. A 129, 5373-5390 "
+        "(2025). Earlier overview: B. Hourahine et al., J. Chem. Phys. 152, "
+        "124101 (2020), doi:10.1063/1.5143190",
+        "doi": "10.1021/acs.jpca.5c01146",
+        "license": "LGPL-3.0-or-later",
+        "license_source": "dftbplus/dftbplus release 26.1 (commit "
+        "edc91a06bcd72eec31e0e4eefe375d02f7f0c546, 2026-11-20, "
+        "https://github.com/dftbplus/dftbplus/commit/edc91a06bcd72eec31e0e4eefe375d02f7f0c546): "
+        "LICENSE lines 4-7 (LGPL version 3 or any later version), CITATION.cff "
+        "line 15 (license: LGPL-3.0-or-later), COPYING.LESSER, and README.rst "
+        "lines 149-153",
+        "url": "https://dftbplus.org",
+    },
     # --- machine-learned interatomic potentials (driven via AtomisticSkills) -
     "mace": {
         "name": "MACE",

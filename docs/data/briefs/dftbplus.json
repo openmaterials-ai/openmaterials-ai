@@ -1,0 +1,128 @@
+{
+  "key": "dftbplus",
+  "headline": "DFTB+: density-functional tight-binding quantum simulation suite",
+  "claim": "An LGPL-3.0-or-later Fortran package implementing SCC-DFTB and extended tight binding for periodic and molecular systems, with forces and, for periodic cells, stress.",
+  "hero": {
+    "glyph": "orbital",
+    "title": "Tight-binding electronic structure",
+    "text": "DFTB+ evaluates self-consistent-charge DFTB total energies and forces for crystals and molecules, and compression-positive stress tensors for periodic cells (DFTB+ main.F90)."
+  },
+  "features": [
+    {
+      "glyph": "pressure",
+      "title": "Compression-positive stress tensor",
+      "text": "main.F90 sets intPressure = Tr(totalStress)/3 and totalLatDeriv = -V * totalStress * invLatVec, so totalStress matches map Stress without negation (DFTB+ main.F90)."
+    },
+    {
+      "glyph": "crystal",
+      "title": "Energies in Ha and eV, forces in Ha/bohr",
+      "text": "mainio.F90 prints Total energy in Hartree and eV, the free energies under smearing, and, with PrintForces, Total Forces in Hartree/bohr (DFTB+ mainio.F90)."
+    },
+    {
+      "glyph": "atoms",
+      "title": "Slater-Koster parameterization sets",
+      "text": "Hamiltonian, overlap and repulsive tables come from the chosen Slater-Koster set (Hourahine 2020). MaxAngularMomentum sets each species' shells (DFTB+ parser.F90)."
+    },
+    {
+      "glyph": "layers",
+      "title": "LGPL-3.0-or-later open-source license",
+      "text": "DFTB+ 26.1 is LGPL-3.0-or-later (DFTB+ LICENSE). Slater-Koster sets are downloaded from dftb.org, and users cite each set's reference publication (DFTB+ README.rst)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "LGPL-3.0+",
+      "label": "license in CITATION.cff and COPYING.LESSER",
+      "source": "DFTB+ CITATION.cff"
+    },
+    {
+      "value": "P = Tr/3",
+      "label": "compression-positive totalStress in main.F90",
+      "source": "DFTB+ main.F90"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Prepare dftb_in.hsd",
+      "text": "Specify GenFormat geometry, Slater-Koster paths, MaxAngularMomentum, and k-mesh."
+    },
+    {
+      "title": "Enable SCC and forces",
+      "text": "Set SCC = Yes and Analysis { PrintForces = Yes }. Stress needs a periodic cell."
+    },
+    {
+      "title": "Run dftb+",
+      "text": "Execute standalone dftb+ with MPI/OpenMP to converge self-consistent charges."
+    },
+    {
+      "title": "Parse detailed.out",
+      "text": "Read Total energy, Total Forces (Ha/bohr) and, from a static run, the stress."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "orbital",
+      "title": "Recent DFTB+ quantum simulation features",
+      "text": "Hourahine et al. (2025) review the extensions of the DFTB method added to DFTB+ in recent years, with use cases, strengths and limitations.",
+      "source": "Hourahine 2025"
+    },
+    {
+      "glyph": "crystal",
+      "title": "Approximate DFT for large systems",
+      "text": "Hourahine et al. (2020) describe DFTB and extended tight binding in DFTB+, with hybrid functionals, excited states and NEGF transport, run standalone, as a library or over sockets.",
+      "source": "Hourahine 2020"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Hourahine 2025",
+      "doi": "10.1021/acs.jpca.5c01146"
+    },
+    {
+      "label": "Hourahine 2020",
+      "doi": "10.1063/1.5143190"
+    },
+    {
+      "label": "DFTB+ CITATION.cff",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/CITATION.cff"
+    },
+    {
+      "label": "DFTB+ COPYING.LESSER",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/COPYING.LESSER"
+    },
+    {
+      "label": "DFTB+ main.F90",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/src/dftbp/dftbplus/main.F90"
+    },
+    {
+      "label": "DFTB+ mainio.F90",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/src/dftbp/dftbplus/mainio.F90"
+    },
+    {
+      "label": "DFTB+ constants.F90",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/src/dftbp/common/constants.F90"
+    },
+    {
+      "label": "DFTB+ LICENSE",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/LICENSE"
+    },
+    {
+      "label": "DFTB+ parser.F90",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/src/dftbp/dftbplus/parser.F90"
+    },
+    {
+      "label": "DFTB+ README.rst",
+      "url": "https://github.com/dftbplus/dftbplus/blob/edc91a06bcd72eec31e0e4eefe375d02f7f0c546/README.rst"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Density-functional tight-binding ground-state calculations",
+      "text": "DFTB+ (release 26.1, LGPL-3.0-or-later) implements self-consistent-charge density-functional tight binding for periodic and molecular systems (Hourahine 2020; DFTB+ LICENSE; DFTB+ CITATION.cff). Results depend on the chosen Slater-Koster parameter files and per-species MaxAngularMomentum."
+    },
+    {
+      "heading": "Stress convention and map coverage",
+      "text": "In src/dftbp/dftbplus/main.F90, intPressure = Tr(totalStress)/3 and totalLatDeriv = -cellVol * matmul(totalStress, invLatVec). The detailed.out Total stress tensor is therefore compression-positive and carries the map Stress sign once converted from Hartree/bohr^3 to GPa via au__pascal * 1e-9 (DFTB+ main.F90; DFTB+ mainio.F90; DFTB+ constants.F90). DFTB+ reuses four existing map nodes (Structure, TotalEnergy, Forces, and Stress) with zero new map identities."
+    }
+  ]
+}
