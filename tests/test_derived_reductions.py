@@ -366,7 +366,7 @@ def test_temperature_grammar_is_ascii_and_whole_string():
     0-9, space is a space or a tab, and the match runs to the end of the string."""
     assert temperature_k({"T": "\t300K\t"}) == 300.0
     assert temperature_k({"T": "1e3 K"}) == 1000.0
-    for t in ("３００ K", "٣٠٠ K", "300\x1cK", "300\u00a0K", "300 K\n", "300\nK", 10 ** 400, -(10 ** 400)):
+    for t in ("３００ K", "٣٠٠ K", "300\x1cK", "300\u00a0K", "300 K\n", "300\nK", "\u00a0300 K", "\n300 K", "\u2003300 K", 10 ** 400, -(10 ** 400)):
         assert temperature_k({"T": t}) is None, repr(t)
 
 
