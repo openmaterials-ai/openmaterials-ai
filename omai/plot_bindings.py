@@ -547,6 +547,115 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
     return out
 
 
+# A sweep line needs this many distinct x. One distinct x is drawn as a marker
+# with its replica spread and no line.
+MIN_LINE_POINTS = 2
+
+
+def _canonical(v):
+    """A condition value in a form that compares numbers by value (300 == 300.0)
+    and everything else exactly. A boolean is not a number."""
+    if isinstance(v, bool):
+        return ("boolean", v)
+    if isinstance(v, (int, float)):
+        return ("number", float(v))
+    if isinstance(v, str):
+        return ("string", v)
+    if isinstance(v, dict):
+        return ("object", tuple(sorted((k, _canonical(x)) for k, x in v.items())))
+    if isinstance(v, (list, tuple)):
+        return ("array", tuple(_canonical(x) for x in v))
+    return ("null", None) if v is None else ("other", repr(v))
+
+
+def _number(v) -> float | None:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        return None
+    return float(v)
+
+
+def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
+    """Join the runs of a sweep binding into curves, one point per run.
+
+    Each run is a mapping with ``material``, ``code`` (the code that made it),
+    ``conditions`` and ``values`` ({map node id: number}, the nodes it
+    recorded). y is ``values[y node]``. x is ``values[x node]`` when the run
+    recorded it. Otherwise, only for a source or a Structure parameter, x is a
+    condition: Temperature from ``temperature_K`` or ``T`` (a number or
+    "<number> K", as omai.derived reads it), any x from the first of ``x_keys``
+    the run states. A derived x, such as CureConversion, is never read from a
+    condition. ``x_keys`` also names the conditions that set x, which leave the
+    curve key with the temperature keys of a Temperature sweep.
+
+    Runs share a curve when they share the material, the code, the y node (the
+    binding's) and every other condition. Numbers compare by value, so 300 and
+    300.0 are equal, and strings, booleans and nulls compare exactly. Runs at
+    one x on one curve are replicas of one point, never joined by a line: the
+    point keeps every y and their mean. A curve is drawable as a line with
+    MIN_LINE_POINTS distinct x or more. A run with no material, no code, no
+    number for y or x, or, under a mean_diagonal y, a ``component`` other than
+    mean_diagonal, is returned under ``unplaced`` with the reason. Returns
+    {"curves": [{material, code, conditions, points, drawable}], "unplaced":
+    [{run, reason}]}, curves ordered by material, code and conditions, points by x.
+    """
+    from omai.derived import TEMPERATURE_KEYS, temperature_k
+
+    if plot.get("relation") != "sweep":
+        raise ValueError(f"{plot.get('id')} is a {plot.get('relation')} plot, not a sweep")
+    _, _, _, sources, parameters = _live_map()
+    x_node, y_node = plot["x"]["node"], plot["y"]["node"]
+    given = x_node in sources or x_node in parameters
+    dropped = set(x_keys) | (set(TEMPERATURE_KEYS) if x_node == "Temperature" else set())
+    whole = plot["y"].get("reduce", {}).get("rule") == "mean_diagonal"
+
+    def x_of(values: dict, conditions: dict) -> float | None:
+        x = _number(values.get(x_node))
+        if x is not None or not given:
+            return x
+        if x_node == "Temperature" and any(k in conditions for k in TEMPERATURE_KEYS):
+            return temperature_k(conditions)
+        key = next((k for k in x_keys if k in conditions), None)
+        return None if key is None else _number(conditions[key])
+
+    curves: dict = {}
+    unplaced = []
+    for i, run in enumerate(runs):
+        conditions = run.get("conditions") or {}
+        values = run.get("values") or {}
+        material, code = run.get("material"), run.get("code")
+        y = _number(values.get(y_node))
+        x = None
+        if not isinstance(material, str) or not material:
+            reason = "no material"
+        elif not isinstance(code, str) or not code:
+            reason = "no code"
+        elif y is None:
+            reason = f"no number for {y_node}"
+        elif whole and conditions.get("component", "mean_diagonal") != "mean_diagonal":
+            reason = f"component {conditions['component']!r} is one element, not the mean"
+        elif (x := x_of(values, conditions)) is None:
+            reason = f"no number for {x_node}"
+        else:
+            reason = None
+        if reason is not None:
+            unplaced.append({"run": i, "reason": reason})
+            continue
+        kept = {k: v for k, v in conditions.items() if k not in dropped}
+        curve = curves.setdefault((material, code, _canonical(kept)), {
+            "material": material, "code": code, "conditions": kept, "points": {}})
+        point = curve["points"].setdefault(x, {"x": x, "y": [], "runs": []})
+        point["y"].append(y)
+        point["runs"].append(i)
+
+    out = []
+    for key in sorted(curves, key=repr):
+        curve = curves[key]
+        points = [{**p, "y_mean": sum(p["y"]) / len(p["y"])}
+                  for _, p in sorted(curve["points"].items())]
+        out.append({**curve, "points": points, "drawable": len(points) >= MIN_LINE_POINTS})
+    return {"curves": out, "unplaced": unplaced}
+
+
 def _text(payload: dict) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
