@@ -11,11 +11,11 @@
     {
       "glyph": "wave",
       "title": "RTA and beyond-RTA phonon BTE",
-      "text": "kappa_Tsweep in v1.3.2 computes alma::calc_kappa (RTA) and alma::beyondRTA::calc_kappa (full BTE) tensors in W/(m*K) on a temperature grid (almaBTE release)."
+      "text": "kappa_Tsweep computes RTA and full-BTE kappa tensors in W/(m*K). The full BTE is solved by BiCGSTAB or by an LU factorisation (almaBTE release)."
     },
     {
       "glyph": "code",
-      "title": "CSV header defect in v1.3.2",
+      "title": "Full-BTE CSV header in v1.3.2",
       "text": "kappa_Tsweep.cpp:412 writes the two zz labels with no comma between them and ends with a comma, so data columns are read by position (almaBTE release)."
     },
     {
@@ -44,7 +44,7 @@
   "workflow": [
     {
       "title": "Build .h5 via VCAbuilder",
-      "text": "Build an HDF5 phonon database from POSCAR, FORCE_CONSTANTS_2ND, and 3RD."
+      "text": "Build an HDF5 phonon file from POSCAR, FORCE_CONSTANTS and FORCE_CONSTANTS_3RD."
     },
     {
       "title": "Configure kappa_Tsweep",
@@ -56,7 +56,7 @@
     },
     {
       "title": "Parse CSV rows safely",
-      "text": "Read W/(m*K) kappaRTA/kappaBTE and Cbulk[J/m^3-K], guarding line-412 header."
+      "text": "Read kappaRTA, kappaBTE and Cbulk by column position, not header name."
     }
   ],
   "applications": [
@@ -69,7 +69,7 @@
     {
       "glyph": "grid",
       "title": "Temperature sweeps of kappa and C_V",
-      "text": "kappa_Tsweep tabulates RTA and full-BTE thermal conductivity tensors alongside bulk volumetric heat capacity across arbitrary temperature grids.",
+      "text": "kappa_Tsweep writes the RTA and full-BTE conductivity tensors and the bulk volumetric heat capacity on a linear or logarithmic temperature grid.",
       "source": "almaBTE release"
     }
   ],
@@ -90,7 +90,7 @@
     },
     {
       "heading": "CSV conventions and map coverage",
-      "text": "In src/kappa_Tsweep.cpp inside almabte-v1.3.2.tar.gz, alma::calc_kappa and alma::beyondRTA::calc_kappa output RTA and full-BTE thermal conductivity in W/(m*K), 1e27 * alma::calc_cv writes Cbulk[J/m^3-K], and in unprojected full-BTE mode line 412 writes the kappaRTA_zz and kappaBTE_zz labels with no comma between them (almaBTE release). almaBTE reuses three existing map nodes (VolumetricHeatCapacity, ThermalConductivity[bte_solver=rta], and ThermalConductivity[bte_solver=direct_inverse]) with zero new map identities."
+      "text": "kappa_Tsweep writes the RTA tensor from alma::calc_kappa and the full-BTE tensor from alma::beyondRTA::calc_kappa in W/(m*K) (almaBTE release). A full-BTE run whose linear solve leaves a relative residual above 1e-3 prints a warning and is not served. Cbulk[J/m^3-K] is 1e27 times alma::calc_cv, the harmonic heat capacity in J/(nm^3*K). In unprojected full-BTE mode, line 412 writes the kappaRTA_zz and kappaBTE_zz labels with no comma between them, so columns are read by position. almaBTE reuses three existing map nodes (VolumetricHeatCapacity, ThermalConductivity[bte_solver=rta], and ThermalConductivity[bte_solver=direct_inverse]) with zero new map identities."
     }
   ]
 }

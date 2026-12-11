@@ -35,7 +35,7 @@
         "tier": "Transport",
         "unit": "W_per_m_per_K",
         "native_unit": "W/(m*K)",
-        "api": "kappa_Tsweep CSV kappaRTA_*[W/m-K] (alma::calc_kappa, src/kappa_Tsweep.cpp:402,453)"
+        "api": "kappa_Tsweep CSV kappaRTA_*[W/m-K] (alma::calc_kappa, src/kappa_Tsweep.cpp:402,453). Not served from projected transportAxis output (kappa_Tsweep.cpp:390-399)"
       },
       {
         "node_id": "ThermalConductivity[bte_solver=direct_inverse]",
@@ -43,7 +43,7 @@
         "tier": "Transport",
         "unit": "W_per_m_per_K",
         "native_unit": "W/(m*K)",
-        "api": "kappa_Tsweep CSV kappaBTE_*[W/m-K] (alma::beyondRTA::calc_kappa, src/kappa_Tsweep.cpp:407-412,457)"
+        "api": "kappa_Tsweep CSV kappaBTE_*[W/m-K] (alma::beyondRTA::calc_kappa, BiCGSTAB or partial-pivot LU, src/kappa_Tsweep.cpp:407-412,457, src/beyondRTA.cpp:412-431). Not served when the residual warning prints (beyondRTA.cpp:435-439) or from projected transportAxis output"
       }
     ]
   }

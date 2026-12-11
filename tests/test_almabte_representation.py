@@ -56,3 +56,44 @@ def test_almabte_scan_matches_mapped_nodes_and_adds_zero_new_nodes():
         assert uid_by_id[nid] == row["node_uid"], nid
         assert EXPECTED_UNITS[nid] == row["unit"], nid
     assert scanned_ids == set(EXPECTED_UNITS)
+
+
+def test_almabte_full_bte_solver_and_unstable_runs():
+    from omai.thermal_transport.representation.almabte import (
+        ALMABTE_THERMAL_CONDUCTIVITY_DIRECT,
+    )
+
+    notes = ALMABTE_THERMAL_CONDUCTIVITY_DIRECT.notes
+    # BiCGSTAB or partial-pivot LU (beyondRTA.cpp:412-431), and a residual
+    # above 1e-3 only warns (435-439)
+    assert "beyondRTA.cpp:412-431" in notes
+    assert "beyondRTA.cpp:435-439" in notes and "is not served" in notes
+
+
+def test_almabte_specs_share_one_condition_set_and_skip_projection():
+    import omai.thermal_transport.representation.almabte as ab
+    from omai.representation.adapter import OperatorRepresentationSpec
+
+    # no operator spec borrowed from another code
+    assert not [v for v in vars(ab).values() if isinstance(v, OperatorRepresentationSpec)]
+    for spec in (
+        ab.ALMABTE_VOLUMETRIC_HEAT_CAPACITY,
+        ab.ALMABTE_THERMAL_CONDUCTIVITY_RTA,
+        ab.ALMABTE_THERMAL_CONDUCTIVITY_DIRECT,
+    ):
+        assert spec.notes.endswith(ab.CONDITIONS), spec.space.name
+    for spec in (ab.ALMABTE_THERMAL_CONDUCTIVITY_RTA, ab.ALMABTE_THERMAL_CONDUCTIVITY_DIRECT):
+        assert "transportAxis" in spec.notes and "not served" in spec.notes
+    for key in ("gridA", "FORCE_CONSTANTS_3RD", "superlattice", "iterative"):
+        assert key in ab.CONDITIONS, key
+
+
+def test_almabte_brief_names_the_real_input_files():
+    brief = briefs.load("almabte")
+    build = next(w for w in brief["workflow"] if w["title"].startswith("Build"))
+    # VCAbuilder reads FORCE_CONSTANTS and FORCE_CONSTANTS_3RD (VCAbuilder.cpp:294-304)
+    assert "FORCE_CONSTANTS_2ND" not in build["text"]
+    assert "FORCE_CONSTANTS_3RD" in build["text"]
+    titles = " ".join(f["title"] for f in brief["features"])
+    assert "defect" not in titles
+    assert "arbitrary" not in " ".join(a["text"] for a in brief["applications"])
