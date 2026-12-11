@@ -19,7 +19,8 @@ TABLE_PATH = Path(__file__).resolve().parent / "data" / "derived_reductions.json
 TEMPERATURE_KEYS = ("temperature_K", "T")
 TEMPERATURE_TOLERANCE_K = 1e-6
 DERIVED_FROM_KEYS = ("operator", "operator_uid", "inputs")
-_KELVIN_RE = re.compile(r"^\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)\s*K\s*$")
+# ASCII classes, so a JavaScript mirror of the same pattern reads the same strings
+_KELVIN_RE = re.compile(r"^[ \t]*([-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?)[ \t]*K[ \t]*$")
 
 
 def load_table() -> dict:
@@ -31,8 +32,11 @@ def _kelvin(value) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        t = float(value)
-    elif isinstance(value, str) and (m := _KELVIN_RE.match(value)):
+        try:
+            t = float(value)
+        except OverflowError:  # an integer no double can hold
+            return None
+    elif isinstance(value, str) and (m := _KELVIN_RE.fullmatch(value)):
         t = float(m.group(1))
     else:
         return None

@@ -115,7 +115,7 @@ console.log(JSON.stringify({
 }));
 """
 _SHARED = re.compile(r'^(?:<title>.*|<meta (?:property="og:|name="twitter:).*|'
-                     r'<link rel="canonical".*|<p>[^<]*</p>)$', re.M)
+                     r'<link rel="(?:canonical|icon|apple-touch-icon)".*|<p>[^<]*</p>)$', re.M)
 # toPrecision(6) edges: exact ties (away from zero, both signs), carries,
 # exponent switches at 1e21 and 1e-7, the double range ends, plain floats.
 _NUMBERS = [0.0, -0.0, 6.0, 156, 0.027, -1.057843414e-05, 3.33222233511797e-10,

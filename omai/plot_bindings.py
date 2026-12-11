@@ -552,26 +552,39 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
 MIN_LINE_POINTS = 2
 
 
+def _utf16(s: str) -> bytes:
+    """s as UTF-16 code units, big-endian, so bytes compare as JavaScript's
+    default string compare and Array.prototype.sort() order strings."""
+    return s.encode("utf-16-be", "surrogatepass")
+
+
 def _canonical_json(v) -> str:
-    """The canonical JSON of a condition value: object keys sorted, no spaces,
-    non-ASCII kept, and every number at every depth written as JavaScript's
-    String(number) writes it, so 300 and 300.0 give one string. A boolean is
-    not a number. Raises ValueError on NaN, an infinity, or an integer no
-    double can hold."""
-    from omai.map_data import _js_number
+    """The canonical JSON of a condition value: object keys sorted by UTF-16
+    code units, no spaces, non-ASCII kept, and every number at every depth
+    written as JavaScript's String(number) writes it (omai.map_data.js_number),
+    so 300 and 300.0 give one string. A boolean is not a number. Raises
+    ValueError, whose text is the reason a run is not placed, on NaN, an
+    infinity, an integer no double can hold, an object key that is not a
+    string, or a value JSON has no form for."""
+    from omai.map_data import js_number
 
     if isinstance(v, bool) or v is None or isinstance(v, str):
         return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, int) and _number(v) is None:
+        raise ValueError("a condition holds a number no double can hold")
     if isinstance(v, (int, float)):
         if _number(v) is None:
-            raise ValueError(f"{v!r} is not a finite number")
-        return _js_number(v)
+            raise ValueError(f"a condition is not JSON: {v!r} is not a finite number")
+        return js_number(v)
     if isinstance(v, dict):
-        return "{" + ",".join(json.dumps(str(k), ensure_ascii=False) + ":" + _canonical_json(x)
-                              for k, x in sorted(v.items())) + "}"
+        bad = next((k for k in v if not isinstance(k, str)), None)
+        if bad is not None:
+            raise ValueError(f"a condition object has the key {bad!r:.40}, which is not a string")
+        return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + _canonical_json(v[k])
+                              for k in sorted(v, key=_utf16)) + "}"
     if isinstance(v, (list, tuple)):
         return "[" + ",".join(_canonical_json(x) for x in v) + "]"
-    raise ValueError(f"{type(v).__name__} is not a JSON value")
+    raise ValueError(f"a condition is not JSON: {type(v).__name__} has no JSON form")
 
 
 def _number(v) -> float | None:
@@ -591,7 +604,8 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
     Each run is a mapping with ``material``, ``code`` (the name of the code
     that made it, its version being a condition), ``conditions`` and
     ``values`` ({map node id: number}, the nodes it recorded). y is
-    ``values[y node]``. x is ``values[x node]`` when the run recorded it.
+    ``values[y node]``. x is ``values[x node]`` when the run recorded it, and
+    a recorded Temperature must be above 0 K.
     Otherwise, only for a source or a Structure parameter, x is a condition:
     Temperature as omai.derived.temperature_k reads ``temperature_K`` and
     ``T``, any other x from the first of ``x_keys`` the run states. A derived
@@ -605,12 +619,13 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
     x on one curve are replicas of one point, never joined by a line: the
     point keeps every y and their mean. A curve is drawable as a line with
     MIN_LINE_POINTS distinct x or more. A run with no material, no code, no
-    finite number for y or x, a condition holding a non-finite number, or,
+    finite number for y or x, conditions with no canonical JSON (a non-finite
+    number, an integer no double can hold, a key that is not a string), or,
     under a mean_diagonal y, a ``component`` other than mean_diagonal, is
     returned under ``unplaced`` with the reason. Returns {"curves":
     [{material, code, conditions, points, drawable}], "unplaced": [{run,
-    reason}]}, curves ordered by the canonical JSON of their key by Unicode
-    code point, points by x.
+    reason}]}, curves ordered by the canonical JSON of their key compared as
+    UTF-16 code units, points by x.
     """
     from omai.derived import TEMPERATURE_KEYS, temperature_k
 
@@ -624,6 +639,8 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
 
     def x_of(values: dict, conditions: dict) -> float | None:
         x = _number(values.get(x_node))
+        if x is not None and x_node == "Temperature" and x <= 0:
+            return None  # as temperature_k refuses a condition at or below 0 K
         if x is not None or not given:
             return x
         if x_node == "Temperature" and any(k in conditions for k in TEMPERATURE_KEYS):
@@ -659,7 +676,7 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
         try:
             key = _canonical_json({"code": code, "conditions": kept, "material": material})
         except ValueError as err:
-            unplaced.append({"run": i, "reason": f"a condition is not JSON: {err}"})
+            unplaced.append({"run": i, "reason": str(err)})
             continue
         curve = curves.setdefault(key, {
             "material": material, "code": code, "conditions": kept, "points": {}})
@@ -668,7 +685,7 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
         point["runs"].append(i)
 
     out = []
-    for key in sorted(curves):
+    for key in sorted(curves, key=_utf16):
         curve = curves[key]
         points = [{**p, "y_mean": sum(p["y"]) / len(p["y"])}
                   for _, p in sorted(curve["points"].items())]

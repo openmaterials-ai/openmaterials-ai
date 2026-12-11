@@ -361,6 +361,15 @@ def test_temperature_normaliser():
         assert temperature_k(conditions) is None, conditions
 
 
+def test_temperature_grammar_is_ascii_and_whole_string():
+    """The pattern reads as the README states it to a JavaScript mirror: digits are
+    0-9, space is a space or a tab, and the match runs to the end of the string."""
+    assert temperature_k({"T": "\t300K\t"}) == 300.0
+    assert temperature_k({"T": "1e3 K"}) == 1000.0
+    for t in ("３００ K", "٣٠٠ K", "300\x1cK", "300\u00a0K", "300 K\n", "300\nK", 10 ** 400, -(10 ** 400)):
+        assert temperature_k({"T": t}) is None, repr(t)
+
+
 def test_a_derived_from_loop_is_refused_not_recursed():
     rid = "c" * 64
     rec = {"id": rid, "source": {"ref": "omai:contract_zt"},

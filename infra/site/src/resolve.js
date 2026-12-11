@@ -112,6 +112,8 @@ function permalinkHTML(entry, origin) {
 <meta property="og:image:alt" content="The openmaterials.ai mark and wordmark above the line &quot;A versioned map of physics.&quot; A smaller line gives the licenses: map data CC BY 4.0 and code Apache 2.0.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${esc(origin)}/i/${entry.id}/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta http-equiv="refresh" content="0;url=${esc(target)}">
 </head>
 <body>
@@ -213,6 +215,8 @@ function sourceListingHTML(ref, entries, origin) {
 <meta property="og:description" content="${esc(desc)}">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="${esc(origin)}/l/${esc(ref)}">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body>
 <p>${esc(desc)}</p>

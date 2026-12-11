@@ -725,6 +725,7 @@ def test_each_join_branch_holds():
                         _run(_GK, 1.0, {"temperature_K": 300, "a": [1, 10 ** 400]})], gk)
     assert [u["run"] for u in bad["unplaced"]] == [0, 1, 2, 3] and bad["curves"] == []
     assert bad["unplaced"][2]["reason"] == "a condition is not JSON: nan is not a finite number"
+    assert bad["unplaced"][3]["reason"] == "a condition holds a number no double can hold"
     # x is read from the first of x_keys the run states
     composite = _plot("materials.composite-kappa")
     k = "ThermalConductivity[effective_medium=nan,orientation=random]"
@@ -740,17 +741,86 @@ def test_each_join_branch_holds():
 def test_curves_are_ordered_by_the_canonical_json_of_their_key():
     gk = _plot("md.kappa-temperature-gk")
     runs = [_run(_GK, 1.0, {"temperature_K": 300}, material=m, code=c)
-            for m, c in (("Si", "gpumd"), ("Bob's", "gpumd"), ("Al", "lammps"), ("Al", "gpumd"),
-                         ("Zr", "gpumd"))]
+            for m, c in (("Si", "gpumd"), ("Bob's", "gpumd"), ("Bob(s", "gpumd"), ("Al", "lammps"),
+                         ("Al", "gpumd"), ("Zr", "gpumd"))]
     runs.append(_run(_GK, 1.0, {"temperature_K": 300, "potential": "ü"}, material="Si"))
     curves = sweep_curves(runs, gk)["curves"]
     keys = [json.dumps({"code": c["code"], "conditions": c["conditions"],
                         "material": c["material"]},
                        sort_keys=True, separators=(",", ":"), ensure_ascii=False) for c in curves]
     assert keys == sorted(keys)
-    # '"' (U+0022) sorts before '}' (U+007D), so a stated condition comes first,
-    # and "Bob's" sorts after "Al", which a repr order would not give
+    # '"' (U+0022) sorts before '}' (U+007D), so a stated condition comes first.
+    # "'" (U+0027) sorts before "(" (U+0028), so "Bob's" precedes "Bob(s". Sorting
+    # by the repr of the key would reverse that pair, because repr writes the
+    # apostrophe after a backslash, and the backslash (U+005C) sorts after "(".
     assert [(c["code"], c["material"]) for c in curves] == [
-        ("gpumd", "Si"), ("gpumd", "Al"), ("gpumd", "Bob's"), ("gpumd", "Si"),
-        ("gpumd", "Zr"), ("lammps", "Al")]
+        ("gpumd", "Si"), ("gpumd", "Al"), ("gpumd", "Bob's"), ("gpumd", "Bob(s"),
+        ("gpumd", "Si"), ("gpumd", "Zr"), ("lammps", "Al")]
     assert curves[0]["conditions"] == {"potential": "ü"}
+
+
+def test_key_order_does_not_split_a_curve():
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": 300, "a": 1, "b": {"y": 1, "z": 2}}),
+            _run(_GK, 2.0, {"temperature_K": 400, "b": {"z": 2, "y": 1}, "a": 1})]
+    curve, = sweep_curves(runs, gk)["curves"]
+    assert curve["drawable"]
+
+
+def test_component_is_an_ordinary_condition_under_a_g_of_t_y():
+    tbc = _plot("md.interface-conductance-temperature")
+    runs = [_run(_TBC, 300.0, {"temperature_K": 300, "component": "mean_diagonal"}),
+            _run(_TBC, 280.0, {"temperature_K": 400})]
+    curves = sweep_curves(runs, tbc)["curves"]
+    assert [c["conditions"] for c in curves] == [{"component": "mean_diagonal"}, {}]
+
+
+def test_strings_order_by_utf16_code_units():
+    """Above U+FFFF a character is a surrogate pair, D800 to DFFF, which sorts below
+    U+FF21 in UTF-16 and above it by code point. The order is UTF-16, the order of
+    JavaScript's default sort and string compare."""
+    canonical = plot_bindings_module._canonical_json
+    assert canonical({"Ａ": 2, "😀": 1, "a": {"Ａ": 0, "😀": 0}}) == \
+        '{"a":{"😀":0,"Ａ":0},"😀":1,"Ａ":2}'
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": 300}, material=m) for m in ("Ａ", "😀")]
+    assert [c["material"] for c in sweep_curves(runs, gk)["curves"]] == ["😀", "Ａ"]
+
+
+def test_canonical_json_matches_a_javascript_mirror():
+    """A mirror written from the README alone: Object.keys().sort(), JSON.stringify for
+    strings, booleans and null, String(number) for numbers."""
+    from node_runner import run_module
+    cases = [{"Ａ": 2, "😀": 1, "b": [8, 8.5, {"z": 1e21, "a": 1e-7}], "c": None, "d": True},
+             {"cell": [8.0, 8, 8], "x": -0.0, "y": 0.1 + 0.2, "s": "ü\u2028\n\""},
+             {"n": 2 ** 53 + 1, "m": 5e-324, "k": 1.7976931348623157e308}]
+    script = """
+import { readFileSync } from "node:fs";
+const c = (v) => v === null || typeof v !== "object" ? (typeof v === "number" ? String(v) : JSON.stringify(v))
+  : Array.isArray(v) ? "[" + v.map(c).join(",") + "]"
+  : "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + c(v[k])).join(",") + "}";
+console.log(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(c)));
+"""
+    js = json.loads(run_module(script, json.dumps(cases)))
+    assert js == [plot_bindings_module._canonical_json(v) for v in cases]
+
+
+def test_a_condition_with_no_canonical_json_is_unplaced_not_raised():
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": 300, "a": {1: 2, "b": 3}}),
+            _run(_GK, 1.0, {"temperature_K": 300, 7: "x"}),
+            _run(_GK, 1.0, {"temperature_K": 300, "a": {1}})]
+    out = sweep_curves(runs, gk)
+    assert out["curves"] == [] and [u["reason"] for u in out["unplaced"]] == [
+        "a condition object has the key 1, which is not a string",
+        "a condition object has the key 7, which is not a string",
+        "a condition is not JSON: set has no JSON form"]
+
+
+def test_a_recorded_temperature_at_or_below_0_k_is_refused():
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {}, x={"Temperature": t}) for t in (0.0, -5.0, 300.0)]
+    out = sweep_curves(runs, gk)
+    assert [u["run"] for u in out["unplaced"]] == [0, 1]
+    assert out["unplaced"][0]["reason"] == "no number for Temperature"
+    assert [p["x"] for p in out["curves"][0]["points"]] == [300.0]
