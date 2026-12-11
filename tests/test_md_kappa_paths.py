@@ -250,3 +250,45 @@ def test_thermal_conductance_unit_tokens_resolve():
     assert w.to_operator == 1.0 and w.si_scale == 1.0
     assert nw.to_operator == 1e-9
     assert conversion_factor("nW_per_K", "W_per_K") == 1e-9
+
+
+def test_md_kappa_formulas_prove_thermal_conductivity_with_the_extensive_heat_current():
+    from omai.operator.dimcheck import _edge_local_mapping, dimension_of, dimensional_report
+    from omai.operator.dimensions import ENERGY_TIMES_LENGTH_PER_TIME, LENGTH
+    from omai.thermal_transport.operator.edges import compute_heat_current
+
+    # J from compute_heat_current, sum_i E_i v_i + sum_i W_i v_i, is extensive
+    # (energy times velocity, W m), the dimension the HeatCurrent field declares.
+    current = dimension_of(compute_heat_current.formula.rhs, _edge_local_mapping(compute_heat_current))
+    assert current == ENERGY_TIMES_LENGTH_PER_TIME
+    assert HEAT_CURRENT.fields[0].dimension == current
+    local = {"J": current, "Jcorr": current**2}
+    for op in (contract_kappa_green_kubo, contract_kappa_nemd, contract_kappa_hnemd):
+        assert dimension_of(op.formula.lhs) == THERMAL_CONDUCTIVITY
+        assert dimension_of(op.formula.rhs, local) == THERMAL_CONDUCTIVITY, op.name
+    # The gate proves every edge whose symbols are registered. Jcorr stays
+    # opaque on HeatCurrentACF, so Green-Kubo is proven above, not by the gate.
+    edges = (compute_heat_current, contract_kappa_nemd, contract_kappa_hnemd)
+    report = dimensional_report(NODES, edges)
+    assert report["ok"] == [op.name for op in edges], report
+    dims = {p.name: p.dimension for p in contract_kappa_hnemd.parameters}
+    assert dims["driving_force_magnitude"] == LENGTH**-1
+    assert dims["driving_direction"].exponents == (0, 0, 0, 0, 0, 0, 0)
+
+
+def test_nemd_divides_by_the_region_volume_not_the_cell():
+    """In a periodic NEMD box the two halves carry opposite flux, so the
+    whole-cell current averages to zero. The flux is the current of the atoms
+    between source and sink over their volume, V_{region}, which is not the
+    promoted CellVolume. The dimension cannot tell the two volumes apart."""
+    from omai.thermal_transport.domain import THERMAL_TRANSPORT
+
+    names = {s.name for s in contract_kappa_nemd.formula.free_symbols}
+    assert "V_{region}" in names
+    assert "V_{cell}" not in names
+    promoted = {sym.name for _pid, _psym, sym, *_ in THERMAL_TRANSPORT.param_promotions}
+    assert "V_{region}" not in promoted
+    # The imposed gradient is in K/m and the imposed flux Q/S in W/m^2.
+    dims = {p.name: p.dimension.exponents for p in contract_kappa_nemd.parameters}
+    assert dims["imposed_gradient"] == (0, -1, 0, 1, 0, 0, 0)
+    assert dims["imposed_flux"] == (1, 0, -3, 0, 0, 0, 0)

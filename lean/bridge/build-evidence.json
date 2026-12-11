@@ -5,7 +5,7 @@
       "Quot.sound",
       "propext"
     ],
-    "declaration_count": 2142,
+    "declaration_count": 2135,
     "declarations": {
       "CanonicalEnsemble.heatCapacity.eq_1": [
         "Classical.choice",
@@ -8073,29 +8073,6 @@
         "Quot.sound",
         "propext"
       ],
-      "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.greenKubo_symm_eq_helfand._simp_1_2": [
-        "propext"
-      ],
-      "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.greenKubo_symm_eq_helfand._simp_1_3": [
-        "propext"
-      ],
-      "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.greenKubo_symm_eq_helfand._simp_1_4": [
-        "propext"
-      ],
-      "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.greenKubo_symm_eq_helfand._simp_1_5": [
-        "propext"
-      ],
-      "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.greenKubo_symm_eq_helfand._simp_1_6": [
-        "propext"
-      ],
-      "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.greenKubo_symm_eq_helfand._simp_1_7": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
-      "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.greenKubo_symm_eq_helfand._simp_1_8": [
-        "propext"
-      ],
       "_private.OMAIMDCorrelations.0.OMAI.PhyslibBridge.MDCorrelations.increment_product_sum._proof_1_1": [
         "Quot.sound",
         "propext"
@@ -9728,7 +9705,7 @@
       "OMAIVACFSpectrum"
     ],
     "status": "passed",
-    "theorem_count": 1625
+    "theorem_count": 1618
   },
   "command": "lake build --wfail",
   "contract_name_audit": {
@@ -10103,7 +10080,7 @@
     "lean/bridge/OMAIElasticity.lean": "dbc0efc3f35bcc223d28cd60d70fa591ab5f4cf9d285fe97360be6dca0602844",
     "lean/bridge/OMAIElectronicStatistics.lean": "42647fea45250902515d99acdf1e8d2bf9d809ce1e15ff7ad0890fe59d05bfde",
     "lean/bridge/OMAILinearizedBTE.lean": "5a3b595bd4894900071ef71ccf6d74a5b3ce1c2d2d5ff6782b10ee9276e87e23",
-    "lean/bridge/OMAIMDCorrelations.lean": "5ad1d4f7c88f8483525123b63bf7b73a15ea0ed01363b14360a009e0189fc8cc",
+    "lean/bridge/OMAIMDCorrelations.lean": "453aa45b2634e6b365d498a1bf0f75e2b874a9506de867a224a86890ca95e1cd",
     "lean/bridge/OMAIMaterialsTransport.lean": "2aa396f9e92d7b2a52b7d8cceb05c7834dee771777c23c47094dd2b2ed82d379",
     "lean/bridge/OMAIMolecularModes.lean": "eea0883585af4e1ca7d8bc19613dcbfb014bff335ec4d3c0ffc75acdbc5214ad",
     "lean/bridge/OMAIPhononScattering.lean": "a3fe99ec9df1ae2432a92534361bca2989b6ea8341b3d3f81648d41b28ec6860",
@@ -10162,7 +10139,7 @@
     "lean/bridge/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
     "lean/bridge/linearized-bte-formula-contract.json": "a9373e9665dc33fe2af1486cc878871b7772648386decf5d7af2205d91c2becf",
     "lean/bridge/materials-transport-formula-contract.json": "4e345358c5fa3f5c81fdfffe451736c573d12aeed7555f6e8aa82be9d1c53c2d",
-    "lean/bridge/md-correlations-formula-contract.json": "f5b371d9c1f4cca80226260e03890c737f39b8c686769eef65e0ce4256289066",
+    "lean/bridge/md-correlations-formula-contract.json": "dbed3ed9bd99ab5058e4f220382234c7adc8f809dd6137f49add123b49679ea7",
     "lean/bridge/molecular-modes-formula-contract.json": "60f829e6039c74c87fd57b83cb0c62d016f7f7f0ad9d7e9fa05141c33ff02fd2",
     "lean/bridge/phonon-scattering-formula-contract.json": "8fab04f7248e4abf1cae5996a267a59ce7d5c4d52e7eddc3895872671287022a",
     "lean/bridge/phonon-spectrum-formula-contract.json": "6fa08f784708ceab8519f9645fa85ece878700ababe443c9bc5630b95a5aade6",

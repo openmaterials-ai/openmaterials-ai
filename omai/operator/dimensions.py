@@ -123,9 +123,9 @@ LENGTH_PER_TIME = Dimension("length_per_time", (0, 1, -1, 0, 0, 0, 0))
 LENGTH_SQUARED = Dimension("length_squared", (0, 2, 0, 0, 0, 0, 0))  # MeanSquaredDisplacement
 INVERSE_ENERGY = Dimension("inverse_energy", (-1, -2, 2, 0, 0, 0, 0))  # ElectronicDOS g(E), states per energy
 INVERSE_FREQUENCY = Dimension("inverse_frequency", (0, 0, 1, 0, 0, 0, 0))  # PhononDOS g(omega) and P3, delta sums over frequency
-# Heat current density carries energy × velocity, i.e. (energy / area) × (length /
-# time). For per-volume J the canonical SI unit is W/m² (= J / (s · m²)); we
-# spell the dimension out as energy × length / time to keep the chain unambiguous.
+# The extensive heat current carries energy × velocity, M L^3 T^-3, in W m
+# (= J m / s). It is the current LAMMPS compute heat/flux writes, with no 1/V.
+# Dividing by the volume of the atoms it sums gives the heat flux in W/m^2.
 ENERGY_TIMES_LENGTH_PER_TIME = Dimension(
     "energy_times_length_per_time", (1, 3, -3, 0, 0, 0, 0)
 )

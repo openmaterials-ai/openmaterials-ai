@@ -11,7 +11,15 @@ from __future__ import annotations
 
 import sympy as sp
 
-from omai.operator.dimensions import FREQUENCY, LENGTH, TEMPERATURE, VOLUME
+from omai.operator.dimensions import (
+    DIMENSIONLESS,
+    ENERGY,
+    FREQUENCY,
+    LENGTH,
+    TEMPERATURE,
+    TIME,
+    VOLUME,
+)
 from omai.operator.operator import Operator, Parameter
 from omai.thermal_transport.operator.nodes import (
     ANHARMONIC_LINEWIDTH,
@@ -1383,8 +1391,10 @@ _RUN_MD_FORMULA = sp.Eq(
 )
 
 # compute_heat_current: convective term plus the per-atom virial term,
-# J_α(t) = (1/V) [ Σ_i E_i(t) v_{iα}(t) + Σ_i Σ_β W_{iαβ}(t) v_{iβ}(t) ],
-# with W_{iαβ} the per-atom virial: (1/2) Σ_{j≠i} r_{ij,α} F_{ij,β} for a pair
+# J_α(t) = Σ_i E_i(t) v_{iα}(t) + Σ_i Σ_β W_{iαβ}(t) v_{iβ}(t),
+# the extensive current in energy times velocity (W m), with no 1/V, as LAMMPS
+# compute heat/flux writes it. J over the volume of the atoms it sums is the
+# heat flux. W_{iαβ} is the per-atom virial: (1/2) Σ_{j≠i} r_{ij,α} F_{ij,β} for a pair
 # potential, the Fan et al. (2015) form for many-body potentials. The per-atom
 # virial is declared, not expanded, so the formula is origin independent and
 # well defined under periodic boundaries, and it keeps the (α, t) signature
@@ -1401,7 +1411,7 @@ _HEAT_CURRENT_FORMULA = sp.Eq(
             (_i, 1, _n_atoms_md),
             (_beta, 1, 3),
         )
-    ) / _V_cell,
+    ),
 )
 
 # autocorrelate_heat_current: Jcorr_αβ(τ) = (1/n_lag) Σ_t J_α(t) J_β(t+τ).
@@ -1488,26 +1498,31 @@ compute_heat_current = Operator(
     schemes={"definition": "irving_kirkwood"},
     formula=_HEAT_CURRENT_FORMULA,
     description=(
-        "Per-timestep heat current J_alpha(t) from the MD trajectory: the "
-        "convective term sum_i E_i v_{i,alpha} plus the virial term sum_i "
-        "sum_beta W_{i,alpha beta} v_{i,beta}, over the cell volume, with E_i "
+        "Per-timestep extensive heat current J_alpha(t) from the MD trajectory: "
+        "the convective term sum_i E_i v_{i,alpha} plus the virial term sum_i "
+        "sum_beta W_{i,alpha beta} v_{i,beta}, in energy times velocity (W m) "
+        "and not divided by any volume. LAMMPS compute heat/flux writes this "
+        "current (it leaves out the volume normalization). GPUMD's compute_hac "
+        "and compute_hnemd use its extensive potential (virial) part, without "
+        "the convective term (Fan et al., Phys. Rev. B 99, 064308, 2019). J "
+        "over the volume of the atoms it sums is the heat flux in W/m^2. E_i is "
         "the per-atom energy and W_{i,alpha beta} the per-atom virial: (1/2) "
         "sum_{j != i} r_{ij,alpha} F_{ij,beta} for a pair potential (r_ij = "
         "r_i - r_j under the minimum image, F_ij the force on i from j) and "
         "the Fan et al. form (Phys. Rev. B 92, 094301, 2015) for many-body "
         "potentials, which GPUMD evaluates in its force kernels (compute_hac "
-        "correlates it); LAMMPS compute heat/flux gives the pair form with "
+        "correlates it). LAMMPS compute heat/flux gives the pair form with "
         "compute stress/atom and needs compute centroid/stress/atom for "
         "many-body potentials. Written with the per-atom virial the current is "
         "independent "
         "of the origin and well defined under periodic boundaries. "
         "Alternatives ('hardy', 'virial') differ in how E_i and W_i are "
-        "decomposed for many-body potentials; the scheme `definition` records "
+        "decomposed for many-body potentials, and the scheme `definition` records "
         "the choice. SUPERSEDES the condensed form (1/2) sum_i r_{i,alpha} "
         "F_{i,alpha} v_{i,alpha}, which multiplied each atom's total force by "
         "its own absolute position (origin dependent, ill defined under "
         "periodic images, off-diagonal stress dropped). Stays a HiddenSpace "
-        "per-element (MD noise); the gauge-invariant content is the time "
+        "per-element (MD noise). The gauge-invariant content is the time "
         "correlation."
     ),
 )
@@ -1593,25 +1608,31 @@ _F_drive = sp.IndexedBase("F_e")
 _tau_max = sp.Symbol(r"\tau_{max}", positive=True)
 _grad_T = sp.IndexedBase(r"\nabla T")
 
-# Classical Green-Kubo: κ_αβ = V/(k_B T²) ∫₀^{τ_max} ⟨J_α(0) J_β(τ)⟩ dτ.
+# Classical Green-Kubo: κ_αβ = 1/(V k_B T²) ∫₀^{τ_max} ⟨J_α(0) J_β(τ)⟩ dτ,
+# with J the extensive current of compute_heat_current.
 # The lower limit is 0 by convention; in practice users introduce a
 # `tau_min` to skip the first few uncorrelated steps where Jcorr is noisy.
 _CONTRACT_KAPPA_GREEN_KUBO_FORMULA = sp.Eq(
     _kappa_md[_alpha, _beta],
     sp.Integral(_Jcorr[_alpha, _beta, _tau], (_tau, 0, _tau_max))
-    * _V_cell / (_kB * _T**2),
+    / (_V_cell * _kB * _T**2),
 )
 
-# Direct NEMD (or Müller-Plathe): κ = −⟨J_α⟩ / (∂T/∂x_β). The negative sign
-# follows Fourier's law sign convention; ⟨J⟩ is the time-averaged
-# HeatCurrent and ∇T is read off the binned-temperature profile slope.
+# Direct NEMD (or Müller-Plathe): κ = −⟨J_α⟩ / (V_region ∂T/∂x_β). The
+# negative sign follows Fourier's law sign convention. ⟨J⟩ is the time-averaged
+# extensive HeatCurrent summed over the atoms of the region between source and
+# sink, V_region that region's volume (not the cell volume: in a periodic box
+# the two halves carry opposite flux and the whole-cell current averages to
+# zero), and ∇T is read off the binned-temperature profile slope.
+_V_region = sp.Symbol("V_{region}", positive=True)
 _CONTRACT_KAPPA_NEMD_FORMULA = sp.Eq(
     _kappa_md[_alpha, _beta],
-    -_J_heat[_alpha, _t_idx] / _grad_T[_beta],
+    -_J_heat[_alpha, _t_idx] / (_V_region * _grad_T[_beta]),
 )
 
-# HNEMD: κ_αβ = ⟨J_α⟩ / (T · V · F_e^β), in the linear-response limit.
-# F_e is the imposed driving force applied homogeneously to every atom.
+# HNEMD: κ_αβ = ⟨J_α⟩ / (T · V · F_e^β), in the linear-response limit, with J
+# the extensive current of compute_heat_current. F_e (1/length) is the imposed
+# driving force applied homogeneously to every atom.
 _CONTRACT_KAPPA_HNEMD_FORMULA = sp.Eq(
     _kappa_md[_alpha, _beta],
     _J_heat[_alpha, _t_idx] / (_T * _V_cell * _F_drive[_beta]),
@@ -1628,11 +1649,12 @@ contract_kappa_green_kubo = Operator(
     schemes={"transport_model": "green_kubo"},
     formula=_CONTRACT_KAPPA_GREEN_KUBO_FORMULA,
     description=(
-        "Classical Green-Kubo κ from the heat-flux ACF: κ_αβ = "
-        "V/(k_B T²) ∫₀^{τ_max} ⟨J_α(0) J_β(τ)⟩ dτ. The integration tail "
-        "dominates the noise; production runs use multiple ensemble "
+        "Classical Green-Kubo κ from the heat-current ACF: κ_αβ = "
+        "1/(V k_B T²) ∫₀^{τ_max} ⟨J_α(0) J_β(τ)⟩ dτ, with J the extensive "
+        "current of compute_heat_current (W m). The integration tail "
+        "dominates the noise, so production runs use multiple ensemble "
         "repeats and a τ_max well past the ACF zero-crossing. `tau_min` "
-        "is the lower bound (often 0); set to a few steps to skip the "
+        "is the lower bound (often 0). Set it to a few steps to skip the "
         "uncorrelated-noise spike at very short lag."
     ),
 )
@@ -1642,18 +1664,32 @@ contract_kappa_nemd = Operator(
     inputs=(HEAT_CURRENT, TEMPERATURE_STATE),
     outputs=(THERMAL_CONDUCTIVITY_NEMD,),
     parameters=(
-        Parameter("imposed_gradient", TEMPERATURE),
-        Parameter("imposed_flux", FREQUENCY),
+        # K/m, and the flux in W/m^2: rate/(2S) for Müller-Plathe, Q/S for heat_lan.
+        Parameter("imposed_gradient", TEMPERATURE / LENGTH),
+        Parameter("imposed_flux", ENERGY / (TIME * LENGTH**2)),
     ),
     schemes={"nemd_method": "muller_plathe"},
     formula=_CONTRACT_KAPPA_NEMD_FORMULA,
     description=(
-        "Direct NEMD κ from steady-state ⟨J⟩ and dT/dz. Three method "
-        "variants: `direct_two_reservoir` imposes T_hot/T_cold and "
-        "measures J; `muller_plathe` imposes the swap-rate flux and "
-        "measures dT/dz; `ehex` is an energy-conserving alternative to "
-        "Müller-Plathe. Finite-size scaling (κ vs 1/L_z) is required to "
-        "extract bulk κ; left to user post-processing. `imposed_gradient` "
+        "Direct NEMD κ = −⟨J_α⟩/(V_region ∂T/∂x_β) from the steady-state "
+        "current and dT/dz. J is the extensive current of "
+        "compute_heat_current summed over the atoms of the region between "
+        "source and sink, and V_region is that region's volume, so "
+        "⟨J⟩/V_region is the heat flux. The cell volume does not serve: in "
+        "a periodic box the two halves carry opposite flux, so the "
+        "whole-cell current averages to zero. The current LAMMPS compute "
+        "heat/flux writes for the region's group is divided by that group's "
+        "volume. Reservoir routes take the flux from the exchanged energy "
+        "rate. For a periodic Müller-Plathe box (fix thermal/conductivity) "
+        "it is the rate over twice the cross-section, because the heat "
+        "flows out of the hot slab in both directions. For GPUMD heat_lan "
+        "it is the rate over the cross-section, with the gradient "
+        "ΔT/L between the thermostats. Three method variants: "
+        "`direct_two_reservoir` imposes T_hot/T_cold and measures J, "
+        "`muller_plathe` imposes the swap-rate flux and measures dT/dz, "
+        "and `ehex` is an energy-conserving alternative to Müller-Plathe. "
+        "Finite-size scaling (κ vs 1/L_z) is required to extract bulk κ "
+        "and is left to user post-processing. `imposed_gradient` "
         "and `imposed_flux` are alternatives: direct uses the former, "
         "Müller-Plathe the latter."
     ),
@@ -1664,18 +1700,21 @@ contract_kappa_hnemd = Operator(
     inputs=(HEAT_CURRENT, TEMPERATURE_STATE),
     outputs=(THERMAL_CONDUCTIVITY_HNEMD,),
     parameters=(
-        Parameter("driving_force_magnitude", FREQUENCY),
-        Parameter("driving_direction", FREQUENCY),
+        Parameter("driving_force_magnitude", LENGTH**-1),
+        Parameter("driving_direction", DIMENSIONLESS),
     ),
     schemes={"transport_model": "hnemd"},
     formula=_CONTRACT_KAPPA_HNEMD_FORMULA,
     description=(
         "Homogeneous-NEMD κ: a uniform F_e applied to every atom biases "
-        "the heat current; in the linear-response limit, "
-        "κ_αβ = ⟨J_α⟩/(T · V · F_e^β). GPUMD's signature thermal-"
-        "transport method. Avoids the boundary thermostats that introduce "
+        "the heat current. In the linear-response limit, "
+        "κ_αβ = ⟨J_α⟩/(T · V · F_e^β). J is the extensive current of "
+        "compute_heat_current (W m), the form of Fan et al., Phys. Rev. B 99, "
+        "064308 (2019), and F_e is in 1/length. GPUMD implements it as "
+        "compute_hnemd, which keeps only the potential (virial) part of J. "
+        "The method avoids the boundary thermostats that introduce "
         "finite-size and reservoir artefacts in direct NEMD. "
-        "`driving_force_magnitude` sets |F_e|; `driving_direction` "
+        "`driving_force_magnitude` sets |F_e|, and `driving_direction` "
         "picks the Cartesian axis the heat current is read along."
     ),
 )

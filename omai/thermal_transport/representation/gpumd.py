@@ -360,7 +360,7 @@ GPUMD_CONTRACT_KAPPA_GREEN_KUBO = OperatorRepresentationSpec(
     parameter_units={"tau_max": "ps", "tau_min": "ps"},
     notes=(
         "Integration is implicit: GPUMD's `compute_hac` writes the "
-        "running κ(τ) = V/(k_B T²) ∫₀^τ Jcorr dτ as it computes the "
+        "running κ(τ) = 1/(V k_B T²) ∫₀^τ Jcorr dτ as it computes the "
         "ACF. τ_max is the correlation depth `Nc` (in time-step units) "
         "× the trajectory time step. The user reads the converged "
         "plateau."
