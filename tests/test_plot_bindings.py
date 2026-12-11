@@ -10,9 +10,14 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+import omai.plot_bindings as plot_bindings_module
 from omai.formula_bindings import catalog_inventory
-from omai.plot_bindings import (build_plot_bindings, plot_bindings_for, plot_bindings_for_path,
-                                 validate_plot_bindings)
+from omai.plot_bindings import (
+    build_plot_bindings,
+    plot_bindings_for,
+    plot_bindings_for_path,
+    validate_plot_bindings,
+)
 
 _ROOT = Path(__file__).resolve().parents[1]
 _SEEDS = json.loads((_ROOT / "omai/data/plot_binding_seeds.json").read_text())
@@ -203,7 +208,7 @@ def test_references_quote_the_caption_opening(inventory, built):
         "phonon.kappa-temperature": ["arXiv:1212.0470v2", "arXiv:2104.04895v1"],
         "phonon.kappa-temperature-rta": ["arXiv:1107.5288v1"],
         "phonon.linewidth": ["arXiv:1304.2626v1"]}
-    assert len(cited) == 21
+    assert len(cited) == 22
     seeds = _seed(inventory, "phonon.dos")
     seeds["plots"][0]["references"][0]["quote"] = "DOS of Al."
     with pytest.raises(ValueError, match="it has 3"):
@@ -358,10 +363,18 @@ def test_band_shape_is_checked(inventory, edit, match):
         build_plot_bindings(seeds)
 
 
-def test_series_and_requires_belong_to_a_band_plot(inventory):
+@pytest.mark.parametrize("requires", [{"q_layout": "path"}, {"structure_set": "sha256"}])
+def test_requires_belongs_to_a_band_or_parity_plot(inventory, requires):
     seeds = _seed(inventory, "phonon.dos")
-    seeds["plots"][0]["y"]["requires"] = {"q_layout": "path"}
-    with pytest.raises(ValueError, match="belong to a band plot"):
+    seeds["plots"][0]["y"]["requires"] = requires
+    with pytest.raises(ValueError, match="requires belongs to a band or parity plot"):
+        build_plot_bindings(seeds)
+
+
+def test_series_belongs_to_a_band_plot(inventory):
+    seeds = _seed(inventory, "phonon.dos")
+    seeds["plots"][0]["y"]["series"] = "omega"
+    with pytest.raises(ValueError, match="series belongs to a band plot"):
         build_plot_bindings(seeds)
 
 
@@ -369,3 +382,175 @@ def test_band_operator_writes_y(inventory):
     seeds = _seed(inventory, "phonon.linewidth", operators=["compute_dispersion"])
     with pytest.raises(ValueError, match="does not write"):
         build_plot_bindings(seeds)
+
+
+def test_force_parity_draws_reference_against_model_and_quotes_the_fit_error(built):
+    plot = next(p for p in built["plots"] if p["id"] == "mlip.force-parity")
+    assert plot["relation"] == "parity"
+    assert [op["id"] for op in plot["operators"]] == ["compute_potential_force_fit_error"]
+    for axis, source in ((plot["x"], "reference"), (plot["y"], "model")):
+        assert (axis["node"], axis["field"], axis["unit"], axis["scale"], axis["source"]) == (
+            "Forces", "F", "eV_per_A", "linear", source)
+        assert axis["dimension"] == "force"
+    assert plot["y"]["requires"] == {"structure_set": "sha256"}
+    assert "requires" not in plot["x"]
+    metric = plot["metric"]
+    assert (metric["node"], metric["field"], metric["unit"], metric["dimension"]) == (
+        "PotentialForceFitError", "rmse_F", "eV_per_A", "force")
+    assert "scale" not in metric
+    for words in ("over all held-out components", "structures from the same dataset",
+                  "for many potentials"):
+        assert words in plot["why"].lower()
+
+
+_ENERGY_PARITY = {"x__node": "TotalEnergy", "x__field": "E_tot", "x__unit": "ev",
+                  "y__node": "TotalEnergy", "y__field": "E_tot", "y__unit": "ev",
+                  "metric__node": "PotentialEnergyFitError", "metric__field": "rmse_E",
+                  "operators": ["compute_potential_energy_fit_error"]}
+_VIRIAL_PARITY = {"x__node": "Stress", "x__field": "sigma", "x__unit": "GPa",
+                  "y__node": "Stress", "y__field": "sigma", "y__unit": "GPa",
+                  "metric__node": "PotentialVirialFitError", "metric__field": "rmse_W",
+                  "operators": ["compute_potential_virial_fit_error"]}
+
+
+_PER_ATOM = {"x__unit": "ev_per_atom", "y__unit": "ev_per_atom", "metric__unit": "ev_per_atom"}
+
+
+@pytest.mark.parametrize("edits, message", [
+    (_ENERGY_PARITY | {"metric__unit": "ev_per_atom"},
+     "functional of compute_potential_energy_fit_error takes 3 arguments"),
+    (_ENERGY_PARITY | {"metric__unit": "ev"},
+     "functional of compute_potential_energy_fit_error takes 3 arguments"),
+    (_ENERGY_PARITY | _PER_ATOM, "no code that grounds TotalEnergy declares ev_per_atom"),
+    (_VIRIAL_PARITY | {"metric__unit": "ev_per_atom"},
+     "functional of compute_potential_virial_fit_error takes 4 arguments"),
+    (_VIRIAL_PARITY | {"metric__unit": "GPa"}, "is energy_per_length_cubed, not energy"),
+    (_VIRIAL_PARITY | {"metric__node": "Pressure", "metric__field": "P", "metric__unit": "GPa",
+                       "operators": ["contract_pressure"]},
+     "does not read exactly Potential and Stress"),
+])
+def test_parity_refuses_the_energy_and_virial_fit_errors(inventory, edits, message):
+    """rmse_E shares a dimension with TotalEnergy, not a unit, and its functional also takes N.
+    rmse_W is an energy per atom and does not share a dimension with Stress, and its functional
+    also takes V_cell and N."""
+    with pytest.raises(ValueError, match=message):
+        build_plot_bindings(_seed(inventory, "mlip.force-parity", **edits))
+
+
+def test_the_functional_rule_alone_refuses_energy_drawn_per_atom(inventory, monkeypatch):
+    """With every unit rule passed, the atom count in the energy functional still refuses it."""
+    monkeypatch.setattr(plot_bindings_module, "_declared_units", lambda node, field: {"ev_per_atom"})
+    with pytest.raises(ValueError, match="takes 3 arguments"):
+        build_plot_bindings(_seed(inventory, "mlip.force-parity", **_ENERGY_PARITY | _PER_ATOM))
+
+
+@pytest.mark.parametrize("edits, message", [
+    ({"y__source": "reference"}, "reference on x and the model on y"),
+    ({"x__source": None}, "reference on x and the model on y"),
+    ({"x__scale": "log"}, "axes are linear"),
+    ({"y__unit": "Ry_per_bohr"}, "in one unit"),
+    ({"y__node": "TotalEnergy", "y__field": "E_tot", "y__unit": "ev"}, "one field of one node"),
+    ({"y__reduce": {"rule": "norm", "indices": ["alpha"]}}, "with no reduce"),
+    ({"metric": None}, "quotes a metric"),
+    ({"metric__field": "rmse"}, "name one field"),
+    ({"metric__unit": "ev"}, "is energy, not force"),
+    ({"metric__unit": "N"}, "is not registered"),
+    ({"metric__node": "Forces", "metric__field": "F"}, "not one scalar"),
+    ({"metric__node": "ForceSet"}, "is not a map node"),
+    ({"x__unit": "Ry_per_bohr", "y__unit": "Ry_per_bohr"}, "is not the axes' unit Ry_per_bohr"),
+    ({"x__unit": "Ry_per_bohr", "y__unit": "Ry_per_bohr", "metric__unit": "Ry_per_bohr"},
+     r"codes declare \['eV_per_A'\] for rmse_F"),
+    ({"y__requires": None}, "requires the structure set's sha256"),
+    ({"y__requires": {"q_layout": "path"}}, "requires the structure set's sha256"),
+    ({"x__requires": {"structure_set": "sha256"}}, "belong on the y axis"),
+    ({"operators": ["compute_forces_hf"]}, "does not read exactly Potential and Forces"),
+    ({"operators": ["compute_fc2_finite_displacement"]}, "does not read exactly"),
+])
+def test_parity_shape_is_checked(inventory, edits, message):
+    with pytest.raises(ValueError, match=message):
+        build_plot_bindings(_seed(inventory, "mlip.force-parity", **edits))
+
+
+def test_a_moved_metric_uid_needs_review(inventory):
+    seeds = _seed(inventory, "mlip.force-parity")
+    seeds["plots"][0]["metric"]["node_uid"] = "0" * 64
+    with pytest.raises(ValueError, match="re-review required"):
+        build_plot_bindings(seeds)
+
+
+@pytest.mark.parametrize("plot_id, edit", [
+    ("phonon.dos", lambda p: p["x"].update(source="reference")),
+    ("dft.energy-volume", lambda p: p["y"].update(source="model")),
+    ("md.msd", lambda p: p.update(metric={"node": "Diffusivity", "field": "D", "label": "D",
+                                          "unit": "cm2_per_s", "node_uid": "0" * 64})),
+])
+def test_source_and_metric_belong_to_a_parity_plot(inventory, plot_id, edit):
+    seeds = _seed(inventory, plot_id)
+    edit(seeds["plots"][0])
+    with pytest.raises(ValueError, match="belong to a parity plot"):
+        build_plot_bindings(seeds)
+
+
+def test_schema_guards_source_and_a_published_metric(inventory, built):
+    with pytest.raises(jsonschema.ValidationError):
+        build_plot_bindings(_seed(inventory, "mlip.force-parity", y__source="potential"))
+    for requires in ({"structure_set": "sha256", "q_layout": "path"}, {}):
+        with pytest.raises(jsonschema.ValidationError):
+            build_plot_bindings(_seed(inventory, "mlip.force-parity", y__requires=requires))
+    stray = copy.deepcopy(built)
+    next(p for p in stray["plots"] if p["id"] == "phonon.dos")["x"]["source"] = "reference"
+    with pytest.raises(ValueError, match="source belongs to a parity plot"):
+        validate_plot_bindings(stray)
+    bad = copy.deepcopy(built)
+    next(p for p in bad["plots"] if p["relation"] == "parity")["metric"].pop("dimension")
+    with pytest.raises(ValueError, match="built metric"):
+        validate_plot_bindings(bad)
+
+
+def test_lookup_lists_a_parity_plot_under_its_metric():
+    for element, kind in (("PotentialForceFitError", "node"), ("Forces", "node"),
+                          ("compute_potential_force_fit_error", "edge")):
+        assert [p["id"] for p in plot_bindings_for(element, kind=kind)] == ["mlip.force-parity"]
+
+
+@pytest.mark.parametrize("nodes, operators, expected", [
+    (["Potential", "Forces", "PotentialForceFitError"], None, ["mlip.force-parity"]),
+    (["Forces", "PotentialForceFitError"], None, ["mlip.force-parity"]),
+    (["Forces", "PotentialForceFitError"], ["compute_potential_force_fit_error"],
+     ["mlip.force-parity"]),
+    (["Forces"], ["compute_potential_force_fit_error"], []),
+    (["Forces", "Potential"], ["compute_potential_force_fit_error"], []),
+    (["Forces", "PotentialForceFitError"], ["compute_forces_hf"], []),
+    (["PotentialForceFitError"], None, []),
+])
+def test_parity_needs_its_metric_recorded(nodes, operators, expected):
+    """Naming the operator is not enough: a run without a recorded fit error gets no parity."""
+    got = plot_bindings_for_path(nodes, operators=operators)
+    assert [p["id"] for plots in got.values() for p in plots] == expected
+
+
+def test_parity_moves_no_other_plot_for_any_code(monkeypatch):
+    """Every code's covers list resolves the same non-parity plots with the parity plot and
+    its metric rule as without them, and GPUMD's Forces adds only the parity plot."""
+    payload = plot_bindings_module._packaged_bindings()
+    others = {**payload, "plots": [p for p in payload["plots"] if p["relation"] != "parity"]}
+
+    def resolve(nodes, bindings):
+        monkeypatch.setattr(plot_bindings_module, "_packaged_bindings", lambda: bindings)
+        return {role: [p["id"] for p in plots]
+                for role, plots in plot_bindings_for_path(nodes).items()}
+
+    parity = set()
+    codes = sorted((_ROOT / "index/codes").glob("*.json"))
+    assert len(codes) == 50
+    for path in codes:
+        nodes = sorted({row["node"] for row in json.loads(path.read_text())["covers"]})
+        with_parity = resolve(nodes, payload)
+        kept = {role: [i for i in ids if i != "mlip.force-parity"]
+                for role, ids in with_parity.items()}
+        assert kept == resolve(nodes, others), path.stem
+        if kept != with_parity:
+            parity.add(path.stem)
+        if path.stem == "gpumd":
+            assert resolve([n for n in nodes if n != "Forces"], payload) == kept
+    assert parity == {"allegro", "gpumd", "nequip"}

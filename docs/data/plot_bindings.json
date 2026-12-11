@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "plots": [
     {
       "id": "device.vset-barrier",
@@ -198,6 +198,50 @@
       },
       "style": "line",
       "why": "compute_msd sums the three Cartesian components, so the slope of the linear regime is 6 D, the self-diffusion coefficient of contract_diffusivity. The lag is a frame offset drawn in time, so a record stores the frame interval."
+    },
+    {
+      "id": "mlip.force-parity",
+      "title": "Force parity of a fitted potential on held-out structures",
+      "operators": [
+        {
+          "id": "compute_potential_force_fit_error",
+          "uid": "617fa87d7443a62e99db43b88cbad44bb7179b37481c2711969dacbf744cf712"
+        }
+      ],
+      "relation": "parity",
+      "x": {
+        "node": "Forces",
+        "field": "F",
+        "source": "reference",
+        "label": "Reference force component",
+        "unit": "eV_per_A",
+        "scale": "linear",
+        "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+        "dimension": "force"
+      },
+      "y": {
+        "node": "Forces",
+        "field": "F",
+        "source": "model",
+        "requires": {
+          "structure_set": "sha256"
+        },
+        "label": "Force component from the potential",
+        "unit": "eV_per_A",
+        "scale": "linear",
+        "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+        "dimension": "force"
+      },
+      "metric": {
+        "node": "PotentialForceFitError",
+        "field": "rmse_F",
+        "label": "Force RMSE on held-out structures",
+        "unit": "eV_per_A",
+        "node_uid": "833c3db3fbd145b45ed051cd6eaf782d7555518a0634f524b9ceee7fe49245e0",
+        "dimension": "force"
+      },
+      "style": "markers",
+      "why": "Each point is one Cartesian force component of one atom of one held-out structure, the reference method's value on x and the value evaluated with the Potential on y, so the cloud spans structures as well as atoms and components. Points on the diagonal agree. The quoted error is rmse_F, the RMSE over all held-out components. It measures agreement on held-out structures from the same dataset, not accuracy on configurations or properties outside it. For many potentials the force error grows with the force magnitude, so a small RMSE can hide large errors on the largest forces. Training points may appear as a separate, labelled series and never enter the RMSE."
     },
     {
       "id": "phonon.anharmonic-linewidth-frequency",
