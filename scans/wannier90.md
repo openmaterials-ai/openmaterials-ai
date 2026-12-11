@@ -6,7 +6,7 @@ License is `LGPL-2.1-or-later` per `CITATION.cff:16`, `LICENSE`, `README.md:46,1
 
 Primary citation per `CITATION.cff:44-115` and `README.md:66-72` is G. Pizzi et al., *J. Phys.: Condens. Matter* 32, 165902 (2020), `doi:10.1088/1361-648X/ab51ff` (BoltzWann module: G. Pizzi et al., *Comput. Phys. Commun.* 185, 422-429 (2014), `doi:10.1016/j.cpc.2013.09.015`).
 
-Map impact is zero new nodes and zero new edges (`map/log.jsonl`, `docs/data/graph.json`, and `docs/data/version.json` are unchanged).
+Map impact is zero new nodes, zero new edges and no identity change. Three `edit_meta` records in `map/log.jsonl` (2026-12-11) generalise the descriptions of the three reused nodes so they name both producers, amset and Wannier90 BoltzWann. Descriptions are metadata, not identity (`omai/operator/identity.py:9`), so every uid is unchanged and only the map version moves.
 
 ## Reused Nodes (3)
 
