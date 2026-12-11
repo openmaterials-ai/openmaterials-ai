@@ -2503,7 +2503,7 @@
    "quantity": "thermal_conductivity"
   },
   "meta": {
-   "description": "Non-equilibrium MD \u03ba: steady-state response to an imposed temperature gradient or imposed heat flux. \u03ba = \u2212\u27e8J\u27e9 / (V_region \u2202T/\u2202z), with J the extensive heat current of the atoms between source and sink and V_region their volume, so \u27e8J\u27e9/V_region is the heat flux. For M\u00fcller-Plathe (imposed flux) the swap-rate flux over the cross-section divides by the measured gradient. Finite-size scaling (\u03ba vs 1/L_z) is a separate post-processing step left out of this space's definition. Gauge-invariant once the steady state has converged.",
+   "description": "Non-equilibrium MD \u03ba: steady-state response to an imposed temperature gradient or imposed heat flux. \u03ba = \u2212\u27e8J\u27e9 / (V_region \u2202T/\u2202z), with J the extensive heat current of the atoms between source and sink and V_region their volume, so \u27e8J\u27e9/V_region is the heat flux. For M\u00fcller-Plathe (imposed flux) the swap rate over twice the cross-section, halved because a periodic box carries the heat both ways, divides by the measured gradient. Finite-size scaling (\u03ba vs 1/L_z) is a separate post-processing step left out of this space's definition. Gauge-invariant once the steady state has converged.",
    "name": "ThermalConductivity[transport_model=nemd]",
    "symbol": "\\kappa_{\\mathrm{nemd}}",
    "tier": "Molecular dynamics"

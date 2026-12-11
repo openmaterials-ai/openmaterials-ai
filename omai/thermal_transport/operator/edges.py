@@ -1664,7 +1664,7 @@ contract_kappa_nemd = Operator(
     inputs=(HEAT_CURRENT, TEMPERATURE_STATE),
     outputs=(THERMAL_CONDUCTIVITY_NEMD,),
     parameters=(
-        # K/m, and the flux Q/S in W/m^2 that Müller-Plathe and heat_lan impose.
+        # K/m, and the flux in W/m^2: rate/(2S) for Müller-Plathe, Q/S for heat_lan.
         Parameter("imposed_gradient", TEMPERATURE / LENGTH),
         Parameter("imposed_flux", ENERGY / (TIME * LENGTH**2)),
     ),
@@ -1677,11 +1677,14 @@ contract_kappa_nemd = Operator(
         "source and sink, and V_region is that region's volume, so "
         "⟨J⟩/V_region is the heat flux. The cell volume does not serve: in "
         "a periodic box the two halves carry opposite flux, so the "
-        "whole-cell current averages to zero. LAMMPS compute heat/flux on "
-        "the region's group divides by that group's volume. Reservoir "
-        "routes take the flux as the reservoirs' energy exchange rate over "
-        "the cross-section (GPUMD heat_lan, LAMMPS fix "
-        "thermal/conductivity). Three method variants: "
+        "whole-cell current averages to zero. The current LAMMPS compute "
+        "heat/flux writes for the region's group is divided by that group's "
+        "volume. Reservoir routes take the flux from the exchanged energy "
+        "rate. For a periodic Müller-Plathe box (fix thermal/conductivity) "
+        "it is the rate over twice the cross-section, because the heat "
+        "flows out of the hot slab in both directions. For GPUMD heat_lan "
+        "it is the rate over the cross-section, with the gradient "
+        "ΔT/L between the thermostats. Three method variants: "
         "`direct_two_reservoir` imposes T_hot/T_cold and measures J, "
         "`muller_plathe` imposes the swap-rate flux and measures dT/dz, "
         "and `ehex` is an energy-conserving alternative to Müller-Plathe. "
