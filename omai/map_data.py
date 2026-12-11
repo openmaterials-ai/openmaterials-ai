@@ -788,12 +788,13 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
     """One static value page per committed value, keyed by canonical id.
 
     Projects the same flat instances the site serves into a static document
-    each: a title naming the property and material (e.g. "Thermal conductivity
-    of Si | OpenMaterials"), an ``og:description`` carrying the value with
+    each: a title naming the property, material and value (e.g. "Thermal
+    conductivity of Si: 147 W/(m K) | OpenMaterials", the same on the /l/ Worker
+    page), an ``og:description`` carrying the value with
     units, the record's kind and its source ref (also the meta description),
     the site's share image and a ``canonical`` link. The body gives the name as
     a heading, the paragraph the /l/ Worker page shares byte for byte, a field
-    list (the node linked to its place on /map/, the material, the value, the
+    list (the base node id linked to the full node on /map/, the material, the value, the
     source, the conditions in the record's order and the record id, each row
     left out when its field is empty), then the fixed text of VALUE_PAGE_TEXT,
     an ordinary link to the ``/play/#id=<id>`` datasheet and the

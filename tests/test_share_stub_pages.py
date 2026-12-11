@@ -159,9 +159,9 @@ def test_the_field_list_states_the_committed_record():
         expected = ["Property", "Material", "Value", "Source", "Conditions", "Record"]
         assert labels == [x for x in expected if x != "Conditions" or e["conditions"]]
         href = "/map/#node=" + quote(e["variable"], safe="")
+        base = re.sub(r"\[.*$", "", e["variable"])
         assert f'<dt>Property</dt><dd><a href="{html.escape(href)}">' \
-               f'{html.escape(re.sub(r"[[].*$", "", e["variable"]))}</a></dd>' in dl, \
-               e["id"][:12]
+               f'{html.escape(base)}</a></dd>' in dl, e["id"][:12]
         assert f"<dt>Value</dt><dd>{html.escape(_card_number(e['value']))}" in dl
         assert f"{html.escape(e['units'])}</dd>" in dl
         assert (f"<dt>Source</dt><dd>{e['source']['kind']}, "
