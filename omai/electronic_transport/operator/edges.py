@@ -196,9 +196,9 @@ compute_electronic_thermal_conductivity = Operator(
         "conductivity (kappa_total = lattice + electronic). kappa_e^{bte} is "
         "opaque over the same four inputs (static dielectric, full rank-4 "
         "elastic tensor, phonon frequencies; deformation potentials and dense "
-        "bands deferred). amset's own source flags the kappa unit as unconfirmed "
-        "(data.py:483 '# TODO: confirm unit of kappa'; header '?'); W/(m K) is "
-        "the BoltzTraP2 convention, carried with that caveat on the representation. The "
+        "bands deferred). amset's header unit for kappa is '?' (data.py:483-484). "
+        "BoltzTraP2's calc_Onsager_coefficients puts it in W/(m K) whenever "
+        "sigma is in S/m (bandlib.py:516-528 at 25.3.1). The "
         "schemes record the momentum-relaxation-time BTE method, the adp_imp_pop scattering, "
         "and the boltztrap2 interpolation. Implicit, so not sympy-executable."
     ),

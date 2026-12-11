@@ -38,7 +38,7 @@ def test_wannier90_credits_brief_and_anchors():
     assert cr["doi"] == "10.1088/1361-648X/ab51ff"
     assert briefs.validate(briefs.load("wannier90")) == []
     assert "boltzwann.F90:635-641" in WANNIER90_ELECTRICAL_CONDUCTIVITY.code_api["sigma"]
-    assert "boltzwann.F90:497-503,661-668" in WANNIER90_SEEBECK_COEFFICIENT.code_api["S_seebeck"]
+    assert "boltzwann.F90:479,495-496,635-657" in WANNIER90_SEEBECK_COEFFICIENT.code_api["S_seebeck"]
     assert "K - T * S^T * sigma * S" in WANNIER90_ELECTRONIC_THERMAL_CONDUCTIVITY.code_api["kappa_e"]
 
 
@@ -100,7 +100,7 @@ def test_wannier90_declares_no_amset_operator():
     assert ops == []
 
 
-def test_wannier90_kappa_e_is_the_full_tensor_trace():
+def test_wannier90_serves_the_mean_window_triple():
     from omai.electronic_transport.representation.wannier90 import (
         CONDITIONS,
         WANNIER90_ELECTRICAL_CONDUCTIVITY,
@@ -110,18 +110,22 @@ def test_wannier90_kappa_e_is_the_full_tensor_trace():
 
     kappa = WANNIER90_ELECTRONIC_THERMAL_CONDUCTIVITY
     assert "S * sigma * S * T" not in kappa.code_api["kappa_e"]
-    # _sigmas.dat holds -sigma S (boltzwann.F90:479,496,555), so it is not an input
-    assert "_sigmas.dat" not in kappa.code_api["kappa_e"]
-    assert "is not used" in kappa.notes
+    assert kappa.code_api["kappa_e"].startswith("tr(K)/3 - T * sigma * S^2")
+    # tr(sigma S) = -tr(X) from _sigmas.dat (boltzwann.F90:479,496,555), never the S = 0 placeholder
+    seebeck = WANNIER90_SEEBECK_COEFFICIENT
+    assert seebeck.code_api["S_seebeck"].startswith("-tr(X)/tr(sigma)")
+    assert "_sigmas.dat" in seebeck.code_api["S_seebeck"] and "_sigmas.dat" in kappa.code_api["kappa_e"]
+    assert WANNIER90_ELECTRICAL_CONDUCTIVITY.code_api["sigma"].startswith("tr(sigma)/3")
     for spec, key in (
         (WANNIER90_ELECTRICAL_CONDUCTIVITY, "sigma"),
-        (WANNIER90_SEEBECK_COEFFICIENT, "S_seebeck"),
+        (seebeck, "S_seebeck"),
         (kappa, "kappa_e"),
     ):
-        assert spec.code_api[key].startswith("trace/3"), key
+        assert "mean_window" in spec.code_api[key], key
+        assert "trace/3" not in spec.code_api[key], key
         assert spec.notes.endswith(CONDITIONS), key
         assert "single spin channel" in spec.notes, key
-    for key in ("boltz_tdf_smr_fixed_en_width", "boltz_kmesh_spacing", "DFT code", "trace/3"):
+    for key in ("boltz_tdf_smr_fixed_en_width", "boltz_kmesh_spacing", "DFT code", "component=mean_window"):
         assert key in CONDITIONS, key
 
 

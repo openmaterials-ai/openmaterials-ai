@@ -38,11 +38,10 @@ operators, and domains. Merging them, or letting them false-merge on the shared
 dimension, is a physics error, so this node carries its OWN quantity tag
 electronic_thermal_conductivity (not the lattice thermal_conductivity tag and
 not a carrier label on it): the own tag gives it a distinct uid at the identity
-level, the firewall the amset scan mandates. amset's own source flags the unit
-as unconfirmed (data.py:483 '# TODO: confirm unit of kappa'; it serializes the
-header unit as '?'); W/(m K) is the BoltzTraP2 calc_Onsager_coefficients
-convention, recorded with that caveat on the amset representation before any
-cross-code EXPECTED_AGREE.
+level, the firewall the amset scan mandates. amset's own source leaves the unit
+open (data.py:483 '# TODO: confirm unit of kappa', and it serializes the
+header unit as '?'). BoltzTraP2's calc_Onsager_coefficients settles it: kappa is in
+W/(m K) whenever sigma is in S/m (bandlib.py:516-528 at 25.3.1).
 
 StaticDielectricTensor is a THIRD distinct dielectric quantity: the static
 (zero-frequency) eps_0 = eps_inf + the ionic (lattice-polarization)
@@ -56,12 +55,16 @@ dielectric family), not in the Electronic-transport tier, though it is produced
 by compute_static_dielectric here.
 
 Serving shape. amset's transport tensors are full (n_doping, n_temperature, 3, 3)
-arrays (data.py to_data writes the upper triangle xx,xy,xz,yy,yz,zz per
-(doping, T) row). The three transport nodes are served here as SCALARS
-(sigma, S, kappa_e), matching the config-thermo sibling's scalar shape for
-family consistency, with the (doping, T, 3, 3) tensor reality a
-representation-layer packing recorded on the amset representation; the single-number GaAs
-mobility is a tensor_average (isotropic trace/3) at one (doping, T) point.
+arrays (the JSON output, data.py:412-420). The three transport nodes are served
+here as SCALARS (sigma, S, kappa_e), matching the config-thermo sibling's scalar
+shape for family consistency, with the (doping, T, 3, 3) tensor reality a
+representation-layer packing. The scalars are the mean_window triple, the
+Onsager triple of the direction-mean transport window: sigma = tr(sigma)/3,
+S = tr(sigma S)/tr(sigma) and kappa_e = tr(K)/3 - T sigma S^2, with K the
+zero-field tensor (omai/electronic_transport/mean_window.py). It equals trace/3
+of each tensor only when S is isotropic. The single-number GaAs mobility is
+amset's tensor_average, trace/3, at one (doping, T) point. For a mobility that
+is the direction mean, since mu is linear in the transport weights at fixed n.
 """
 from __future__ import annotations
 
@@ -120,9 +123,11 @@ ELECTRICAL_CONDUCTIVITY_ELECTRONIC = ObservableSpace(
         "the carrier label (the ThermalConductivity[transport_model=...] family "
         "pattern). amset serves it in S/m (data.py:484), NOT the ionic "
         "sibling's mS/cm (1 S/m = 10 mS/cm) nor S/cm (1 S/cm = 100 S/m): three "
-        "serving units for one dimension. Served here as the scalar sigma, with "
-        "the amset (n_doping, n_temperature, 3, 3) tensor a representation-layer "
-        "packing; positive doping is p-type, negative n-type."
+        "serving units for one dimension. Served here as the scalar "
+        "sigma = tr(sigma)/3, the sigma of the mean_window triple (the direction-"
+        "mean transport window), with the (n_doping, n_temperature, 3, 3) tensor "
+        "a representation-layer packing. Positive doping is p-type, negative "
+        "n-type."
     ),
 )
 
@@ -144,7 +149,10 @@ SEEBECK_COEFFICIENT = ObservableSpace(
         "muV/K, written ASCII in our notes), so the serving unit muv_per_k "
         "carries a 1e-6 factor to the canonical v_per_k. The SIGN carries the "
         "carrier type (positive for holes / p-type, negative for electrons / "
-        "n-type). Served as the scalar S; the amset "
+        "n-type). Served as the scalar S = tr(sigma S)/tr(sigma), the Seebeck "
+        "coefficient of the direction-mean transport window (component "
+        "mean_window). It equals tr(S)/3 when S or sigma is isotropic and in "
+        "general differs from it when S is anisotropic. The "
         "(n_doping, n_temperature, 3, 3) tensor is a representation-layer "
         "packing. The power factor S^2 sigma and the figure of merit ZT are "
         "its downstream PowerFactor and ZT nodes."
@@ -169,13 +177,15 @@ ELECTRONIC_THERMAL_CONDUCTIVITY = ObservableSpace(
         "electronic_thermal_conductivity quantity tag (not the lattice "
         "thermal_conductivity tag, not a carrier label on it) so it gets a "
         "distinct uid: the MANDATORY firewall against a false-merge on the "
-        "shared dimension. amset's own source flags the unit as unconfirmed "
-        "(data.py:483 '# TODO: confirm unit of kappa'; it serializes the header "
-        "unit as '?'); W/(m K) is the BoltzTraP2 calc_Onsager_coefficients "
-        "convention, and the caveat (confirm against BoltzTraP2 before "
-        "any EXPECTED_AGREE) rides the amset representation. Served as the scalar "
-        "kappa_e; the amset (n_doping, n_temperature, 3, 3) tensor is a "
-        "representation-layer packing."
+        "shared dimension. amset serializes the header unit as '?' "
+        "(data.py:483-484). BoltzTraP2's calc_Onsager_coefficients puts kappa "
+        "in W/(m K) whenever sigma is in S/m (bandlib.py:516-528). Served as "
+        "the scalar kappa_e = tr(K)/3 - T sigma S^2, with K the zero-field "
+        "tensor and sigma and S the mean_window values: the open-circuit "
+        "conductivity of the direction-mean transport window (component "
+        "mean_window). It equals tr(kappa_e)/3 only when S is isotropic. The "
+        "(n_doping, n_temperature, 3, 3) tensor is a representation-layer "
+        "packing."
     ),
 )
 
@@ -195,9 +205,11 @@ CARRIER_MOBILITY = ObservableSpace(
         "(transport.py:47-49; sigma / Seebeck / kappa_e are still computed for "
         "metals); with separate_mobility (default True) amset also reports a "
         "per-mechanism mobility breakdown (which channel limits mobility), a "
-        "resolved-spectrum layer deferred here. Served as the scalar mu (the "
-        "GaAs single-number ~8500 electron / ~400 hole cm^2/Vs at 300 K is a "
-        "tensor_average at one (doping, T)); the amset "
+        "resolved-spectrum layer deferred here. Served as the scalar mu, amset's "
+        "tensor_average, which is trace/3. mu is linear in the transport "
+        "weights at fixed carrier density, so trace/3 is the direction mean "
+        "(component mean_window). The GaAs single-number ~8500 electron / ~400 "
+        "hole cm^2/Vs at 300 K is this value at one (doping, T). The "
         "(n_doping, n_temperature, 3, 3) tensor is a representation-layer "
         "packing."
     ),

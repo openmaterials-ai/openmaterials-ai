@@ -45,7 +45,7 @@
     },
     "electronic_thermal_conductivity": {
       "quantity": "Electronic thermal conductivity kappa_e",
-      "serving_unit": "W/(m.K). Source field name electronic_thermal_conductivity (data.py:80,419,473); NOTE amset source itself flags the unit as unconfirmed: data.py:483 '# TODO: confirm unit of kappa' with header unit '?' (data.py:484). It comes from BoltzTraP2 calc_Onsager_coefficients (transport.py:186), whose kappa is W/(m.K).",
+      "serving_unit": "W/(m.K). Source field name electronic_thermal_conductivity (data.py:80,419,473). amset's txt and csv header leaves the unit as '?' (data.py:483 '# TODO: confirm unit of kappa', data.py:484). It comes from BoltzTraP2 calc_Onsager_coefficients (transport.py:186), whose kappa is W/(m.K). Closed 2026-12-11: BoltzTraP2 bandlib.py:516-528 divides L11, L12 and L22 by the same cell volume and SI factors, so kappa is W/(m K) whenever sigma is S/m (scans/amset-atomistic-skills.md, Revision 2026-12-11).",
       "canonical_unit": "W/(m.K)",
       "derivation": "W/(m.K) = (M L^2 T^-3)/(L K) = M L T^-3 Th^-1. So kappa_e = (M=1, L=1, T=-3, Th=-1, 0, 0, 0).",
       "exponents": [1, 1, -3, -1, 0, 0, 0],
@@ -133,7 +133,7 @@
       "symbol": "kappa_e (amset_data.electronic_thermal_conductivity)",
       "dimension": {"exponents": [1, 1, -3, -1, 0, 0, 0], "name": "thermal_conductivity"},
       "index_structure": ["doping (cm^-3)", "temperature (K)", "cartesian alpha (3)", "cartesian beta (3)"],
-      "units": "W/(m.K) (BoltzTraP2 Onsager). CAVEAT: amset source itself flags this: data.py:483 '# TODO: confirm unit of kappa', header unit '?' (data.py:484). W/(m.K) is the BoltzTraP2 convention; treat as unconfirmed-by-amset-doc but standard.",
+      "units": "W/(m.K) (BoltzTraP2 Onsager). CAVEAT: amset source itself flags this: data.py:483 '# TODO: confirm unit of kappa', header unit '?' (data.py:484). W/(m.K) is the BoltzTraP2 convention. Closed 2026-12-11: BoltzTraP2 bandlib.py:516-528 divides L11, L12 and L22 by the same cell volume and SI factors, so kappa is W/(m K) whenever sigma is S/m (scans/amset-atomistic-skills.md, Revision 2026-12-11).",
       "producing_api": "calc_Onsager_coefficients kappa (transport.py:186). Via VaspAmsetMaker.",
       "conversion_to_canonical": "W/(m.K) is the map canonical for thermal conductivity. MANDATORY: this is the ELECTRONIC contribution, distinct-by-carrier from the map's lattice ThermalConductivity[*] family; see lattice_vs_electronic_kappa. Same dimension, must NOT merge.",
       "anchors": [
@@ -231,7 +231,7 @@
       "The map's ThermalConductivity[*] family (11 nodes: bte_solver=rta|direct_inverse, transport_model=wigner*|qhgk|green_kubo|nemd|hnemd) is the LATTICE (phonon) thermal conductivity, from the phonon BTE / MD heat current.",
       "Both have dimension (M=1, L=1, T=-3, Th=-1, 0, 0, 0) = W/(m.K), IDENTICAL (dimensions.py:115).",
       "The total measured thermal conductivity of a material is kappa_total = kappa_lattice + kappa_electronic; they are ADDITIVE contributions from different carriers. Merging them (or letting them false-merge on shared dimension) would be a physics error: they are produced by different operators in different domains and answer different questions.",
-      "amset source itself is unsure of kappa's unit (data.py:483 TODO), so the electronic kappa should be registered with an explicit W/(m.K) unit assertion and a 'confirm against BoltzTraP2' provenance note."
+      "amset source itself is unsure of kappa's unit (data.py:483 TODO), so the electronic kappa should be registered with an explicit W/(m.K) unit assertion. Closed 2026-12-11: BoltzTraP2 bandlib.py:516-528 divides L11, L12 and L22 by the same cell volume and SI factors, so kappa is W/(m K) whenever sigma is S/m (scans/amset-atomistic-skills.md, Revision 2026-12-11)."
     ],
     "conclusion": "Register the electronic thermal conductivity with a carrier label that keeps it distinct from the lattice family: either ThermalConductivity[carrier=electronic] (parallel to the proposed carrier label on electrical conductivity) OR a distinct ElectronicThermalConductivity tag. The map's existing ThermalConductivity family is implicitly carrier=lattice; if a carrier label is introduced, the existing 11 nodes gain carrier=lattice for symmetry. Same dimension, MANDATORY distinct identity. Same structural pattern as the conductivity_family_proposal above (a carrier label over a shared dimension)."
   },
@@ -249,7 +249,7 @@
 
   "traps": [
     "CONDUCTIVITY UNIT: amset serves sigma in S/m, NOT S/cm. Header 'sigma [S/m]' (run.py:583), to_data 'S/m' (data.py:484). 1 S/cm = 100 S/m. The config-thermo IonicConductivity serves mS/cm. Same family, three different serving units in the wild (S/m, S/cm, mS/cm).",
-    "KAPPA UNIT UNCONFIRMED BY AMSET: data.py:483 '# TODO: confirm unit of kappa', header unit '?' (data.py:484). The electronic thermal conductivity is W/(m.K) by BoltzTraP2 convention, but amset's own output does not assert it. Flag on the representation.",
+    "KAPPA UNIT NOT ASSERTED BY AMSET: data.py:483 '# TODO: confirm unit of kappa', header unit '?' (data.py:484). The electronic thermal conductivity is W/(m.K) by BoltzTraP2 convention, and amset's own output does not assert it. Closed 2026-12-11: BoltzTraP2 bandlib.py:516-528 divides L11, L12 and L22 by the same cell volume and SI factors, so kappa is W/(m K) whenever sigma is S/m (scans/amset-atomistic-skills.md, Revision 2026-12-11).",
     "LATTICE vs ELECTRONIC KAPPA: kappa_e (amset) and kappa_lattice (phonon domain) share the exact dimension W/(m.K) = (1,1,-3,-1,0,0,0). MANDATORY distinct identity by carrier; total kappa is their sum. Never merge on shared dimension.",
     "ELECTRONIC vs IONIC CONDUCTIVITY: share the exact dimension (M=-1,L=-3,T=3,I=2) = S/m. Different carrier, different domain. Propose carrier label; do not false-merge, do not false-split.",
     "SEEBECK muV/K: amset multiplies by 1e6 (transport.py:191). Sign carries carrier type.",
@@ -258,7 +258,7 @@
     "DOPING SIGN: positive = p-type, negative = n-type (defaults.yaml:8). Opposite of the naive 'negative charge = electrons = negative' intuition. Input in cm^-3, internally bohr^-3.",
     "TRANSPORT TENSORS ARE (doping, T, 3, 3): not scalars. The GaAs single-number mobility is a tensor_average at one (doping, T). Ingest the full grid via the representation layer.",
     "eps_0 vs eps_inf: amset needs BOTH static_dielectric (eps_0, ion-clamped + ionic) AND high_frequency_dielectric (eps_inf). The map's DielectricTensor is eps_inf only. The static eps_0 is a distinct quantity amset requires (POP/PIE/IMP screening).",
-    "VERSION: amset 0.5.1 (pip download 2026-07-10); AtomisticSkills atomate2-agent env pins amset with no version (SKILL.md constraints). Pin at encode; the '# TODO confirm kappa unit' may be fixed upstream in a later version.",
+    "VERSION: amset 0.5.1 (pip download 2026-07-10); AtomisticSkills atomate2-agent env pins amset with no version (SKILL.md constraints). Pin at encode; the '# TODO confirm kappa unit' may be fixed upstream in a later version. The unit itself is settled from BoltzTraP2 (Revision 2026-12-11 in the md).",
     "INDIRECT USE: AtomisticSkills never calls the amset Python API directly; it goes through atomate2 VaspAmsetMaker and reads the amset JSON output. The output contract (amset transport JSON: doping, T, Fermi_level, then sigma/seebeck/kappa/mobility tensors) is the ground truth, anchored to amset/core/data.py:to_data."
   ],
 
@@ -270,7 +270,7 @@
     "compute_electronic_transport edge: a genuinely cross-domain operator whose inputs are DielectricTensor (eps_inf) + a new static-eps_0 node + Frequency-derived pop_frequency + the FULL ElasticConstants rank-4 tensor (review correction: amset consumes the whole tensor, not a reduced scalar) + new DeformationPotential + new PiezoelectricConstant (NOT wired by VaspAmsetMaker; user-supplied via amset_settings if PIE is needed) + a VASP dense band structure. Which inputs are edges from existing nodes vs new source nodes? DielectricTensor, Frequency (->pop_frequency), ElasticConstants, BornCharges (provenance, via calculate_polar_phonon_frequency) already on map; deformation_potential, piezoelectric_constant, static eps_0, band structure are new.",
     "static dielectric eps_0 vs the map's DielectricTensor (eps_inf): mint a StaticDielectricTensor (ionic + electronic) distinct from the electronic eps_inf, since amset needs both. The VASP scan already separated eps_inf (LEPSILON) from the frequency-dependent eps(omega) (LOPTICS); eps_0 is a third distinct dielectric quantity.",
     "PiezoelectricConstant (C/m^2) shares the dimension of SpontaneousPolarization (VASP-scan candidate); one polarization family or distinct?",
-    "kappa unit: amset's '# TODO: confirm unit of kappa' (data.py:483) - confirm W/(m.K) against BoltzTraP2 bandlib source before EXPECTED_AGREE.",
+    "kappa unit: amset's '# TODO: confirm unit of kappa' (data.py:483). Closed 2026-12-11: BoltzTraP2 bandlib.py:516-528 divides L11, L12 and L22 by the same cell volume and SI factors, so kappa is W/(m K) whenever sigma is S/m (scans/amset-atomistic-skills.md, Revision 2026-12-11).",
     "amset version pin: 0.5.1 downloaded; atomate2-agent env unpinned. Pin before an encode relies on the to_data output schema."
   ],
 
@@ -283,11 +283,11 @@
       "electronic sigma (-1,-3,3,0,0,2,0)": "VERIFIED. S/m = (A/V)/m. Identical exponent vector to config-thermo IonicConductivity (re-confirmed from that catalog line 313).",
       "electronic kappa (1,1,-3,-1,0,0,0)": "VERIFIED. W/(m.K). Identical to omai THERMAL_CONDUCTIVITY object exponents."
     },
-    "to_data_unit_findings": "CONFIRMED verbatim at amset/core/data.py: to_data defined line 461; the comment '# TODO: confirm unit of kappa' is line 483 verbatim; line 484 is `for prop, unit in [(\"cond\", \"S/m\"), (\"seebeck\", \"µV/K\"), (\"kappa\", \"?\")]:`. So SERIALIZED units are sigma=S/m (confirmed, NOT S/cm), seebeck=µV/K (micro-sign U+00B5; the catalog's ASCII 'muV/K' is a faithful transliteration), kappa='?' (unconfirmed by amset itself). Tensor shape (n_doping, n_temperature, 3, 3) with to_data writing the upper-triangle xx,xy,xz,yy,yz,zz per (doping,T) row via np.triu_indices(3) (line 464): CONFIRMED. run.py:583 header uses Unicode glyphs 'σ [S/m]', 'S [µV/K]', 'μ [cm²/Vs]': CONFIRMED, sigma is S/m.",
+    "to_data_unit_findings": "CONFIRMED verbatim at amset/core/data.py: to_data defined line 461; the comment '# TODO: confirm unit of kappa' is line 483 verbatim; line 484 is `for prop, unit in [(\"cond\", \"S/m\"), (\"seebeck\", \"µV/K\"), (\"kappa\", \"?\")]:`. So SERIALIZED units are sigma=S/m (confirmed, NOT S/cm), seebeck=µV/K (micro-sign U+00B5; the catalog's ASCII 'muV/K' is a faithful transliteration), kappa='?' (unconfirmed by amset itself, closed from BoltzTraP2 on 2026-12-11, see the md revision). Tensor shape (n_doping, n_temperature, 3, 3) with to_data writing the upper-triangle xx,xy,xz,yy,yz,zz per (doping,T) row via np.triu_indices(3) (line 464): CONFIRMED. run.py:583 header uses Unicode glyphs 'σ [S/m]', 'S [µV/K]', 'μ [cm²/Vs]': CONFIRMED, sigma is S/m.",
     "entries": {
       "amset-electrical-conductivity-electronic": "VERDICT: CONFIRMED. Dimension (-1,-3,3,0,0,2,0) verified. Serving unit S/m verified verbatim (data.py:484, run.py:583). new-node-candidate stands. Exponent-vector identity with config-thermo IonicConductivity RE-CONFIRMED.",
       "amset-seebeck-coefficient": "VERDICT: CONFIRMED. Dimension (1,2,-3,-1,0,-1,0) verified (first non-Voltage I=-1 map node). Serving unit µV/K verified (transport.py:191 seebeck*=1e6; data.py:484). new-node-candidate stands.",
-      "amset-electronic-thermal-conductivity": "VERDICT: CONFIRMED. Dimension (1,1,-3,-1,0,0,0) verified (= omai THERMAL_CONDUCTIVITY). Unit UNCONFIRMED-BY-AMSET flag verified verbatim (data.py:483-484 '?'). MANDATORY distinct-by-carrier from lattice kappa stands. new-node-candidate stands.",
+      "amset-electronic-thermal-conductivity": "VERDICT: CONFIRMED. Dimension (1,1,-3,-1,0,0,0) verified (= omai THERMAL_CONDUCTIVITY). Unit UNCONFIRMED-BY-AMSET flag verified verbatim (data.py:483-484 '?'), unit closed as W/(m K) from BoltzTraP2 bandlib.py:516-528 on 2026-12-11. MANDATORY distinct-by-carrier from lattice kappa stands. new-node-candidate stands.",
       "amset-carrier-mobility": "VERDICT: CONFIRMED. Dimension (-1,0,2,0,0,1,0) verified. cm^2/(V.s) verified (transport.py:133-135). Non-metal guard verified (transport.py:47-48 'refusing to calculate carrier mobility'). Per-mechanism breakdown via separate_mobility verified (run.py:615-624). new-node-candidate stands.",
       "amset-scattering-rates": "VERDICT: CONFIRMED. FREQUENCY (0,0,-1,0,0,0,0) = 1/s (plot/rates.py:22-26 unit 's$^{-1}$'). Matthiessen sum verified (transport.py:101,163 '1/np.sum(scattering_rates)'). representation-only stands.",
       "amset-deformation-potential": "VERDICT: CONFIRMED. ENERGY (1,2,-2,0,0,0,0), eV (defaults.yaml:37 comment 'in eV, given for the VBM and CBM'). Produced by VaspAmsetMaker DeformationPotentialMaker (vasp/flows/amset.py:62-135, deformation.h5). new-node-candidate (source) stands.",
@@ -309,8 +309,9 @@
       "KAPPA CARRIER LABEL is MANDATORY (never merge electronic and lattice kappa on shared dimension). If a carrier label is introduced, the 9 existing lattice nodes gain carrier=lattice.",
       "ELASTIC EDGE: draw the cross-domain edge from the FULL ElasticConstants tensor node (not a reduced scalar) to the electronic-transport operator.",
       "eps_0: mint a StaticDielectricTensor distinct from the eps_inf DielectricTensor (amset needs both; VaspAmsetMaker computes eps_0 = eps_inf + eps_ionic, flows/amset.py:261-266).",
-      "kappa unit: record W/(m.K) with an explicit 'confirm against BoltzTraP2, amset serializes '?'' provenance note before any EXPECTED_AGREE.",
+      "kappa unit: record W/(m.K). Closed 2026-12-11: BoltzTraP2 bandlib.py:516-528 divides L11, L12 and L22 by the same cell volume and SI factors, so kappa is W/(m K) whenever sigma is S/m (scans/amset-atomistic-skills.md, Revision 2026-12-11).",
       "PIN amset at encode (0.5.1 here; the kappa-unit '# TODO' may be resolved upstream)."
     ]
-  }
+  },
+  "revision_2026-12-11": "The kappa unit is W/(m K), closed from BoltzTraP2 25.3.1 bandlib.py:516-528. The map serves the mean_window triple sigma = tr(sigma)/3, S = tr(sigma S)/tr(sigma) and kappa_e = tr(K)/3 - T sigma S^2, read from the amset JSON tensors (to_dict, data.py:412-420), never from the upper-triangle txt or csv rows. Mobility stays tensor_average, which is trace/3 and equals the direction mean. See scans/amset-atomistic-skills.md, Revision 2026-12-11."
 }
