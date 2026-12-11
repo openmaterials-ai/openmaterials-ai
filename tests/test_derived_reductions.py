@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from omai.derived import load_table, temperature_k
+from omai.derived import electronic_runs, load_table, run_identity, temperature_k
 from omai.lineages import lineage_id
 from omai.map_data import _domains, build_graph_dict, build_instances, record_instance
 from omai.thermodynamic_identities.operator.edges import (
@@ -24,12 +24,12 @@ PF_OUT = {**AMSET, "T": 300, "component": "mean_window"}
 
 
 def _write(tmp_path, variable, value, units, conditions, *, ref="amset:run-1",
-           derived_from=None, material="Bi2Te3", configuration=None):
+           derived_from=None, material="Bi2Te3", configuration=None, simulation=None):
     path = record_instance(domains=DOMAINS, variable=variable, material=material,
                            value=value, units=units, source_kind="simulation",
                            source_ref=ref, conditions=conditions,
                            derived_from=derived_from, configuration=configuration,
-                           instances_dir=tmp_path)
+                           simulation=simulation, instances_dir=tmp_path)
     return json.loads(path.read_text())["id"]
 
 
@@ -37,11 +37,13 @@ def _derived(op, *inputs):
     return {"operator": op, "operator_uid": LIVE_UIDS[op], "inputs": list(inputs)}
 
 
-def _pf_inputs(tmp_path, **seebeck_override):
+def _pf_inputs(tmp_path, *, seebeck_ref="amset:run-1", sigma_sim=None, seebeck_sim=None,
+               **seebeck_override):
     sigma = _write(tmp_path, "ElectricalConductivity[carrier=electronic]", 1.0e5, "S/m",
-                   {**AMSET, "T": 300, "component": "mean_window"})
+                   {**AMSET, "T": 300, "component": "mean_window"}, simulation=sigma_sim)
     seebeck = _write(tmp_path, "SeebeckCoefficient", -200.0, "muV/K",
-                     {**AMSET, "T": 300, "component": "mean_window", **seebeck_override})
+                     {**AMSET, "T": 300, "component": "mean_window", **seebeck_override},
+                     ref=seebeck_ref, simulation=seebeck_sim)
     return sigma, seebeck
 
 
@@ -52,14 +54,16 @@ def _pf(tmp_path, sigma, seebeck, **override):
 
 
 def _total_inputs(tmp_path, *, lattice_extra=None, electronic_extra=None,
-                  lattice_config=None, electronic_config=None):
+                  lattice_config=None, electronic_config=None, electronic_ref="amset:run-1",
+                  electronic_sim=None):
     lattice = _write(tmp_path, "ThermalConductivity[bte_solver=direct_inverse]", 1.5,
                      "W/(m K)", {"temperature_K": 300.0, "component": "mean_diagonal",
                                  "method": "bte_direct_inverse", **(lattice_extra or {})},
                      ref="phono3py:run-2", configuration=lattice_config)
     electronic = _write(tmp_path, "ElectronicThermalConductivity", 0.3, "W/(m K)",
                         {**AMSET, "T": "300 K", "component": "mean_window",
-                         **(electronic_extra or {})}, configuration=electronic_config)
+                         **(electronic_extra or {})}, configuration=electronic_config,
+                        ref=electronic_ref, simulation=electronic_sim)
     return lattice, electronic
 
 
@@ -70,9 +74,14 @@ def _total(tmp_path, lattice, electronic, *, configuration=None, **override):
                   configuration=configuration)
 
 
-def _refused(tmp_path, match):
+def _zt(tmp_path, pf, total):
+    return _write(tmp_path, "ZT", 0.67, "1", PF_OUT, ref="omai:contract_zt",
+                  derived_from=_derived("contract_zt", pf, total))
+
+
+def _refused(tmp_path, match, **kwargs):
     with pytest.raises(ValueError, match=match):
-        build_instances(tmp_path)
+        build_instances(tmp_path, **kwargs)
 
 
 def test_table_names_the_live_operator_nodes_and_admits_no_axis_or_wrong_mean():
@@ -85,6 +94,7 @@ def test_table_names_the_live_operator_nodes_and_admits_no_axis_or_wrong_mean():
         # T of contract_zt comes from the conditions, not from an input record
         assert entry["inputs"] == [s.name for s in op.inputs if s.name != "Temperature"]
         assert entry["same_run"] is (name == "contract_power_factor")
+        assert entry.get("one_electronic_run", False) is (name != "sum_thermal_conductivity")
         for row in entry["rows"]:
             assert len(row["inputs"]) == len(entry["inputs"])
             assert not {"xx", "yy", "zz"} & {*row["inputs"], row["output"]}
@@ -92,6 +102,16 @@ def test_table_names_the_live_operator_nodes_and_admits_no_axis_or_wrong_mean():
                 if node in ("SeebeckCoefficient", "ElectronicThermalConductivity"):
                     assert component != "mean_diagonal"
     assert "held_fixed" in table["contract_power_factor"]["notes"]
+    assert "held_fixed" in table["contract_zt"]["notes"]
+    # the slots whose electronic run is traced: sigma and S, kappa_e, then PF and the total
+    electronic = {name: [entry["inputs"][i] for i in entry["electronic_inputs"]]
+                  for name, entry in table.items()}
+    assert electronic == {
+        "contract_power_factor": ["ElectricalConductivity[carrier=electronic]",
+                                  "SeebeckCoefficient"],
+        "sum_thermal_conductivity": ["ElectronicThermalConductivity"],
+        "contract_zt": ["PowerFactor", "ThermalConductivity[contribution=total]"],
+    }
 
 
 def test_committed_records_build_unchanged_and_derived_from_is_outside_the_id(tmp_path):
@@ -99,9 +119,12 @@ def test_committed_records_build_unchanged_and_derived_from_is_outside_the_id(tm
     built = build_instances()
     assert len(built) == 90 and built == committed
     assert not any("derived_from" in e for e in built)
+    table = load_table()
     for f in sorted((ROOT / "docs" / "data" / "instances").glob("*.json")):
         rec = json.loads(f.read_text())
         assert rec["id"] == lineage_id(rec["lineage"])
+        # no committed record carries derived_from, so each is its own run
+        assert electronic_runs(rec, by_id={}, table=table, where=f.name) == {run_identity(rec)}
     sigma, seebeck = _pf_inputs(tmp_path)
     without = _write(tmp_path / "plain", "PowerFactor", 4.0e-3, "W/(m K^2)", PF_OUT,
                      ref="omai:contract_power_factor")
@@ -114,8 +137,7 @@ def test_derived_records_with_matching_inputs_pass(tmp_path):
     # the estimator keys of the lattice and electronic inputs differ by construction
     lattice, electronic = _total_inputs(tmp_path)
     total = _total(tmp_path, lattice, electronic)
-    _write(tmp_path, "ZT", 0.67, "1", PF_OUT, ref="omai:contract_zt",
-           derived_from=_derived("contract_zt", pf, total))
+    _zt(tmp_path, pf, total)
     built = {e["id"]: e for e in build_instances(tmp_path)}
     assert built[pf]["derived_from"] == _derived("contract_power_factor", sigma, seebeck)
     assert "derived_from" not in built[sigma]
@@ -229,6 +251,70 @@ def test_another_material_is_refused(tmp_path):
     _refused(tmp_path, "different materials")
 
 
+def test_an_output_configuration_uid_no_input_carries_is_refused(tmp_path):
+    lattice, electronic = _total_inputs(tmp_path)
+    _total(tmp_path, lattice, electronic, configuration="a" * 64)
+    _refused(tmp_path, "none when no input carries one")
+    one = tmp_path / "one"
+    lattice, electronic = _total_inputs(one, lattice_config="a" * 64)
+    _total(one, lattice, electronic, configuration="a" * 64)
+    build_instances(one)
+
+
+def test_a_zt_whose_power_factor_and_total_come_from_two_amset_runs_is_refused(tmp_path):
+    sigma, seebeck = _pf_inputs(tmp_path)
+    pf = _pf(tmp_path, sigma, seebeck)
+    # equal conditions, so only the run identity tells the two amset runs apart
+    lattice, electronic = _total_inputs(tmp_path, electronic_ref="amset:run-3")
+    total = _total(tmp_path, lattice, electronic)
+    _zt(tmp_path, pf, total)
+    _refused(tmp_path, "contract_zt needs its electronic inputs from one run, and they "
+                       "trace to 2: source amset:run-1, source amset:run-3")
+
+
+def test_a_power_factor_from_two_runs_is_refused(tmp_path):
+    sigma, seebeck = _pf_inputs(tmp_path, seebeck_ref="amset:run-3")
+    _pf(tmp_path, sigma, seebeck)
+    _refused(tmp_path, "contract_power_factor needs its electronic inputs from one run")
+
+
+def test_a_power_factor_recorded_by_the_run_is_its_own_electronic_run(tmp_path):
+    pf = _write(tmp_path, "PowerFactor", 4.0e-3, "W/(m K^2)", PF_OUT)
+    lattice, electronic = _total_inputs(tmp_path)
+    _zt(tmp_path, pf, _total(tmp_path, lattice, electronic))
+    build_instances(tmp_path)
+    other = tmp_path / "other"
+    pf = _write(other, "PowerFactor", 4.0e-3, "W/(m K^2)", PF_OUT, ref="amset:run-3")
+    lattice, electronic = _total_inputs(other)
+    _zt(other, pf, _total(other, lattice, electronic))
+    _refused(other, "trace to 2")
+
+
+def test_the_simulation_backref_names_the_run_before_the_source_ref(tmp_path):
+    run_a, run_b = "a" * 64, "b" * 64
+    sims = tmp_path / "sims"
+    sims.mkdir()
+    for rid in (run_a, run_b):
+        (sims / f"{rid[:12]}.json").write_text(json.dumps({"id": rid}))
+
+    def chain(where, sigma_sim, seebeck_sim, electronic_sim, electronic_ref="amset:run-1"):
+        sigma, seebeck = _pf_inputs(where, sigma_sim=sigma_sim, seebeck_sim=seebeck_sim)
+        lattice, electronic = _total_inputs(where, electronic_ref=electronic_ref,
+                                            electronic_sim=electronic_sim)
+        _zt(where, _pf(where, sigma, seebeck), _total(where, lattice, electronic))
+
+    # one backref over two source refs is one run
+    chain(tmp_path / "one", run_a, run_a, run_a, electronic_ref="amset:run-1-kappa")
+    build_instances(tmp_path / "one", simulations_dir=sims)
+    # one source ref over two backrefs is two runs
+    chain(tmp_path / "two", run_a, run_a, run_b)
+    _refused(tmp_path / "two", "contract_zt needs its electronic inputs from one run",
+             simulations_dir=sims)
+    # a backref on some records only does not show one run
+    chain(tmp_path / "mixed", run_a, run_a, None)
+    _refused(tmp_path / "mixed", "trace to 2", simulations_dir=sims)
+
+
 @pytest.mark.parametrize("output_config", ["a" * 64, None])
 def test_configuration_uids_must_agree_and_reach_the_output(tmp_path, output_config):
     lattice, electronic = _total_inputs(tmp_path, lattice_config="a" * 64,
@@ -273,3 +359,17 @@ def test_temperature_normaliser():
                        {"T": "300 C"}, {"T": True}, {"T": 0}, {"T": float("nan")},
                        {"temperature_K": 300.0, "T": 301}):
         assert temperature_k(conditions) is None, conditions
+
+
+def test_a_derived_from_loop_is_refused_not_recursed():
+    rid = "c" * 64
+    rec = {"id": rid, "source": {"ref": "omai:contract_zt"},
+           "derived_from": _derived("contract_zt", rid, rid)}
+    with pytest.raises(ValueError, match="derived_from loops back to cccccccccccc"):
+        electronic_runs(rec, by_id={rid: rec}, table=load_table(), where="w")
+
+
+@pytest.mark.parametrize("ref", [None, "", "  ", 5, ["amset"], {"run": 1}])
+def test_a_source_ref_that_is_not_a_non_empty_string_names_no_run(ref):
+    with pytest.raises(ValueError, match="source.ref must be a non-empty string"):
+        run_identity({"id": "d" * 64, "source": {"ref": ref}})
