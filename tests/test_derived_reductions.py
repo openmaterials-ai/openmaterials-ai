@@ -359,3 +359,17 @@ def test_temperature_normaliser():
                        {"T": "300 C"}, {"T": True}, {"T": 0}, {"T": float("nan")},
                        {"temperature_K": 300.0, "T": 301}):
         assert temperature_k(conditions) is None, conditions
+
+
+def test_a_derived_from_loop_is_refused_not_recursed():
+    rid = "c" * 64
+    rec = {"id": rid, "source": {"ref": "omai:contract_zt"},
+           "derived_from": _derived("contract_zt", rid, rid)}
+    with pytest.raises(ValueError, match="derived_from loops back to cccccccccccc"):
+        electronic_runs(rec, by_id={rid: rec}, table=load_table(), where="w")
+
+
+@pytest.mark.parametrize("ref", [None, "", "  ", 5, ["amset"], {"run": 1}])
+def test_a_source_ref_that_is_not_a_non_empty_string_names_no_run(ref):
+    with pytest.raises(ValueError, match="source.ref must be a non-empty string"):
+        run_identity({"id": "d" * 64, "source": {"ref": ref}})

@@ -77,7 +77,11 @@ def run_identity(rec: dict) -> tuple[str, str]:
     """The run a record came from: ("simulation", backref) when it carries one, else ("source", source.ref)."""
     if rec.get("simulation") is not None:
         return ("simulation", rec["simulation"])
-    return ("source", rec["source"]["ref"])
+    ref = (rec.get("source") or {}).get("ref")
+    if not isinstance(ref, str) or not ref.strip():
+        raise ValueError(f"{rec.get('id', '?')[:12]}: source.ref must be a non-empty "
+                         f"string to name the run, got {ref!r}")
+    return ("source", ref)
 
 
 def electronic_runs(rec: dict, *, by_id: dict, table: dict, where: str,
@@ -168,8 +172,9 @@ def check_derived(rec: dict, *, by_id: dict, operator_uids: dict, table: dict,
     configs = [s["configuration"] for s in inputs if s.get("configuration") is not None]
     if (any(c != configs[0] for c in configs)
             or rec.get("configuration") != (configs[0] if configs else None)):
-        raise ValueError(f"{where}: the output must carry the configuration uid its "
-                         f"inputs share, and none when no input carries one")
+        raise ValueError(f"{where}: the inputs that carry a configuration uid must "
+                         f"agree, the output must carry that uid, and none when no "
+                         f"input carries one")
 
     if entry.get("one_electronic_run"):
         runs = electronic_runs(rec, by_id=by_id, table=table, where=where)
