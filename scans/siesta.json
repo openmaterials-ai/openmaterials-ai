@@ -11,14 +11,14 @@
       "commit_date": "2025-12-16",
       "commit_url": "https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab",
       "spdx": "GPL-3.0-only",
-      "license_evidence": "SIESTA 5.4.2: GPL-3.0-only (source headers refer to COPYING, the GNU GPL version 3). COPYING lines 1-2 (GNU GPL Version 3 text). Src/siesta.F and Src/write_subs.F lines 3-5 name the GNU General Public License and point to COPYING, without an or-later clause. Settled by 2b-revenue-legal on 2026-12-10."
+      "license_evidence": "SIESTA 5.4.2: GPL-3.0-only (source headers refer to COPYING, the GNU GPL version 3). COPYING lines 1-2 (GNU GPL Version 3 text). Src/siesta.F and Src/write_subs.F lines 3-5 name the GNU General Public License and point to COPYING, without an or-later clause. Settled by 2b-revenue-legal on 2026-12-10. The GitLab project API reports gpl-3.0 'GNU General Public License v3.0 only', and the conda-forge siesta-feedstock recipe gives license: GPL-3.0-only. Bundled components keep their own terms per NOTICE.txt: ELPA routines, the fdf library, fdict (MPL-2.0, Src/fdict/LICENSE), ncdf (LGPL-3.0, Src/ncdf/LICENSE), Src/Libs and MatrixSwitch (BSD-style)."
     }
   ],
   "primary_citation": {
-    "citation": "A. Garcia, N. Papior, A. Akhtar, et al., Siesta: Recent developments and applications, J. Chem. Phys. 152, 204108 (2020), doi:10.1063/5.0005077",
-    "doi": "10.1063/5.0005077",
+    "citation": "J. M. Soler, E. Artacho, J. D. Gale, et al., The SIESTA method for ab initio order-N materials simulation, J. Phys.: Condens. Matter 14, 2745-2779 (2002), doi:10.1088/0953-8984/14/11/302. siesta adds this citation at run time (Src/siesta_init.F:272). README.md lines 12-13 list it as the original paper and Garcia et al. (2020) as the latest paper.",
+    "doi": "10.1088/0953-8984/14/11/302",
     "companion_dois": [
-      "10.1088/0953-8984/14/11/302"
+      "10.1063/5.0005077"
     ]
   },
   "non_duplication_audit": {
@@ -30,23 +30,23 @@
         "node_uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
         "tier": "Sources",
         "unit": null,
-        "native_unit": "Angstrom (.fdf), pseudopotentials .vps, .psf or .psml (Src/ncps/src/m_ncps_reader.f:53)",
-        "api": "input.fdf LatticeConstant, LatticeVectors, ChemicalSpeciesLabel, AtomicCoordinatesAndAtomicSpecies"
+        "native_unit": "set by AtomicCoordinatesFormat: NotScaledCartesianBohr by default (Src/coor.F:74-75), or Ang, ScaledCartesian (times LatticeConstant) or Fractional. Pseudopotentials .vps, .psf or .psml (Src/ncps/src/m_ncps_reader.f:53)",
+        "api": "input.fdf LatticeConstant with LatticeVectors or LatticeParameters (Src/redcel.F:51-53), ChemicalSpeciesLabel, AtomicCoordinatesFormat (Src/coor.F:74-75) and AtomicCoordinatesAndAtomicSpecies, single-point runs only"
       },
       {
         "node_id": "TotalEnergy",
         "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
         "tier": "Ground state",
         "unit": "ev",
-        "native_unit": "eV. FreeE = Etot - kB*T*Entropy (Src/m_energies.F90:167), the energy the forces differentiate (Docs/tex/sections/Options/Electronic_structure.tex:531-534). 'siesta: Total =' (line 627) is Etot + Ekinion and is not served",
-        "api": "last stdout 'siesta: FreeEng =' line ((FreeE + Ekinion)/eV, Src/write_subs.F:337-361) minus 'siesta: Ekinion =' (line 358)"
+        "native_unit": "eV. FreeE = Etot - kB*T*Entropy (Src/m_energies.F90:167), the energy the forces differentiate (Docs/tex/sections/Options/Electronic_structure.tex:531-534). 'siesta: Total =' (Src/write_subs.F:627) is Etot + Ekinion and is not served",
+        "api": "'siesta: FreeEng =' line of the final energy decomposition ((FreeE + Ekinion)/eV, Src/write_subs.F:337-361) minus 'siesta: Ekinion =' (Src/write_subs.F:358), read only after the 'siesta: Final energy (eV):' block (Src/write_subs.F:611)"
       },
       {
         "node_id": "Forces",
         "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
         "tier": "Ground state",
         "unit": "eV_per_A",
-        "native_unit": "eV/Ang. Stdout rows print only with Write.Forces (Src/read_options.F90:1858) or, at the end, when the largest force exceeds MD.MaxForceTol (write_subs.F:817-822)",
+        "native_unit": "eV/Ang. Stdout rows print only with Write.Forces (Src/read_options.F90:1858) or, at the end, when the largest force exceeds MD.MaxForceTol (Src/write_subs.F:817-822)",
         "api": "<SystemLabel>.FA, rewritten by iofa at every geometry step (Src/write_subs.F:786, Src/iofa.f90:43-51)"
       },
       {

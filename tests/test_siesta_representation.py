@@ -36,7 +36,7 @@ def test_siesta_credits_brief_and_anchors():
     cr = CODE_CREDITS["siesta"]
     assert cr["name"] == "SIESTA"
     assert cr["license"] == "GPL-3.0-only"
-    assert cr["doi"] == "10.1063/5.0005077"
+    assert cr["doi"] == "10.1088/0953-8984/14/11/302"  # siesta_init.F:272
     assert briefs.validate(briefs.load("siesta")) == []
     assert "write_subs.F:229-231" in SIESTA_STRESS.code_api["sigma"]
     assert "tensile-positive" in SIESTA_STRESS.code_api["sigma"]
@@ -66,7 +66,7 @@ def test_siesta_serves_the_free_energy_the_forces_differentiate():
     notes = SIESTA_TOTAL_ENERGY.notes
     assert "m_energies.F90:167" in notes
     assert "Electronic_structure.tex:531-534" in notes
-    assert "'siesta: Total =' (write_subs.F:627)" in notes and "not this node" in notes
+    assert "'siesta: Total =' (Src/write_subs.F:627)" in notes and "not this node" in notes
     assert "Electronic_structure.tex:531-534" in SIESTA_FORCES.notes
 
 
@@ -84,7 +84,9 @@ def test_siesta_conditions_and_scope():
     for spec in (si.SIESTA_STRUCTURE, si.SIESTA_TOTAL_ENERGY, si.SIESTA_FORCES, si.SIESTA_STRESS):
         assert spec.notes.endswith(si.CONDITIONS), spec.space.name
     for key in ("SHA-256", "XC.functional", "PAO.BasisSize", "MeshCutoff",
-                "kgrid.MonkhorstPack", "ElectronicTemperature", "OccupationFunction",
+                "kgrid.MonkhorstPack", "kgrid.Cutoff", "kgrid.File", "%include", "User.Basis",
+                "MD.Steps 0", "MD.UseSaveXV", "Final energy", "AtomicCoordinatesFormat",
+                "ElectronicTemperature", "OccupationFunction",
                 "Spin", "SolutionMethod", "DFTD3", "EggBoxRemove", "TranSiesta"):
         assert key in si.CONDITIONS, key
     assert "periodic in three" in SIESTA_STRESS.notes
@@ -99,5 +101,39 @@ def test_siesta_rendered_text_has_no_internal_wording():
         + [d["text"] for d in brief["detail"]]
         + [a["text"] for a in brief["applications"]]
     )
-    for phrase in ("map identit", "zero new", "strictly localized", "PSML"):
+    for phrase in ("map identit", "zero new", "strictly localized"):
         assert phrase not in text, phrase
+    # every line number names its file
+    import re
+
+    assert not re.search(r"\(line \d+", text)
+
+
+def test_siesta_structure_records_the_coordinate_unit_and_cell_form():
+    from omai.dft_ground_state.representation.siesta import SIESTA_STRUCTURE
+
+    api = SIESTA_STRUCTURE.code_api["structure"]
+    # coordinates default to Bohr (coor.F:74-75), LatticeParameters can
+    # replace LatticeVectors (redcel.F:51-53)
+    assert "AtomicCoordinatesFormat" in api and "coor.F:74-75" in api
+    assert "LatticeParameters" in api and "redcel.F:51-53" in api
+    assert "Bohr" in SIESTA_STRUCTURE.notes
+
+
+def test_siesta_serves_completed_single_point_runs_only():
+    import omai.dft_ground_state.representation.siesta as si
+
+    # one geometry only for idyn 0 with MD.Steps 0 (siesta_init.F:687-689)
+    assert "siesta_init.F:687-689" in si.__doc__
+    assert "struct_init.F:84-86" in si.__doc__
+    # the decomposition also prints at the first SCF step (write_subs.F:337)
+    assert "Src/write_subs.F:611" in SIESTA_TOTAL_ENERGY.code_api["E_tot"]
+    assert "kpoint_t.F90:132-153,264-286" in si.__doc__
+
+
+def test_siesta_scan_and_index_carry_no_bare_line_numbers():
+    import re
+
+    for rel in ("scans/siesta.md", "scans/siesta.json", "index/codes/siesta.json"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert not re.search(r"\(line \d+\)", text), rel

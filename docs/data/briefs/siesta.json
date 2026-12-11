@@ -16,17 +16,17 @@
     {
       "glyph": "crystal",
       "title": "Free energy and its forces",
-      "text": "FreeEng = Etot - kB*T*S (SIESTA m_energies.F90). The default is 300 K Fermi-Dirac smearing, and the forces are derivatives of FreeEng (SIESTA manual)."
+      "text": "FreeEng is FreeE = Etot - kB*T*S plus the ionic kinetic energy (SIESTA m_energies.F90). The default is 300 K Fermi-Dirac, and forces derive from FreeE (SIESTA manual)."
     },
     {
       "glyph": "orbital",
       "title": "Pseudopotentials and NAO basis",
-      "text": "SIESTA reads norm-conserving .vps, .psf or .psml files. The default basis is DZP (SIESTA basis_specs.f) and the default MeshCutoff 300 Ry (SIESTA read_options.F90)."
+      "text": "SIESTA reads .vps, .psf or .psml pseudopotentials (SIESTA m_ncps_reader.f). Defaults are DZP (SIESTA basis_specs.f) and a 300 Ry MeshCutoff (SIESTA read_options.F90)."
     },
     {
       "glyph": "layers",
       "title": "GPL-3.0-only open-source license",
-      "text": "SIESTA 5.4.2 is GPL-3.0-only. Its source headers refer to COPYING, the GNU GPL version 3, with no or-later grant (SIESTA COPYING; SIESTA siesta.F)."
+      "text": "SIESTA 5.4.2 is GPL-3.0-only (SIESTA COPYING; SIESTA siesta.F). Bundled components such as fdf, fdict, ncdf and ELPA routines keep their own terms (SIESTA NOTICE.txt)."
     }
   ],
   "facts": [
@@ -44,19 +44,19 @@
   "workflow": [
     {
       "title": "Prepare .fdf deck",
-      "text": "Define cell, coordinates, basis, MeshCutoff, kgrid, XC and electronic temperature."
+      "text": "Set cell, coordinate format, basis, MeshCutoff, k-mesh, XC and electronic temperature."
     },
     {
       "title": "Stage pseudopotentials",
-      "text": "Match each .psf or .psml file to XC.functional and XC.authors."
+      "text": "Match each .psf or .psml file to XC.functional. Each set carries its own terms."
     },
     {
       "title": "Run siesta",
-      "text": "Execute standalone siesta with MPI or OpenMP to converge the density matrix."
+      "text": "Run a single-point siesta (MD.Steps 0) with MPI or OpenMP to a converged density matrix."
     },
     {
       "title": "Parse outputs",
-      "text": "Read FreeEng, the .FA forces and the static stress, and negate the stress."
+      "text": "After the Final energy block, read FreeEng, the .FA forces and the negated static stress."
     }
   ],
   "applications": [
@@ -109,6 +109,14 @@
     {
       "label": "SIESTA manual",
       "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Docs/tex/sections/Options/Electronic_structure.tex"
+    },
+    {
+      "label": "SIESTA m_ncps_reader.f",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/Src/ncps/src/m_ncps_reader.f"
+    },
+    {
+      "label": "SIESTA NOTICE.txt",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/NOTICE.txt"
     }
   ],
   "detail": [
@@ -118,7 +126,7 @@
     },
     {
       "heading": "Served values and sign conventions",
-      "text": "The served energy is the last 'siesta: FreeEng =' line minus the ionic kinetic energy Ekinion, which is zero outside molecular dynamics. FreeE = Etot - kB*T*Entropy (SIESTA m_energies.F90), and the forces are its derivatives (SIESTA manual). The 'Total' line prints Etot, the internal energy at the smeared occupations. Forces come from the .FA file in eV/Ang, because stdout prints them only with Write.Forces. The static stress prints with Psol = -Tr(stress)/3, so the compression-positive value is its negation (SIESTA write_subs.F). Stress is served only for structures periodic in three dimensions, and TranSiesta runs are not served."
+      "text": "The served energy is the 'siesta: FreeEng =' line of the final energy decomposition minus the ionic kinetic energy Ekinion, which is zero in a single-point run. FreeE = Etot - kB*T*Entropy (SIESTA m_energies.F90), and the forces are its derivatives (SIESTA manual). The 'Total' line prints Etot plus Ekinion, the internal energy. Values are read only from completed single-point runs. Forces come from the .FA file in eV/Ang, because stdout prints them only with Write.Forces or above the relaxation tolerance. The static stress prints with Psol = -Tr(stress)/3, so the compression-positive value is its negation (SIESTA write_subs.F). Stress is served for 3D-periodic structures only."
     }
   ]
 }

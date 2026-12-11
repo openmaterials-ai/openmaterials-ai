@@ -6,25 +6,25 @@
   {
    "node": "Forces",
    "uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
-   "api": "<SystemLabel>.FA file, one row per atom in eV/Ang written by iofa at every geometry step (Src/write_subs.F:786, Src/iofa.f90:43-51)",
+   "api": "<SystemLabel>.FA file, one row per atom in eV/Ang written by iofa (Src/write_subs.F:786, Src/iofa.f90:43-51)",
    "unit": "eV_per_A"
   },
   {
    "node": "Stress",
    "uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
-   "api": "final stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block with 'siesta: ' row prefixes (Src/write_subs.F:229-231), tensile-positive since Psol = -Tr(stress)/3 (line 251), served times -1",
+   "api": "final stdout 'siesta: Stress tensor (static) (eV/Ang**3):' 3x3 block with 'siesta: ' row prefixes (Src/write_subs.F:229-231), tensile-positive since Psol = -Tr(stress)/3 (Src/write_subs.F:251), served times -1",
    "unit": "eV_per_A3"
   },
   {
    "node": "Structure",
    "uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
-   "api": "input.fdf LatticeConstant, LatticeVectors, ChemicalSpeciesLabel, and AtomicCoordinatesAndAtomicSpecies",
+   "api": "input.fdf LatticeConstant with LatticeVectors or LatticeParameters (Src/redcel.F:51-53), ChemicalSpeciesLabel, AtomicCoordinatesFormat (default NotScaledCartesianBohr, Src/coor.F:74-75) and AtomicCoordinatesAndAtomicSpecies",
    "unit": null
   },
   {
    "node": "TotalEnergy",
    "uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
-   "api": "last stdout 'siesta: FreeEng =' line ((FreeE + Ekinion)/eV, Src/write_subs.F:361) minus 'siesta: Ekinion =' (write_subs.F:358), eV per cell",
+   "api": "'siesta: FreeEng =' line of the final energy decomposition ((FreeE + Ekinion)/eV, Src/write_subs.F:337-361) minus 'siesta: Ekinion =' (Src/write_subs.F:358), read only when the 'siesta: Final energy (eV):' block (Src/write_subs.F:611) is present, eV per cell",
    "unit": "ev"
   }
  ]
