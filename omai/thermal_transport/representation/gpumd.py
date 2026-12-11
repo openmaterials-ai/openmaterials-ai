@@ -207,8 +207,10 @@ GPUMD_HEAT_CURRENT_ACF = SpaceRepresentationSpec(
     representation_name="gpumd",
     code_api={"Jcorr": "run.in: compute_hac <Ns> <Nc> <out_steps>  →  hac.out"},
     notes=(
-        "GPUMD's `compute_hac` keyword writes `hac.out`, 11 columns per row "
-        "at v4.7 (doc/gpumd/output_files/hac_out.rst:15-25, "
+        "GPUMD's `compute_hac` keyword writes `hac.out`, 11 columns per row. "
+        "The columns are the same at the registered releases v3.9.5 and "
+        "v5.9.1 and at v4.7, where the line anchors here are read "
+        "(doc/gpumd/output_files/hac_out.rst:15-25, "
         "src/measure/hac.cu:28 and 232-239): column 1 the correlation time in "
         "ps, columns 2-6 the autocorrelations <Jx_in(0) Jx_tot(t)>, "
         "<Jx_out(0) Jx_tot(t)>, <Jy_in(0) Jy_tot(t)>, <Jy_out(0) Jy_tot(t)> "
@@ -340,8 +342,8 @@ GPUMD_THERMAL_CONDUCTIVITY_GREEN_KUBO = SpaceRepresentationSpec(
     code_api={"kappa": "hac.out columns 7-11 (kappa_x_in, kappa_x_out, kappa_y_in, kappa_y_out, kappa_z_tot in W/mK vs correlation time in column 1): kappa_xx = col 7 + col 8, kappa_yy = col 9 + col 10, kappa_zz = col 11 (hac_out.rst:21-25, 42)"},
     notes=(
         "GPUMD's `compute_hac` writes the running Green-Kubo κ beside the "
-        "autocorrelation. Each row of `hac.out` (11 columns at v4.7, "
-        "hac_out.rst:15-25) holds the correlation time in ps, five "
+        "autocorrelation. Each row of `hac.out` (11 columns at the registered "
+        "v3.9.5 and v5.9.1, anchored at v4.7, hac_out.rst:15-25) holds the correlation time in ps, five "
         "autocorrelations in eV^3/amu and five running κ(τ) in W/(m K): "
         "κ_x^in, κ_x^out, κ_y^in, κ_y^out and κ_z^tot (columns 7-11). "
         "κ_xx is column 7 plus column 8 and κ_yy column 9 plus column 10 "
@@ -360,7 +362,8 @@ GPUMD_THERMAL_CONDUCTIVITY_HNEMD = SpaceRepresentationSpec(
     notes=(
         "`compute_hnemd <output_interval> <Fe_x> <Fe_y> <Fe_z>` writes "
         "`kappa.out`, one row of 5 columns per output interval in W/(m K), "
-        "with no time column (doc/gpumd/output_files/kappa_out.rst:15-19, "
+        "with no time column, the same at the registered v3.9.5 and v5.9.1 "
+        "(line anchors at v4.7: doc/gpumd/output_files/kappa_out.rst:15-19, "
         "src/measure/hnemd_kappa.cu:110-128). For F_e along mu the columns "
         "are the responses of J_x split into in-plane and out-of-plane parts, "
         "of J_y split the same way, and of J_z in total. kappa_out.rst labels "
@@ -372,7 +375,11 @@ GPUMD_THERMAL_CONDUCTIVITY_HNEMD = SpaceRepresentationSpec(
         "(kappa_out.rst:28-29). Only the potential part of J enters "
         "(kappa_out.rst:31). The driving force F_e is in 1/Å "
         "(compute_hnemd.rst:20), and usually one component is nonzero "
-        "(compute_hnemd.rst:22)."
+        "(compute_hnemd.rst:22). hnemd_kappa.cu divides by the magnitude "
+        "|F_e| = sqrt(Fe_x^2 + Fe_y^2 + Fe_z^2) (hnemd_kappa.cu:180-183, "
+        "122), so a column is the κ component only when the one nonzero "
+        "component of F_e is positive. A negative component flips the sign "
+        "of every column."
     ),
 )
 
