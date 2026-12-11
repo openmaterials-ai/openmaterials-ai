@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "code": "wannier90",
+  "display_name": "Wannier90",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://github.com/wannier-developers/wannier90",
+      "tag": "v4.0.4",
+      "commit": "3738c0cc953e177a495ea5001ff0f098097712fc",
+      "commit_date": "2026-11-26",
+      "commit_url": "https://github.com/wannier-developers/wannier90/commit/3738c0cc953e177a495ea5001ff0f098097712fc",
+      "spdx": "LGPL-2.1-or-later",
+      "license_evidence": "CITATION.cff line 16 (license: LGPL-2.1-or-later), LICENSE (GNU LGPL v2.1), README.md lines 46 and 107, and src/postw90/boltzwann.F90 lines 5-9 (version 2.1 or any later version)"
+    }
+  ],
+  "primary_citation": {
+    "citation": "G. Pizzi, V. Vitale, R. Arita, et al., Wannier90 as a community code: new features and applications, J. Phys.: Condens. Matter 32, 165902 (2020), doi:10.1088/1361-648X/ab51ff (preferred-citation in CITATION.cff)",
+    "doi": "10.1088/1361-648X/ab51ff",
+    "companion_dois": [
+      "10.1016/j.cpc.2013.09.015"
+    ]
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "ElectricalConductivity[carrier=electronic]",
+        "node_uid": "c4a81f649b3964aed4d4b3c48dfec4f252958c9560332286e2105b175794144b",
+        "tier": "Electronic transport",
+        "unit": "s_per_m",
+        "native_unit": "1/(Ohm*m) = S/m (6 columns xx, xy, yy, xz, yz, zz)",
+        "api": "trace/3 of postw90 BoltzWann seedname_elcond.dat (src/postw90/boltzwann.F90:635-641)"
+      },
+      {
+        "node_id": "SeebeckCoefficient",
+        "node_uid": "80778c5d6cb9f0d1dd23d5c6cd6059acea161892532ce7c581c7477257debf02",
+        "tier": "Electronic transport",
+        "unit": "muv_per_k",
+        "native_unit": "V/K (full 9-component matrix xx..zz, multiplied by 1e6 -> uV/K)",
+        "api": "trace/3 of postw90 BoltzWann seedname_seebeck.dat (src/postw90/boltzwann.F90:497-503,661-668)"
+      },
+      {
+        "node_id": "ElectronicThermalConductivity",
+        "node_uid": "960b38ae04ecc9fbaacb02d9ae832f15e84b8cac0563e7f6a62ddf32c61d725c",
+        "tier": "Electronic transport",
+        "unit": "W_per_m_per_K",
+        "native_unit": "W/(m*K), trace/3 of kappa_e = K - T S^T sigma S from the full tensors in _kappa.dat (zero-field K), _seebeck.dat and _elcond.dat",
+        "api": "kappa_e = K - T S^T sigma S from postw90 seedname_kappa.dat, _seebeck.dat, _elcond.dat (boltzwann.md:45-71, boltzwann.F90:675-683), trace/3 served"
+      }
+    ]
+  }
+}

@@ -103,11 +103,13 @@ ELECTRICAL_CONDUCTIVITY_ELECTRONIC = ObservableSpace(
     labels={"carrier": "electronic"},
     tier="Electronic transport",
     description=(
-        "Electronic electrical conductivity sigma from ab-initio scattering "
-        "transport: the BoltzTraP2 Onsager conductivity over the interpolated "
-        "dense band structure with amset's momentum-relaxation-time scattering "
+        "Electronic electrical conductivity sigma from Boltzmann transport "
+        "over an interpolated band structure. amset gives the BoltzTraP2 "
+        "Onsager conductivity with momentum-relaxation-time scattering "
         "(ADP + IMP + PIE + POP) replacing the constant relaxation time "
-        "(transport.py:36-39). Dimension ELECTRICAL_CONDUCTIVITY "
+        "(transport.py:36-39). Wannier90 BoltzWann gives it on Wannier-"
+        "interpolated bands with one constant relaxation time "
+        "(boltzwann.F90:1495). Dimension ELECTRICAL_CONDUCTIVITY "
         "(M=-1,L=-3,T=3,Theta=0,N=0,I=2,J=0), the S/m of siemens per metre, the "
         "EXACT exponent vector of the config-thermo ElectricalConductivity"
         "[carrier=ionic]: SAME quantity (electrical conductivity), SAME "
@@ -129,9 +131,10 @@ SEEBECK_COEFFICIENT = ObservableSpace(
     fields=(Field("S_seebeck", SEEBECK, indices=()),),
     tier="Electronic transport",
     description=(
-        "Seebeck (thermopower) coefficient S from ab-initio scattering "
-        "transport: the BoltzTraP2 Onsager thermopower over the interpolated "
-        "band structure (transport.py:36-39). Dimension SEEBECK "
+        "Seebeck (thermopower) coefficient S from Boltzmann transport over an "
+        "interpolated band structure: the BoltzTraP2 Onsager thermopower in "
+        "amset (transport.py:36-39) or the Wannier90 BoltzWann Seebeck tensor "
+        "(boltzwann.F90:490-496). Dimension SEEBECK "
         "(M=1,L=2,T=-3,Theta=-1,N=0,I=-1,J=0) = V/K, built from the volt "
         "(VOLTAGE, the intercalation node's dimension) divided by a "
         "temperature; the first map dimension to carry BOTH the "
@@ -154,9 +157,10 @@ ELECTRONIC_THERMAL_CONDUCTIVITY = ObservableSpace(
     tier="Electronic transport",
     description=(
         "Electronic contribution kappa_e to the thermal conductivity from "
-        "carrier transport: the BoltzTraP2 Onsager electronic thermal "
-        "conductivity over the interpolated band structure "
-        "(transport.py:36-39, data.py:80). REUSES the THERMAL_CONDUCTIVITY "
+        "carrier transport, at zero electric current: the BoltzTraP2 Onsager "
+        "electronic thermal conductivity in amset (transport.py:36-39, "
+        "data.py:80), or K - T S^T sigma S from the Wannier90 BoltzWann "
+        "tensors (boltzwann.md:45-71). REUSES the THERMAL_CONDUCTIVITY "
         "dimension W/(m K) (M=1,L=1,T=-3,Theta=-1) shared with the map's nine "
         "lattice ThermalConductivity[*] nodes, but is a DISTINCT quantity: the "
         "two are the ADDITIVE contributions to the total measured thermal "
