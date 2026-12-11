@@ -21,7 +21,7 @@ when sigma is isotropic, since tr(sigma S)/tr(sigma) = tr(S)/3 is one scalar
 condition. S is a general matrix, not a symmetric one. The trace is cyclic, so tr(sigma S) = tr(S sigma) and the
 convention S = sigma^-1 L_12 or S = L_12 sigma^-1 does not change the result.
 
-Two producers write the full tensors.
+Three producers write the full tensors.
 
 * amset 0.5.1 stores BoltzTraP2's calc_Onsager_coefficients output in its JSON
   transport file (core/data.py:412-420, written at data.py:515-519). In
@@ -40,8 +40,27 @@ Two producers write the full tensors.
   out-of-plane conductivity has no physical meaning, so neither a
   three-direction nor an in-plane mean is a bulk value.
 
+* BoltzTraP2 v26.11.5 btp2 integrate and btp2 dope write the same
+  calc_Onsager_coefficients output (bandlib.py:771-844) to <base>.condtens and
+  <base>.dope.condtens (interface.py:655-665,909-919, io.py:2012-2067). Each row is
+  Ef[Ry], T[K], N[e/uc] and then sigma, S and kappa_e as nine numbers each,
+  flattened column by column (ravel(order="F"), io.py:2060-2064). Counted from
+  0, sigma is columns 3-11, S 12-20 and kappa_e 21-29. The header names the
+  scattering model (io.py:2033-2046), and the model is read from it. Under
+  uniform_tau, the default, the sigma and kappa_e columns are per tau0, in
+  1/(ohm m s) and W/(m K s). Under uniform_lambda they are per lambda0, in
+  1/(ohm m^2) and W/(m^2 K). The custom_tau header comes only from a Python
+  call with a lifetime array per electron mode (band and k point, shaped like
+  eband, bandlib.py:315-331). Its columns carry a factor 1e-9 (io.py:2046)
+  whose lifetime unit is not documented, so it is refused. The .trace file
+  holds trace/3 of S and of kappa_e (io.py:1997-2004), which is not the
+  triple, so it is refused. A slab is refused as well. BoltzTraP2 divides by
+  the full cell volume (interface.py:376,630,787) and accepts 2D systems
+  (fermisurface_2d.py:52-73), so a slab's sigma and kappa_e depend on the
+  vacuum thickness, as for a 2D BoltzWann run.
+
 Units are SI inside: sigma in S/m, S in V/K, K and kappa_e in W/(m K), T in K.
-The served triple carries S in muV/K, the serving unit of both producers.
+The served triple carries S in muV/K, the serving unit of every producer.
 """
 
 from __future__ import annotations
@@ -55,6 +74,10 @@ __all__ = [
     "COMPONENT",
     "amset_mean_window",
     "amset_zero_field_k",
+    "boltztrap2_condtens_model",
+    "boltztrap2_condtens_row",
+    "boltztrap2_mean_window",
+    "check_boltztrap2_output_file",
     "boltzwann_mean_window",
     "boltzwann_seebeck",
     "boltzwann_symmetric",
@@ -182,3 +205,113 @@ def boltzwann_mean_window(elcond: Sequence[float], sigmas: Sequence[float],
     sigma_bar, seebeck_bar, kappa_bar = mean_window_triple(
         sigma, -float(np.trace(x)), k_zero_field, temperature)
     return sigma_bar, seebeck_bar * _UV_PER_V, kappa_bar
+
+
+_BOLTZTRAP2_SCALES = {
+    "uniform_tau": "tau0 in s",
+    "uniform_lambda": "lambda0 in m",
+}
+
+# Column 3 and column 21 labels of a .condtens header (io.py:2033-2046).
+_BOLTZTRAP2_HEADER_MODELS = {
+    "sigma/tau0[1/(ohm*m*s)]": "uniform_tau",
+    "kappae/tau0[W/(m*K*s)]": "uniform_tau",
+    "sigma/lambda0[1/(ohm*m**2)]": "uniform_lambda",
+    "kappae/lambda0[W/(m*2*K)]": "uniform_lambda",
+    "sigma[1/(ohm*m)]": "custom_tau",
+    "kappae[W/(m*K)]": "custom_tau",
+}
+
+
+def check_boltztrap2_output_file(path: str | Path) -> Path:
+    """Return path if it is a BoltzTraP2 .condtens file, else raise ValueError.
+
+    The .trace file holds trace/3 of S and of kappa_e (io.py:1997-2004), not
+    the full tensors, so it is refused. The spin-resolved channel files
+    <base>.up.condtens and <base>.dn.condtens (interface.py:407,472,487-488) hold
+    one spin channel each and are refused too, as are their btp2 dope
+    versions <base>.up.dope.condtens and <base>.dn.dope.condtens
+    (interface.py:927-929).
+    """
+    path = Path(path)
+    name = path.name.lower()
+    if name.endswith(".trace"):
+        raise ValueError(
+            f"{path.name}: the BoltzTraP2 .trace file holds trace/3 of S and kappa_e "
+            "(io.py:1997-2004). Use the .condtens file.")
+    if not name.endswith(".condtens"):
+        raise ValueError(f"{path.name}: expected a BoltzTraP2 .condtens file")
+    if name.endswith((".up.condtens", ".dn.condtens", ".up.dope.condtens", ".dn.dope.condtens")):
+        raise ValueError(
+            f"{path.name}: a single spin channel of a spin-resolved run is not served")
+    return path
+
+
+def boltztrap2_condtens_row(columns: Sequence[float]
+                            ) -> tuple[float, float, float, np.ndarray, np.ndarray, np.ndarray]:
+    """Split one .condtens row into Ef[Ry], T[K], N and the sigma, S, kappa_e tensors.
+
+    save_condtens writes each 3x3 tensor with ravel(order="F"), column by
+    column (io.py:2060-2064), so entry (i, j) is at position i + 3 j.
+    """
+    values = [float(c) for c in columns]
+    if len(values) != 30:
+        raise ValueError(f"a .condtens row has 30 columns, got {len(values)}")
+    ef_ry, temperature, n_elec = values[:3]
+    sigma, seebeck, kappa = (
+        np.asarray(values[3 + 9 * i:12 + 9 * i]).reshape(3, 3, order="F") for i in range(3))
+    return ef_ry, temperature, n_elec, sigma, seebeck, kappa
+
+
+def boltztrap2_condtens_model(header: str) -> str:
+    """The scattering model named by a .condtens header line, uniform_tau or uniform_lambda.
+
+    save_condtens labels column 3 and column 21 by the model (io.py:2033-2046).
+    The custom_tau header is refused: its columns carry a factor 1e-9
+    (io.py:2046) whose lifetime unit is not documented, and sigma and kappa_e
+    scale with the lifetime.
+    """
+    found = {_BOLTZTRAP2_HEADER_MODELS[token] for token in header.split()
+             if token in _BOLTZTRAP2_HEADER_MODELS}
+    if len(found) != 1:
+        raise ValueError(f"not a BoltzTraP2 .condtens header with one scattering model: {header!r}")
+    model = found.pop()
+    if model == "custom_tau":
+        raise ValueError(
+            "a custom_tau .condtens file is not served: its columns carry a factor 1e-9 "
+            "(io.py:2046) whose lifetime unit is not documented")
+    return model
+
+
+def boltztrap2_mean_window(sigma, seebeck_v_per_k, kappa_e, temperature: float, *,
+                           header: str, scale: float, periodic_directions: int
+                           ) -> tuple[float, float, float]:
+    """The served triple (S/m, muV/K, W/(m K)) from BoltzTraP2 tensors at one (mu, T).
+
+    sigma, seebeck_v_per_k and kappa_e are the matching columns of one .condtens
+    row, the calc_Onsager_coefficients tensors (bandlib.py:771-844). header is
+    the file's first line, and the scattering model is read from it. scale
+    multiplies sigma and kappa_e: tau0 in s under uniform_tau, lambda0 in m
+    under uniform_lambda. S does not scale. periodic_directions is the number
+    of periodic directions of the DFT cell and has no default here. Any value
+    other than 3 raises ValueError, because BoltzTraP2 divides by the full cell
+    volume (interface.py:376,630,787), vacuum included.
+    K = kappa_e + T sigma S S inverts kappa = L22 - T L11 S S (bandlib.py:832-838).
+    """
+    if isinstance(periodic_directions, bool) or periodic_directions != 3:
+        raise ValueError(
+            f"periodic_directions = {periodic_directions!r}: a slab is not served. "
+            "BoltzTraP2 divides by the full cell volume including the vacuum "
+            "(interface.py:376,630,787).")
+    scattering_model = boltztrap2_condtens_model(header)
+    if not scale > 0:
+        raise ValueError(
+            f"scale must be {_BOLTZTRAP2_SCALES[scattering_model]} and positive, got {scale}")
+    sigma = np.asarray(sigma, dtype=float) * scale
+    seebeck = np.asarray(seebeck_v_per_k, dtype=float)
+    kappa_e = np.asarray(kappa_e, dtype=float) * scale
+    k_zero_field = amset_zero_field_k(sigma, seebeck, kappa_e, temperature)
+    sigma_bar, seebeck_bar, kappa_bar = mean_window_triple(
+        sigma, float(np.trace(sigma @ seebeck)), k_zero_field, temperature)
+    return sigma_bar, seebeck_bar * _UV_PER_V, kappa_bar
+

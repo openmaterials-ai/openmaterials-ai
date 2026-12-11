@@ -1,0 +1,112 @@
+{
+  "key": "boltztrap2",
+  "headline": "BoltzTraP2: Fourier band interpolation for BTE transport",
+  "claim": "A GPL-3.0-or-later Python and C++ package that computes semiclassical transport coefficients from smoothed Fourier interpolation of DFT band structures.",
+  "hero": {
+    "glyph": "wave",
+    "title": "Fourier-interpolated BTE transport",
+    "text": "BoltzTraP2 interpolates DFT bands with symmetry-adapted Fourier stars and writes the full sigma, Seebeck and open-circuit kappa_e tensors on a grid of chemical potential and temperature (Madsen 2018; BoltzTraP2 io.py)."
+  },
+  "features": [
+    {
+      "glyph": "grid",
+      "title": "Full tensors in .condtens",
+      "text": "save_condtens writes Ef[Ry], T and N, then sigma, S and kappa_e as nine columns each, flattened column by column (BoltzTraP2 io.py)."
+    },
+    {
+      "glyph": "wave",
+      "title": "Open-circuit kappa_e from bandlib",
+      "text": "calc_Onsager_coefficients returns S = pinv(L11) L12 and kappa = L22 - T L11 S S, so the zero-field K is kappa_e + T sigma S S (BoltzTraP2 bandlib.py)."
+    },
+    {
+      "glyph": "code",
+      "title": "Per-tau0 or per-lambda0 columns",
+      "text": "btp2 integrate and dope take uniform_tau (default) or uniform_lambda. sigma and kappa_e are per tau0 or lambda0, and S is not (BoltzTraP2 io.py; BoltzTraP2 interface.py)."
+    },
+    {
+      "glyph": "layers",
+      "title": "GPL-3.0-or-later open-source license",
+      "text": "BoltzTraP2 v26.11.5 is distributed under GPL-3.0-or-later per pyproject.toml and LICENSE.txt (BoltzTraP2 pyproject.toml; BoltzTraP2 LICENSE.txt)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "GPL-3.0+",
+      "label": "license in pyproject.toml and LICENSE.txt",
+      "source": "BoltzTraP2 pyproject.toml"
+    },
+    {
+      "value": "30 cols",
+      "label": "Ef, T, N and three 3x3 tensors per .condtens row",
+      "source": "BoltzTraP2 io.py"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Interpolate DFT bands",
+      "text": "Run btp2 interpolate on DFT eigenvalues to write a .bt2 file."
+    },
+    {
+      "title": "Integrate Onsager tensors",
+      "text": "Run btp2 integrate over mu and T, or btp2 dope over doping levels and T."
+    },
+    {
+      "title": "Read .condtens rows",
+      "text": "Read sigma, S and kappa_e in column order and scale by tau0 or lambda0."
+    },
+    {
+      "title": "Reduce to scalars",
+      "text": "Take tr(sigma)/3, tr(sigma S)/tr(sigma) and tr(K)/3 - T sigma S^2."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "wave",
+      "title": "Fourier bands and Onsager coefficients",
+      "text": "Madsen, Carrete and Verstraete (2018) present BoltzTraP2, tested on a parabolic band and silicon, and reproduce the positive Seebeck coefficient of lithium beyond constant tau.",
+      "source": "Madsen 2018"
+    },
+    {
+      "glyph": "grid",
+      "title": "Relaxation time and mean free path modes",
+      "text": "btp2 integrate and dope write per tau0 (uniform_tau, the default) or per mean free path lambda0 (uniform_lambda). A lifetime array per electron mode (band and k point) is Python-only.",
+      "source": "BoltzTraP2 bandlib.py"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Madsen 2018",
+      "doi": "10.1016/j.cpc.2018.05.010"
+    },
+    {
+      "label": "BoltzTraP2 pyproject.toml",
+      "url": "https://gitlab.com/sousaw/BoltzTraP2/-/blob/c3144856a136b707ec7e3949273ab2482af23b7f/pyproject.toml"
+    },
+    {
+      "label": "BoltzTraP2 LICENSE.txt",
+      "url": "https://gitlab.com/sousaw/BoltzTraP2/-/blob/c3144856a136b707ec7e3949273ab2482af23b7f/LICENSE.txt"
+    },
+    {
+      "label": "BoltzTraP2 bandlib.py",
+      "url": "https://gitlab.com/sousaw/BoltzTraP2/-/blob/c3144856a136b707ec7e3949273ab2482af23b7f/BoltzTraP2/bandlib.py"
+    },
+    {
+      "label": "BoltzTraP2 io.py",
+      "url": "https://gitlab.com/sousaw/BoltzTraP2/-/blob/c3144856a136b707ec7e3949273ab2482af23b7f/BoltzTraP2/io.py"
+    },
+    {
+      "label": "BoltzTraP2 interface.py",
+      "url": "https://gitlab.com/sousaw/BoltzTraP2/-/blob/c3144856a136b707ec7e3949273ab2482af23b7f/BoltzTraP2/interface.py"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Smoothed Fourier interpolation and BTE transport",
+      "text": "BoltzTraP2 interpolates electronic band structures with smoothed Fourier expressions and evaluates Onsager transport coefficients from the linearized Boltzmann equation (Madsen 2018). Release v26.11.5 is distributed under GPL-3.0-or-later (BoltzTraP2 pyproject.toml; BoltzTraP2 LICENSE.txt)."
+    },
+    {
+      "heading": "Direction-mean triple, file choice, and map coverage",
+      "text": "BoltzTraP2 writes the full sigma, S and open-circuit kappa_e tensors to .condtens and their trace/3 values to .trace (BoltzTraP2 io.py). S = pinv(L11) L12 is a general matrix (BoltzTraP2 bandlib.py). The map serves the direction-mean triple, tr(sigma)/3, tr(sigma S)/tr(sigma) and tr(K)/3 - T sigma S^2 with K = kappa_e + T sigma S S, read from .condtens. It equals the .trace values only when S is isotropic. Single spin-channel files, slab cells with vacuum and files from a custom lifetime array are not served. BoltzTraP2 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
+    }
+  ]
+}
