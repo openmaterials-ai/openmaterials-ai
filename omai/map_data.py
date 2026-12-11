@@ -810,7 +810,6 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
         mat_name = mat.get("name") if isinstance(mat, dict) else mat
         mat_name = str(mat_name) if mat_name else ""
         name = prop + (f" of {mat_name}" if mat_name else "")
-        title = f"{name} | OpenMaterials"
         value = ""
         if e.get("value") is not None:
             value = _card_number(e["value"])
@@ -819,6 +818,8 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
                 value += f" \u00b1 {_card_number(unc)}"
             if e.get("units"):
                 value += f" {e['units']}"
+        # Name and value together, so no two pages share a title.
+        title = f"{name}: {value} | OpenMaterials" if value else f"{name} | OpenMaterials"
         # The record's own kind and source ref; nothing is inferred.
         src = e.get("source") or {}
         kind = str(src.get("kind") or "")
@@ -831,7 +832,9 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
         fields = []
         if variable:
             node_href = "/map/#node=" + quote(str(variable), safe="")
-            fields.append(("Property", f"<a href=\"{_esc(node_href)}\">{_esc(variable)}</a>"))
+            # The base node id as link text, the full id in the anchor.
+            base = re.sub(r"\[.*$", "", str(variable))
+            fields.append(("Property", f"<a href=\"{_esc(node_href)}\">{_esc(base)}</a>"))
         if mat_name:
             fields.append(("Material", _esc(mat_name)))
         if value:

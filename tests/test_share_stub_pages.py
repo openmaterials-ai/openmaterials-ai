@@ -160,7 +160,8 @@ def test_the_field_list_states_the_committed_record():
         assert labels == [x for x in expected if x != "Conditions" or e["conditions"]]
         href = "/map/#node=" + quote(e["variable"], safe="")
         assert f'<dt>Property</dt><dd><a href="{html.escape(href)}">' \
-               f'{html.escape(e["variable"])}</a></dd>' in dl, e["id"][:12]
+               f'{html.escape(re.sub(r"[[].*$", "", e["variable"]))}</a></dd>' in dl, \
+               e["id"][:12]
         assert f"<dt>Value</dt><dd>{html.escape(_card_number(e['value']))}" in dl
         assert f"{html.escape(e['units'])}</dd>" in dl
         assert (f"<dt>Source</dt><dd>{e['source']['kind']}, "
@@ -301,3 +302,31 @@ def test_id_fragment_remains_the_resolver():
     html = _PLAY.read_text()
     assert "function resolveInstanceById" in html
     assert "id=([0-9a-fA-F]+)" in html, "the #id= router is gone"
+
+
+def test_titles_name_the_value_and_are_unique():
+    """The title and og:title read "{name}: {value} | OpenMaterials", so no two
+    committed values share a title. A value with no number keeps the name alone."""
+    stubs = build_share_stubs()
+    titles = [_TITLE_RE.search(page).group(1) for page in stubs.values()]
+    assert len(set(titles)) == len(titles)
+    page = build_share_stubs([_HOSTILE])["a" * 64]
+    assert "<title>Band gap of " in page and ": 1.1 eV | OpenMaterials</title>" in page
+    bare = build_share_stubs([{"id": "b" * 64, "source": {}}])["b" * 64]
+    assert "<title>Property | OpenMaterials</title>" in bare
+
+
+def test_the_property_link_shows_the_base_id_and_keeps_the_full_id_in_the_anchor():
+    """A route qualifier stays in the anchor and out of the link text. Markup in
+    the variable is escaped in both."""
+    page = build_share_stubs([{**_HOSTILE, "variable": "A<b>&c[x=nan,y=<z>]"}])["a" * 64]
+    assert "<b>" not in page and "<z>" not in page
+    m = re.search(r'<dt>Property</dt><dd><a href="([^"]*)">([^<]*)</a></dd>', page)
+    assert m.group(2) == "A&lt;b&gt;&amp;c"
+    assert parse_qs(urlsplit(html.unescape(m.group(1))).fragment) == {
+        "node": ["A<b>&c[x=nan,y=<z>]"]}
+
+
+def test_an_empty_string_condition_leaves_no_line():
+    page = build_share_stubs([{**_HOSTILE, "conditions": {"a": "", "b": 1}}])["a" * 64]
+    assert "<dt>Conditions</dt><dd>b = 1</dd>\n" in page
