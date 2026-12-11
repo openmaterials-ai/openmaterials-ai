@@ -709,6 +709,9 @@ HEAT_CURRENT = HiddenSpace(
     description=(
         "Instantaneous heat-current vector J(t) computed from a Trajectory "
         "via the Irving-Kirkwood (or Hardy, or virial) decomposition. "
+        "J is the extensive current, energy times velocity (W m), with no "
+        "1/V, as LAMMPS compute heat/flux and GPUMD write it. J/V is the heat "
+        "flux. "
         "Per-element J_α(t) is a stochastic MD snapshot, gauge-dependent. "
         "The cross-code observable is the time-correlation HeatCurrentACF, "
         "which is what enters Green-Kubo κ."
@@ -768,7 +771,8 @@ THERMAL_CONDUCTIVITY_GREEN_KUBO = ObservableSpace(
     labels={"transport_model": "green_kubo"},
     description=(
         "Classical Green-Kubo κ: time-integrated heat-flux autocorrelation. "
-        "κ_αβ = V/(k_B T²) ∫₀^∞ ⟨J_α(0) J_β(τ)⟩ dτ. The ObservableSpace "
+        "κ_αβ = 1/(V k_B T²) ∫₀^∞ ⟨J_α(0) J_β(τ)⟩ dτ, with J the extensive "
+        "heat current. The ObservableSpace "
         "produced from the HeatCurrentACF gauge-invariant contraction of "
         "the MD Trajectory. Free of the perturbation a NEMD setup "
         "introduces; the equilibrium-MD reference value for κ."
@@ -783,7 +787,8 @@ THERMAL_CONDUCTIVITY_NEMD = ObservableSpace(
     labels={"transport_model": "nemd"},
     description=(
         "Non-equilibrium MD κ: steady-state response to an imposed "
-        "temperature gradient or imposed heat flux. κ = −⟨J⟩ / (∂T/∂z) "
+        "temperature gradient or imposed heat flux. κ = −⟨J⟩ / (V ∂T/∂z), "
+        "with J the extensive heat current and ⟨J⟩/V the heat flux, "
         "for direct two-reservoir; for Müller-Plathe (imposed flux), the "
         "swap-rate-derived flux divides by the measured gradient. "
         "Finite-size scaling (κ vs 1/L_z) is a separate post-processing "

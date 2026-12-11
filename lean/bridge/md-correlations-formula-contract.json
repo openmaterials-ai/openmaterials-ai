@@ -2,7 +2,7 @@
   "schema_version": 1,
   "scope": "Reviewed OMAI formula endpoints and exact Lean proof source for local theorems with no Physlib physics counterpart. Hash and compiled-name checks detect drift and provenance errors; they are not automatic symbolic translation or numerical validation.",
   "source_path": "lean/bridge/OMAIMDCorrelations.lean",
-  "source_sha256": "5ad1d4f7c88f8483525123b63bf7b73a15ea0ed01363b14360a009e0189fc8cc",
+  "source_sha256": "453aa45b2634e6b365d498a1bf0f75e2b874a9506de867a224a86890ca95e1cd",
   "operators": [
     {
       "id": "compute_velocity_autocorrelation",
@@ -27,9 +27,9 @@
     },
     {
       "id": "contract_kappa[transport_model=green_kubo]",
-      "uid": "89d2d05c87fbf2327a442b230ebc1349fbcc1ec158fb59ea5ab22f7727d915f7",
-      "formula_sha256": "e2bb1307e05a6ec0ade5c2361ced5a02baf17d92a07791dad85ed9215e77ea16",
-      "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = \\frac{V_{cell} \\int\\limits_{0}^{\\tau_{max}} {Jcorr}_{\\alpha,\\beta,\\tau}\\, d\\tau}{T^{2} k_{B}}",
+      "uid": "2409fab7fcdfd179c1c2647954bb999c3849adcea4f1a13a40b10ed2f2d43c43",
+      "formula_sha256": "df75103040d65c3f179f5409cffe7fbce0cf8ce120502d5721061703a4120455",
+      "formula_latex": "{\\kappa^{MD}}_{\\alpha,\\beta} = \\frac{\\int\\limits_{0}^{\\tau_{max}} {Jcorr}_{\\alpha,\\beta,\\tau}\\, d\\tau}{T^{2} V_{cell} k_{B}}",
       "lean_definition": "OMAI.PhyslibBridge.MDCorrelations.greenKubo"
     }
   ],
@@ -52,10 +52,10 @@
     }
   ],
   "interpretations": [
-    "The four definitions transcribe the catalog formulas: origin sums over t = 1, ..., n_lag divided by N_atoms n_lag (velocity autocorrelation and mean squared displacement, summed over the three Cartesian components) or by n_lag (heat-current autocorrelation), and kappa_ab = V int_0^tau_max Jcorr_ab(tau) dtau/(k_B T^2). Records are functions of the integer sample index; the time step dt enters only through the position and Helfand-moment increments and the interpolant.",
+    "The four definitions transcribe the catalog formulas: origin sums over t = 1, ..., n_lag divided by N_atoms n_lag (velocity autocorrelation and mean squared displacement, summed over the three Cartesian components) or by n_lag (heat-current autocorrelation), and kappa_ab = int_0^tau_max Jcorr_ab(tau) dtau/(V k_B T^2), with J the extensive heat current in W m and Jcorr in W^2 m^2. Records are functions of the integer sample index; the time step dt enters only through the position and Helfand-moment increments and the interpolant.",
     "The theorems assume records periodic over the origin window, v(t + n_lag) = v(t) and J(t + n_lag) = J(t) (circular correlation, the periodic-padding assumption of FFT correlators), and integrated records advanced by dt times the sampled rate, r(t + 1) = r(t) + dt v(t) and G(t + 1) = G(t) + dt J(t). No statement is made about ensemble averages, ergodicity, finite-trajectory bias or convergence in the trajectory length.",
     "Under these hypotheses the catalog's mean squared displacement is dt^2 [tau Cv(0) + 2 sum_{k=1}^{tau-1} (tau - k) Cv(k)] with Cv the catalog's velocity autocorrelation, so the Einstein and Green-Kubo diffusion estimators are one function of the trajectory.",
-    "The symmetrized Green-Kubo conductivity (kappa_ab + kappa_ba)/2 at tau_max = m dt, m >= 1, with the integral of the sampled autocorrelation taken as the integral of its piecewise-linear interpolant (the trapezoid rule on the samples 0, ..., m), equals the central-difference Einstein-Helfand estimator V (Lambda_ab(m + 1) - Lambda_ab(m - 1))/(4 k_B T^2 dt) with Lambda_ab(tau) = sum_t (G_a(t + tau) - G_a(t))(G_b(t + tau) - G_b(t))/n_lag. For a = b no symmetrization is needed.",
+    "The symmetrized Green-Kubo conductivity (kappa_ab + kappa_ba)/2 at tau_max = m dt, m >= 1, with the integral of the sampled autocorrelation taken as the integral of its piecewise-linear interpolant (the trapezoid rule on the samples 0, ..., m), equals the central-difference Einstein-Helfand estimator (Lambda_ab(m + 1) - Lambda_ab(m - 1))/(4 V k_B T^2 dt) with Lambda_ab(tau) = sum_t (G_a(t + tau) - G_a(t))(G_b(t + tau) - G_b(t))/n_lag. For a = b no symmetrization is needed.",
     "The direct origin-averaged autocorrelation equals the inverse discrete Fourier transform of the cross spectrum conj(F J_a) F J_b/n_lag of one period, with F the unnormalized transform sum_j x_j exp(-2 pi i j k/n_lag) on Z/n_lag and F^-1 carrying the factor 1/n_lag: the FFT route of the catalog description.",
     "compute_heat_current is not a proof subject: its catalog formula is recorded as a defect in its gap reason."
   ]

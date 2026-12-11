@@ -1979,7 +1979,7 @@
 "compute heat current",
 "compute_heat_current"
 ],
-"uid": "02678de87aa09f341bbac81cbc6b0504afe2c8f889e4eab5d0700c3fe09f7dd0"
+"uid": "bea69e7902f6e395978143d9334e4b14e3323b4106fa426b86ab0ec91c3ba002"
 },
 {
 "curated": [],
@@ -2031,7 +2031,7 @@
 "contract kappa transport model green kubo",
 "contract_kappa[transport_model=green_kubo]"
 ],
-"uid": "89d2d05c87fbf2327a442b230ebc1349fbcc1ec158fb59ea5ab22f7727d915f7"
+"uid": "2409fab7fcdfd179c1c2647954bb999c3849adcea4f1a13a40b10ed2f2d43c43"
 },
 {
 "curated": [],
@@ -2041,7 +2041,7 @@
 "contract kappa transport model nemd",
 "contract_kappa[transport_model=nemd]"
 ],
-"uid": "7b9e21caad74ed2be7cf49af55b1e745bb8a2606b035bee37c46c37a09cf58fc"
+"uid": "17567e108322ef6d22d5b0461861dd681d2e933df9f1fb01e515284b547df098"
 },
 {
 "curated": [],
