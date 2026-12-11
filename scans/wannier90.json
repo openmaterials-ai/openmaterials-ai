@@ -31,23 +31,23 @@
         "tier": "Electronic transport",
         "unit": "s_per_m",
         "native_unit": "1/(Ohm*m) = S/m (6 columns xx, xy, yy, xz, yz, zz)",
-        "api": "trace/3 of postw90 BoltzWann seedname_elcond.dat (src/postw90/boltzwann.F90:635-641)"
+        "api": "tr(sigma)/3 of postw90 BoltzWann seedname_elcond.dat (src/postw90/boltzwann.F90:635-641), the sigma of the mean_window triple"
       },
       {
         "node_id": "SeebeckCoefficient",
         "node_uid": "80778c5d6cb9f0d1dd23d5c6cd6059acea161892532ce7c581c7477257debf02",
         "tier": "Electronic transport",
         "unit": "muv_per_k",
-        "native_unit": "V/K (full 9-component matrix xx..zz, multiplied by 1e6 -> uV/K)",
-        "api": "trace/3 of postw90 BoltzWann seedname_seebeck.dat (src/postw90/boltzwann.F90:497-503,661-668)"
+        "native_unit": "V/K (full 9-component matrix xx..zz in _seebeck.dat, X = -sigma S in A/(m K) in _sigmas.dat, served value multiplied by 1e6 -> uV/K)",
+        "api": "-tr(X)/tr(sigma) with X from postw90 BoltzWann seedname_sigmas.dat and sigma from seedname_elcond.dat (src/postw90/boltzwann.F90:479,495-496,635-657), the S of the mean_window triple"
       },
       {
         "node_id": "ElectronicThermalConductivity",
         "node_uid": "960b38ae04ecc9fbaacb02d9ae832f15e84b8cac0563e7f6a62ddf32c61d725c",
         "tier": "Electronic transport",
         "unit": "W_per_m_per_K",
-        "native_unit": "W/(m*K), trace/3 of kappa_e = K - T S^T sigma S from the full tensors in _kappa.dat (zero-field K), _seebeck.dat and _elcond.dat",
-        "api": "kappa_e = K - T S^T sigma S from postw90 seedname_kappa.dat, _seebeck.dat, _elcond.dat (boltzwann.md:45-71, boltzwann.F90:675-683), trace/3 served"
+        "native_unit": "W/(m*K), tr(K)/3 - T sigma S^2 with the zero-field K from _kappa.dat and the mean_window sigma and S from _elcond.dat and _sigmas.dat",
+        "api": "tr(K)/3 - T sigma S^2, the mean_window value of the open-circuit kappa_e = K - T S^T sigma S, from postw90 seedname_kappa.dat, _sigmas.dat and _elcond.dat (boltzwann.md:45-71, boltzwann.F90:635-657,675-683)"
       }
     ]
   }

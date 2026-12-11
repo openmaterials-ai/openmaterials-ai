@@ -2,7 +2,7 @@
 
 # openmaterials-ai
 
-[![OpenMaterials map version](https://openmaterials.ai/badge/1d9563902e51.svg)](https://openmaterials.ai/)
+[![OpenMaterials map version](https://openmaterials.ai/badge/9adbdd1c5753.svg)](https://openmaterials.ai/)
 
 
 OpenMaterials is a versioned, content-addressed map of physics. Physical
@@ -20,7 +20,7 @@ Lean dimension and any compiled Lean theorem about its formula, the codes that p
 citations, and the values attached to it with their provenance. OpenMaterials is
 stewarded by OpenMaterials-AI, a foundation in formation.
 
-At map version 1d9563902e51 the map has 137 typed quantities (123 observable, 11
+At map version 9adbdd1c5753 the map has 137 typed quantities (123 observable, 11
 hidden, 3 parameter), 313 links (270 formula, 43 parameter), and 134 operators
 in 18 tiers. It holds representations for 33 codes and 90 committed values (84
 from simulations, 6 from measurements). The [codes

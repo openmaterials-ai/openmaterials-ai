@@ -22,7 +22,7 @@
         }
       ],
       "relation": "exact_definition",
-      "statement": "Under the declared scalar field interpretation, OMAI PF = sigma_e*S^2 is Physlib ThermoelectricMaterial.powerFactor.",
+      "statement": "Under the declared scalar field interpretation, with sigma_e and S carrying the same component value, OMAI PF = sigma_e*S^2 is Physlib ThermoelectricMaterial.powerFactor.",
       "sources": [
         {
           "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
@@ -42,8 +42,8 @@
         "Strict positivity additionally requires S != 0."
       ],
       "conventions": {
-        "model_scope": "Isotropic scalar thermoelectric material in linear response at one shared operating point.",
-        "component_scope": "Scalar electronic conductivity and Seebeck; lattice and total conductivity use only an explicitly isotropic diagonal specialization, never arbitrary tensor entries or trace averaging.",
+        "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
@@ -87,7 +87,7 @@
         }
       ],
       "relation": "conditional",
-      "statement": "The OMAI scalar electronic transport quantities can supply the sigma, S, and kappa_e fields of a valid Physlib thermoelectric material at the same operating point.",
+      "statement": "The OMAI scalar electronic transport quantities, taken as one mean_window triple or along one principal axis fixed by symmetry at one operating point, can supply the sigma, S and kappa_e fields of a valid Physlib thermoelectric material.",
       "sources": [
         {
           "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
@@ -101,8 +101,8 @@
         "Provide an independently justified lattice conductivity kappa_l > 0."
       ],
       "conventions": {
-        "model_scope": "Isotropic scalar thermoelectric material in linear response at one shared operating point.",
-        "component_scope": "Scalar electronic conductivity and Seebeck; lattice and total conductivity use only an explicitly isotropic diagonal specialization, never arbitrary tensor entries or trace averaging.",
+        "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
@@ -139,7 +139,7 @@
         }
       ],
       "relation": "conditional",
-      "statement": "OMAI lattice-plus-electronic conductivity agrees with Physlib totalThermalConductivity only after an explicit isotropic scalar interpretation of the rank-two lattice and total nodes.",
+      "statement": "OMAI lattice-plus-electronic conductivity agrees with Physlib totalThermalConductivity after the rank-two lattice node is reduced by the rule that matches the scalar electronic input: mean_diagonal with mean_window, or the same symmetry-fixed axis for both. The total node is a scalar.",
       "sources": [
         {
           "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
@@ -155,12 +155,12 @@
         }
       ],
       "conditions": [
-        "Lattice tensor is kappa_l times the identity; electronic scalar is interpreted as kappa_e times the identity.",
+        "kappa_l is the mean of the lattice tensor's diagonal when kappa_e is mean_window, or the lattice aa entry when kappa_e is taken along the same symmetry-fixed axis a. With mean_window, kappa_total is the total of the direction-mean model, not tr(kappa_L + kappa_e tensor)/3.",
         "kappa_l > 0 and kappa_e >= 0; coefficients share operating point and normalization."
       ],
       "conventions": {
-        "model_scope": "Isotropic scalar thermoelectric material in linear response at one shared operating point.",
-        "component_scope": "Scalar electronic conductivity and Seebeck; lattice and total conductivity use only an explicitly isotropic diagonal specialization, never arbitrary tensor entries or trace averaging.",
+        "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
@@ -170,7 +170,7 @@
         "qpoint_weighting": "not applicable"
       },
       "remaining_obligations": [
-        "The scalar formula and explicitly isotropic tensor embedding are compiled. Identifying a specific simulation tensor as isotropic and proving BTE/adapter correctness remain outside this result."
+        "The scalar formula and explicitly isotropic tensor embedding are compiled. The isotropic embedding covers the cubic case only, and the scalar sum covers the reduced inputs. Identifying a specific simulation tensor as isotropic and proving BTE/adapter correctness remain outside this result."
       ],
       "evidence": {
         "kind": "compiled_bridge",
@@ -201,7 +201,7 @@
         }
       ],
       "relation": "conditional",
-      "statement": "OMAI zT = PF*T/kappa_total agrees with Physlib figureOfMerit in the explicitly scalar isotropic thermoelectric model.",
+      "statement": "OMAI zT = PF*T/kappa_total agrees with Physlib figureOfMerit when PF and kappa_total come from inputs with compatible component values (mean_window electronic with mean_diagonal lattice, or one symmetry-fixed axis for all). For a non-cubic crystal the mean_window zT is the figure of merit of the direction-mean model, not the mean or the maximum of the directional zT.",
       "sources": [
         {
           "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
@@ -234,8 +234,8 @@
         "Lattice-only monotonicity requires positive replacement kappa_l, ordered lattice coefficients, T >= 0, and all other coefficients fixed."
       ],
       "conventions": {
-        "model_scope": "Isotropic scalar thermoelectric material in linear response at one shared operating point.",
-        "component_scope": "Scalar electronic conductivity and Seebeck; lattice and total conductivity use only an explicitly isotropic diagonal specialization, never arbitrary tensor entries or trace averaging.",
+        "model_scope": "Scalar thermoelectric material in linear response at one shared operating point. For a non-cubic crystal the scalar is the direction-mean transport model (mean_window) or one principal axis fixed by symmetry. It is not a single-crystal value in an arbitrary direction and not a polycrystal value.",
+        "component_scope": "sigma, S and kappa_e share one component value, mean_window or one symmetry-fixed axis. Lattice and total conductivity use mean_diagonal with mean_window, or the same axis. Never tr(S)/3, tr(kappa_e)/3 or an off-diagonal entry.",
         "normalization_basis": "Intensive bulk transport coefficients, not device conductance.",
         "frequency_convention": "not applicable",
         "unit_embedding": "sigma in S/m; S in V/K; kappa in W/(m K); absolute T in K; PF in W/(m K^2); zT dimensionless.",
@@ -3815,7 +3815,7 @@
         }
       ],
       "relation": "conditional",
-      "statement": "The producers are interpreted as BoltzTraP2's Onsager coefficients on a finite energy grid: with weights w_b >= 0 (the diagonal transport distribution times the Fermi window -df/dE times the bin width), energies E_b and L_k = sum_b w_b (E_b - mu)^k, sigma = e^2 L_0, S = -(L_1/L_0)/(e T) and kappa_e = (L_2 - L_1^2/L_0)/T. At T > 0 the electronic thermal conductivity is nonnegative and vanishes exactly when every state with nonzero weight has one energy. For a window with L_0 > 0, e != 0, T > 0 and any lattice conductivity kappa_l > 0, these coefficients are the S, sigma, kappa_l and kappa_e fields of a Physlib ThermoelectricMaterial. When L_0 L_2 - L_1^2 > 0 and L_1 != 0, every Physlib material carrying these S, sigma and kappa_e has figure of merit zT = sigma S^2 T/(kappa_l + kappa_e) strictly below L_1^2/(L_0 L_2 - L_1^2), the squared mean over the variance of E - mu in the transport window (the Mahan-Sofo bound), and materials with small enough kappa_l come within any eps > 0 of it. For the continuum kinetic integrals K_k = int Sigma_0 (E - mu)^k (-df/dE) dE of an energy-independent transport distribution Sigma_0 at k_B T > 0, the Fermi-window moments give K_0 = Sigma_0, K_1 = 0 and K_2 = Sigma_0 (k_B T)^2 pi^2/3, so the same three formulas give S = 0 and kappa_e = (pi^2/3)(k_B/e)^2 sigma T, the Sommerfeld Lorenz number.",
+      "statement": "The producers are interpreted as BoltzTraP2's Onsager coefficients on a finite energy grid: with weights w_b >= 0 (one diagonal component of the transport distribution along a principal axis fixed by symmetry, or its direction mean tr(Sigma)/3, times the Fermi window -df/dE times the bin width), energies E_b and L_k = sum_b w_b (E_b - mu)^k, sigma = e^2 L_0, S = -(L_1/L_0)/(e T) and kappa_e = (L_2 - L_1^2/L_0)/T. At T > 0 the electronic thermal conductivity is nonnegative and vanishes exactly when every state with nonzero weight has one energy. For a window with L_0 > 0, e != 0, T > 0 and any lattice conductivity kappa_l > 0, these coefficients are the S, sigma, kappa_l and kappa_e fields of a Physlib ThermoelectricMaterial. When L_0 L_2 - L_1^2 > 0 and L_1 != 0, every Physlib material carrying these S, sigma and kappa_e has figure of merit zT = sigma S^2 T/(kappa_l + kappa_e) strictly below L_1^2/(L_0 L_2 - L_1^2), the squared mean over the variance of E - mu in the transport window (the Mahan-Sofo bound), and materials with small enough kappa_l come within any eps > 0 of it. For the continuum kinetic integrals K_k = int Sigma_0 (E - mu)^k (-df/dE) dE of an energy-independent transport distribution Sigma_0 at k_B T > 0, the Fermi-window moments give K_0 = Sigma_0, K_1 = 0 and K_2 = Sigma_0 (k_B T)^2 pi^2/3, so the same three formulas give S = 0 and kappa_e = (pi^2/3)(k_B/e)^2 sigma T, the Sommerfeld Lorenz number.",
       "sources": [
         {
           "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
@@ -3837,16 +3837,16 @@
         }
       ],
       "conditions": [
-        "compute_electronic_conductivity, compute_seebeck and compute_electronic_thermal_conductivity are opaque Boltzmann-transport outputs in the catalog. The interpreted definitions are BoltzTraP2's Onsager coefficients evaluated on a finite energy grid, L_k = sum_b w_b (E_b - mu)^k with w_b = Sigma(E_b) (-df/dE)(E_b) Delta E >= 0 and Sigma the diagonal transport distribution sum_k v_k^2 tau_k delta(E - E_k)/(N_k V). The relaxation time enters only through w, so amset's state-resolved (band and k-point) rates and a constant relaxation time are both admitted; one diagonal Cartesian component (or one principal axis) at a time, since off-diagonal weights v_a v_b are not sign definite. The catalog's bte_mrta scheme is amset's momentum-relaxation-time solution, whose state weights v_k^2 tau_k are nonnegative; a self-consistent iterative BTE solution would have no state-resolved nonnegative weights and is outside these hypotheses.",
+        "compute_electronic_conductivity, compute_seebeck and compute_electronic_thermal_conductivity are opaque Boltzmann-transport outputs in the catalog. The interpreted definitions are BoltzTraP2's Onsager coefficients evaluated on a finite energy grid, L_k = sum_b w_b (E_b - mu)^k with w_b = Sigma(E_b) (-df/dE)(E_b) Delta E >= 0 and Sigma either one diagonal component Sigma_aa = sum_k v_k,a^2 tau_k delta(E - E_k)/(N_k V) or the direction mean tr(Sigma)/3 = sum_k |v_k|^2 tau_k delta(E - E_k)/(3 N_k V). The relaxation time enters only through w, so amset's state-resolved (band and k-point) rates and a constant relaxation time are both admitted; one diagonal Cartesian component along a principal axis fixed by symmetry, or the direction mean, at a time, since off-diagonal weights v_a v_b are not sign definite. The direction-mean triple is sigma = tr(sigma)/3, S = tr(sigma S)/tr(sigma) and kappa_e = tr(K)/3 - T sigma S^2 with K = L_2/T the zero-field tensor (component mean_window). The triple equals (tr(sigma)/3, tr(S)/3, tr(kappa_e)/3) only when S is isotropic. S alone equals tr(S)/3 when S or sigma is isotropic. The catalog's bte_mrta scheme is amset's momentum-relaxation-time solution, whose state weights v_k^2 tau_k are nonnegative; a self-consistent iterative BTE solution would have no state-resolved nonnegative weights and is outside these hypotheses.",
         "e > 0 is the elementary charge, so S = -(L_1/L_0)/(e T) is negative when the transport window lies above mu (n-type). A code that writes S = (L_1/L_0)/(q T) with the signed carrier charge q = -e gives the same number. kappa_e is the zero-current electronic thermal conductivity, with -L_1^2/L_0 the Peltier correction; the zero-field L_2/T is a different quantity.",
         "The Physlib material needs L_0 > 0 (some state with nonzero weight), e != 0 and T > 0 for sigma > 0, and an independently supplied lattice conductivity kappa_l > 0; kappa_e >= 0 is proved, not assumed. The figure of merit is Physlib's zT = sigma S^2 T/(kappa_l + kappa_e).",
         "The Mahan-Sofo bound needs L_0 L_2 - L_1^2 > 0, which for L_0 > 0 means that the states with nonzero weight do not all share one energy, and L_1 != 0; it is strict for every kappa_l > 0 and sharp as kappa_l -> 0. It bounds the figure of merit by the shape of the transport window alone and says nothing about which window is attainable.",
         "The Sommerfeld statements are about the continuum kinetic integrals of an energy-independent transport distribution Sigma_0 at k_B T > 0 (the degenerate limit with a flat Sigma), not about the finite-grid definitions; no condition on Sigma_0 is needed, since K_1 = 0 makes the Peltier correction K_1^2/K_0 vanish; the Lorenz number (pi^2/3)(k_B/e)^2 is the Sommerfeld value 2.44e-8 W Ohm/K^2 in SI.",
-        "Energies in joules, T in kelvin, e in coulombs; sigma in S/m, S in V/K and kappa_e in W/(m K) when w carries S/(m C^2). BoltzTraP2's hartree energies and amset's unit choices (the catalog description flags its kappa unit as unconfirmed) are conversions outside the theorems."
+        "Energies in joules, T in kelvin, e in coulombs; sigma in S/m, S in V/K and kappa_e in W/(m K) when w carries S/(m C^2). BoltzTraP2's hartree energies and amset's unit choices (kappa_e in W/(m K) when sigma is in S/m, by BoltzTraP2's calc_Onsager_coefficients) are conversions outside the theorems."
       ],
       "conventions": {
         "model_scope": "Linearized Boltzmann transport in the relaxation-time form of BoltzTraP2 and amset, interpreted as Onsager moments of a nonnegative transport window on a finite energy grid; anchored to Physlib's ThermoelectricMaterial for the coefficient axioms and the figure of merit.",
-        "component_scope": "One diagonal Cartesian component of sigma, S and kappa_e at a time (nonnegative weights); the full tensors and their off-diagonal components are not covered.",
+        "component_scope": "One diagonal Cartesian component along a principal axis fixed by symmetry, or the direction mean of the transport distribution (component mean_window), of sigma, S and kappa_e at a time, with nonnegative weights. Off-diagonal components, tr(S)/3, tr(kappa_e)/3 and an axis that is not a common principal axis of sigma, S and K are not covered.",
         "normalization_basis": "Weights per energy bin, transport distribution per unit volume and per k-point count as BoltzTraP2 defines it; L_0 carries the e^-2 of sigma.",
         "frequency_convention": "Not applicable; no phonon frequency enters these statements. The phonon-frequency input of the catalog producers acts only through the scattering rates inside w.",
         "unit_embedding": "Coherent SI: energies and mu in J, T in K, e in C, sigma in S/m, S in V/K, kappa_e in W/(m K). Exact-real statements; floating-point evaluation is not certified.",
@@ -3859,7 +3859,8 @@
         "The band structure, its BoltzTraP2 interpolation, the energy grid, the Fermi-window discretization and amset's scattering rates (ADP, IMP, PIE, POP) that build w are not verified.",
         "Off-diagonal tensor components, Hall and magnetic-field coefficients, bipolar transport with two carrier types and the iterative (beyond relaxation-time) BTE solution are not covered.",
         "The Sommerfeld moments are proved for a flat transport distribution; the Sommerfeld expansion of a smooth Sigma(E) and its corrections are not.",
-        "Whether the Mahan-Sofo bound is approached by any real band structure is not addressed; the sharpness statement varies the lattice conductivity only."
+        "Whether the Mahan-Sofo bound is approached by any real band structure is not addressed; the sharpness statement varies the lattice conductivity only.",
+        "The reduction of the codes' full tensors to the mean_window triple is adapter code and is not verified by these theorems."
       ],
       "evidence": {
         "kind": "compiled_bridge",
@@ -3903,10 +3904,10 @@
         }
       ],
       "relation": "local",
-      "statement": "compute_carrier_mobility is interpreted as amset's Boltzmann mobility mu = c sum_k w_k tau_k of one diagonal component, with c = e/n > 0, w_k >= 0 the Fermi-window and squared-velocity weights of the states k and tau_k = (sum_i 1/tau_{k,i})^-1 the state relaxation time of mechanism rates that add; mu_i = c sum_k w_k tau_{k,i} is the mobility with mechanism i alone. With every tau_{k,i} > 0, mu <= (sum_i 1/mu_i)^-1: Matthiessen's rule on the mechanism-resolved mobilities never underestimates the mobility. compute_electronic_dos is interpreted as the density of states sum_b g_b delta(E - E_b) of a finite set of levels with degeneracies g_b > 0, read against a test function. At k_B T > 0 the electron count N(mu) = sum_b g_b/(1 + exp((E_b - mu)/(k_B T))), the density of states integrated against the Fermi function, takes every value strictly between 0 and sum_b g_b at exactly one chemical potential.",
+      "statement": "compute_carrier_mobility is interpreted as amset's Boltzmann mobility mu = c sum_k w_k tau_k of one diagonal component or of the direction mean, with c = e/n > 0, w_k >= 0 the Fermi-window and squared-velocity weights of the states k and tau_k = (sum_i 1/tau_{k,i})^-1 the state relaxation time of mechanism rates that add; mu_i = c sum_k w_k tau_{k,i} is the mobility with mechanism i alone. With every tau_{k,i} > 0, mu <= (sum_i 1/mu_i)^-1: Matthiessen's rule on the mechanism-resolved mobilities never underestimates the mobility. compute_electronic_dos is interpreted as the density of states sum_b g_b delta(E - E_b) of a finite set of levels with degeneracies g_b > 0, read against a test function. At k_B T > 0 the electron count N(mu) = sum_b g_b/(1 + exp((E_b - mu)/(k_B T))), the density of states integrated against the Fermi function, takes every value strictly between 0 and sum_b g_b at exactly one chemical potential.",
       "sources": [],
       "conditions": [
-        "compute_carrier_mobility is an opaque amset output in the catalog; amset computes mu = sigma/(n e) from the BoltzTraP2 transport integrals with its own mode-resolved rates. The interpretation covers one diagonal Cartesian component for one carrier type with nonnegative weights w_k (Fermi window times squared velocity times k-point weight, divided by n); off-diagonal components are not sign definite and are not covered.",
+        "compute_carrier_mobility is an opaque amset output in the catalog; amset computes mu = sigma/(n e) from the BoltzTraP2 transport integrals with its own mode-resolved rates. The interpretation covers one diagonal Cartesian component, or the direction mean (component mean_window, which for mobility equals the trace/3 amset prints, since mu is linear in the weights at fixed n), for one carrier type with nonnegative weights w_k (Fermi window times squared velocity times k-point weight, divided by n); off-diagonal components are not sign definite and are not covered.",
         "amset adds scattering rates in every state, 1/tau_k = sum_i 1/tau_{k,i}, and its separate_mobility output evaluates each mechanism's mobility with that mechanism's rates alone, which is mu_i here. The bound says that the overall mobility amset reports is at most the Matthiessen combination of its per-mechanism mobilities; the gap is not characterized, and equality is not claimed.",
         "compute_electronic_dos is an opaque Kohn-Sham output in the catalog. The interpretation is the delta sum of a finite set of levels E_b (the Kohn-Sham eigenvalues on a finite k mesh) with degeneracies g_b > 0 (spin times k-point weight), read against a test function; the Gaussian-smeared or tetrahedron histogram that the codes bin is not covered.",
         "The Fermi-level theorem needs k_B T > 0, at least one level and a count N with 0 < N < sum_b g_b (the number of states); at T = 0 every mu inside a gap gives the same count, so uniqueness fails there. The count of the delta-sum density of states, not of a smeared one, is what is inverted.",
@@ -3914,7 +3915,7 @@
       ],
       "conventions": {
         "model_scope": "Boltzmann mobility with state-by-state additive scattering rates, and Fermi-Dirac occupation of a finite level set. Physlib has no electronic scattering or density-of-states model, so these are local theorems over Mathlib reals that identify no Physlib declaration.",
-        "component_scope": "One diagonal mobility component for one carrier type; one density of states of a finite level set.",
+        "component_scope": "One diagonal mobility component, or the direction mean, for one carrier type; one density of states of a finite level set.",
         "normalization_basis": "Mobility per carrier (sigma divided by n e); degeneracies g_b count states, so the electron count is per cell when the g_b are per cell.",
         "frequency_convention": "Not applicable; the catalog's phonon-frequency input to the mobility acts only through the scattering rates.",
         "unit_embedding": "Coherent SI for mu (m^2/(V s)) with c = e/n; energies, mu and k_B T in one unit for the count. Exact-real statements; floating-point evaluation is not certified.",

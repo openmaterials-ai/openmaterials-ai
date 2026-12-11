@@ -55,8 +55,8 @@
       "text": "Write _elcond.dat, _seebeck.dat, _kappa.dat, _sigmas.dat and _tdf.dat."
     },
     {
-      "title": "Reduce to kappa_e",
-      "text": "Form kappa_e = K - T S^T sigma S, then take trace/3 of each tensor."
+      "title": "Reduce to scalars",
+      "text": "Take tr(sigma)/3, S = -tr(X)/tr(sigma) and kappa_e = tr(K)/3 - T sigma S^2."
     }
   ],
   "applications": [
@@ -106,7 +106,7 @@
     },
     {
       "heading": "Open-circuit reduction, tensor layouts, and map coverage",
-      "text": "_elcond.dat writes sigma in SI 1/(Ohm*m) as 6 columns (xx, xy, yy, xz, yz, zz). _seebeck.dat writes S in V/K as a general 3x3 matrix. _kappa.dat writes the zero-field tensor K, not the open-circuit kappa_e (Wannier90 boltzwann.F90). Setting the current to zero gives kappa_e = K - T S^T sigma S (Wannier90 boltzwann.md). sigma, K and kappa_e scale with the relaxation time, and S does not. The map serves trace/3 of each tensor. Wannier90 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
+      "text": "_elcond.dat writes sigma in SI 1/(Ohm*m) as 6 columns (xx, xy, yy, xz, yz, zz). _seebeck.dat writes S in V/K as a general 3x3 matrix. _kappa.dat writes the zero-field tensor K, not the open-circuit kappa_e (Wannier90 boltzwann.F90). Setting the current to zero gives kappa_e = K - T S^T sigma S (Wannier90 boltzwann.md). sigma, K and kappa_e scale with the relaxation time, and S does not. The map serves the direction-mean triple, tr(sigma)/3, tr(sigma S)/tr(sigma) and tr(K)/3 - T sigma S^2. Wannier90 reuses three existing map nodes (ElectricalConductivity[carrier=electronic], SeebeckCoefficient, and ElectronicThermalConductivity) with zero new map identities."
     }
   ]
 }
