@@ -180,6 +180,9 @@ test("worker: a public set and a bare record mint as before, immutable and index
     assert.strictEqual(raw.headers.get("x-robots-tag"), null);
     const page = await (await get(env, `/s/${code}`)).text();
     assert.ok(page.includes("1 lineage, shared") && !page.includes("noindex"));
+    const head = page.split("</head>")[0];
+    for (const re of [/<meta property="og:title"/g, /<meta property="og:image"/g, /<link rel="canonical"/g])
+      assert.strictEqual((head.match(re) || []).length, 1, `/s/${code}: ${re.source}`);
   }
 });
 
