@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plots | OpenMaterials</title>
+<meta name="description" content="Curated standard plot recipes bound to OpenMaterials quantities and operators, with axes, units, scales, literature figures and mapped codes.">
+<link rel="canonical" href="https://openmaterials.ai/plots/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="Plots | OpenMaterials">
+<meta property="og:description" content="Curated standard plot recipes bound to OpenMaterials quantities and operators, with axes, units, scales and mapped codes.">
+<meta property="og:url" content="https://openmaterials.ai/plots/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The openmaterials.ai mark and wordmark above the line &quot;A versioned map of physics.&quot; A smaller line gives the licenses: map data CC BY 4.0 and code Apache 2.0.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  /* curated plot bindings catalog */
+  .plots-wrap { padding: 40px var(--inset) var(--section-y); }
+  .plots-controls { display: grid; gap: 12px; margin-bottom: 16px; }
+  .kind-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kind-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); color: var(--ink-2); font: 500 12.5px/20px var(--font-mono); cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .kind-chip:hover { background: var(--surface-2); color: var(--ink); }
+  .kind-chip[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); border-color: var(--ink-2); }
+  .kind-count { color: var(--ink-2); font-weight: 400; }
+  .plots-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .plots-bar .om-search { flex: 1 1 240px; }
+  .plots-bar .select { flex: 0 1 220px; }
+  .plots-status { margin: 0 0 20px; font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); }
+  .plots-grid { display: grid; gap: 20px; }
+  .plot-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; min-width: 0; }
+  .plot-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+  .plot-title { margin: 0; font: 450 21px/28px var(--font-serif); color: var(--ink); }
+  .plot-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font: 400 12px/18px var(--font-mono); color: var(--ink-2); }
+  .plot-kind { color: var(--ink); font-weight: 500; }
+  .plot-ledger { max-width: none; margin: 12px 0 16px; border-top: 1px solid var(--line); }
+  .plot-ledger > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .plot-ledger dt { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+  .plot-ledger dd { margin: 0; min-width: 0; font-size: 15px; line-height: 22px; color: var(--ink); overflow-wrap: anywhere; }
+  .plot-axis-spec { font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); }
+  .plot-node-link { font: 400 13px/20px var(--font-mono); color: var(--ink); }
+  .plot-ops { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; font: 400 13px/20px var(--font-mono); }
+  .plot-why { margin: 0 0 14px; font-size: 15px; line-height: 23px; color: var(--ink-2); max-width: 72ch; }
+  .plot-codes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 14px; line-height: 20px; }
+  .plot-codes-label { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+  .plot-codes a { font: 400 13px/20px var(--font-mono); color: var(--ink); }
+  .plot-codes-note { font-size: 13.5px; color: var(--ink-2); }
+  .plot-refs { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .plot-refs summary { cursor: pointer; font: 400 13px/20px var(--font-mono); color: var(--ink-2); }
+  .plot-refs ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+  .plot-refs li { font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
+  .plot-refs a { color: var(--ink); }
+  .plot-quote { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+  .plots-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .plots-empty p { margin: 0; color: var(--ink-2); }
+  @media (max-width: 600px) {
+    .plot-card { padding: 18px 16px; }
+    .plot-ledger > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+    .plots-bar .select { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Plot bindings</p>
+    <h1>Standard plots on the map</h1>
+    <p class="lede">Curated standard plot recipes bound to OpenMaterials quantities and operators. Each entry names its axes, units, scale, reduction rule where one applies, physical reading and mapped codes. Read the machine contract in <a href="../data/plot_bindings.json">plot_bindings.json</a> or browse <a href="../codes/">all codes</a>.</p>
+  </header>
+
+  <div class="plots-wrap">
+    <div id="plots-controls" class="plots-controls" hidden>
+      <div id="kind-chips" class="kind-chips" role="group" aria-label="Filter by plot kind"></div>
+      <div class="plots-bar">
+        <label class="om-search">
+          <span class="sr-only">Filter plots by title, quantity, operator, or code</span>
+          <svg class="om-search-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+          <input id="plot-search" class="om-input" type="search" placeholder="Find a plot, quantity, operator, or code" autocomplete="off">
+        </label>
+        <select id="plot-code" class="select" aria-label="Filter by mapped code">
+          <option value="">All codes</option>
+        </select>
+        <button type="button" id="plot-reset" class="btn btn--ghost btn--sm" hidden>Reset</button>
+      </div>
+    </div>
+    <p id="plots-status" class="plots-status" role="status" aria-live="polite" hidden></p>
+    <noscript><p class="notice">This catalog renders client-side from the published data and needs JavaScript. Read the raw JSON contract in <a href="../data/plot_bindings.json">../data/plot_bindings.json</a>.</p></noscript>
+    <div id="plots" class="plots-grid"><p class="small" id="plots-loading">Loading plot bindings&hellip;</p></div>
+  </div>
+</main>
+
+<div data-site-footer></div>
+<script src="../assets/map-words.js"></script>
+<script src="../assets/sources.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var KIND_ORDER = ['sweep', 'field', 'mode', 'band', 'parity'];
+  var KIND_LABELS = {
+    sweep: 'Sweep',
+    field: 'Field',
+    mode: 'Mode',
+    band: 'Band',
+    parity: 'Parity'
+  };
+  var UNITS = {
+    'A^2': '\u00c5\u00b2',
+    'GPa': 'GPa',
+    'J_per_K': 'J/K',
+    'J_per_K_per_mol': 'J/(mol K)',
+    'J_per_m2': 'J/m\u00b2',
+    'J_per_m3_per_K': 'J/(m\u00b3 K)',
+    'J_per_mol': 'J/mol',
+    'MW_per_m2_k': 'MW/(m\u00b2 K)',
+    'Pa': 'Pa',
+    'W_per_m_per_K': 'W/(m K)',
+    'angstrom': '\u00c5',
+    'angstrom_cubed': '\u00c5\u00b3',
+    'angstrom_linear_THz': '\u00c5 THz',
+    'angstrom_squared': '\u00c5\u00b2',
+    'angular_THz': 'THz (angular)',
+    'dimensionless': 'dimensionless',
+    'eV': 'eV',
+    'eV_per_A': 'eV/\u00c5',
+    'eV_per_A2': 'eV/\u00c5\u00b2',
+    'eV_per_A3': 'eV/\u00c5\u00b3',
+    'ev': 'eV',
+    'ev_per_atom': 'eV/atom',
+    'kJ_per_mol': 'kJ/mol',
+    'kelvin': 'K',
+    'km_per_s': 'km/s',
+    'linear_THz': 'THz',
+    'per_ev': 'eV\u207b\u00b9',
+    'per_linear_THz': 'THz\u207b\u00b9',
+    'picosecond': 'ps',
+    'volt': 'V'
+  };
+  var REDUCE_LABELS = {
+    mean_diagonal: 'mean of diagonal',
+    norm: 'vector norm'
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function fmtUnit(u) {
+    if (!u) return '';
+    return UNITS[u] || String(u).replace(/_per_/g, '/').replace(/_/g, ' ');
+  }
+
+  function prettyName(id) {
+    return (typeof nodeName === 'function') ? nodeName(id) : id;
+  }
+
+  function fail(msg) {
+    document.getElementById('plots').innerHTML =
+      '<p class="notice notice--error">' + esc(msg) + ' The raw contract is ' +
+      '<a href="../data/plot_bindings.json">../data/plot_bindings.json</a>.</p>';
+  }
+
+  function axisHtml(spec) {
+    if (!spec) return '';
+    var parts = [];
+    if (spec.label) parts.push(esc(spec.label));
+    var bits = [];
+    if (spec.unit) bits.push(fmtUnit(spec.unit));
+    if (spec.scale) bits.push(spec.scale + ' scale');
+    if (spec.reduce && spec.reduce.rule) bits.push(REDUCE_LABELS[spec.reduce.rule] || spec.reduce.rule);
+    if (spec.source) bits.push(spec.source);
+    var detail = bits.length ? ' <span class="plot-axis-spec">(' + esc(bits.join(', ')) + ')</span>' : '';
+    var nodeLink = spec.node
+      ? ' &middot; <a class="plot-node-link" href="../map/#node=' + encodeURIComponent(spec.node) + '">' + esc(prettyName(spec.node)) + '</a>'
+      : '';
+    return parts.join(' ') + detail + nodeLink;
+  }
+
+  var state = { kind: '', code: '', query: '' };
+  var items = [];
+  var codeLabels = {};
+
+  function renderChips() {
+    var counts = { '': items.length };
+    items.forEach(function (it) { counts[it.relation] = (counts[it.relation] || 0) + 1; });
+    var order = [''].concat(KIND_ORDER.filter(function (k) { return counts[k]; }));
+    var html = order.map(function (k) {
+      var label = k ? (KIND_LABELS[k] || k) : 'All';
+      var pressed = state.kind === k ? 'true' : 'false';
+      return '<button type="button" class="kind-chip" data-kind="' + esc(k) + '" aria-pressed="' + pressed + '">' +
+        esc(label) + ' <span class="kind-count">' + counts[k] + '</span></button>';
+    }).join('');
+    var wrap = document.getElementById('kind-chips');
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('.kind-chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.kind = btn.getAttribute('data-kind') || '';
+        renderChips();
+        renderList();
+      });
+    });
+  }
+
+  function renderList() {
+    var statusEl = document.getElementById('plots-status');
+    var resetEl = document.getElementById('plot-reset');
+    var box = document.getElementById('plots');
+    var q = state.query.trim().toLowerCase();
+    var terms = q ? q.split(/\s+/) : [];
+
+    var shown = items.filter(function (it) {
+      if (state.kind && it.relation !== state.kind) return false;
+      if (state.code && it.codes.indexOf(state.code) === -1) return false;
+      for (var i = 0; i < terms.length; i++) {
+        if (it.haystack.indexOf(terms[i]) === -1) return false;
+      }
+      return true;
+    });
+
+    var active = !!(state.kind || state.code || q);
+    resetEl.hidden = !active;
+    statusEl.hidden = false;
+    statusEl.textContent = shown.length + ' of ' + items.length + ' plots';
+
+    if (!shown.length) {
+      box.innerHTML = '<div class="plots-empty"><p>No plots match the current filter.</p>' +
+        '<button type="button" class="btn btn--secondary btn--sm" id="plots-empty-reset">Reset filters</button></div>';
+      var btn = document.getElementById('plots-empty-reset');
+      if (btn) btn.addEventListener('click', resetFilters);
+      return;
+    }
+    box.innerHTML = shown.map(function (it) { return it.html; }).join('');
+  }
+
+  function resetFilters() {
+    state.kind = '';
+    state.code = '';
+    state.query = '';
+    document.getElementById('plot-search').value = '';
+    document.getElementById('plot-code').value = '';
+    renderChips();
+    renderList();
+    document.getElementById('plot-search').focus();
+  }
+
+  Promise.all([
+    fetch('../data/plot_bindings.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    fetch('../data/codes.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+    fetch('../data/registry.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+  ]).then(function (res) {
+    var bindings = res[0], codes = res[1] || {}, reg = res[2] || {};
+    var plots = (bindings && Array.isArray(bindings.plots)) ? bindings.plots : [];
+    if (!plots.length) { fail('No plot bindings were found.'); return; }
+
+    var regCodes = (reg && reg.code) || {};
+    var publicCodes = Object.keys(codes).filter(function (k) {
+      return !(regCodes[k] && regCodes[k].visibility === 'private');
+    }).sort();
+    publicCodes.forEach(function (k) {
+      var one = {}; one[k] = codes[k];
+      codeLabels[k] = Sources.codeName(k, one);
+    });
+
+    function codesForNode(nodeId) {
+      if (!nodeId) return [];
+      return publicCodes.filter(function (k) { return !!codes[k][nodeId]; });
+    }
+
+    var codePlotCounts = {};
+    items = plots.map(function (p) {
+      var yNode = p.y && p.y.node;
+      var xNode = p.x && p.x.node;
+      var mNode = p.metric && p.metric.node;
+
+      var mapped = [];
+      var fallbackInput = false;
+      if (p.relation === 'parity' && mNode) {
+        var metricCodes = codesForNode(mNode);
+        var forceCodes = codesForNode(yNode);
+        mapped = metricCodes.slice();
+        forceCodes.forEach(function (k) { if (mapped.indexOf(k) === -1) mapped.push(k); });
+      } else {
+        mapped = codesForNode(yNode);
+        if (!mapped.length && xNode) {
+          mapped = codesForNode(xNode);
+          fallbackInput = mapped.length > 0;
+        }
+      }
+      mapped.forEach(function (k) { codePlotCounts[k] = (codePlotCounts[k] || 0) + 1; });
+
+      var opLinks = (p.operators || []).map(function (op) {
+        return '<a href="../map/#operator=' + encodeURIComponent(op.id) + '">' + esc(op.id) + '</a>';
+      }).join(' ');
+
+      var ledger = '<dl class="plot-ledger">' +
+        '<div><dt>x-axis</dt><dd>' + axisHtml(p.x) + '</dd></div>' +
+        '<div><dt>y-axis</dt><dd>' + axisHtml(p.y) + '</dd></div>' +
+        (p.metric ? '<div><dt>metric</dt><dd>' + axisHtml(p.metric) + '</dd></div>' : '') +
+        (opLinks ? '<div><dt>operator</dt><dd><span class="plot-ops">' + opLinks + '</span></dd></div>' : '') +
+        '</dl>';
+
+      var codeLinks = mapped.map(function (k) {
+        return '<a href="../codes/' + encodeURIComponent(k) + '/">' + esc(codeLabels[k]) + '</a>';
+      }).join('');
+      var codesRow = '<div class="plot-codes"><span class="plot-codes-label">Mapped codes</span>' +
+        (codeLinks || '<span class="plot-codes-note">None mapped yet.</span>') +
+        (fallbackInput ? '<span class="plot-codes-note">(serves input ' + esc(prettyName(xNode)) + ')</span>' : '') +
+        '</div>';
+
+      var refsHtml = '';
+      if (Array.isArray(p.references) && p.references.length) {
+        var refLis = p.references.map(function (r) {
+          var doi = r.doi ? ' <a href="https://doi.org/' + esc(r.doi) + '" rel="noopener">doi.org/' + esc(r.doi) + '</a>' : '';
+          var fig = r.figure ? ' (Fig. ' + esc(r.figure) + ')' : '';
+          var quote = r.quote ? '<span class="plot-quote">&ldquo;' + esc(r.quote) + '&rdquo;</span>' : '';
+          return '<li>' + esc(r.cite || '') + fig + doi + quote + '</li>';
+        }).join('');
+        refsHtml = '<details class="plot-refs"><summary>' + p.references.length + ' published figure' +
+          (p.references.length === 1 ? '' : 's') + '</summary><ul>' + refLis + '</ul></details>';
+      }
+
+      var cardHtml = '<article class="plot-card" data-plot="' + esc(p.id) + '" data-kind="' + esc(p.relation) + '">' +
+        '<div class="plot-head">' +
+          '<h2 class="plot-title">' + esc(p.title) + '</h2>' +
+          '<div class="plot-meta"><span class="plot-kind">' + esc(p.relation) + '</span>' +
+            (p.style ? '<span>' + esc(p.style) + '</span>' : '') +
+            '<span>' + esc(p.id) + '</span></div>' +
+        '</div>' +
+        ledger +
+        (p.why ? '<p class="plot-why">' + esc(p.why) + '</p>' : '') +
+        codesRow +
+        refsHtml +
+        '</article>';
+
+      var hay = [
+        p.id,
+        p.title,
+        p.relation,
+        p.style || '',
+        p.why || '',
+        xNode || '', prettyName(xNode || ''),
+        yNode || '', prettyName(yNode || ''),
+        mNode || '', prettyName(mNode || ''),
+        (p.operators || []).map(function (o) { return o.id; }).join(' '),
+        mapped.map(function (k) { return k + ' ' + codeLabels[k]; }).join(' ')
+      ].join(' ').toLowerCase();
+
+      return {
+        id: p.id,
+        relation: p.relation,
+        codes: mapped,
+        haystack: hay,
+        html: cardHtml
+      };
+    });
+
+    var codeSelect = document.getElementById('plot-code');
+    Object.keys(codePlotCounts).sort(function (a, b) {
+      var la = codeLabels[a].toLowerCase(), lb = codeLabels[b].toLowerCase();
+      return la < lb ? -1 : la > lb ? 1 : 0;
+    }).forEach(function (k) {
+      var opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = codeLabels[k] + ' (' + codePlotCounts[k] + ')';
+      codeSelect.appendChild(opt);
+    });
+
+    document.getElementById('plots-controls').hidden = false;
+    document.getElementById('plot-search').addEventListener('input', function (e) {
+      state.query = e.target.value || '';
+      renderList();
+    });
+    codeSelect.addEventListener('change', function (e) {
+      state.code = e.target.value || '';
+      renderList();
+    });
+    document.getElementById('plot-reset').addEventListener('click', resetFilters);
+
+    renderChips();
+    renderList();
+  }).catch(function (err) {
+    fail('Plot bindings could not be loaded (' + err.message + ').');
+  });
+})();
+</script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

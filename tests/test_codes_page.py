@@ -36,7 +36,8 @@ def test_lean_is_cited():
 
 
 def test_license_posture_is_stated():
-    assert "ShengBTE under GPL-3.0-or-later" in PAGE and "GPUMD under LGPL-3.0-or-later" in PAGE
+    assert "ShengBTE under GPL-3.0-or-later" in PAGE
+    assert "GPUMD (GPL-3.0-or-later through 4.7, LGPL-3.0-or-later from 5.9.1)" in PAGE
     assert "Apache 2.0" in PAGE and "CC BY 4.0" in PAGE
     assert "does not vendor or copy" in FLAT
 

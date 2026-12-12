@@ -105,7 +105,7 @@
  "pymatgen-analysis-diffusion": {
   "tagline": "Diffusion analysis for ionic conductors.",
   "summary": "pymatgen-analysis-diffusion analyses molecular dynamics trajectories of ionic conductors: mean squared displacements, diffusivities, conductivities and migration pathways. On the map it serves the diffusion quantities it computes.",
-  "website": "https://github.com/materialsproject/pymatgen-analysis-diffusion"
+  "website": "https://github.com/materialsvirtuallab/pymatgen-analysis-diffusion"
  },
  "qe": {
   "tagline": "Plane-wave DFT and density-functional perturbation theory.",

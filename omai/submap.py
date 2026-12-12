@@ -18,6 +18,7 @@ import math
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 WORDS_JS = ROOT / "docs" / "assets" / "map-words.js"
@@ -33,6 +34,7 @@ GREEK = {
     "langle": "⟨", "rangle": "⟩", "cdot": "·", "times": "×", "hbar": "ħ", "nabla": "∇", "partial": "∂",
 }
 SCRIPT = {"D": "𝒟", "G": "𝒢", "S": "𝒮", "T": "𝒯", "L": "ℒ", "H": "ℋ", "E": "ℰ", "F": "ℱ"}
+SYMBOL_ALIASES = {"ElectronicDOS": "g(E)"}
 
 
 def _js_table(name: str) -> dict[str, str]:
@@ -106,6 +108,8 @@ def _braced(s: str, i: int) -> tuple[str, int]:
 
 
 def symbol_runs(latex: str, level: str = "") -> list[tuple[str, str]] | None:
+    if not level and latex in SYMBOL_ALIASES:
+        latex = SYMBOL_ALIASES[latex]
     runs: list[tuple[str, str]] = []
     s, i = latex, 0
     while i < len(s):
@@ -270,7 +274,7 @@ def svg(graph: dict, lit: set[str], map_href: str = "../../map/", fit_under: int
         name = node_name(i)
         sym = symbol_svg(n.get("symbol") or "")
         cls = "sm-node" + (" sm-ctx" if i in L["ctx"] else "") + (" sm-hid" if n.get("type") == "hidden" else "")
-        href = f"{map_href}#node={html.escape(i, quote=True)}"
+        href = f"{map_href}#node={quote(i, safe='')}"
         out.append(f'<a href="{href}" class="{cls}"><title>{html.escape(name)}: {html.escape(i)}</title>')
         out.append(f'<rect x="{p["x"]:.0f}" y="{p["y"]:.0f}" width="{BOX_W}" height="{BOX_H}" rx="6"/>')
         if sym:
