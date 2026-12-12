@@ -790,45 +790,103 @@ _SHARE_ID_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 # The fixed text of every value page, its one home. "committed" follows the
-# field list. The MaterialsCodeGraph paragraph follows the datasheet link and
-# opens with its link.
+# record grid. The MaterialsCodeGraph paragraph renders on simulation value
+# pages only (never on measurements) and opens with its link.
 VALUE_PAGE_TEXT = {
     "committed": ("This value is committed to the OpenMaterials map, a versioned map of "
                   "physical quantities and the formulas that connect them. The record names "
                   "its source and conditions. Map data is licensed CC BY 4.0."),
-    "mcg_url": "https://materialscodegraph.com/?ref=omai-value#hero-connect",
+    "mcg_url": "https://materialscodegraph.com/?src=omai-value#hero-connect",
     "mcg_link": "MaterialsCodeGraph",
-    "mcg_rest": (", from Da Vinci Labs, runs simulation codes for AI agents over MCP, with a "
-                 "binding token quote before every run and a permanent record after it."),
+    "mcg_rest": (", a paid service from Da Vinci Labs (which also builds this site), runs "
+                 "simulation codes for AI agents over MCP. Each run gets a binding quote "
+                 "before it starts and a SHA-256 record of its input and output files after it."),
 }
 
 
-def _condition_text(v: object) -> str:
-    """A condition value as the page prints it: a string as written, a number as
-    the datasheet prints it, anything else as JSON."""
+_COND_UNIT_SUFFIXES = (
+    ("_MW_per_m2K", " MW/(m\u00b2 K)"),
+    ("_kJ_per_mol", " kJ/mol"),
+    ("_W_per_mK", " W/(m K)"),
+    ("_angstrom", " \u00c5"),
+    ("_A2", " \u00c5\u00b2"),
+    ("_deg", "\u00b0"),
+    ("_um", " \u03bcm"),
+    ("_nm", " nm"),
+    ("_K", " K"),
+)
+
+
+def _condition_text(v: object, key: str = "") -> str:
+    """A condition value as the page prints it: a string as written (normalizing
+    bare kelvin suffixes like '1000K'), a number with its physical unit when the
+    key declares one (T -> K, *_angstrom -> Å, etc.), anything else as JSON."""
     if isinstance(v, str):
+        if key == "T" and re.fullmatch(r"\d+(?:\.\d+)?K", v):
+            return v[:-1] + " K"
+        if key == "T_range" and re.fullmatch(r"\d+(?:\.\d+)?-\d+(?:\.\d+)?K", v):
+            return v[:-1] + " K"
         return v
     if isinstance(v, (int, float)) and not isinstance(v, bool):
-        return js_number(v)
+        num = js_number(v)
+        if key == "T":
+            return f"{num} K"
+        for suffix, unit in _COND_UNIT_SUFFIXES:
+            if key.endswith(suffix):
+                return f"{num}{unit}"
+        return num
     return json.dumps(v, sort_keys=True, ensure_ascii=False)
+
+
+def _source_parts(detail: object) -> dict[str, str]:
+    """Parse bibliographic citation, DOI, and arXiv id from a record's source.detail
+    using the same rules as docs/assets/sources.js:parts()."""
+    d = re.sub(r" ?\[[A-Z]{2,}[^\]]*\]", "", re.sub(r"\s+", " ", str(detail or ""))).strip()
+    m_doi = re.search(r"\bdoi:\s*(10\.[^\s;,]+[^\s;,.])", d, re.I)
+    m_arx = re.search(r"\barXiv:\s*([^\s;,]+[^\s;,.])", d, re.I)
+    doi = m_doi.group(1) if m_doi else ""
+    arxiv = m_arx.group(1) if m_arx else ""
+    cite = ""
+    m = re.match(r"^(.+?) ?\(([^()]*\bp\. ?\d+[^()]*)\)\.? (.+)$", d)
+    if m:
+        cite = re.sub(r",? (?:doi|arXiv):.*$", "", m.group(3)).rstrip(".")
+    else:
+        d_no_doi = re.sub(r",? ?\bdoi:\s*10\.[^\s;,]+[^\s;,.]", "", d, flags=re.I) if doi else d
+        m2 = re.match(r"^([^;()]*\(\d{4}\))(?:; (.*))?$", d_no_doi)
+        if m2:
+            cite = m2.group(1)
+    return {"cite": cite, "doi": doi, "arxiv": arxiv}
+
+
+def _source_citation(src: dict) -> tuple[str, str, str, str]:
+    """Return ``(label, cite, doi, arxiv)`` for a record's source dict.
+
+    When ``detail`` carries a bibliographic citation, ``label`` is the human
+    citation (plus ``doi:...`` or ``arXiv:...`` if present). Otherwise ``label``
+    falls back to ``ref`` without any internal ``paper:`` scheme prefix."""
+    ref = str(src.get("ref") or "")
+    parts = _source_parts(src.get("detail"))
+    cite, doi, arxiv = parts["cite"], parts["doi"], parts["arxiv"]
+    if cite:
+        suffix = f", doi:{doi}" if doi else (f", arXiv:{arxiv}" if arxiv else "")
+        return cite + suffix, cite, doi, arxiv
+    clean_ref = ref[6:] if ref.startswith("paper:") else ref
+    return clean_ref, "", doi, arxiv
 
 
 def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
     """One static value page per committed value, keyed by canonical id.
 
-    Projects the same flat instances the site serves into a static document
-    each: a title naming the property, material and value (e.g. "Thermal
-    conductivity of Si: 147 W/(m K) | OpenMaterials", the same on the /l/ Worker
-    page), an ``og:description`` carrying the value with
-    units, the record's kind and its source ref (also the meta description),
-    the site's share image and a ``canonical`` link. The body gives the name as
-    a heading, the paragraph the /l/ Worker page shares byte for byte, a field
-    list (the base node id linked to the full node on /map/, the material, the value, the
-    source, the conditions in the record's order and the record id, each row
-    left out when its field is empty), then the fixed text of VALUE_PAGE_TEXT,
-    an ordinary link to the ``/play/#id=<id>`` datasheet and the
-    MaterialsCodeGraph paragraph. No redirect and no script. Every interpolated
-    field is HTML-escaped. Pure: a function of the projection alone."""
+    Projects the same flat instances the site serves into a styled static
+    document each: standard site header and compact footer, theme-init script,
+    a title naming the property, material and value (matching the /l/ Worker
+    page), an ``og:description`` and ``meta[name=description]`` carrying the
+    value with units, record kind, and human-readable source citation (no raw
+    ``paper:`` slugs), a 3-column record presentation (Quantity, Conditions with
+    units, Provenance with full content-hash stamp), the fixed committed note,
+    an ordinary link to ``/play/#id=<id>``, and (on simulation records only)
+    the MaterialsCodeGraph disclosure paragraph. No redirect or refresh. Every
+    interpolated field is HTML-escaped. Pure: a function of the projection alone."""
     if instances is None:
         instances = build_instances()
     stubs: dict[str, str] = {}
@@ -850,35 +908,75 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
                 value += f" {e['units']}"
         # Name and value together, so no two pages share a title.
         title = f"{name}: {value} | OpenMaterials" if value else f"{name} | OpenMaterials"
-        # The record's own kind and source ref; nothing is inferred.
+        # Human citation from source.detail when present; never leak raw paper: slugs.
         src = e.get("source") or {}
         kind = str(src.get("kind") or "")
-        ref = str(src.get("ref") or "")
-        facts = ", ".join(x for x in (kind, f"source {ref}" if ref else "") if x)
+        src_label, src_cite, src_doi, src_arxiv = _source_citation(src)
+        src_fact = src_label if src_cite else (f"source {src_label}" if src_label else "")
+        facts = ", ".join(x for x in (kind, src_fact) if x)
         said = (value or "This value") + (f" ({facts})" if facts else "")
         desc = f"{said} is a committed value on the OpenMaterials map."
         target = f"/play/#id={rid}"
         canonical = f"https://openmaterials.ai/i/{rid}/"
-        fields = []
+
+        node_href = ""
+        qty_rows: list[tuple[str, str, str]] = []
         if variable:
             node_href = "/map/#node=" + quote(str(variable), safe="")
             # The base node id as link text, the full id in the anchor.
             base = re.sub(r"\[.*$", "", str(variable))
-            fields.append(("Property", f"<a href=\"{_esc(node_href)}\">{_esc(base)}</a>"))
+            qty_rows.append(("Property", f"<a href=\"{_esc(node_href)}\">{_esc(base)}</a>", ""))
         if mat_name:
-            fields.append(("Material", _esc(mat_name)))
+            qty_rows.append(("Material", _esc(mat_name), ""))
         if value:
-            fields.append(("Value", _esc(value)))
-        if kind or ref:
-            fields.append(("Source", _esc(", ".join(x for x in (kind, ref) if x))))
-        conditions = [f"{_esc(k)} = {_esc(_condition_text(v))}"
+            qty_rows.append(("Value", _esc(value), " class=\"mono\""))
+
+        conditions = [f"{_esc(k)} = {_esc(_condition_text(v, key=str(k)))}"
                       for k, v in (e.get("conditions") or {}).items()
                       if v is not None and v != ""]
+
+        prov_rows: list[tuple[str, str, str]] = []
+        if kind or src_label:
+            if src_cite:
+                src_parts_html = [x for x in (_esc(kind), _esc(src_cite)) if x]
+                src_html = ", ".join(src_parts_html)
+                if src_doi:
+                    doi_href = "https://doi.org/" + quote(src_doi, safe="/")
+                    src_html += f", <a href=\"{_esc(doi_href)}\" rel=\"noopener\">doi:{_esc(src_doi)}</a>"
+                elif src_arxiv:
+                    arx_href = "https://arxiv.org/abs/" + quote(src_arxiv, safe="/")
+                    src_html += f", <a href=\"{_esc(arx_href)}\" rel=\"noopener\">arXiv:{_esc(src_arxiv)}</a>"
+            else:
+                src_html = _esc(", ".join(x for x in (kind, src_label) if x))
+            prov_rows.append(("Source", src_html, ""))
+        prov_rows.append(("Record", f"<code>{_esc(rid)}</code>", ""))
+
+        cols = []
+        if qty_rows:
+            dl_qty = "".join(
+                f"<div><dt>{label}</dt><dd{cls}>{dd}</dd></div>\n"
+                for label, dd, cls in qty_rows
+            )
+            cols.append(f"<div class=\"value-col\">\n<h2>Quantity</h2>\n<dl class=\"ledger\">\n{dl_qty}</dl>\n</div>\n")
         if conditions:
-            fields.append(("Conditions", "</dd><dd>".join(conditions)))
-        fields.append(("Record", f"<code>{_esc(rid)}</code>"))
-        field_list = "".join(f"<dt>{label}</dt><dd>{dd}</dd>\n" for label, dd in fields)
+            cond_items = "".join(f"<li>{item}</li>\n" for item in conditions)
+            cols.append(f"<div class=\"value-col\">\n<h2>Conditions</h2>\n<ul class=\"value-conds\">\n{cond_items}</ul>\n</div>\n")
+        dl_prov = "".join(
+            f"<div><dt>{label}</dt><dd{cls}>{dd}</dd></div>\n"
+            for label, dd, cls in prov_rows
+        )
+        cols.append(f"<div class=\"value-col\">\n<h2>Provenance</h2>\n<dl class=\"ledger\">\n{dl_prov}</dl>\n</div>\n")
+
+        kind_cls = f" value-kind--{_esc(kind)}" if kind in ("simulation", "measurement") else ""
+        kind_badge = f" \u00b7 <span class=\"value-kind{kind_cls}\">{_esc(kind)}</span>" if kind else ""
+        fig_line = f"<p class=\"figure value-figure\">{_esc(value)}</p>\n" if value else ""
+        map_btn = f"<a class=\"btn btn--secondary btn--sm\" href=\"{_esc(node_href)}\">View on the map</a>" if node_href else ""
         text = VALUE_PAGE_TEXT
+        mcg_line = (
+            f"<p class=\"value-mcg\"><a href=\"{_esc(text['mcg_url'])}\">{_esc(text['mcg_link'])}</a>"
+            f"{_esc(text['mcg_rest'])}</p>\n"
+        ) if kind == "simulation" else ""
+
         stubs[rid] = (
             "<!DOCTYPE html>\n"
             "<html lang=\"en\">\n"
@@ -886,6 +984,8 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             "<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>{_esc(title)}</title>\n"
+            "<meta name=\"theme-color\" content=\"#F4F1EA\" media=\"(prefers-color-scheme: light)\">\n"
+            "<meta name=\"theme-color\" content=\"#0F0E0C\" media=\"(prefers-color-scheme: dark)\">\n"
             "<meta property=\"og:type\" content=\"website\">\n"
             "<meta property=\"og:site_name\" content=\"openmaterials.ai\">\n"
             f"<meta property=\"og:title\" content=\"{_esc(title)}\">\n"
@@ -904,21 +1004,34 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             f"<link rel=\"canonical\" href=\"{_esc(canonical)}\">\n"
             "<link rel=\"icon\" href=\"/assets/favicon.svg\" type=\"image/svg+xml\">\n"
             "<link rel=\"apple-touch-icon\" href=\"/assets/apple-touch-icon.png\">\n"
+            "<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>\n"
+            "<link rel=\"preload\" href=\"/assets/fonts/newsreader-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n"
+            "<link rel=\"preload\" href=\"/assets/fonts/jetbrains-mono-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"/assets/site.css\">\n"
             "</head>\n"
             "<body>\n"
-            "<main>\n"
+            "<a class=\"skip-link\" href=\"#main\">Skip to content</a>\n"
+            "<div data-site-header></div>\n"
+            "<main class=\"frame\" id=\"main\">\n"
+            "<header class=\"page-head value-head\">\n"
+            f"<p class=\"crumb value-stamp\"><a href=\"/map/\">Map</a> / Value{kind_badge} \u00b7 <span class=\"value-hash\" title=\"{_esc(rid)}\">{_esc(rid[:12])}</span></p>\n"
             f"<h1>{_esc(name)}</h1>\n"
+            f"{fig_line}"
             f"<p>{_esc(name)}: {_esc(said)}.</p>\n"
-            "<dl>\n"
-            f"{field_list}"
-            "</dl>\n"
-            # the class keeps this line out of the bare <p> lines the /l/ parity test compares
+            f"<div class=\"cta-row\"><a class=\"btn btn--primary btn--sm\" href=\"{_esc(target)}\">Open the datasheet</a>{map_btn}</div>\n"
+            "</header>\n"
+            "<section class=\"value-body\">\n"
+            "<div class=\"value-grid\">\n"
+            f"{''.join(cols)}"
+            "</div>\n"
+            "<div class=\"value-foot\">\n"
             f"<p class=\"value-note\">{_esc(text['committed'])}</p>\n"
-            f"<p><a href=\"{_esc(target)}\">Open the datasheet</a></p>\n"
-            f"<p><a href=\"{_esc(text['mcg_url'])}\">{_esc(text['mcg_link'])}</a>"
-            f"{_esc(text['mcg_rest'])}</p>\n"
+            f"{mcg_line}"
+            "</div>\n"
+            "</section>\n"
             "</main>\n"
+            "<div data-site-footer data-variant=\"compact\"></div>\n"
+            "<script src=\"/assets/site.js\"></script>\n"
             "</body>\n"
             "</html>\n"
         )
@@ -946,31 +1059,42 @@ def write_share_stubs(out_dir: Path | None = None) -> Path:
     return out_dir
 
 
-# The hand-listed pages of the sitemap, in their order, before the value pages.
-SITEMAP_PATHS = (
+# The fixed pages of the sitemap, before and after the dynamic code pages.
+_SITEMAP_HEAD = (
     "", "map/", "map-3d/", "map-trace/", "play/", "guide/", "document/", "openmaterials.pdf",
-    "codes/", "codes/abinit/", "codes/allegro/", "codes/almabte/", "codes/amset/",
-    "codes/ase/", "codes/bamboo/", "codes/boltztrap2/", "codes/chgnet/", "codes/cp2k/",
-    "codes/deepmd-kit/", "codes/dftbplus/", "codes/diffcsp/", "codes/eon/", "codes/fairchem/",
-    "codes/gpaw/", "codes/gpumd/", "codes/gromacs/", "codes/i-pi/", "codes/kaldo/",
-    "codes/lammps/", "codes/mace/", "codes/mat-diffusion-analysis/", "codes/mat-elasticity/",
-    "codes/mat-equation-of-state/", "codes/mat-surface-adsorption/", "codes/matgl/",
-    "codes/mattergen/", "codes/mp-api/", "codes/nequip/", "codes/ngspice/",
-    "codes/openmaterials-ai/", "codes/openmm/", "codes/orca/", "codes/phono3py/",
-    "codes/phonopy/", "codes/plumed/", "codes/pycalphad/", "codes/pymatgen/",
-    "codes/pymatgen-analysis-diffusion/", "codes/pyscf/", "codes/qe/", "codes/qe-d3q/",
-    "codes/rxn-network/", "codes/sevennet/", "codes/shengbte/", "codes/siesta/", "codes/smol/",
-    "codes/vasp/", "codes/wannier90/", "codes/xtb/", "lean/", "lean/roadmap/", "lean/bridge/",
+    "codes/",
+)
+_SITEMAP_TAIL = (
+    "lean/", "lean/roadmap/", "lean/bridge/",
     "agreement/", "lineage/",
 )
 
 
-def build_sitemap(instances: list[dict] | None = None) -> str:
-    """docs/sitemap.xml: SITEMAP_PATHS, then one /i/<id>/ value page per
+def sitemap_paths(data_dir: Path | None = None) -> tuple[str, ...]:
+    """Static sitemap paths: the fixed sections plus one ``codes/<slug>/`` per
+    committed code in ``codes.json`` (falling back to ``registry.json``), sorted."""
+    data_dir = data_dir or (_DOCS / "data")
+    codes_path = data_dir / "codes.json"
+    reg_path = data_dir / "registry.json"
+    if codes_path.is_file():
+        slugs = sorted(json.loads(codes_path.read_text()))
+    elif reg_path.is_file():
+        slugs = sorted(json.loads(reg_path.read_text()).get("code", {}))
+    else:
+        slugs = []
+    return _SITEMAP_HEAD + tuple(f"codes/{s}/" for s in slugs) + _SITEMAP_TAIL
+
+
+SITEMAP_PATHS = sitemap_paths()
+
+
+def build_sitemap(instances: list[dict] | None = None, data_dir: Path | None = None) -> str:
+    """docs/sitemap.xml: sitemap_paths(), then one /i/<id>/ value page per
     committed value in sorted id order. Pure."""
     if instances is None:
         instances = build_instances()
-    urls = [f"https://openmaterials.ai/{path}" for path in SITEMAP_PATHS]
+    paths = sitemap_paths(data_dir)
+    urls = [f"https://openmaterials.ai/{path}" for path in paths]
     urls += [f"https://openmaterials.ai/i/{rid}/" for rid in sorted(e["id"] for e in instances)]
     return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
@@ -1323,14 +1447,14 @@ if __name__ == "__main__":
     # instances, so they regenerate right after instances.json: one static
     # value page each, linking the #id= datasheet the playground speaks.
     print("wrote", write_share_stubs())
-    # after the value pages: one /i/<id>/ loc per value, beside the hand-listed pages
-    print("wrote", write_sitemap())
     print("wrote", write_spectra())
     print("wrote", write_simulations())
     print("wrote", write_configurations())
     print("wrote", write_codes())
-    # After codes.json: the registry lists every representation's releases.
+    # After codes.json: the registry lists every representation's releases, and
+    # the sitemap derives its codes/<slug>/ URLs from codes.json.
     print("wrote", write_registry())
+    print("wrote", write_sitemap())
     print("wrote", write_catalog())
     # The version stamp is written BEFORE the exports that cite it (the lean
     # bundle stamps it), so every artifact of one build carries THIS build's

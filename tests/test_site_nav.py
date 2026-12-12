@@ -37,7 +37,7 @@ TOOL_PAGES = [
 ]
 
 # Standalone artifacts, deliberately outside the primary navigation.
-EXEMPT_DIRS = {"map-lab", "learn", "i"}
+EXEMPT_DIRS = {"learn"}
 
 
 def test_sitejs_nav_is_canonical():
@@ -68,7 +68,7 @@ def test_tool_pages_mount_the_app_header():
 
 def test_every_page_marks_its_own_nav_item():
     for section, current in (("map/", "map/"), ("map-3d/", "map/"), ("map-trace/", "map/"),
-                             ("play/", "play/"), ("guide/", "guide/"), ("document/", "document/")):
+                             ("codes/", "codes/"), ("play/", "play/"), ("guide/", "guide/"), ("document/", "document/")):
         assert "'" + section + "': '" + current + "'" in SITE_JS, section
 
 
@@ -85,6 +85,14 @@ def test_footer_links_codes_and_lean():
     footer = re.search(r"var FOOTER = \[(.*?)\];", SITE_JS, re.S).group(1)
     assert "['Codes', 'codes/']" in footer
     assert "['Lean', 'lean/']" in footer
+    for needle in (
+        "Da Vinci Labs",
+        "LICENSE-DATA",
+        "LICENSE",
+        "GOVERNANCE.md",
+        "No cookies or analytics. The site stores your theme choice in your browser. The Playground\\'s Learn tab sends a paper\\'s text through our relay to Anthropic\\'s API, see the note on that tab. Hosted on Cloudflare.",
+    ):
+        assert needle in SITE_JS, needle
 
 
 def test_map_supports_the_code_hash_filter():

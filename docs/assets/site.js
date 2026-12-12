@@ -17,7 +17,7 @@
 
   var NAV = [['Map', 'map/'], ['Codes', 'codes/'], ['Playground', 'play/'], ['Guide', 'guide/'], ['Document', 'document/']];
   // The nav item each section marks with aria-current: Map covers the three map views.
-  var ACTIVE = { 'map/': 'map/', 'map-3d/': 'map/', 'map-trace/': 'map/', 'play/': 'play/', 'guide/': 'guide/', 'document/': 'document/' };
+  var ACTIVE = { 'map/': 'map/', 'map-3d/': 'map/', 'map-trace/': 'map/', 'codes/': 'codes/', 'play/': 'play/', 'guide/': 'guide/', 'document/': 'document/' };
   var FOOTER = [
     ['Map', [['Map', 'map/'], ['Map in 3D', 'map-3d/'], ['Tracer', 'map-trace/'], ['Playground', 'play/'], ['Learn a paper', 'play/#tab=learn']]],
     ['Evidence', [['Cross-code agreement', 'agreement/'], ['Lineage tour', 'lineage/'], ['Lean', 'lean/'], ['Formalization roadmap', 'lean/roadmap/']]],
@@ -62,7 +62,19 @@
       '</div></header>';
   }
 
-  function footer() {
+  function footer(compact) {
+    var legal = '<div class="footer-legal">' +
+      '<p>OpenMaterials is stewarded by OpenMaterials-AI, a foundation in formation · ' +
+      '<a href="' + BLOB + 'GOVERNANCE.md">Governance</a> · ' +
+      '<a href="' + BLOB + 'LICENSE">Apache 2.0</a> (code) · ' +
+      '<a href="' + BLOB + 'LICENSE-DATA">CC BY 4.0</a> (map data) · ' +
+      'by <a href="https://dvnclabs.com">Da Vinci Labs</a>.</p>' +
+      '<p class="footer-privacy">No cookies or analytics. The site stores your theme choice in your browser. The Playground\'s Learn tab sends a paper\'s text through our relay to Anthropic\'s API, see the note on that tab. Hosted on Cloudflare.</p>' +
+      '</div>';
+    var row = '<div class="footer-row"><span id="om-stamp" class="mono">' + stampHtml(VERSION) + '</span>' + themeField('theme') + '</div>';
+    if (compact) {
+      return '<footer class="site-footer site-footer--compact"><div class="wrap">' + legal + row + '</div></footer>';
+    }
     var groups = FOOTER.map(function (g) {
       return '<div><h2>' + g[0] + '</h2><ul>' + g[1].map(function (l) {
         return '<li><a href="' + site(l[1]) + '">' + l[0] + '</a></li>';
@@ -71,12 +83,7 @@
     return '<footer class="site-footer"><div class="wrap">' +
       '<div class="footer-dir"><div class="footer-id"><a class="wordmark" href="' + root + '">' + mark() + '</a>' +
       '<p>OpenMaterials is a versioned, content-addressed map of physical quantities and formulas.</p></div>' + groups + '</div>' +
-      '<div class="footer-legal">' +
-      '<p>OpenMaterials is stewarded by OpenMaterials-AI, a foundation in formation.</p>' +
-      '<p>Map data is <a href="' + BLOB + 'LICENSE-DATA">CC BY 4.0</a> and code is <a href="' + BLOB + 'LICENSE">Apache 2.0</a>.</p>' +
-      '<p>The site and its tools are built by <a href="https://dvnclabs.com">Da Vinci Labs</a>, Berkeley.</p></div>' +
-      '<div class="footer-row"><span id="om-stamp" class="mono">' + stampHtml(VERSION) + '</span>' + themeField('theme') + '</div>' +
-      '</div></footer>';
+      legal + row + '</div></footer>';
   }
   function stampHtml(v) {
     return 'map <a href="' + site('#cite') + '">' + v + '</a>';
@@ -147,7 +154,7 @@
     var h = document.querySelector('[data-site-header]');
     if (h) h.innerHTML = header(h.getAttribute('data-variant') === 'app');
     var f = document.querySelector('[data-site-footer]');
-    if (f) f.innerHTML = footer();
+    if (f) f.innerHTML = footer(!!(f.getAttribute && f.getAttribute('data-variant') === 'compact'));
     var menu = document.querySelector('.menu');
     if (menu) menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
     wireTheme();
