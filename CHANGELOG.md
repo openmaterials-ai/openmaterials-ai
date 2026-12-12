@@ -5,6 +5,10 @@ mints, for consumers. Versioning follows README.md ("Versioning"): before 1.0
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
+## Unreleased
+
+- `docs/data/releases/openmaterials-ai.json` registers 0.8.0 (tag v0.8.0, commit 882baad1), so `release_check` resolves an `execution.registry` row naming `openmaterials-ai` 0.8.0. The openmaterials-ai brief and code page install `openmaterials-ai==0.8.0`. No id changes.
+
 ## 0.8.0
 
 Every consumer pins `openmaterials-ai==0.8.0`. The minor version follows README "Versioning": three MD heat-current edges are re-keyed for extensive heat current (`contract_kappa[transport_model=green_kubo]`, `contract_kappa[transport_model=nemd]`, `compute_heat_current`), four committed value ids move (detailed below), and new public names are added (`omai.cli` and the `omai` console script, `omai.derived`, `omai.plot_bindings` schema 4 with 24 bound plots, `omai.summary_export`, datasets as evidence with `omai.tools.register_dataset` and `omai.tools.nep_prediction_input`, and 17 new code representations bringing the catalog from 33 to 50 codes). The map moves from graph_version `8491d0b6ad04` to `ef7dc10319b3`, the lineage version from `808a954e386e` to `4e3fe1491f0e`, and the latest share snapshot from `b854d4951869` to `0ec7a1daf7a2`. The packaged kaldo external-solve request moves from `ba921e7c1086` to `f62895c223b2`, and its `lineage_id` (`f64affbf549a`) is unchanged. The 0.8.0 wheel's packaged `omai/data/registry.json` registers 0.7.0 and predates its own tag, so it reports 0.8.0 unregistered until the post-tag registration commit.
