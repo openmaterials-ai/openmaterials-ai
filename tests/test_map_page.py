@@ -548,8 +548,19 @@ def test_an_operator_link_frames_its_quantities(server):
     assert got["focus"] and sorted(got["focus"]) == sorted(got["want"]) and got["status"].startswith("Operator apply_conductance_drift")
 
 
-def test_the_key_opens_on_screen_on_a_phone(server):
-    # the placeholder is the longest that fits the search box in whatever font the browser has
+_WEB_FONTS = {"/assets/fonts/" + f for f in ("newsreader-latin.woff2", "jetbrains-mono-latin.woff2", "jetbrains-mono-greek.woff2")}
+
+
+@pytest.mark.parametrize("fonts", ["web", "fallback"])
+def test_the_key_opens_on_screen_on_a_phone(server, fonts):
+    # the placeholder is the longest that fits the search box in whatever font the browser has:
+    # the site's web fonts, or the system fallbacks when the font files do not load
+    with contextlib.ExitStack() as stack:
+        srv = server if fonts == "web" else stack.enter_context(serve(blocked=_WEB_FONTS))
+        _key_on_a_phone(srv)
+
+
+def _key_on_a_phone(server):
     for w_, h_ in ((375, 844), (320, 568)):
         got = run(server, "", """await d.fonts.ready; await wait(50); d.querySelector('#keyPop summary').click(); await wait(50);
           const r = d.querySelector('#keyPop .pop-body').getBoundingClientRect(), q = d.getElementById('q'), cs = getComputedStyle(q);
