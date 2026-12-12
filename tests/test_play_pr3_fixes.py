@@ -82,7 +82,8 @@ def test_learn_tab_repairs_dropzone_first_example_submap_and_caching():
         "PDF dropzone must appear above the privacy disclosure"
     assert "<details" in learn_panel and "<summary>How your PDF is handled</summary>" in learn_panel
     assert 'id="tryExamplePaper"' in learn_panel
-    assert "Esfarjani 2011 Si" in learn_panel
+    assert "Esfarjani 2011 (Si)" in learn_panel
+    assert "instantly" not in learn_panel
     assert "../learn/demo/esfarjani-si.json" in html
 
     # renderResult draws sub-map and formats conditions via LearnLib.formatConditions
@@ -157,7 +158,7 @@ def test_learnlib_build_instance_matches_python_lineage_id_and_validator():
 const L = require(%s);
 const out = [
   L.buildInstance(
-    { node_id: 'ThermalConductivity[transport_model=wigner]', material: 'Si',
+    { node_id: 'ThermalConductivity[bte_solver=rta]', material: 'Si',
       conditions: '277 K', value: 166, units: 'W/m/K', uncertainty: null,
       quote: 'extrapolated value to be 166 W/mK', page: 8 },
     { title: 'Heat transport in silicon', ref: 'paper:esfarjani-2011' }

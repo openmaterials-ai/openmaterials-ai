@@ -147,6 +147,6 @@ test('demo fixture passes validateExtraction against the catalog', () => {
   const known = new Set(catalog.map(function (c) { return c.id; }));
   const v = L.validateExtraction(fixture.extraction, known);
   assert.strictEqual(v.value_instances.length, 1);
-  assert.strictEqual(v.value_instances[0].node_id, 'ThermalConductivity[transport_model=wigner]');
+  assert.strictEqual(v.value_instances[0].node_id, 'ThermalConductivity[bte_solver=rta]');
   assert.strictEqual(typeof v.value_instances[0].value, 'number');
 });

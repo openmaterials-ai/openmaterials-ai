@@ -334,10 +334,10 @@
         verbatim quote and page number. No account or API key needed.</p>
       <div class="dropzone" id="dropzone">
         <div class="head">Drop one or more PDFs here</div>
-        <div class="sub2">Or choose files from your computer, or inspect a sample paper instantly.</div>
+        <div class="sub2">Or choose files from your computer, or load a sample extraction.</div>
         <div class="dropzone-actions">
           <button class="om-btn om-btn-primary" id="chooseBtn" type="button">Choose PDFs</button>
-          <button class="om-btn" id="tryExamplePaper" type="button">Try example paper (Esfarjani 2011 Si)</button>
+          <button class="om-btn" id="tryExamplePaper" type="button">Load Esfarjani 2011 (Si)</button>
         </div>
         <input type="file" id="fileInput" accept="application/pdf" multiple>
       </div>
@@ -2641,7 +2641,7 @@ if (typeof ResizeObserver !== 'undefined' && stageEl) {
   async function loadExamplePaper(){
     await mapReady;
     document.getElementById('progressList').innerHTML = '';
-    var row = makeProgressRow('Esfarjani et al. (2011) — Si');
+    var row = makeProgressRow('Esfarjani et al. (2011), Si');
     try {
       row.setState('reading', 'Loading sample extraction.');
       var resp = await fetch('../learn/demo/esfarjani-si.json');
