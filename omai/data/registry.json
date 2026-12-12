@@ -231,6 +231,14 @@
      "spdx": "Apache-2.0 AND CC-BY-4.0",
      "tag": "v0.7.0",
      "version": "0.7.0"
+    },
+    {
+     "commit": "882baad164498db11fcf4a3f13e1209c8340cf89",
+     "license_source": "https://github.com/openmaterials-ai/openmaterials-ai/tree/v0.8.0 (LICENSE, Apache License 2.0; LICENSE-DATA, CC BY 4.0 for the map data, including the package's copy under omai/data/; pyproject.toml license Apache-2.0 AND CC-BY-4.0)",
+     "released": "2026-12-12",
+     "spdx": "Apache-2.0 AND CC-BY-4.0",
+     "tag": "v0.8.0",
+     "version": "0.8.0"
     }
    ]
   },
