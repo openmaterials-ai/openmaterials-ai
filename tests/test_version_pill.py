@@ -87,6 +87,19 @@ def test_the_header_links_and_marks_the_current_view():
     content = _render("https://openmaterials.ai/guide/")
     assert '<fieldset class="theme">' not in content["header"]
     assert '<fieldset class="theme">' in content["footer"]
+    for legal in (
+        "by <a href=\"https://dvnclabs.com\">Da Vinci Labs</a>",
+        "LICENSE-DATA\">CC BY 4.0</a>",
+        "LICENSE\">Apache 2.0</a>",
+        "GOVERNANCE.md\">Governance</a>",
+        "No cookies or analytics. The site stores your theme choice in your browser. The Playground's Learn tab sends a paper's text through our relay to Anthropic's API, see the note on that tab. Hosted on Cloudflare.",
+    ):
+        assert legal in content["footer"], legal
+    assert "foundation in formation" not in content["footer"]
+    for code_page in ("codes/", "codes/kaldo/"):
+        cg = _render("https://openmaterials.ai/" + code_page)
+        cnav = re.search(r'<nav class="site-nav" aria-label="Primary">(.*?)</nav>', cg["header"]).group(1)
+        assert re.findall(r'<a href="[^"]*" aria-current="page">([^<]+)</a>', cnav) == ["Codes"], code_page
 
 
 def test_every_page_gets_the_pill_and_no_beta_chip():

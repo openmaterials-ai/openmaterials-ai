@@ -38,7 +38,12 @@ test("a longer prefix gets the canonical 12-character link", async () => {
 });
 
 test("bad links are refused before anything is rendered", async () => {
-  assert.equal((await get(`/m/zz/80`)).status, 400);
+  const bad = await get(`/m/zz/80`);
+  assert.equal(bad.status, 400);
+  const badBody = await bad.text();
+  assert.ok(badBody.includes('<link rel="stylesheet" href="/assets/site.css">'));
+  assert.ok(badBody.includes('<main class="frame"'));
+  assert.ok(badBody.includes('<link rel="icon" href="/favicon.ico" sizes="any">'));
   assert.equal((await get(`/m/${H}/ABC`)).status, 400);
   assert.equal((await get(`/m/${H}/8000`)).status, 400);
   const n = snap.nodes.length, buf = new Uint8Array((n >> 3) + 1);

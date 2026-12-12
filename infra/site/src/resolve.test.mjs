@@ -95,9 +95,23 @@ test("source-first paths parse and resolve: listing, pair, namespace mismatch", 
   const page = sourceListingHTML(ref, family, "https://openmaterials.ai");
   for (const e of family) assert.ok(page.includes(e.id.slice(0, 12)));
   assert.ok(page.includes(`${family.length} committed value`));
-  // the listing names the site's icons, as the /i/ pages do
+  // the listing is styled with site.css, .frame, and icons (including /favicon.ico)
+  assert.ok(page.includes('<link rel="stylesheet" href="/assets/site.css">'));
+  assert.ok(page.includes('<main class="frame"'));
   assert.ok(page.includes('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">'));
+  assert.ok(page.includes('<link rel="icon" href="/favicon.ico" sizes="any">'));
   assert.ok(page.includes('<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">'));
+  // dict materials unwrap cleanly without [object Object]
+  const dictListing = sourceListingHTML("paper:test", [{
+    id: "f".repeat(64),
+    variable: "ThermalConductivity",
+    material: { name: "Si (diamond)", canonical: { uid: "0".repeat(64) } },
+    value: 147,
+    units: "W/(m K)",
+    source: { kind: "simulation", ref: "paper:test" },
+  }], "https://openmaterials.ai");
+  assert.ok(!dictListing.includes("[object Object]"), "dict material must never render as [object Object]");
+  assert.ok(dictListing.includes("Si (diamond)"));
   // the namespace check: a claimed namespace that is not the id's own refuses
   const other = instances.find((e) => entrySourceRef(e) !== ref);
   if (other) {
