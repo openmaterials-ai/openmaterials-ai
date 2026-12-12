@@ -11,13 +11,17 @@ _DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
 def test_run_links_open_the_sign_up_panel():
-    for page, ref in (("index.html", "omai-home"), ("index.html", "omai-governance"),
-                      ("play/index.html", "omai-datasheet"), ("llms.txt", "omai-llms")):
-        assert f"https://materialscodegraph.com/?ref={ref}#hero-connect" in (_DOCS / page).read_text(), ref
+    for page, param, ref in (
+        ("index.html", "ref", "omai-home"),
+        ("index.html", "ref", "omai-governance"),
+        ("play/index.html", "ref", "omai-datasheet"),
+        ("llms.txt", "src", "omai-llms"),
+    ):
+        assert f"https://materialscodegraph.com/?{param}={ref}#hero-connect" in (_DOCS / page).read_text(), ref
 
 
 def test_no_page_links_the_app_host_or_the_reference_block():
-    bad = re.compile(r"app\.materialscodegraph\.com|materialscodegraph\.com/\?ref=[\w-]+#connect\b")
+    bad = re.compile(r"app\.materialscodegraph\.com|materialscodegraph\.com/\?(?:ref|src)=[\w-]+#connect\b")
     hits = [p for p in _DOCS.rglob("*") if p.suffix in {".html", ".js", ".txt"}
             and bad.search(p.read_text(errors="ignore"))]
     assert not hits, hits

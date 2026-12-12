@@ -14,9 +14,9 @@ pip install -e ".[dev]"
 
 Optional extras:
 
-- `pip install -e ".[dev,distance,amd]"` — enables the `omdc` distance test suite (`tests/distance/`).
-- `pip install -e ".[dev,distance,mace]"` — adds the MACE-MP-0 encoder.
-- `pip install -e ".[parser]"` — paper parser dependencies (already included in `[dev]`).
+- `pip install -e ".[dev,distance,amd]"`: enables the `omdc` distance test suite (`tests/distance/`).
+- `pip install -e ".[dev,distance,mace]"`: adds the MACE-MP-0 encoder.
+- `pip install -e ".[parser]"`: paper parser dependencies (already included in `[dev]`).
 
 ## Running tests
 

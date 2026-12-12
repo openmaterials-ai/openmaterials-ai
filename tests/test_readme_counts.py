@@ -67,6 +67,8 @@ def test_readme_install_line_and_no_stale_drift():
 
 
 def test_openmaterials_brief_and_tex_have_no_stale_counts():
+    from omai.operator.dimcheck import dimensional_report
+
     codes = _load("codes.json")
     brief = _load("briefs/openmaterials-ai.json")
     detail_text = " ".join(d["text"] for d in brief["detail"])
@@ -75,9 +77,38 @@ def test_openmaterials_brief_and_tex_have_no_stale_counts():
     assert "4.31.0" not in detail_text
     assert "4.35.0" in detail_text
 
+    nodes, edges, seen = [], [], set()
+    for d in DOMAINS:
+        for s in d.nodes:
+            if s.name not in seen:
+                seen.add(s.name)
+                nodes.append(s)
+        edges.extend(d.edges)
+    rep = dimensional_report(tuple(nodes), tuple(edges))
+    n_ok, n_skip, n_total = len(rep["ok"]), len(rep["skipped"]), sum(len(v) for v in rep.values())
+    assert f"{n_total} operator edges it walks, {n_ok} are ok, 0 are violations and {n_skip} are skipped" in detail_text
+
     tex = (ROOT / "docs" / "openmaterials.tex").read_text(encoding="utf-8")
+    tex_flat = re.sub(r"\s+", " ", tex)
     for stale in ("33 ingested representations", "33 representations", "GPUMD 14"):
         assert stale not in tex, f"stale text {stale!r} still present in docs/openmaterials.tex"
+    assert f"Of the {n_total} operator edges the gate walks, {n_ok} are ok" in tex_flat
+    assert f"and {n_skip} are skipped" in tex_flat
+
+    doc_html = (ROOT / "docs" / "document" / "index.html").read_text(encoding="utf-8")
+    assert f"Of the {n_total} operator edges the gate walks, {n_ok} are ok" in doc_html
+    assert f"and {n_skip} are skipped" in doc_html
+
+    for rel in (
+        "README.md",
+        "CONTRIBUTING.md",
+        "PRODUCT.md",
+        "docs/specs/lineage-and-sharing.md",
+        "docs/specs/lean-layer.md",
+        "docs/specs/plot-bindings.md",
+        "docs/specs/library-contract.md",
+    ):
+        assert "\u2014" not in (ROOT / rel).read_text(encoding="utf-8"), f"em dash found in {rel}"
 
 
 def test_verify_source_references_missing_physlib_gives_friendly_error(tmp_path):

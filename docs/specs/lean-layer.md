@@ -15,7 +15,7 @@ CI rebuilds the package on every change to `lean/bridge/` or its generators. Clo
 - Coverage overview: [openmaterials.ai/lean/](https://openmaterials.ai/lean/)
 - Formula bridge: [openmaterials.ai/lean/bridge/](https://openmaterials.ai/lean/bridge/)
 - Formalization roadmap: [openmaterials.ai/lean/roadmap/](https://openmaterials.ai/lean/roadmap/)
-- Hand-reviewed crosswalk: [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json) — 48 of 137 nodes cite at least one Physlib declaration at the pinned revision (11 with an exact concept match), and each of the remaining 89 carries a proposal for the upstream definition that would cover it. An `exact` label names a concept match, not a proof of model-specific equivalence; where a compiled binding exists, the binding is the proof.
+- Hand-reviewed crosswalk: [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json). 48 of 137 nodes cite at least one Physlib declaration at the pinned revision (11 with an exact concept match), and each of the remaining 89 carries a proposal for the upstream definition that would cover it. An `exact` label names a concept match, not a proof of model-specific equivalence; where a compiled binding exists, the binding is the proof.
 
 ## Compiled Physlib bridges
 

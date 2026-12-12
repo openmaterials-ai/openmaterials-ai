@@ -36,9 +36,9 @@ The schema describes current records carrying their lineage under `lineage`. Leg
 
 A lineage cites a model by its bare uid (64 lowercase hex characters) under fixed keys so one model compares across codes:
 
-- `conditions.potential_sha256` — the model evaluated;
-- `conditions.base_potential_sha256` — the base model a training run starts from;
-- `conditions.calibration_sha256` — the calibration a `SetVoltage` device model reads (fixed by ruling; never registered publicly).
+- `conditions.potential_sha256`: the model evaluated;
+- `conditions.base_potential_sha256`: the base model a training run starts from;
+- `conditions.calibration_sha256`: the calibration a `SetVoltage` device model reads (fixed by ruling; never registered publicly).
 
 A lineage cites a dataset (a labelled structure set registered under `docs/data/datasets/` once registered) by its bare uid under `omai.evidence.DATASET_KEYS` (published in the registry as `dataset_keys`):
 
@@ -88,4 +88,4 @@ To verify a figure caption without an API key:
 python -m omai.paper_parser.figures <pdf> --figure 3 --quote "..."
 ```
 
-Checks that a caption matching `FIG. 3.`, `Fig. 3 |`, `Figure 3:`, or `FIG. S3.` opens with the 5–25 word quote (exits 0 verified, 1 not found, 2 malformed/unreadable). Always review printed openings manually because wrapped body text ending in `Fig. 3.` can match.
+Checks that a caption matching `FIG. 3.`, `Fig. 3 |`, `Figure 3:`, or `FIG. S3.` opens with the 5-25 word quote (exits 0 verified, 1 not found, 2 malformed/unreadable). Always review printed openings manually because wrapped body text ending in `Fig. 3.` can match.

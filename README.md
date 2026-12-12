@@ -4,13 +4,13 @@
 
 [![OpenMaterials map version](https://openmaterials.ai/badge/4e3fe1491f0e.svg)](https://openmaterials.ai/)
 
-OpenMaterials is an open, versioned map of materials physics. It links **137 quantities** through **134 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**; the `omai` Python kernel is **Apache 2.0**.
+OpenMaterials is an open, versioned map of materials physics. It links **137 quantities** through **134 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
 
 ```bash
 pip install openmaterials-ai          # Python 3.11+
 ```
 
-Explore online: [Interactive map](https://openmaterials.ai/map/) · [50 codes bibliography](https://openmaterials.ai/codes/) · [Cross-code agreement](https://openmaterials.ai/agreement/) · [Playground](https://openmaterials.ai/play/) · [Lean 4 verification](https://openmaterials.ai/lean/) · [Full specification](https://openmaterials.ai/document/) ([PDF](docs/openmaterials.pdf))
+Explore online: [Interactive map](https://openmaterials.ai/map/) · [50 codes bibliography](https://openmaterials.ai/codes/) · [Cross-code agreement](https://openmaterials.ai/agreement/) · [Playground](https://openmaterials.ai/play/) · [Lean 4 proofs](https://openmaterials.ai/lean/) · [Full specification](https://openmaterials.ai/document/) ([PDF](docs/openmaterials.pdf))
 
 ## What is on the map (`4e3fe1491f0e`)
 
@@ -26,7 +26,7 @@ Explore online: [Interactive map](https://openmaterials.ai/map/) · [50 codes bi
 
 ## Quickstart
 
-### Command line (`omai`)
+### Command line (`omai`, from v0.8.0, available on `main` today)
 
 ```bash
 omai info                                      # version and live map counts
@@ -87,7 +87,7 @@ flowchart LR
 
 ## Contributing a value or rebuilding locally
 
-To contribute a value, add a JSON record under `docs/data/instances/` and open a pull request. Contributors keep ownership of their work (no CLA, no copyright assignment; see [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md)).
+To contribute a value, add a JSON record under `docs/data/instances/` and open a pull request. Contributors keep ownership of their work (no CLA, no copyright assignment: see [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md)).
 
 From a source checkout:
 
@@ -131,12 +131,12 @@ tests/               # pytest suite
 
 Detailed contracts and reference material live in `docs/specs/`:
 
-- [Lineages, derived records, and shareable links](docs/specs/lineage-and-sharing.md) — derived reductions, `#x=` fragments, `/l/`, `/s/`, `/i/` permalinks, envelopes, and datasheet viewer rules.
-- [The Lean 4 verification layer](docs/specs/lean-layer.md) — `lean/bridge/`, Physlib crosswalk, compiled bridges, local Mathlib proofs, and scope limits.
-- [Plot bindings specification](docs/specs/plot-bindings.md) — field, sweep, mode, band, and parity plots, `sweep_curves` joining rules, and `mlip.force-parity`.
-- [Library contract, golden vectors, and versioning](docs/specs/library-contract.md) — public Python API table, schema gate, dataset/model citations, wheel vectors, and semantic versioning.
-- [Models, releases, and private overlays](docs/specs/models-releases-overlays.md) — record formats for models, code releases, and private overlays.
-- [External-solve snapshots](docs/external-solve-snapshots.md) — stable detached snapshot API for graph-frontier consumers.
+- [Lineages, derived records, and shareable links](docs/specs/lineage-and-sharing.md): derived reductions, `#x=` fragments, `/l/`, `/s/`, `/i/` permalinks, envelopes, and datasheet viewer rules.
+- [The Lean 4 layer](docs/specs/lean-layer.md): `lean/bridge/`, Physlib crosswalk, compiled bridges, local Mathlib proofs, and scope limits.
+- [Plot bindings specification](docs/specs/plot-bindings.md): field, sweep, mode, band, and parity plots, `sweep_curves` joining rules, and `mlip.force-parity`.
+- [Library contract, golden vectors, and versioning](docs/specs/library-contract.md): public Python API table, schema gate, dataset/model citations, wheel vectors, and semantic versioning.
+- [Models, releases, and private overlays](docs/specs/models-releases-overlays.md): record formats for models, code releases, and private overlays.
+- [External-solve snapshots](docs/external-solve-snapshots.md): stable detached snapshot API for graph-frontier consumers.
 - [Contributing](CONTRIBUTING.md) · [Product overview](PRODUCT.md) · [Governance](GOVERNANCE.md) · [Changelog](CHANGELOG.md)
 
 ## Structure and stewardship

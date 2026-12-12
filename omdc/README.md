@@ -37,7 +37,7 @@ omdc.DISTANCES                                 # the registry, with metadata
 
 `examples/distance_quickstart.py` prints every channel across a small zoo of Si
 cells (using the `hist` reference encoder, so it requires only the `distance`
-extra — `pip install -e ".[distance]"` — without `mace` or `amd`):
+extra, `pip install -e ".[distance]"`, without `mace` or `amd`):
 
 ```
              env-ot    latent    comp    amd     exact

@@ -18,7 +18,7 @@ The checker resolves the authored `plot_binding_seeds.json` against the live map
 - **Sweep:** draws two scalars across instances (one point per run). The x axis may be a source node (such as `Temperature`) read by every route to one of the operator's inputs.
 - **Mode:** draws two per-mode fields, one point per q point and branch.
 - **Band:** draws one node along a q path, one line per branch. The x axis is the dimensionless linear path coordinate (Cartesian step length between consecutive q points within each segment, never advancing across marked breaks). The y axis carries `requires: {"q_layout": "path"}`, so a caller drops the plot when the record holds a q mesh.
-- **Parity (schema 4):** draws one field of one node on both axes — reference on x (`source: "reference"`) and model on y (`source: "model"`) — in one unit on linear axes with no reduce, quoting a scalar `metric` pinned by uid and dimension.
+- **Parity (schema 4):** draws one field of one node on both axes (reference on x with `source: "reference"` and model on y with `source: "model"`) in one unit on linear axes with no reduce, quoting a scalar `metric` pinned by uid and dimension.
 
 ## Python lookup APIs
 
@@ -49,6 +49,6 @@ For a parity plot (schema 4), every listed operator reads exactly `Potential` an
 
 - **Model series:** a `Forces` record citing `conditions.structure_set_sha256` and `conditions.potential_sha256`.
 - **Reference series:** the labels of the registered dataset record (`kind: "dataset"`, uid equal to the structure-set file sha256) cited by the y record.
-- **Pairing gate:** the renderer pairs series only when `Forces.conditions.structure_set_sha256 == PotentialForceFitError.conditions.heldout_set_sha256`, `potential_sha256` values match, `zbl_sha256` values match (or are both absent), and row counts match. For GPUMD it reads columns 1–3 (model) and 4–6 (echoed reference labels) row by row.
+- **Pairing gate:** the renderer pairs series only when `Forces.conditions.structure_set_sha256 == PotentialForceFitError.conditions.heldout_set_sha256`, `potential_sha256` values match, `zbl_sha256` values match (or are both absent), and row counts match. For GPUMD it reads columns 1-3 (model) and 4-6 (echoed reference labels) row by row.
 - **Leakage guard:** the renderer drops the plot if the held-out set hash equals the model record's `training_set_sha256` or if the model states no training set. (These hashes are producer claims; disjointness beyond identical-file equality is not checked by code, and seeded splits must be materialized as separate files to be cited.)
 - **Completeness check:** the renderer recomputes RMSE over every drawn held-out component (all rows, never decimated) and drops the plot if relative error against `rmse_F` exceeds `1e-5`. GPUMD's float32 RMSE and five-decimal `loss.out` are cross-checks, not the canonical value. Training points may be drawn only as a separate labelled series and never enter the held-out RMSE.
