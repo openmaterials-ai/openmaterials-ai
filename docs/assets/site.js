@@ -64,11 +64,10 @@
 
   function footer(compact) {
     var legal = '<div class="footer-legal">' +
-      '<p>OpenMaterials is stewarded by OpenMaterials-AI, a foundation in formation · ' +
-      '<a href="' + BLOB + 'GOVERNANCE.md">Governance</a> · ' +
+      '<p>OpenMaterials, by <a href="https://dvnclabs.com">Da Vinci Labs</a> · ' +
       '<a href="' + BLOB + 'LICENSE">Apache 2.0</a> (code) · ' +
       '<a href="' + BLOB + 'LICENSE-DATA">CC BY 4.0</a> (map data) · ' +
-      'by <a href="https://dvnclabs.com">Da Vinci Labs</a>.</p>' +
+      '<a href="' + BLOB + 'GOVERNANCE.md">Governance</a>.</p>' +
       '<p class="footer-privacy">No cookies or analytics. The site stores your theme choice in your browser. The Playground\'s Learn tab sends a paper\'s text through our relay to Anthropic\'s API, see the note on that tab. Hosted on Cloudflare.</p>' +
       '</div>';
     var row = '<div class="footer-row"><span id="om-stamp" class="mono">' + stampHtml(VERSION) + '</span>' + themeField('theme') + '</div>';

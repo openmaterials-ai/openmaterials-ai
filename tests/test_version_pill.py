@@ -95,6 +95,7 @@ def test_the_header_links_and_marks_the_current_view():
         "No cookies or analytics. The site stores your theme choice in your browser. The Playground's Learn tab sends a paper's text through our relay to Anthropic's API, see the note on that tab. Hosted on Cloudflare.",
     ):
         assert legal in content["footer"], legal
+    assert "foundation in formation" not in content["footer"]
     for code_page in ("codes/", "codes/kaldo/"):
         cg = _render("https://openmaterials.ai/" + code_page)
         cnav = re.search(r'<nav class="site-nav" aria-label="Primary">(.*?)</nav>', cg["header"]).group(1)
