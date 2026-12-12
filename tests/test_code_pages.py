@@ -161,7 +161,8 @@ def test_mcg_benchmark_bridge_on_qe_and_gpumd():
         page = (DOCS / "codes" / key / "index.html").read_text()
         assert '<section class="gsec" id="runs">' in page, key
         assert "Runs of this code with public files" in page, key
-        assert code_pages.MCG_DISCLOSURE in page, key
+        assert code_pages.esc(code_pages.MCG_DISCLOSURE) in page, key
+        assert "Every input and output file is public" not in page, key
         assert "permanent record" not in page.lower(), key
         assert "app.materialscodegraph.com" not in page, key
         assert chr(0x2014) not in page, key

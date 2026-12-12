@@ -58,7 +58,8 @@ KEY = re.compile(r"[a-z0-9][a-z0-9.-]*")
 
 MCG_DISCLOSURE = (
     "These runs were made on MaterialsCodeGraph, a paid service from Da Vinci Labs, "
-    "which also builds this site. Every input and output file is public."
+    "which also builds this site. Each benchmark page links the run's public files with "
+    "their SHA-256. Third-party pseudopotential and potential files are cited, not served."
 )
 
 UNIT_DISPLAY: dict[str, str] = {

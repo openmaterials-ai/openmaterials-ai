@@ -28,14 +28,14 @@
   .plots-wrap { padding: 40px var(--inset) var(--section-y); }
   .plots-controls { display: grid; gap: 12px; margin-bottom: 16px; }
   .kind-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .kind-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); color: var(--ink-2); font: 500 12.5px/20px var(--font-mono); cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .kind-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); color: var(--ink-2); font: 500 14px/20px var(--font-sans); cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
   .kind-chip:hover { background: var(--surface-2); color: var(--ink); }
   .kind-chip[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); border-color: var(--ink-2); }
-  .kind-count { color: var(--ink-2); font-weight: 400; }
+  .kind-count { font: 400 12px/18px var(--font-mono); color: var(--ink-2); }
   .plots-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .plots-bar .om-search { flex: 1 1 240px; }
   .plots-bar .select { flex: 0 1 220px; }
-  .plots-status { margin: 0 0 20px; font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); }
+  .plots-status { margin: 0 0 20px; font: 400 13px/20px var(--font-mono); color: var(--ink-2); }
   .plots-grid { display: grid; gap: 20px; }
   .plot-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; min-width: 0; }
   .plot-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
@@ -44,18 +44,18 @@
   .plot-kind { color: var(--ink); font-weight: 500; }
   .plot-ledger { max-width: none; margin: 12px 0 16px; border-top: 1px solid var(--line); }
   .plot-ledger > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .plot-ledger dt { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+  .plot-ledger dt { font: 400 14px/20px var(--font-sans); color: var(--ink-2); }
   .plot-ledger dd { margin: 0; min-width: 0; font-size: 15px; line-height: 22px; color: var(--ink); overflow-wrap: anywhere; }
   .plot-axis-spec { font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); }
   .plot-node-link { font: 400 13px/20px var(--font-mono); color: var(--ink); }
   .plot-ops { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; font: 400 13px/20px var(--font-mono); }
   .plot-why { margin: 0 0 14px; font-size: 15px; line-height: 23px; color: var(--ink-2); max-width: 72ch; }
   .plot-codes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 14px; line-height: 20px; }
-  .plot-codes-label { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+  .plot-codes-label { font: 400 14px/20px var(--font-sans); color: var(--ink-2); }
   .plot-codes a { font: 400 13px/20px var(--font-mono); color: var(--ink); }
   .plot-codes-note { font-size: 13.5px; color: var(--ink-2); }
   .plot-refs { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .plot-refs summary { cursor: pointer; font: 400 13px/20px var(--font-mono); color: var(--ink-2); }
+  .plot-refs summary { cursor: pointer; font: 400 14px/20px var(--font-sans); color: var(--ink-2); }
   .plot-refs ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; }
   .plot-refs li { font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
   .plot-refs a { color: var(--ink); }
