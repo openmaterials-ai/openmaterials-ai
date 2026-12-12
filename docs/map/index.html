@@ -32,15 +32,33 @@
   body.app{height:100vh;height:100dvh;margin:0;display:flex;flex-direction:column;overflow:hidden;background:var(--page,#FFFFFF);color:var(--ink,#171717);font:400 14px/20px var(--font-sans,ui-sans-serif,system-ui,sans-serif);-webkit-font-smoothing:antialiased;}
   :focus-visible{outline:2px solid var(--ink,#171717);outline-offset:2px;}
   /* toolbar */
-  .toolbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px var(--inset,16px);border-bottom:1px solid var(--line,#EBEBEB);background:var(--page,#FFFFFF);}
-  .toolbar .om-search{flex:1 1 160px;max-width:320px;min-width:0;}
+  /* four controls in one row at every width: search, view, Filters, Share. Zoom is the wheel, a pinch,
+     the + - 0 keys and the Fit button on the canvas. */
+  .toolbar{flex:none;position:relative;z-index:8;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px var(--inset,16px);border-bottom:1px solid var(--line,#EBEBEB);background:var(--page,#FFFFFF);}
+  .toolbar .om-search{position:relative;flex:1 1 160px;max-width:360px;min-width:0;}
   .toolbar .push{margin-left:auto;}
-  .toolbar .select{max-width:140px;}   /* the open list shows full names */
-  @media (max-width:960px){.toolbar .om-search{flex:1 1 100%;max-width:none;}}
-  /* phones: every control stays, in three rows: search; view switch, zoom and Fit; Tier, Tag and
-     Share (the zoom buttons are the one-finger alternative to a pinch) */
-  @media (max-width:600px){.toolbar > *{order:2;} .toolbar .om-search{order:0;} .toolbar .view-switch,.toolbar .layer-switch,#zoomOut,#zoomIn,#fitBtn{order:1;}
-    .toolbar .push{display:none;} #tierJump,#tagPick{flex:1 1 88px;}}
+  .toolbar .view-switch button{display:inline-flex;align-items:center;padding:0 10px;border:0;border-radius:4px;background:transparent;font:500 14px/20px var(--font-sans,serif);color:var(--ink-2,#4D4D4D);cursor:pointer;}
+  .toolbar .view-switch button:hover{color:var(--ink,#171717);}
+  .toolbar .view-switch button[aria-pressed="true"]{color:var(--ink,#171717);background:var(--surface-2,#F2F2F2);}
+  .toolbar .view-switch [aria-current="page"]:has(~ button[aria-pressed="true"]){background:transparent;color:var(--ink-2,#4D4D4D);}
+  /* popovers: a details element whose summary is the button */
+  .pop{position:relative;flex:none;}
+  .pop > summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--radius,6px);box-shadow:0 0 0 1px var(--line,#EBEBEB);background:var(--page,#FFFFFF);color:var(--ink,#171717);font:500 12px/20px var(--font-sans,serif);cursor:pointer;user-select:none;}
+  .pop > summary::-webkit-details-marker{display:none;}
+  .pop > summary:hover,.pop[open] > summary{background:var(--surface-2,#F2F2F2);}
+  .pop > summary svg{flex:none;}
+  .pop .n{font-family:var(--font-mono,ui-monospace,monospace);color:var(--ink-2,#4D4D4D);}
+  .pop-body{position:absolute;right:0;top:calc(100% + 8px);z-index:9;width:300px;max-width:calc(100vw - 32px);display:grid;gap:12px;padding:16px;border-radius:12px;background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));}
+  .pop-body label.f{display:grid;gap:4px;font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);}
+  .pop-body .select{width:100%;max-width:none;}
+  .pop-body .btn{justify-content:flex-start;width:100%;}
+  .pop-body p{margin:0;font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);}
+  @media (max-width:600px){
+    .toolbar{gap:6px;padding:8px 12px;}
+    .toolbar .view-switch button,.toolbar .view-switch a{padding:0 6px;font-size:13px;}
+    .pop > summary{padding:0 9px;} .pop > summary .lbl{display:none;}
+    .pop-body{position:fixed;left:12px;right:12px;top:auto;width:auto;max-width:none;}
+  }
   /* canvas */
   .canvas{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:var(--canvas-dots,radial-gradient(circle at 1px 1px,var(--line,#EBEBEB) 1px,transparent 0) 0 0/24px 24px),var(--page,#FFFFFF);}
   #svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;} #svg.drag{cursor:grabbing;}
@@ -53,7 +71,7 @@
   .band .bh{fill:transparent;cursor:pointer;}   /* the band head opens the tier's full text */
   #svg.far .band .sh,#svg.far .band .ord{display:none;}   /* 16-unit text hides below 12 px */
   .band .ledger{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);fill:var(--ink-2,#4D4D4D);}
-  .band .rule{fill:var(--line,#EBEBEB);} .band .rule-on{fill:var(--accent,#4F46E5);}
+  .band .rule{fill:var(--line,#EBEBEB);} .band .rule-on{fill:var(--ink-2,#4D4D4D);} body.lean .band .rule-on{fill:var(--accent,#4F46E5);}
   /* the overview: symbols under 12 px hide, and each tier keeps its ordinal and its count at 12 px */
   .far-head{display:none;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);fill:var(--ink,#171717);}
   #svg.overview .far-head{display:inline;}
@@ -62,25 +80,35 @@
   /* edges: 1px base; parameter links dashed (data encoding); hot edges observable indigo */
   .edge{fill:none;stroke:var(--edge,#8F8F8F);stroke-width:1;vector-effect:non-scaling-stroke;transition:opacity var(--dur,150ms) var(--ease,ease);}
   .edge.param{stroke-dasharray:3 3;opacity:.6;}
-  .edge.hot{stroke:var(--data-obs-line,#4F46E5);stroke-width:2;marker-end:url(#arrowhot);}
+  .edge.hot{stroke:var(--accent,#4F46E5);stroke-width:2;marker-end:url(#arrowhot);}
   .edge.dim{opacity:.08;}
+  /* at rest the map draws the wires within a tier and to the next tier; the long ones come back on a
+     selection, a search, a frame or a hover over their quantity */
+  #vp.rest .wire.far:not(.peek),#vp.rest .edge.far:not(.peek){opacity:0;pointer-events:none;}
   /* nodes */
   .node{cursor:pointer;}
   .node:focus{outline:none;} .node:focus-visible{outline:2px solid var(--ink,#171717);outline-offset:2px;}
   .node:focus-visible rect{stroke:var(--ink,#171717);stroke-width:3;}   /* WebKit paints no outline on SVG */
-  /* the Lean ladder (docs/data/map_layers.json), one accent in four rungs, on quantity boxes and formula circles */
+  /* The OMAI layer draws the physics in neutrals: an observable has an ink outline, a hidden quantity a
+     grey one, a parameter a dashed one. The accent marks the selection and the lit path only.
+     The Lean layer (body.lean) shades every mark by its rung in docs/data/map_layers.json. */
   :root{--rung-tint:light-dark(#E3E1FA,#2A2752);}
-  .node rect,.fmark circle{stroke-width:1;vector-effect:non-scaling-stroke;}
-  .rung-none rect,.rung-none circle{fill:var(--surface,#FBFAF6);stroke:var(--edge,#8E877B);}
-  .rung-stated rect,.rung-stated circle{fill:var(--surface,#FBFAF6);stroke:var(--accent,#4F46E5);stroke-width:1.5;}
-  .rung-local rect,.rung-local circle{fill:var(--rung-tint);stroke:var(--accent,#4F46E5);stroke-width:1.5;}
-  .rung-physlib rect,.rung-physlib circle{fill:var(--accent,#4F46E5);stroke:var(--accent,#4F46E5);}
+  .node rect,.fmark circle{stroke-width:1;vector-effect:non-scaling-stroke;fill:var(--surface,#FBFAF6);stroke:var(--edge,#8E877B);}
+  .node.obs rect{stroke:var(--ink,#171717);stroke-width:1.5;}
+  .node.hid rect{fill:var(--surface-2,#ECE8DF);}
   .node.param rect{stroke-dasharray:4 3;}
-  /* formulas: a circle just before the quantity it produces, wired from its inputs */
+  .fmark circle{fill:var(--page,#FFFFFF);}
+  body.lean .rung-none rect,body.lean .rung-none circle{fill:var(--surface,#FBFAF6);stroke:var(--edge,#8E877B);stroke-width:1;}
+  body.lean .rung-stated rect,body.lean .rung-stated circle{fill:var(--surface,#FBFAF6);stroke:var(--accent,#4F46E5);stroke-width:1.5;}
+  body.lean .rung-local rect,body.lean .rung-local circle{fill:var(--rung-tint);stroke:var(--accent,#4F46E5);stroke-width:1.5;}
+  body.lean .rung-physlib rect,body.lean .rung-physlib circle{fill:var(--accent,#4F46E5);stroke:var(--accent,#4F46E5);}
+  /* formulas: a circle just before the quantity it produces, wired from its inputs; the clear square
+     around it is the 32-unit touch target */
   .fmark{cursor:pointer;} .fmark:focus{outline:none;}
+  .fmark .hit{fill:transparent;stroke:none;}
   .fmark:focus-visible circle,.fmark.sel circle{stroke:var(--ink,#171717);stroke-width:3;}
   .wire{fill:none;stroke:var(--edge,#8F8F8F);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.45;transition:opacity var(--dur,150ms) var(--ease,ease);}
-  .wire.hot{stroke:var(--data-obs-line,#4F46E5);stroke-width:2;opacity:1;}
+  .wire.hot{stroke:var(--accent,#4F46E5);stroke-width:2;opacity:1;}
   .wire.dim,.fmark.dim{opacity:.12;}
   /* a layer hides the marks outside it: each leaves a hairline ghost on its place, and its wires go */
   .node rect,.fmark circle,.wire,.edge,.nlab{transition:opacity .3s var(--ease,ease),fill-opacity .3s var(--ease,ease),stroke .3s var(--ease,ease);}
@@ -90,9 +118,9 @@
   .wire.out,.edge.out{pointer-events:none;}
   /* a tag frames its area: a hairline in the accent, with a tab of words anchored under it */
   .tag-frame{pointer-events:none;}
-  .tag-frame .tag-box{fill:none;stroke:var(--accent,#4F46E5);stroke-width:1.2;vector-effect:non-scaling-stroke;}
-  .tag-frame .tab{fill:var(--accent,#4F46E5);}
-  .tag-frame .tab-text{font-family:var(--font-mono,ui-monospace,monospace);fill:var(--on-accent,#FFFFFF);}
+  .tag-frame .tag-box{fill:none;stroke:var(--ink,#171717);stroke-width:1.2;vector-effect:non-scaling-stroke;}
+  .tag-frame .tab{fill:var(--ink,#171717);}
+  .tag-frame .tab-text{font-family:var(--font-mono,ui-monospace,monospace);fill:var(--page,#FFFFFF);}
   .map-table .intro,#fallback .intro{max-width:720px;margin:0 0 20px;color:var(--ink-2,#4D4D4D);}
   .layer-switch{display:inline-flex;gap:2px;height:32px;margin:0;padding:2px;border:0;border-radius:var(--radius,2px);box-shadow:0 0 0 1px var(--line,#EBEBEB);}
   .layer-switch label{display:inline-flex;align-items:center;padding:0 10px;border-radius:4px;font:500 14px/20px var(--font-sans,serif);color:var(--ink-2,#4D4D4D);cursor:pointer;}
@@ -113,7 +141,7 @@
   .map-table th,#fallback th{font-weight:500;color:var(--ink-2,#4D4D4D);font-size:12px;}
   .map-table td code,#fallback td code{font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;color:var(--ink-2,#4D4D4D);overflow-wrap:anywhere;}
   .map-table tr[data-out] td{color:var(--ink-2,#4D4D4D);}
-  .node.sel rect{stroke:var(--ink,#171717);stroke-width:3;}
+  .node.sel rect{stroke:var(--accent,#4F46E5);stroke-width:3;}
   /* dimmed: a neutral fill and ink-2 labels, never low opacity, so labels keep their contrast */
   .node.dim rect{fill:var(--surface-2,#F2F2F2);stroke:var(--line,#EBEBEB);}
   /* Node symbols live in an HTML overlay synced to the SVG viewBox
@@ -121,25 +149,50 @@
   #labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
   #labelsInner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
   .nlab{position:absolute;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;pointer-events:none;}
-  .nlab{color:var(--ink,#171717);} .nlab.rung-physlib{color:var(--on-accent,#FFFFFF);}
+  .nlab{color:var(--ink,#171717);} body.lean .nlab.rung-physlib{color:var(--on-accent,#FFFFFF);}
   .nlab.dim{color:var(--ink-2,#4D4D4D);}
   .nlab code,#measure code{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:14px;}
   #measure{position:absolute;left:-9999px;top:-9999px;font-size:22px;visibility:hidden;}
-  /* legend, floating over the canvas */
-  .legend{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;flex-wrap:wrap;max-width:calc(100% - 470px);gap:4px 12px;align-items:center;padding:8px 12px;border-radius:var(--radius,6px);background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);}
-  .legend span{display:inline-flex;align-items:center;gap:6px;}
-  .legend .g{color:var(--ink,#171717);font-weight:500;}
-  .sw{width:12px;height:12px;border-radius:2px;display:inline-block;}
-  .sw.box{width:16px;height:11px;box-shadow:inset 0 0 0 1px var(--edge,#8E877B);}
-  .sw.dot{border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge,#8E877B);}
+  /* the canvas corner: Key opens the legend, Fit frames the selection or returns to the landing view */
+  .corner{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;gap:8px;align-items:flex-end;}
+  .corner .pop-body{left:0;right:auto;top:auto;bottom:calc(100% + 8px);width:340px;}
+  .corner .btn{box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));}
+  .corner .pop > summary{box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));}
+  .legend{display:grid;gap:6px;font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);}
+  .legend span{display:inline-flex;align-items:center;gap:8px;}
+  .legend .g{margin-top:6px;color:var(--ink,#171717);font-weight:500;}
+  body:not(.lean) .legend .lean-only{display:none;}
+  body.lean .legend .omai-only{display:none;}
+  .sw{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none;}
+  .sw.box{width:16px;height:11px;background:var(--surface,#FBFAF6);box-shadow:inset 0 0 0 1px var(--edge,#8E877B);}
+  .sw.obs{box-shadow:inset 0 0 0 1.5px var(--ink,#171717);}
+  .sw.hid{background:var(--surface-2,#ECE8DF);}
+  .sw.par{background:repeating-linear-gradient(90deg,var(--edge,#8E877B) 0 3px,transparent 3px 6px) top/100% 1px no-repeat,repeating-linear-gradient(90deg,var(--edge,#8E877B) 0 3px,transparent 3px 6px) bottom/100% 1px no-repeat,var(--surface,#FBFAF6);box-shadow:none;}
+  .sw.dot{border-radius:50%;background:var(--page,#FFFFFF);box-shadow:inset 0 0 0 1px var(--edge,#8E877B);}
+  .sw.sel{background:var(--surface,#FBFAF6);box-shadow:inset 0 0 0 2px var(--accent,#4F46E5);}
   .sw.rung-none{background:var(--surface,#FBFAF6);box-shadow:inset 0 0 0 1px var(--edge,#8E877B);}
   .sw.rung-stated{background:var(--surface,#FBFAF6);box-shadow:inset 0 0 0 1.5px var(--accent,#4F46E5);}
   .sw.rung-local{background:var(--rung-tint);box-shadow:inset 0 0 0 1.5px var(--accent,#4F46E5);}
   .sw.rung-physlib{background:var(--accent,#4F46E5);}
-  @media (max-width:960px){.legend{display:none;}}
   /* the canvas caption, until the first selection */
-  .caption{position:absolute;right:16px;bottom:16px;z-index:3;max-width:min(420px,calc(100% - 32px));margin:0;padding:8px 12px;border-radius:var(--radius,6px);background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);pointer-events:none;}
+  .caption{position:absolute;right:16px;bottom:16px;z-index:3;max-width:min(420px,calc(100% - 200px));margin:0;padding:8px 12px;border-radius:var(--radius,6px);background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);pointer-events:none;}
   .caption[hidden]{display:none;}
+  @media (max-width:600px){.caption{right:12px;bottom:64px;left:12px;max-width:none;font-size:13px;line-height:18px;}}
+  /* the status line: matches, the layer, a frame or a pick, said at the top left of the canvas */
+  .status{position:absolute;left:16px;top:12px;z-index:3;max-width:min(640px,calc(100% - 32px));margin:0;padding:4px 10px;border-radius:var(--radius,6px);background:var(--page,#FFFFFF);box-shadow:0 0 0 1px var(--line,#EBEBEB);font-size:13px;line-height:18px;color:var(--ink-2,#4D4D4D);pointer-events:none;}
+  .status:empty{display:none;}
+  /* search results: symbol, name and tier, one row each */
+  .results{position:absolute;left:0;top:calc(100% + 6px);z-index:9;width:max(100%,380px);max-width:calc(100vw - 24px);max-height:min(420px,60vh);overflow:auto;margin:0;padding:6px;list-style:none;border-radius:12px;background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));}
+  .results[hidden]{display:none;}
+  .results .hd{padding:4px 8px 6px;font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);}
+  .results [role=option]{display:grid;grid-template-columns:72px minmax(0,1fr);gap:2px 10px;align-items:center;min-height:40px;padding:6px 8px;border-radius:8px;cursor:pointer;}
+  .results [role=option][aria-selected="true"],.results [role=option]:hover{background:var(--surface-2,#F2F2F2);}
+  .results .rs{grid-row:span 2;font-size:17px;color:var(--ink,#171717);overflow:hidden;text-align:center;}
+  .results .rn{font-size:14px;line-height:18px;color:var(--ink,#171717);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .results .rt{font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .results .none{padding:8px;font-size:14px;line-height:20px;color:var(--ink,#171717);}
+  .results .none p{margin:0 0 8px;} .results .none ul{margin:0;padding-left:18px;}
+  .results .none li{margin:0 0 4px;font-size:13px;line-height:18px;}
   /* the provenance panel floats top right; below 961 px it is a bottom sheet */
   .om-panel{position:absolute;top:16px;right:16px;z-index:5;width:360px;max-width:calc(100% - 32px);max-height:calc(100% - 32px);overflow:auto;padding:20px;border:0;border-radius:12px;background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));display:none;}
   @media (max-width:960px){.om-panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:55%;border-radius:12px 12px 0 0;}}
@@ -147,6 +200,12 @@
   .om-panel .x:hover{background:var(--surface-2,#F2F2F2);}
   .om-panel-label{margin:16px 0 8px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-2,#4D4D4D);}
   .om-panel .sym{font-size:28px;color:var(--ink,#171717);}
+  .om-panel .hname{margin:6px 0 0;font-size:16px;line-height:22px;color:var(--ink,#171717);}
+  .om-panel h3.sec{margin:20px 0 0;padding-top:12px;border-top:1px solid var(--line,#EBEBEB);font-size:14px;line-height:20px;font-weight:500;color:var(--ink,#171717);}
+  .om-panel .mapby a{color:inherit;}
+  .lean-sec{margin-top:20px;padding-top:12px;border-top:1px solid var(--line,#EBEBEB);}
+  .lean-sec > summary{cursor:pointer;font-size:14px;line-height:20px;font-weight:500;color:var(--ink,#171717);}
+  .lean-sec > .om-panel-label:first-of-type{display:none;}   /* the summary already says Lean */
   .om-panel .badge,.om-panel .tiertag{display:inline-flex;align-items:center;height:24px;padding:0 10px;margin-left:8px;border-radius:9999px;background:var(--surface-2,#F2F2F2);color:var(--ink,#171717);font-family:var(--font-sans,ui-sans-serif,system-ui,sans-serif);font-size:12px;font-weight:500;vertical-align:middle;}
   .om-panel .tiertag{color:var(--ink-2,#4D4D4D);}
   .om-panel .tier{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:450;color:var(--ink,#171717);}
@@ -184,7 +243,7 @@
   /* static outline, shown only when the layout library is missing */
   #fallback{flex:1 1 auto;min-height:0;overflow:auto;padding:24px var(--inset,16px) 48px;display:none;}
   /* embed mode (?embed=1): the canvas alone, for iframes on the code pages and elsewhere; the hash still picks a code or a node */
-  body.embed [data-site-header],body.embed .toolbar,body.embed .legend,body.embed .caption,body.embed #banner{display:none;}
+  body.embed [data-site-header],body.embed .toolbar,body.embed .corner,body.embed .caption,body.embed .status,body.embed #banner{display:none;}
   .embed-out{position:absolute;right:12px;bottom:12px;z-index:6;display:none;padding:6px 10px;border-radius:var(--radius,6px);background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));font-size:12px;line-height:16px;color:var(--ink,#171717);text-decoration:none;}
   body.embed .embed-out{display:block;}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:0s !important;animation-duration:0s !important;}}
@@ -194,19 +253,24 @@
 <a class="skip-link" href="#cy">Skip to content</a>
 <div data-site-header data-variant="app"></div>
 <div class="toolbar">
-  <span class="om-search"><svg class="om-search-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><input class="om-input" id="q" placeholder="Find a quantity" aria-label="Find a quantity" autocomplete="off"></span>
-  <nav class="view-switch" aria-label="Map view"><a href="../map/" aria-current="page">2D</a><a href="../map-3d/">3D</a><a href="../map-trace/">Trace</a></nav>
-  <fieldset class="layer-switch" aria-label="Layer"><label><input type="radio" name="layer" value="omai" checked>OMAI</label><label><input type="radio" name="layer" value="lean">Lean</label></fieldset>
-  <select class="select" id="tierJump" aria-label="Jump to a tier"><option value="">Tier</option></select>
-  <select class="select" id="tagPick" aria-label="Frame a paper's or code's area of the map"><option value="">Tag</option></select>
-  <button class="btn btn--secondary btn--sm" id="physlibBtn" type="button" aria-controls="panel">PhysLean / Physlib</button>
-  <button class="btn btn--secondary btn--sm" id="tableBtn" type="button" aria-pressed="false" aria-controls="table">Table</button>
+  <span class="om-search"><svg class="om-search-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><input class="om-input" id="q" type="search" placeholder="Find a quantity" aria-label="Find a quantity" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list"><ul class="results" id="results" role="listbox" aria-label="Matching quantities" hidden></ul></span>
+  <nav class="view-switch" aria-label="Map view"><a href="../map/" aria-current="page">2D</a><a href="../map-trace/">Trace</a><button id="tableBtn" type="button" aria-pressed="false" aria-controls="table">Table</button></nav>
   <span class="push"></span>
-  <button class="btn btn--ghost btn--sm" id="zoomOut" type="button" aria-label="Zoom out">&minus;</button>
-  <button class="btn btn--ghost btn--sm" id="zoomIn" type="button" aria-label="Zoom in">+</button>
-  <button class="btn btn--secondary btn--sm" id="fitBtn" type="button">Fit</button>
-  <button class="btn btn--secondary btn--sm" id="copylink" type="button" aria-label="Copy a share link to the lit quantities, or a link to this view when none are lit">Share</button>
-  <button class="btn btn--secondary btn--sm" id="embedBtn" type="button" aria-label="Copy an embed snippet for this view">Embed</button>
+  <details class="pop" id="filtersPop"><summary aria-label="Filters"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg><span class="lbl">Filters</span></summary>
+    <div class="pop-body">
+      <fieldset class="layer-switch" aria-label="Layer"><label><input type="radio" name="layer" value="omai" checked>OMAI</label><label><input type="radio" name="layer" value="lean">Lean</label></fieldset>
+      <label class="f">Jump to a tier<select class="select" id="tierJump"><option value="">Tier</option></select></label>
+      <label class="f">Frame a paper's or a code's area<select class="select" id="tagPick"><option value="">None</option></select></label>
+      <button class="btn btn--secondary btn--sm" id="physlibBtn" type="button" aria-controls="panel">Browse PhysLean / Physlib references</button>
+    </div>
+  </details>
+  <details class="pop" id="sharePop"><summary aria-label="Share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span class="lbl">Share</span></summary>
+    <div class="pop-body">
+      <p>A link to the lit quantities, or to this view when none are lit.</p>
+      <button class="btn btn--secondary btn--sm" id="copylink" type="button" aria-label="Copy a share link to the lit quantities, or a link to this view when none are lit">Copy link</button>
+      <button class="btn btn--secondary btn--sm" id="embedBtn" type="button" aria-label="Copy an embed snippet for this view">Copy embed code</button>
+    </div>
+  </details>
 </div>
 <div id="banner" class="notice"></div>
 <noscript><p class="notice" style="margin:8px 16px">This view draws the map with JavaScript. The map data is plain JSON at <a href="../data/graph.json">data/graph.json</a>.</p></noscript>
@@ -217,17 +281,26 @@
   <g id="vp"></g>
   <g id="tagFrame" class="tag-frame"></g>
 </svg><div id="labels" aria-hidden="true"><div id="labelsInner"></div></div>
-<div class="legend">
-  <span><i class="sw box"></i>Quantity</span>
-  <span><i class="sw dot"></i>Formula</span>
-  <span class="g">Lean</span>
-  <span><i class="sw rung-physlib"></i>Theorem on Physlib definitions</span>
-  <span><i class="sw rung-local"></i>Theorem on OMAI definitions</span>
-  <span><i class="sw rung-stated"></i>Physlib identification</span>
-  <span><i class="sw rung-none"></i>Not covered</span>
-  <span id="layerCount"></span>
+<div class="corner">
+  <details class="pop" id="keyPop"><summary>Key</summary>
+    <div class="pop-body legend">
+      <span><i class="sw box obs"></i>Observable quantity</span>
+      <span><i class="sw box hid"></i>Hidden quantity (depends on a gauge choice)</span>
+      <span><i class="sw box par"></i>Parameter</span>
+      <span><i class="sw dot"></i>Formula, wired from its inputs</span>
+      <span><i class="sw sel"></i>Selection and its lit path</span>
+      <span class="g lean-only">Lean layer</span>
+      <span class="lean-only"><i class="sw rung-physlib"></i>Theorem on Physlib definitions</span>
+      <span class="lean-only"><i class="sw rung-local"></i>Theorem on OMAI definitions</span>
+      <span class="lean-only"><i class="sw rung-stated"></i>Physlib identification</span>
+      <span class="lean-only"><i class="sw rung-none"></i>Not covered</span>
+      <span id="layerCount"></span>
+    </div>
+  </details>
+  <button class="btn btn--secondary btn--sm" id="fitBtn" type="button">Fit</button>
 </div>
-<p class="caption" id="caption">Select a quantity to see its formula, what it is built from, what it feeds, and the codes that compute it. Shift-click to pick several quantities, then press Share for a link to them.</p>
+<p class="caption" id="caption">Select a quantity to see its formula, what it is built from, what it feeds and the codes that compute it.</p>
+<p class="status" id="mapStatus" aria-live="polite"></p>
 <a class="embed-out" id="embedOut" href="../map/" target="_top">Open the full map</a>
 <div class="om-panel" id="panel" role="complementary" aria-label="Map selection and formal references" tabindex="-1"></div>
 <div class="map-table" id="table" role="region" aria-label="Quantities and formulas with their Lean rungs" tabindex="-1" hidden></div>
@@ -235,7 +308,6 @@
 <div id="fallback"></div>
 <div id="measure"></div>
 <div id="tip"></div>
-<p id="mapStatus" class="sr-only" aria-live="polite"></p>
 <div id="err" class="notice notice--error"></div>
 
 <script>window.onerror=function(m){var e=document.getElementById('err');e.style.display='block';e.textContent='Error: '+m;};</script>
@@ -275,6 +347,8 @@ const LABEL_UNITS=22, DEFAULT_SCALE=0.75;   // 16.5 px labels at rest
 // A selection is framed with labels at 12 px or more (7 px in an embed, where a whole lit subgraph has to
 // fit a 480 px frame). Under that size the overview replaces the labels.
 const MIN_PX=EMBED?7:12, MIN_SCALE=MIN_PX/LABEL_UNITS;
+// An automatic fit (search, selection, frame) stops at twice the landing scale, so the symbols stay sharp.
+const MAX_FIT_SCALE=2*DEFAULT_SCALE;
 let BANDS_TOP=0, lastFocus=null, lastAnchor=null, lastHits=[];
 let leanData={nodes:{}};
 let formulaBindings={nodes:{},operators:{}};
@@ -348,9 +422,32 @@ Promise.all([
   fetch('../data/codes.json').then(r=>r.json()).catch(()=>({})),
   fetch('../data/semantics.json').then(r=>r.json()).catch(()=>[]),
   fetch('../data/lean.json').then(r=>r.json()).catch(()=>({nodes:{}})),
-  fetch('../data/formula_bindings.json').then(r=>r.ok?r.json():null).catch(()=>null),
+  null,
   fetch('../data/map_layers.json').then(r=>r.ok?r.json():null).catch(()=>null)
 ]).then(build).catch(e=> err('The map data did not load: '+e));
+// The Lean statements of every binding (formula_bindings.json, about 0.5 MB) load after the first paint.
+// A link that opens a mark waits for them; the bare landing view does not.
+let bindingsLoading=null, bindingsDone=false;
+// While the statements are on their way the Lean block says so, rather than that they did not load.
+function leanText(h){ return bindingsDone ? h : h.replace('Statements and conditions did not load (formula_bindings.json).', 'Statements and conditions are loading.'); }
+function loadBindings(){
+  return bindingsLoading=bindingsLoading||fetch('../data/formula_bindings.json').then(r=>r.ok?r.json():null).catch(()=>null).then(b=>{
+    bindingsDone=true;
+    if(b){ formalData=b; formalDeclarations=FB.declarationIndex(b); formalLoaded=true;
+      ['nodes','operators'].forEach(kind=>{ ((b.inventory&&b.inventory[kind])||[]).forEach(row=>{ formulaBindings[kind][row.id]=row; }); });
+      if(panelEl.style.display==='block'&&panelFor) reopenPanel(); }
+    return b;
+  });
+}
+// The plots that draw a quantity on an axis (plot_bindings.json), for the drawer's Values and plots section.
+let plotsByNode=null;
+function loadPlots(){
+  return fetch('../data/plot_bindings.json').then(r=>r.ok?r.json():null).catch(()=>null).then(p=>{
+    plotsByNode={};
+    ((p&&p.plots)||[]).forEach(pl=>{ [pl.x,pl.y].forEach(ax=>{ if(ax&&ax.node) (plotsByNode[ax.node]=plotsByNode[ax.node]||[]).push(pl); }); });
+    if(panelEl.style.display==='block'&&panelFor&&panelFor.kind==='node') reopenPanel();
+  });
+}
 
 // The semantic index: a node/edge's surface labels (auto + curated), keyed by
 // id. Labels are structure metadata over uids, not evidence, so the map view
@@ -361,10 +458,6 @@ function build([graph, codes, semantics, lean, bindings, layers]){
   leanData = lean || {nodes:{}};
   if(layers) layersData=layers;
   LM=LW.marks(graph, layersData); leanIx=LW.leanIndex(layersData); graphData=graph;
-  if(bindings){ formalData=bindings; formalDeclarations=FB.declarationIndex(bindings); formalLoaded=true; }
-  ['nodes','operators'].forEach(kind=>{
-    ((bindings&&bindings.inventory&&bindings.inventory[kind])||[]).forEach(row=>{ formulaBindings[kind][row.id]=row; });
-  });
   (semantics||[]).forEach(e=>{ semById[e.id]=e; });
   codesData = codes || {};
   graph.nodes.forEach(n=>{ nodeById[n.id]=n; symHtml[n.id]=tex(n.symbol); });
@@ -435,7 +528,9 @@ function layoutAndRender(graph, bandOf){
   fitDefault();
   applyDepth();
   setLayer(layer, true);
-  applyHash();
+  const linked=location.hash.length>1;
+  if(linked) loadBindings().then(applyHash); else { applyHash(); setTimeout(loadBindings, 0); }
+  loadPlots();
 }
 
 // ---- render ----------------------------------------------------------------
@@ -479,10 +574,13 @@ function renderGraph(graph){
   let s='', lhtml='';
   // parameter links stay dashed box to box; every formula is a circle wired from its inputs to its results
   edgeList.filter(e=> e.kind==='param').forEach(e=>{ const a=pos[e.source], b=pos[e.target]; if(!a||!b) return;
-    s+='<path class="edge param" data-edge="'+attr(e.source+'>>'+e.target)+'" data-op="'+attr(e.op||'')+'" d="'+edgePath(a,b)+'" marker-end="url(#arrow)"></path>';
+    s+='<path class="edge param'+(Math.abs(a.band-b.band)>1?' far':'')+'" data-edge="'+attr(e.source+'>>'+e.target)+'" data-op="'+attr(e.op||'')+'" d="'+edgePath(a,b)+'" marker-end="url(#arrow)"></path>';
   });
   slotOf=LW.slots(LM.formulas, pos); wireList=LW.wires(LM.formulas, pos, slotOf);
-  wireList.forEach(w=>{ s+='<path class="wire '+w.kind+'" data-op="'+attr(w.op)+'" data-q="'+attr(w.kind==='in'?w.from:w.to)+'" d="'+w.d+'"></path>'; });
+  // a wire or a parameter link that crosses more than one tier is far: it hides while the map is at rest
+  const bandAt=(x)=> Math.floor((x+BAND_GAP/2)/(BAND_W+BAND_GAP));
+  wireList.forEach(w=>{ const q=w.kind==='in'?w.from:w.to, c=slotOf.get(w.op), far=pos[q]&&c&&Math.abs(pos[q].band-bandAt(c.x))>1;
+    s+='<path class="wire '+w.kind+(far?' far':'')+'" data-op="'+attr(w.op)+'" data-q="'+attr(q)+'" d="'+w.d+'"></path>'; });
   graph.nodes.forEach(n=>{ const p=pos[n.id]; if(!p) return;
     const x=p.x-p.w/2, y=p.y-p.h/2;
     const cls=(n.type==='observable'?'obs':(n.type==='parameter'?'param':'hid'));
@@ -493,7 +591,7 @@ function renderGraph(graph){
     s+='</g>';
   });
   slotOf.forEach((c,op)=>{ const f=LM.formulas.get(op);
-    s+='<g class="fmark rung-'+f.rung+'" data-op="'+attr(op)+'" tabindex="0" role="button" aria-label="'+attr(opName(op)+', '+LW.RUNG_WORDS[f.rung])+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="7"></circle></g>';
+    s+='<g class="fmark rung-'+f.rung+'" data-op="'+attr(op)+'" tabindex="0" role="button" aria-label="'+attr(opName(op)+', '+LW.RUNG_WORDS[f.rung])+'"><rect class="hit" x="'+(c.x-16)+'" y="'+(c.y-16)+'" width="32" height="32"></rect><circle cx="'+c.x+'" cy="'+c.y+'" r="7"></circle></g>';
   });
   vp.innerHTML=s;
   const inner=document.getElementById('labelsInner');
@@ -533,12 +631,22 @@ function fitTo(ids, anchor){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   const pad=110, a=anchor&&pos[anchor];
   fitBox({x:x0-pad,y:y0-pad,w:(x1-x0)+2*pad,h:(y1-y0)+2*pad}, a?a.x:(x0+x1)/2, a?a.y:(y0+y1)/2);
 }
+// Frames box b in the part of the canvas the drawer leaves open (the drawer covers the right PANEL_W px on a
+// wide screen), at a scale between the 12 px label floor and twice the landing scale. A box larger than the
+// floor allows centers on (cx, cy). The view box takes the canvas's aspect, so nothing letterboxes, and it
+// shows no empty canvas above the tier bands or left of the first one.
 function fitBox(b, cx, cy){
-  VB={x:b.x,y:b.y,w:b.w,h:b.h};
-  const k=labelFloor(VB);
-  if(k>1){ VB.w/=k; VB.h/=k; VB.x=cx-VB.w/2; VB.y=cy-VB.h/2; }
+  const r=svg.getBoundingClientRect();
+  if(!r.width||!r.height){ VB={x:b.x,y:b.y,w:b.w,h:b.h}; setVB(); return; }
+  const inset=(!EMBED&&panelEl.style.display==='block'&&r.width>960)?PANEL_W:0, fw=r.width-inset;
+  const sc=Math.min(MAX_FIT_SCALE, Math.max(MIN_SCALE*1.0001, Math.min(fw/b.w, r.height/b.h)));
+  const vw=fw/sc, vh=r.height/sc;
+  let x=b.w<=vw ? b.x-(vw-b.w)/2 : cx-vw/2, y=b.h<=vh ? b.y-(vh-b.h)/2 : cy-vh/2;
+  x=Math.max(x, Math.min(b.x, -24)); y=Math.max(y, Math.min(b.y, BANDS_TOP-24));
+  VB={x:x, y:y, w:r.width/sc, h:vh};
   setVB();
 }
+const PANEL_W=392;
 function neighborhood(id){ return [id].concat(parents[id]||[]).concat(children[id]||[]); }
 let dragging=false, moved=false, sx=0, sy=0, vbs=null;
 svg.addEventListener('mousedown', e=>{ dragging=true; moved=false; sx=e.clientX; sy=e.clientY; vbs={x:VB.x,y:VB.y}; svg.classList.add('drag'); });
@@ -546,8 +654,6 @@ window.addEventListener('mouseup', ()=>{ dragging=false; svg.classList.remove('d
 window.addEventListener('mousemove', e=>{ if(!dragging)return; const m=svg.getScreenCTM(); if(!m)return; const dx=(e.clientX-sx)/m.a, dy=(e.clientY-sy)/m.d; if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>4) moved=true; VB.x=vbs.x-dx; VB.y=vbs.y-dy; setVB(); });
 svg.addEventListener('wheel', e=>{ if(EMBED&&!(e.ctrlKey||e.metaKey)) return;   // in an iframe the wheel scrolls the page; ctrl or cmd zooms
   e.preventDefault(); const m=svg.getScreenCTM(); if(!m)return; const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const u=pt.matrixTransform(m.inverse()); const f=capOut(e.deltaY>0?1.12:0.893, VB); VB.x=u.x-(u.x-VB.x)*f; VB.y=u.y-(u.y-VB.y)*f; VB.w*=f; VB.h*=f; setVB(); }, {passive:false});
-document.getElementById('zoomIn').addEventListener('click', ()=> zoomBy(0.8));
-document.getElementById('zoomOut').addEventListener('click', ()=> zoomBy(1.25));
 document.getElementById('fitBtn').addEventListener('click', ()=>{ if(lastFocus) fitTo(lastFocus, lastAnchor); else fitDefault(); });
 tierJump.addEventListener('change', function(){ const b=this.value; this.value=''; if(b!==''){ fitDefault(+b); showTier(+b); } });
 
@@ -630,8 +736,17 @@ function lightSet(ids, hot){
   vp.querySelectorAll('.edge').forEach(el=>{ const ab=el.dataset.edge.split('>>'), ok=set.has(ab[0])&&set.has(ab[1]); el.classList.toggle('dim',!ok); el.classList.toggle('hot',!!hot&&ok); });
   return on;
 }
-function clearDim(){ vp.querySelectorAll('.dim').forEach(el=>el.classList.remove('dim')); vp.querySelectorAll('.hot').forEach(el=>el.classList.remove('hot')); vp.querySelectorAll('.sel').forEach(el=>el.classList.remove('sel')); }
-function applyDepth(){ clearDim(); }
+function clearDim(){ vp.classList.remove('rest'); vp.querySelectorAll('.dim').forEach(el=>el.classList.remove('dim')); vp.querySelectorAll('.hot').forEach(el=>el.classList.remove('hot')); vp.querySelectorAll('.sel').forEach(el=>el.classList.remove('sel')); }
+function applyDepth(){ clearDim(); vp.classList.add('rest'); }
+// at rest, hovering a quantity draws its long wires too
+svg.addEventListener('mouseover', e=>{ if(!vp.classList.contains('rest')) return; const nd=e.target.closest('.node'); if(!nd) return;
+  const id=nd.dataset.id;
+  vp.querySelectorAll('.wire.far').forEach(el=>{ const f=LM.formulas.get(el.dataset.op); if(el.dataset.q===id||(f&&f.outputs.includes(id))) el.classList.add('peek'); });
+  vp.querySelectorAll('.edge.far').forEach(el=>{ const ab=el.dataset.edge.split('>>'); if(ab[0]===id||ab[1]===id) el.classList.add('peek'); });
+});
+svg.addEventListener('mouseout', e=>{ if(e.target.closest('.node')) vp.querySelectorAll('.peek').forEach(el=>el.classList.remove('peek')); });
+// the caption goes at the first touch of the canvas
+document.getElementById('cy').addEventListener('pointerdown', ()=>{ captionEl.hidden=true; }, {once:true});
 
 // ---- interaction: focus + selection ----------------------------------------
 function focusNode(id){
@@ -648,7 +763,7 @@ function focusNode(id){
 function clearSel(){
   // with a tag on, closing a mark returns to the tag's view; closing again clears the tag
   if(tagKey&&panelEl.style.display==='block'){ const k=tagKey; picked.clear(); panelEl.style.display='none'; setTag(k); writeHash({}); return; }
-  picked.clear();
+  picked.clear(); panelFor=null;
   depth='expanded'; panelEl.style.display='none';
   setTag(null); lastFocus=null; lastAnchor=null;
   applyDepth();
@@ -668,8 +783,8 @@ function togglePick(id){
 }
 // What Share links to: every quantity lit on the map now (a code, a quantity and its neighbors, an operator, a pick)
 function litIds(){ return depth==='focused' ? [...new Set([...vp.querySelectorAll('.node:not(.dim):not(.out)')].map(el=>el.dataset.id))] : []; }
-// share.js and the latest snapshot load once, in the background, so Share can write the clipboard inside
-// the click (WebKit drops the user gesture across awaits).
+// share.js and the latest snapshot (about 0.2 MB) load when the Share popover opens, so Copy link can write
+// the clipboard inside its own click (WebKit drops the user gesture across awaits).
 let shareKit=null, shareKitLoading=null;
 function loadShareKit(){   // memoizes success only, so a failed fetch is retried on the next Share
   return shareKit ? Promise.resolve(shareKit) : (shareKitLoading=shareKitLoading||(async()=>{
@@ -679,7 +794,6 @@ function loadShareKit(){   // memoizes success only, so a failed fetch is retrie
     return (shareKit={S,index,snap});
   })().catch(()=>null).finally(()=>{ shareKitLoading=null; }));
 }
-loadShareKit();
 function shareLink(kit){
   const ids=litIds(); if(!kit||!ids.length) return null;
   const known=ids.filter(id=>kit.snap.nodes.some(n=>n.id===id)); if(!known.length) return null;
@@ -691,19 +805,37 @@ window.navTo=function(id){ const n=nodeById[id]; if(n) selectNode(n); };
 function chip(id){ return '<button type="button" class="chip" onclick="navTo(\''+attr(id).replace(/'/g,"&#39;")+'\')">'+(symHtml[id]||esc(id))+'</button>'; }
 function closeBtn(){ return '<button type="button" class="x" aria-label="Close" onclick="clearSel()">&times;</button>'; }
 
+// Each code that computes the quantity, linked to its page, with the interface its representation records.
 function mappedByHtml(id){
-  const rows=Object.keys(codesData).filter(c=> codesData[c] && codesData[c][id]).sort().map(c=>{ const m=codesData[c][id]; return '<div class="om-kv-row"><span class="om-kv-k">'+esc(codeName(c))+'</span><span class="om-kv-v">'+esc(Sources.clean(m.api||''))+(m.unit?(' · '+esc(Sources.unit(m.unit))):'')+'</span></div>'; });
+  const rows=Object.keys(codesData).filter(c=> codesData[c] && codesData[c][id]).sort().map(c=>{ const m=codesData[c][id]; return '<div class="om-kv-row"><span class="om-kv-k"><a href="../codes/'+encodeURIComponent(c)+'/">'+esc(codeName(c))+'</a></span><span class="om-kv-v">'+esc(Sources.clean(m.api||''))+(m.unit?(' · '+esc(Sources.unit(m.unit))):'')+'</span></div>'; });
   return rows.length? ('<div class="om-panel-label">Mapped by '+rows.length+' code'+(rows.length>1?'s':'')+'</div><div class="mapby om-kv">'+rows.join('')+'</div>') : '';
 }
-function selectNode(node){
+// The papers with values on the quantity, and the standard plots that put it on an axis.
+function valuesHtml(id){
+  const tags=tagLinks('node', id), plots=(plotsByNode&&plotsByNode[id])||[];
+  const ph=plots.length?'<div class="om-panel-label">Standard plots</div>'+plots.map(pl=>'<p>'+esc(pl.title)+' <span class="muted">('+esc(nodeName(pl.y.node))+' against '+esc(nodeName(pl.x.node))+')</span></p>').join(''):'';
+  return tags||ph ? '<h3 class="sec">Values and plots</h3>'+tags+ph : '';
+}
+// The drawer's Lean section opens on request; the theorem list is long and the physics comes first.
+function leanSection(inner){ return inner ? '<details class="lean-sec"><summary>Lean</summary>'+inner+'</details>' : ''; }
+// What the drawer shows, so it can redraw when the Lean statements or the plots arrive.
+let panelFor=null;
+function reopenPanel(){ const p=panelFor; if(!p) return; const open=!!panelEl.querySelector('details.lean-sec[open]');
+  if(p.kind==='node'&&nodeById[p.id]) selectNode(nodeById[p.id], true);
+  else if(p.kind==='operator'&&formulaBindings.operators[p.id]) selectOperator(p.id, true);
+  if(open){ const d=panelEl.querySelector('details.lean-sec'); if(d) d.open=true; } }
+// The drawer of a quantity, physics first: name, formula, what it is built from and feeds, the codes that
+// compute it, its values and plots, and then its Lean record, closed.
+function selectNode(node, redraw){
   if(!node) return;
   reveal((LM.quantities.get(node.id)||{}).rung);
   picked.clear();
   captionEl.hidden=true;
-  const id=node.id; focusNode(id);
+  const id=node.id; if(!redraw) focusNode(id);
   const ins=parents[id]||[], outs=children[id]||[];
   let h=closeBtn();
   h+='<div><span class="sym">'+tex(node.symbol)+'</span><span class="badge '+node.type+'">'+esc(node.type)+'</span></div>';
+  h+='<p class="hname">'+esc(nodeName(node.id))+'</p>';
   h+='<div class="name">'+esc(node.id)+'<span class="tiertag">'+esc(node.tier||'Other')+'</span>'+'</div>';
   const fl=(node.formulas&&node.formulas.length)?node.formulas:(node.formula?[{op:'',latex:node.formula}]:[]);
   if(!fl.length){ h+='<div class="om-panel-label">Formula</div><div class="formula"><span class="muted">Input quantity: no edge produces it.</span></div>'; }
@@ -711,22 +843,24 @@ function selectNode(node){
     h+='<div class="om-panel-label">'+(fl.length===1?'Formula on the producing edge':fl.length+' producing edges (alternative routes)')+'</div>';
     fl.forEach(f=>{ h+=(f.op?'<div class="fop">'+esc(opName(f.op))+'</div>':'')+'<div class="formula">'+tex(f.latex,true)+'</div>'; });
   }
-  h+=LW.leanPanel({kind:'node', id:id, layers:layersData, formal:formalLoaded?formalData:null, FB:FB});
-  const ops=[...new Set(fl.map(f=>f.op).filter(o=> LM.formulas.has(o)))];
-  if(ops.length){ h+='<div class="om-panel-label">Formulas that produce it</div>'+ops.map(op=>'<p><a href="'+attr(LW.fragment({operator:op},{layer:layer,tag:tagKey}))+'">'+esc(opName(op))+'</a>: '+esc(LW.RUNG_WORDS[LM.formulas.get(op).rung])+'</p>').join(''); }
-  const lv=leanData.nodes&&leanData.nodes[node.id];
-  if(lv){ h+='<div class="om-panel-label"><span class="lean-badge">Lean dimension</span></div><pre class="lean-line">'+esc(lv.lean)+'</pre><p class="muted">This checks the quantity\'s dimension. It is not a theorem and leaves the Lean rung unchanged.</p>'; }
   if(ins.length){ h+='<div class="om-panel-label">Built from</div><div class="chips">'+ins.map(chip).join('')+'</div>'; }
   if(outs.length){ h+='<div class="om-panel-label">Feeds</div><div class="chips">'+outs.map(chip).join('')+'</div>'; }
-  h+=tagLinks('node', id);
   h+=mappedByHtml(id);
-  panelEl.innerHTML=h; panelEl.style.display='block';
-  syncHash(id);
+  h+=valuesHtml(id);
+  let lean=leanText(LW.leanPanel({kind:'node', id:id, layers:layersData, formal:formalLoaded?formalData:null, FB:FB}));
+  const ops=[...new Set(fl.map(f=>f.op).filter(o=> LM.formulas.has(o)))];
+  if(ops.length){ lean+='<div class="om-panel-label">Formulas that produce it</div>'+ops.map(op=>'<p><a href="'+attr(LW.fragment({operator:op},{layer:layer,tag:tagKey}))+'">'+esc(opName(op))+'</a>: '+esc(LW.RUNG_WORDS[LM.formulas.get(op).rung])+'</p>').join(''); }
+  const lv=leanData.nodes&&leanData.nodes[node.id];
+  if(lv){ lean+='<div class="om-panel-label"><span class="lean-badge">Lean dimension</span></div><pre class="lean-line">'+esc(lv.lean)+'</pre><p class="muted">This checks the quantity\'s dimension. It is not a theorem and leaves the Lean rung unchanged.</p>'; }
+  h+=leanSection(lean);
+  panelEl.innerHTML=h; panelEl.style.display='block'; panelFor={kind:'node', id:id};
+  if(!redraw) syncHash(id);
 }
 // A tier's full description, which its band caption shortens.
 function showTier(i){
   const t=tierList[i]; if(!t) return;
   clearSel(); captionEl.hidden=true;
+  panelFor=null;
   panelEl.innerHTML=closeBtn()+'<div class="om-panel-label">Tier '+(t.order===1e6?'':String(t.order+1).padStart(2,'0'))+'</div><p class="tier">'+esc(t.name)+'</p><p class="muted">'+esc(t.description||'')+'</p>';
   panelEl.style.display='block';
 }
@@ -740,6 +874,7 @@ function selectEdge(key, op){
   vp.querySelectorAll('.node').forEach(el=> el.classList.toggle('dim', !(el.dataset.id===s||el.dataset.id===t)));
   vp.querySelectorAll('.fmark,.wire').forEach(el=> el.classList.add('dim'));
   vp.querySelectorAll('.edge').forEach(el=>{ const on=el.dataset.edge===key; el.classList.toggle('dim', !on); el.classList.toggle('hot', on); });
+  panelFor=null;
   let h=closeBtn()+'<div class="om-panel-label">Operator</div><div class="name" style="font-family:inherit;font-weight:500;color:var(--ink,#171717);font-size:16px">'+esc(opName(op))+'</div>';
   h+='<div class="sym" style="margin-top:8px">'+tex(sn.symbol)+' <span class="muted">&rarr;</span> '+tex(tn.symbol)+'</div>';
   const f=edgeFormula(tn, op);
@@ -760,32 +895,35 @@ function selectFormula(op){
   vp.querySelectorAll('.fmark').forEach(el=> el.classList.toggle('dim',el.dataset.op!==op));
   vp.querySelectorAll('.wire').forEach(el=>{ const on=el.dataset.op===op; el.classList.toggle('dim',!on); el.classList.toggle('hot',on); });
   const latex=edgeFormula(nodeById[f.outputs.slice().sort()[0]]||{}, op);
+  panelFor=null;
   panelEl.innerHTML=closeBtn()+'<div class="om-panel-label">Formula</div><h2 class="name">'+esc(op)+'</h2>'+(latex?'<div class="formula">'+tex(latex,true)+'</div>':'');
   panelEl.style.display='block';
   writeHash({operator:op});
   const shown=[...related].filter(id=>pos[id]); if(shown.length) fitTo(shown, f.outputs[0]);
 }
 // Formal references are navigation metadata; they never become graph edges.
-function selectOperator(id){
+function selectOperator(id, redraw){
   const row=formulaBindings.operators[id]; if(!row) return;
   reveal((LM.formulas.get(id)||{}).rung);
   picked.clear();
-  captionEl.hidden=true; depth='focused'; clearDim();
+  captionEl.hidden=true; depth='focused';
   const related=new Set(row.inputs.concat(row.outputs));
+  if(!redraw){ clearDim();
   vp.querySelectorAll('.node').forEach(el=>{ el.classList.toggle('dim',!related.has(el.dataset.id)); el.classList.toggle('sel',row.outputs.includes(el.dataset.id)); });
   vp.querySelectorAll('.fmark').forEach(el=>{ el.classList.toggle('dim',el.dataset.op!==id); el.classList.toggle('sel',el.dataset.op===id); });
   vp.querySelectorAll('.wire').forEach(el=>{ const on=el.dataset.op===id; el.classList.toggle('dim',!on); el.classList.toggle('hot',on); });
-  vp.querySelectorAll('.edge').forEach(el=>{ const on=el.dataset.op===id; el.classList.toggle('dim',!on); el.classList.toggle('hot',on); });
+  vp.querySelectorAll('.edge').forEach(el=>{ const on=el.dataset.op===id; el.classList.toggle('dim',!on); el.classList.toggle('hot',on); }); }
   let h=closeBtn()+'<div class="om-panel-label">Operator</div><h2 class="name">'+esc(id)+'</h2>';
   h+='<div class="om-panel-label">Formula</div><div class="formula">'+tex(row.formula_latex,true)+'</div>';
   h+='<div class="om-panel-label">Inputs</div><div class="chips">'+(row.inputs.length?row.inputs.map(chip).join(''):'No input quantities')+'</div>';
   h+='<div class="om-panel-label">Outputs</div><div class="chips">'+row.outputs.map(chip).join('')+'</div>';
-  h+=LW.leanPanel({kind:'operator', id:id, layers:layersData, formal:formalLoaded?formalData:null, FB:FB});
   h+=tagLinks('operator', id);
-  panelEl.innerHTML=h; panelEl.style.display='block';
+  h+=leanSection(leanText(LW.leanPanel({kind:'operator', id:id, layers:layersData, formal:formalLoaded?formalData:null, FB:FB})));
+  panelEl.innerHTML=h; panelEl.style.display='block'; panelFor={kind:'operator', id:id};
+  if(redraw) return;
   writeHash({operator:id});
   const visible=[...related].filter(name=>pos[name]); if(visible.length) fitTo(visible,row.outputs[0]);
-  mapStatus.textContent='Operator '+id+' selected; Physlib references do not change the scientific graph.';
+  mapStatus.textContent='Operator '+id+'. Physlib references do not change the graph.';
 }
 // ---- layers: OMAI shows every mark, Lean the marks with a Lean theorem or a Physlib identification.
 let layer='omai';
@@ -802,7 +940,7 @@ function legendCount(){
 // A selection never hides: selecting a mark outside the layer returns the map to the OMAI layer.
 function reveal(rung){ if(!LW.inLayer(rung||'none', layer)) setLayer('omai'); }
 function setLayer(l, quiet){
-  layer=l;
+  layer=l; document.body.classList.toggle('lean', l==='lean');
   document.querySelectorAll('input[name=layer]').forEach(r=>{ r.checked=(r.value===l); });
   const out=new Set();
   vp.querySelectorAll('.node').forEach(el=>{ const o=!LW.inLayer((LM.quantities.get(el.dataset.id)||{rung:'none'}).rung,l); el.classList.toggle('out',o); el.setAttribute('tabindex',o?'-1':'0'); if(o) out.add(el.dataset.id); const lab=labelById[el.dataset.id]; if(lab) lab.classList.toggle('out',o); });
@@ -817,9 +955,9 @@ function setLayer(l, quiet){
 let tagKey=null, tagAreas=new Map();
 function setTag(key){
   const a=key?tagAreas.get(key):null, g=document.getElementById('tagFrame');
-  tagKey=a?key:null; tagPick.value=tagKey||''; g.innerHTML='';
+  const had=tagKey; tagKey=a?key:null; tagPick.value=tagKey||''; g.innerHTML='';
   legendCount();
-  if(!a) return;
+  if(!a){ if(had) mapStatus.textContent=''; return; }
   // a tag never hides: an area with no mark in the layer returns the map to the OMAI layer
   const shown=(r)=> LW.inLayer(r.rung, layer);
   if(![...a.quantities].some(id=> shown(LM.quantities.get(id)||{rung:'none'}))&&![...a.formulas].some(op=> shown(LM.formulas.get(op)))) setLayer('omai');
@@ -832,7 +970,7 @@ function setTag(key){
   const words=LW.tabText(tagKey, tag, a, LM.formulas);
   g.innerHTML='<rect class="tag-box" x="'+fr.x+'" y="'+fr.y+'" width="'+fr.w+'" height="'+fr.h+'" rx="2"></rect>'+
     '<rect class="tab" data-x="'+fr.x+'" data-y="'+(fr.y+fr.h)+'" data-chars="'+words.length+'"></rect><text class="tab-text">'+esc(words)+'</text>';
-  // the frame and its tab, with room under them for the legend
+  // the frame and its tab, with room under them for the canvas corner
   fitBox({x:fr.x-60, y:fr.y-60, w:fr.w+120, h:fr.h+26+150}, fr.x+fr.w/2, fr.y+fr.h/2);
   lastFocus=[...a.quantities]; lastAnchor=null;
   mapStatus.textContent=words+'. Dimmed marks inside the frame are outside the area.'+
@@ -858,15 +996,19 @@ function tagLinks(kind, id){
     (path.length?'<div class="om-panel-label">On a paper\'s curated path</div><p class="muted">'+listed+' of '+tags.length+' papers list the formulas they used.</p>'+path.map(link).join(''):'');
 }
 // Every hash the page writes goes through here, so the layer and the tag ride along with selections and the Physlib browser.
+// Each change of selection, layer or frame is a history entry, so Back and Forward walk through them.
 function writeHash(base){
   const h=LW.fragment(base, {layer:layer, tag:tagKey});
   if(location.hash===h||(!h&&!location.hash)) return;
-  history.replaceState(null,'',h||location.pathname+location.search);
+  history.pushState(null,'',h||location.pathname+location.search);
+  appliedHash=location.hash;
 }
+let appliedHash=null;
 function showFormalNavigator(state){
   state=state||{}; captionEl.hidden=true;
   let exactDeclaration=state.declaration||'', exactModule=state.module||'';
   const modules=[...new Set(formalDeclarations.map(row=>row.module))].sort();
+  panelFor=null;
   let h=closeBtn()+'<h2 class="tier">PhysLean / Physlib</h2><p class="muted">Physlib combines the former PhysLean and Lean-QuantumInfo libraries. Follow a declaration to its OMAI quantities or operators. These references are not computation edges or inverse proofs.</p>';
   h+='<div class="formal-filters"><label>Declaration or OMAI target<input type="search" id="formal-search" placeholder="Search references"></label>';
   h+='<label>Module<select id="formal-module"><option value="">All modules</option>'+modules.map(module=>'<option value="'+attr(module)+'">'+esc(module)+'</option>').join('')+'</select></label>';
@@ -899,6 +1041,8 @@ function missingFormalTarget(state){
   mapStatus.textContent='No such OMAI '+state.kind+': '+state.id;
 }
 function applyHash(){
+  if(appliedHash===location.hash&&appliedHash!==null) return;
+  appliedHash=location.hash;
   const st=LW.state(location.hash);
   if(st.tag&&!tagAreas.has(st.tag)) st.unknown.push('tag='+st.tag);
   if(new URLSearchParams(location.hash.slice(1)).has('layer')&&st.layer!==layer) setLayer(st.layer, true);
@@ -924,16 +1068,19 @@ function applySelection(){
     if(state.view==='missing'){ if(LM.formulas.has(state.id)) selectFormula(state.id); else missingFormalTarget(state); return; }
     selectOperator(state.id); return;
   }
-  let id=nodeFromHash(); if(!id) return;
+  let id=nodeFromHash();
+  // a hash that names nothing (Back to the landing view) clears the selection
+  if(!id){ if(!st.tag&&!codeRef&&(panelEl.style.display==='block'||depth==='focused')){ picked.clear(); panelFor=null; panelEl.style.display='none'; depth='expanded'; applyDepth(); } return; }
   if(!Object.prototype.hasOwnProperty.call(nodeById,id)){ missingFormalTarget({kind:'quantity',id:id}); return; }
   selectNode(nodeById[id]); fitTo(neighborhood(id),id);
 }
 window.addEventListener('hashchange', applyHash);
+window.addEventListener('popstate', applyHash);
 // Share: the permanent /m/ link for what is lit, else a link to this view of the map
 document.getElementById('copylink').addEventListener('click', async function(){
   const btn=this;
   const url=shareLink(shareKit||await loadShareKit())||location.href;   // no snapshot or nothing lit: the view link
-  const done=function(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Share'; },1200); };
+  const done=function(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Copy link'; },1200); };
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){ window.prompt('Copy this link:',url); }); }
   else{ window.prompt('Copy this link:',url); }
 });
@@ -949,7 +1096,7 @@ async function embedSnippet(){
 }
 document.getElementById('embedBtn').addEventListener('click', async function(){
   const btn=this, s=await embedSnippet();
-  const done=function(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Embed'; },1200); };
+  const done=function(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Copy embed code'; },1200); };
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(done,function(){ window.prompt('Copy this embed code:',s); }); }
   else{ window.prompt('Copy this embed code:',s); }
 });
@@ -958,7 +1105,15 @@ document.getElementById('embedBtn').addEventListener('click', async function(){
 document.querySelector('.view-switch').addEventListener('click', e=>{
   const a=e.target.closest('a'), m=location.hash.match(/[#?&]node=([^&]*)/);
   if(a&&m) a.hash='node='+m[1];
+  if(a&&a.getAttribute('aria-current')==='page'&&!tableEl.hidden){ e.preventDefault(); showTable(false); }
 });
+// Popovers: one open at a time; a click outside or Escape closes them. Share fetches its kit on opening.
+const pops=[...document.querySelectorAll('details.pop')];
+pops.forEach(d=> d.addEventListener('toggle', ()=>{ if(!d.open) return; pops.forEach(o=>{ if(o!==d) o.open=false; }); if(d.id==='sharePop') loadShareKit(); }));
+document.getElementById('sharePop').addEventListener('pointerenter', ()=> loadShareKit(), {once:true});
+document.addEventListener('pointerdown', e=>{ pops.forEach(d=>{ if(d.open&&!d.contains(e.target)) d.open=false; }); });
+document.getElementById('physlibBtn').addEventListener('click', ()=>{ document.getElementById('filtersPop').open=false; });
+tierJump.addEventListener('change', ()=>{ document.getElementById('filtersPop').open=false; });
 
 // click routing
 svg.addEventListener('click', e=>{ if(moved)return;
@@ -1011,13 +1166,12 @@ function renderTagPick(){
 tagPick.addEventListener('change', function(){ if(this.value){ setTag(this.value); writeHash({}); } else { setTag(null); clearSel(); } });
 
 // ---- interaction: search ---------------------------------------------------
-const qInput=document.getElementById('q'), mapStatus=document.getElementById('mapStatus');
-qInput.addEventListener('input', function(){
-  const v=this.value.trim(); if(!v){ lastHits=[]; mapStatus.textContent=''; clearSel(); return; }
-  // Semantic resolution first: a physicist types "quasi-harmonic approximation"
-  // or "kappa" and the map grounds it to the matching nodes AND the edges of
-  // matched families. Falls back to the id/symbol substring match so partial
-  // typing still narrows.
+// Typing lights the matches and lists them under the field: symbol, name and tier. The camera moves only
+// when a match is opened, with Enter, a click or a tap. A word with no quantity behind it, a material's
+// name say, lists the values recorded for that material instead.
+const qInput=document.getElementById('q'), mapStatus=document.getElementById('mapStatus'), resultsEl=document.getElementById('results');
+let hitRows=[], activeHit=-1;
+function searchHits(v){
   const resolved=resolveLabels(v, semById);
   let nodeHits, edgeOps;
   if(resolved.length){
@@ -1033,27 +1187,76 @@ qInput.addEventListener('input', function(){
   const byLean=/[._]/.test(v)||!nodeHits.length, leanHits=byLean?LW.searchLean(leanIx, v):{quantities:[],formulas:[]};
   leanHits.quantities.forEach(id=>{ if(nodeById[id]&&!nodeHits.includes(id)) nodeHits.push(id); });
   leanHits.formulas.forEach(op=> edgeOps.add(op));
-  const frame=nodeHits.concat(...leanHits.formulas.map(op=> LM.formulas.get(op).outputs));
-  const set=new Set(nodeHits); depth='focused'; clearDim(); panelEl.style.display='none';
+  return {nodeHits, edgeOps, leanHits};
+}
+function rowHtml(r, i){
+  const sym=r.kind==='node'?(symHtml[r.id]||esc(r.id)):'<span class="sw dot"></span>';
+  const name=r.kind==='node'?nodeName(r.id):opName(r.id);
+  const where=r.kind==='node'?((nodeById[r.id].tier||'Other')+' · '+nodeById[r.id].type):'Formula';
+  return '<li role="option" id="hit'+i+'" data-i="'+i+'" aria-selected="'+(i===activeHit)+'"><span class="rs">'+sym+'</span><span class="rn">'+esc(name)+'</span><span class="rt">'+esc(where)+'</span></li>';
+}
+function showResults(html){ resultsEl.innerHTML=html; resultsEl.hidden=false; qInput.setAttribute('aria-expanded','true'); }
+function closeResults(){ resultsEl.hidden=true; qInput.setAttribute('aria-expanded','false'); qInput.removeAttribute('aria-activedescendant'); }
+function setActive(i){ activeHit=i; resultsEl.querySelectorAll('[role=option]').forEach(el=> el.setAttribute('aria-selected', String(+el.dataset.i===i)));
+  const el=document.getElementById('hit'+i); if(el){ el.scrollIntoView({block:'nearest'}); qInput.setAttribute('aria-activedescendant','hit'+i); } }
+function openHit(i){ const r=hitRows[i]; if(!r) return; closeResults();
+  if(r.kind==='node'){ selectNode(nodeById[r.id]); fitTo(neighborhood(r.id), r.id); }
+  else if(formulaBindings.operators[r.id]) selectOperator(r.id); else selectFormula(r.id); }
+// Values recorded for a material, for a word that names no quantity. instances.json loads on the first such word.
+const ELEMENTS={hydrogen:'H',lithium:'Li',boron:'B',carbon:'C',nitrogen:'N',oxygen:'O',sodium:'Na',magnesium:'Mg',aluminium:'Al',aluminum:'Al',silicon:'Si',
+  sulfur:'S',sulphur:'S',titanium:'Ti',iron:'Fe',nickel:'Ni',copper:'Cu',zinc:'Zn',gallium:'Ga',germanium:'Ge',selenium:'Se',molybdenum:'Mo',silver:'Ag',
+  tin:'Sn',tellurium:'Te',tungsten:'W',gold:'Au',lead:'Pb',bismuth:'Bi',diamond:'C',graphene:'C'};
+let instancesData=null;
+function materialValues(v){
+  const lv=v.trim().toLowerCase(), sym=ELEMENTS[lv];
+  const re=sym?new RegExp('(^|[^A-Za-z])'+sym+'([^a-z]|$)'):null;
+  return (instancesData||[]).filter(r=> String(r.material||'').toLowerCase().includes(lv)||(re&&re.test(String(r.material||''))));
+}
+function noMatchHtml(v){
+  const vals=materialValues(v), show=vals.slice(0,6);
+  let h='<li class="none"><p>No quantity on the map is named \u201c'+esc(v)+'\u201d.</p>';
+  if(vals.length){
+    h+='<p>'+vals.length+' recorded value'+(vals.length>1?'s':'')+' for this material:</p><ul>'+show.map(r=>'<li><a href="../i/'+encodeURIComponent(r.id)+'/">'+esc(nodeName(r.variable))+' of '+esc(r.material)+': '+esc(r.value)+' '+esc(Sources.unit(r.units||''))+'</a></li>').join('')+'</ul>';
+    if(vals.length>show.length) h+='<p class="muted">and '+(vals.length-show.length)+' more.</p>';
+  }
+  h+='<p><a href="../agreement/">Values compared across codes and methods</a></p></li>';
+  return h;
+}
+qInput.addEventListener('input', function(){
+  const v=this.value.trim(); activeHit=-1;
+  if(!v){ lastHits=[]; hitRows=[]; mapStatus.textContent=''; closeResults(); clearSel(); return; }
+  const {nodeHits, edgeOps, leanHits}=searchHits(v);
+  const set=new Set(nodeHits); depth='focused'; clearDim(); panelEl.style.display='none'; panelFor=null; captionEl.hidden=true;
   lightSet(set);
   // a formula whose operator the words name lights with its wires
   vp.querySelectorAll('.fmark').forEach(el=>{ if(edgeOps.has(el.dataset.op)) el.classList.remove('dim'); });
   vp.querySelectorAll('.wire').forEach(el=>{ if(edgeOps.has(el.dataset.op)){ el.classList.remove('dim'); el.classList.add('hot'); } });
-  lastHits=nodeHits;
-  const n=nodeHits.length+leanHits.formulas.length;
-  mapStatus.textContent=n+(n===1?' match':' matches')+(leanHits.quantities.length+leanHits.formulas.length?' by Lean declaration name':'');
-  if(frame.length) fitTo(frame, frame[0]);
+  lastHits=nodeHits; lastFocus=nodeHits.concat(...leanHits.formulas.map(op=> LM.formulas.get(op).outputs)); lastAnchor=lastFocus[0]||null;
+  hitRows=nodeHits.map(id=>({kind:'node', id})).concat(leanHits.formulas.map(op=>({kind:'formula', id:op})));
+  const n=hitRows.length, byLean=leanHits.quantities.length+leanHits.formulas.length?' by Lean declaration name':'';
+  mapStatus.textContent=n+(n===1?' match':' matches')+byLean+(n?'. Enter opens the first, Fit frames them all.':'');
+  if(n){ showResults('<li class="hd" aria-hidden="true">'+n+(n===1?' match':' matches')+byLean+'</li>'+hitRows.map(rowHtml).join('')); return; }
+  const word=v;
+  if(instancesData) showResults(noMatchHtml(word));
+  else { showResults(noMatchHtml(word)); fetch('../data/instances.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{ instancesData=d; if(qInput.value.trim()===word) showResults(noMatchHtml(word)); }); }
 });
-// Enter opens the best hit, framed with its neighbors
 qInput.addEventListener('keydown', e=>{
-  if(e.key!=='Enter'||!lastHits.length) return;
-  e.preventDefault(); const id=lastHits[0]; selectNode(nodeById[id]); fitTo(neighborhood(id), id);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ if(!hitRows.length) return; e.preventDefault(); if(resultsEl.hidden) showResults(resultsEl.innerHTML);
+    const n=hitRows.length; setActive(e.key==='ArrowDown'?(activeHit+1)%n:(activeHit<=0?n-1:activeHit-1)); return; }
+  if(e.key==='Enter'){ if(!hitRows.length) return; e.preventDefault(); openHit(activeHit>=0?activeHit:0); }
 });
+qInput.addEventListener('focus', ()=>{ if(qInput.value.trim()&&resultsEl.innerHTML) showResults(resultsEl.innerHTML); });
+qInput.addEventListener('blur', ()=>{ setTimeout(()=>{ if(!resultsEl.contains(document.activeElement)) closeResults(); }, 150); });
+// mousedown keeps the focus in the field, so the click lands on the row
+resultsEl.addEventListener('mousedown', e=>{ if(e.target.closest('[role=option]')) e.preventDefault(); });
+resultsEl.addEventListener('click', e=>{ const li=e.target.closest('[role=option]'); if(li) openHit(+li.dataset.i); });
 
 // keyboard: Escape returns from focus/panel; outside a field, / searches,
 // + and - zoom, 0 returns to the landing view, arrows pan by a tenth of the view.
 const PAN={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 window.addEventListener('keydown', e=>{
+  if(e.key==='Escape'&&pops.some(d=>d.open)){ pops.forEach(d=>{ if(d.open){ d.open=false; d.querySelector('summary').focus(); } }); return; }
+  if(e.key==='Escape'&&!resultsEl.hidden){ closeResults(); return; }
   if(e.key==='Escape'){ if(!tableEl.hidden) showTable(false); else if(panelEl.style.display==='block'||depth==='focused'){ clearSel(); } return; }
   if(!tableEl.hidden) return;
   const t=e.target;
@@ -1080,7 +1283,7 @@ function tableHtml(){
   return h+(cur!==null?'</tbody></table>':'');
 }
 const tableEl=document.getElementById('table'), tableBtn=document.getElementById('tableBtn');
-function showTable(on){ tableEl.hidden=!on; tableBtn.setAttribute('aria-pressed', on?'true':'false'); if(on){ tableEl.innerHTML=tableHtml(); tableEl.focus({preventScroll:true}); } }
+function showTable(on){ tableEl.hidden=!on; tableBtn.setAttribute('aria-pressed', on?'true':'false'); captionEl.hidden=true; if(on){ tableEl.innerHTML=tableHtml(); tableEl.focus({preventScroll:true}); } }
 tableBtn.addEventListener('click', ()=> showTable(tableEl.hidden));
 tableEl.addEventListener('click', e=>{ if(e.target.closest('a')) showTable(false); });
 
