@@ -55,7 +55,8 @@
   .pop-body p{margin:0;font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);}
   @media (max-width:600px){
     .toolbar{gap:6px;padding:8px 12px;}
-    .toolbar .view-switch button,.toolbar .view-switch a{padding:0 6px;font-size:13px;}
+    .toolbar .view-switch button,.toolbar .view-switch a{padding:0 5px;font-size:13px;}
+    .toolbar .om-input{padding:0 8px 0 28px;}   /* the 14 px icon sits at 10 to 24 px */
     .pop > summary{padding:0 9px;} .pop > summary .lbl{display:none;}
     .pop-body{position:fixed;left:12px;right:12px;top:auto;width:auto;max-width:none;}
   }
@@ -1171,8 +1172,8 @@ tagPick.addEventListener('change', function(){ if(this.value){ setTag(this.value
 // Typing lights the matches and lists them under the field: symbol, name and tier. The camera moves only
 // when a match is opened, with Enter, a click or a tap. A word with no quantity behind it, a material's
 // name say, lists the values recorded for that material instead.
-// a phone's search field is about 125 px wide: the short placeholder fits it
-if(matchMedia('(max-width:600px)').matches) document.getElementById('q').placeholder='Search';
+// a phone's search field leaves 95 px of text at 375 px and 40 px at 320 px: short placeholders fit them
+if(matchMedia('(max-width:600px)').matches) document.getElementById('q').placeholder=matchMedia('(max-width:359px)').matches?'Find':'Search';
 const qInput=document.getElementById('q'), mapStatus=document.getElementById('mapStatus'), resultsEl=document.getElementById('results');
 let hitRows=[], activeHit=-1;
 function searchHits(v){

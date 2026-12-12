@@ -549,10 +549,11 @@ def test_an_operator_link_frames_its_quantities(server):
 
 
 def test_the_key_opens_on_screen_on_a_phone(server):
-    got = run(server, "", """d.querySelector('#keyPop summary').click(); await wait(50);
+    got = run(server, "", """await d.fonts.ready; d.querySelector('#keyPop summary').click(); await wait(50);
       const r = d.querySelector('#keyPop .pop-body').getBoundingClientRect(), q = d.getElementById('q'), cs = getComputedStyle(q);
       const c = d.createElement('canvas').getContext('2d'); c.font = cs.font;
       return {inside: r.top >= 0 && r.left >= 0 && r.bottom <= w.innerHeight && r.right <= w.innerWidth && r.height > 40,
-              fits: c.measureText(q.placeholder).width <= q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), placeholder: q.placeholder};""", 375, 844)
-    assert got == {"inside": True, "fits": True, "placeholder": "Search"}
+              fits: c.measureText(q.placeholder).width + 20 <= q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), placeholder: q.placeholder,
+              row: d.querySelector('.toolbar').scrollWidth <= d.querySelector('.toolbar').clientWidth};""", 375, 844)
+    assert got == {"inside": True, "fits": True, "placeholder": "Search", "row": True}
 
