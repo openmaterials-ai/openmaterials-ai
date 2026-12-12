@@ -441,8 +441,17 @@ def verify_source_references(payload: dict, physlib_path: Path) -> None:
     Use ``verify_compiled_source_names`` to check fully qualified names and their
     defining modules in Lean's compiled environment.
     """
-    revision = subprocess.run(["git", "-C", str(physlib_path), "rev-parse", "HEAD"],
-                              check=True, capture_output=True, text=True).stdout.strip()
+    if not physlib_path.exists():
+        raise FileNotFoundError(
+            f"Physlib checkout not found at {physlib_path} — run `lean/bridge/check.sh` first"
+        )
+    try:
+        revision = subprocess.run(["git", "-C", str(physlib_path), "rev-parse", "HEAD"],
+                                  check=True, capture_output=True, text=True).stdout.strip()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(
+            f"Physlib checkout not found at {physlib_path} — run `lean/bridge/check.sh` first"
+        ) from exc
     if revision != payload["upstream"]["revision"]:
         raise ValueError("Physlib clone revision differs from reviewed source revision")
     changed = subprocess.run(["git", "-C", str(physlib_path), "diff", "--name-only", "HEAD", "--", "Physlib"],
@@ -587,9 +596,15 @@ def main() -> None:
     payload = build_formula_bindings()
     validate_formula_bindings(payload, check_catalog=True, proof_root=_REPO)
     if args.physlib_path is not None:
-        verify_source_references(payload, args.physlib_path)
+        try:
+            verify_source_references(payload, args.physlib_path)
+        except (FileNotFoundError, ValueError) as exc:
+            raise SystemExit(str(exc)) from exc
     if args.lean_package is not None:
-        verify_compiled_source_names(payload, args.lean_package)
+        try:
+            verify_compiled_source_names(payload, args.lean_package)
+        except (FileNotFoundError, ValueError) as exc:
+            raise SystemExit(str(exc)) from exc
     if args.check:
         expected = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
         for path in (_REPO / "omai/data/formula_bindings.json", _REPO / "docs/data/formula_bindings.json"):

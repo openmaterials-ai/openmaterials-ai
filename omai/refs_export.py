@@ -90,7 +90,6 @@ EXCLUDE_APPLICATIONS_REVIEWS = {  # reviews, perspectives and overviews that cit
     "10.1002/aenm.202403876": "review of machine learning multiscale design (Mortazavi 2025)",
     "10.1080/09506608.2019.1709354": "review of additive manufacturing (Reichardt 2021)",
     "10.1016/j.mser.2021.100645": "review of high-entropy alloy studies (Huang 2022)",
-    "10.1038/s41563-025-02272-0": "Materials Project overview, cites many codes (Horton 2025)",
 }
 # Never exported as an application: a paper that cites the code but is another tool's software or
 # method paper, a dataset, or a review, found in the 2026-10-28 physics review. Kept here rather
