@@ -156,6 +156,8 @@
   /* the canvas corner: Key opens the legend, Fit frames the selection or returns to the landing view */
   .corner{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;gap:8px;align-items:flex-end;}
   .corner .pop-body{left:0;right:auto;top:auto;bottom:calc(100% + 8px);width:340px;}
+  /* phones: the key opens fixed above the corner buttons (16 px inset + 32 px buttons + 8 px gap) */
+  @media (max-width:600px){.corner .pop-body{position:fixed;top:auto;bottom:56px;left:12px;right:12px;width:auto;max-height:calc(100% - 200px);overflow-y:auto;}}
   .corner .btn{box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));}
   .corner .pop > summary{box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));}
   .legend{display:grid;gap:6px;font-size:12px;line-height:16px;color:var(--ink-2,#4D4D4D);}
@@ -261,7 +263,7 @@
       <fieldset class="layer-switch" aria-label="Layer"><label><input type="radio" name="layer" value="omai" checked>OMAI</label><label><input type="radio" name="layer" value="lean">Lean</label></fieldset>
       <label class="f">Jump to a tier<select class="select" id="tierJump"><option value="">Tier</option></select></label>
       <label class="f">Frame a paper's or a code's area<select class="select" id="tagPick"><option value="">None</option></select></label>
-      <button class="btn btn--secondary btn--sm" id="physlibBtn" type="button" aria-controls="panel">Browse PhysLean / Physlib references</button>
+      <button class="btn btn--secondary btn--sm" id="physlibBtn" type="button" aria-controls="panel">Browse Physlib references</button>
     </div>
   </details>
   <details class="pop" id="sharePop"><summary aria-label="Share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span class="lbl">Share</span></summary>
@@ -1169,6 +1171,8 @@ tagPick.addEventListener('change', function(){ if(this.value){ setTag(this.value
 // Typing lights the matches and lists them under the field: symbol, name and tier. The camera moves only
 // when a match is opened, with Enter, a click or a tap. A word with no quantity behind it, a material's
 // name say, lists the values recorded for that material instead.
+// a phone's search field is about 125 px wide: the short placeholder fits it
+if(matchMedia('(max-width:600px)').matches) document.getElementById('q').placeholder='Search';
 const qInput=document.getElementById('q'), mapStatus=document.getElementById('mapStatus'), resultsEl=document.getElementById('results');
 let hitRows=[], activeHit=-1;
 function searchHits(v){
