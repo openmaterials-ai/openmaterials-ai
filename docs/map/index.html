@@ -60,6 +60,8 @@
     .pop > summary{padding:0 9px;} .pop > summary .lbl{display:none;}
     .pop-body{position:fixed;left:12px;right:12px;top:auto;width:auto;max-width:none;}
   }
+  /* the narrowest phones: the search field takes its own row above the other controls */
+  @media (max-width:360px){.toolbar{flex-wrap:wrap;} .toolbar .om-search{flex:1 1 100%;max-width:none;order:-1;}}
   /* canvas */
   .canvas{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:var(--canvas-dots,radial-gradient(circle at 1px 1px,var(--line,#EBEBEB) 1px,transparent 0) 0 0/24px 24px),var(--page,#FFFFFF);}
   #svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;} #svg.drag{cursor:grabbing;}

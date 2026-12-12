@@ -557,5 +557,7 @@ def test_the_key_opens_on_screen_on_a_phone(server):
           return {inside: r.top >= 0 && r.left >= 0 && r.bottom <= w.innerHeight && r.right <= w.innerWidth && r.height > 40,
                   tw: c.measureText(q.placeholder).width, avail: q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
                   placeholder: q.placeholder, row: tb.scrollWidth <= tb.clientWidth};""", w_, h_)
-        assert got["inside"] and got["row"] and got["placeholder"] in ("Find a quantity", "Search", "Find"), (w_, got)
+        # one row at 375 px; at 320 px the search field takes its own row and the full width
+        assert got["inside"] and got["placeholder"] in ("Find a quantity", "Search", "Find"), (w_, got)
         assert got["tw"] <= got["avail"], (w_, got)
+        assert got["row"] if w_ == 375 else got["avail"] >= 200, (w_, got)
