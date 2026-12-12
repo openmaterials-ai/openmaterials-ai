@@ -153,8 +153,11 @@ def agreement_groups(instances=None) -> list[dict]:
         has_measurement = any(
             (r.get("source") or {}).get("kind") == "measurement" for r in members)
 
-        # Members sorted by value desc so the table reads high-to-low.
+        # Members sorted by value desc so the table reads high-to-low. Each carries
+        # its instance id (the /i/<id>/ page) and its map node (the variable).
         member_dicts = [{
+            "id": r.get("id"),
+            "node": r["variable"],
             "value": r["value"],
             "units": r.get("units"),
             "estimator": _estimator_str(r),

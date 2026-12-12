@@ -28,19 +28,17 @@
   .sub { color: var(--ink-2); }
   .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 12px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
   .legend .sw { display: inline-block; width: 14px; height: 10px; margin-right: 6px; border: 1.5px solid; border-radius: 3px; vertical-align: -1px; }
-  .legend .obs .sw { background: var(--data-obs); border-color: var(--data-obs); }
+  .legend .obs .sw { background: var(--page); border-color: var(--ink); }
   .legend .hid .sw { background: var(--surface-2); border-color: var(--edge); }
   .legend .lrn .sw { background: transparent; border-color: var(--ink-2); border-style: dashed; }
-  .dagbox { border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); }
-  #dag { display: block; width: 720px; max-width: 100%; height: auto; }
-  /* the diagram needs its natural 720 px width for 12 px labels; narrower screens get one sentence instead */
-  @media (max-width: 960px) { .legend, .dagbox { display: none; } }
-  @media (min-width: 961px) { .dag-alt { display: none; } }
+  .dagbox { border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); overflow-x: auto; }
+  /* the diagram keeps its natural 720 px width, so its labels stay 12 px; a narrower screen scrolls it sideways */
+  #dag { display: block; width: 720px; min-width: 720px; height: auto; }
   .n rect { stroke-width: 1.4; }
-  .n.obs rect { fill: var(--data-obs); stroke: var(--data-obs); }
+  .n.obs rect { fill: var(--page); stroke: var(--ink); }
   .n.hid rect { fill: var(--surface-2); stroke: var(--edge); }
   .n text { font-family: var(--font-mono); font-size: 12px; }
-  .n.obs text { fill: #FFFFFF; }
+  .n.obs text { fill: var(--ink); }
   .n.hid text { fill: var(--ink); }
   .n.amort rect { stroke: var(--ink-2); stroke-dasharray: 4 3; }
   .band { fill: var(--surface); }
@@ -90,7 +88,6 @@
     <span class="lrn"><span class="sw"></span>Learned shortcut (illustration)</span>
   </div>
   <div class="dagbox"><svg id="dag" xmlns="http://www.w3.org/2000/svg" width="720" height="536" viewBox="0 0 720 536" role="img" aria-label="Derivation DAG of QHGK thermal conductivity"></svg></div>
-  <p class="dag-alt">This screen is too narrow for the diagram; the tracer link above opens the same derivation.</p>
 
   <h2>2 · The lineage record</h2>
   <p class="sub">The map stores the quantity and its value; the lineage record pins how the number was

@@ -445,7 +445,7 @@ PAGE_SCRIPT = """
         try { katex.renderToString(pair[0] + '{a}', { throwOnError: true }); }
         catch (e) { macros[pair[0]] = pair[1]; }
       });
-    try { katex.renderToString('\\\\AA', { throwOnError: true }); }
+    try { katex.renderToString('\\\\text{\\\\AA}', { throwOnError: true }); }
     catch (e) { macros['\\\\AA'] = '\\\\text{\\u00c5}'; }
     var maths = document.querySelectorAll('.doc-body .math');
     for (var i = 0; i < maths.length; i++) {

@@ -1,7 +1,18 @@
 """Every registered distance across a small zoo of Si cells, on the hist
-encoder so the example runs without extras. Swap encoder="mace" (pip install -e ".[distance,mace]") for the traversal-quality space."""
+reference encoder (requires the distance extra:
+`pip install "openmaterials-ai[distance]"`; no mace or amd extra needed).
+Swap encoder="mace" (`pip install "openmaterials-ai[distance,mace]"`) for the
+traversal-quality space."""
+import sys
+
 import numpy as np
-from pymatgen.core import Lattice, Structure
+
+try:
+    from pymatgen.core import Lattice, Structure
+except ModuleNotFoundError:
+    sys.exit(
+        'This example requires the distance extra: pip install "openmaterials-ai[distance]"'
+    )
 
 import omdc
 

@@ -181,9 +181,14 @@ assert digest() == before
 
 
 def test_no_identity_code_reads_plot_bindings():
+    # cli.py is a top-level user dispatcher, never imported by library/identity code.
     readers = [p.relative_to(_ROOT).as_posix() for p in (_ROOT / "omai").rglob("*.py")
-               if p.name != "plot_bindings.py" and "plot_bindings" in p.read_text(encoding="utf-8")]
+               if p.name not in {"plot_bindings.py", "cli.py"}
+               and "plot_bindings" in p.read_text(encoding="utf-8")]
     assert readers == []
+    cli_importers = [p.relative_to(_ROOT).as_posix() for p in (_ROOT / "omai").rglob("*.py")
+                     if p.name != "cli.py" and "omai.cli" in p.read_text(encoding="utf-8")]
+    assert cli_importers == []
 
 
 def test_lookup_by_node_and_operator():
