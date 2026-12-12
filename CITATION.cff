@@ -4,8 +4,8 @@ message: >-
   project document and state the map version (docs/data/version.json) your
   work used.
 title: "openmaterials.ai: an open map of materials physics"
-version: "0.7.0"
-date-released: 2026-11-02
+version: "0.8.0"
+date-released: 2026-12-12
 authors:
   - family-names: Barbalinardo
     given-names: Giuseppe
