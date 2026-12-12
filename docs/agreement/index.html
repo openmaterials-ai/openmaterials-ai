@@ -176,6 +176,9 @@ function render(){
     : '<p class="empty">No comparison groups yet. A group needs values from different methods or codes ' +
       'for the same observable and material under the same recorded conditions.</p>';
   document.getElementById('groups').innerHTML = summary + body + pinHtml();
+  // the browser jumped to a #fragment before the groups above it were drawn; jump again now
+  var t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
 
 load().then(render, function(e){ fail('Could not load the agreement data: ' + e); });

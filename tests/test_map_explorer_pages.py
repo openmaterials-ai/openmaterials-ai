@@ -48,6 +48,14 @@ def test_the_tracer_frames_the_trace_left_of_the_drawer(server):
         assert got["small"]["all"] is True and got["small"]["n"] > 1, (w_, got)
 
 
+@pytest.mark.parametrize("w,h", [(1440, 900), (375, 812)])
+def test_a_link_to_a_section_lands_on_it_after_the_groups_render(server, w, h):
+    # Fig. 1 links to /agreement/#silicon, which sits below the groups the script draws
+    got = run(server, "../agreement/#silicon", """await wait(100);
+      return {top: d.getElementById('silicon').getBoundingClientRect().top, y: w.scrollY};""", w, h, ready=".grp")
+    assert got["y"] > 0 and abs(got["top"]) < 80, got
+
+
 def test_agreement_rows_open_their_instance_and_their_quantity(server):
     data = json.loads((DOCS / "data" / "agreement.json").read_text())
     got = run(server, "../agreement/", """return {values: [...d.querySelectorAll('td.val a')].map(a => a.getAttribute('href')),
