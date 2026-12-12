@@ -32,6 +32,24 @@ test("a share page carries the card and oEmbed tags crawlers read", async () => 
   assert.ok(!body.includes("<!--share-meta-->"));
 });
 
+// The Worker writes every card tag at <!--share-meta-->, so the shell itself carries none: a crawler
+// that reads the first og:title would otherwise unfurl the generic page instead of the selection.
+const ONE_EACH = [/<meta property="og:title"/g, /<meta property="og:image"/g, /<link rel="canonical"/g,
+  /<meta name="description"/g, /<meta property="og:url"/g, /<meta name="twitter:card"/g];
+export function assertOneEach(body, where) {
+  const head = body.split("</head>")[0];
+  for (const re of ONE_EACH) assert.equal((head.match(re) || []).length, 1, `${where}: ${re.source}`);
+}
+
+test("a share page carries exactly one canonical, title, image and description", async () => {
+  for (const ids of [snap.codes.kaldo.nodes, ["Temperature"]]) {
+    const path = `/m/${H}/${encode(snap, ids)}`;
+    assertOneEach(await (await get(path)).text(), path);
+  }
+  const shell = readFileSync(new URL("share/index.html", DOCS), "utf8").split("</head>")[0];
+  for (const re of ONE_EACH) assert.equal((shell.match(re) || []).length, 0, `share/index.html: ${re.source}`);
+});
+
 test("a longer prefix gets the canonical 12-character link", async () => {
   const body = await (await get(`/m/${index.latest}/${kaldo}`)).text();
   assert.match(body, new RegExp(`<link rel="canonical" href="https://openmaterials.ai/m/${H}/${kaldo}">`));

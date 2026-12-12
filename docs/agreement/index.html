@@ -57,7 +57,13 @@
   <div class="page-body"><div class="prose" id="groups">
     <noscript><p class="empty">This page renders the groups from the published data and needs JavaScript.
       The raw groups are plain JSON in <a href="../data/agreement.json">../data/agreement.json</a>.</p></noscript>
-  </div></div>
+  </div>
+  <section class="prose" id="silicon" aria-labelledby="silicon-h">
+    <h2 id="silicon-h">Silicon near 300 K</h2>
+    <p>Fig. 1 on the <a href="../#fig-1">home page</a> plots every thermal conductivity value for crystalline silicon between 270 and 310 K. It holds one measurement, by Glassbrenner and Slack (1964), five published calculations and eight recorded runs. The published calculations differ in statistics (quantum or classical) and in solver (direct inversion or RTA). Esfarjani et al. (2011) also differ in force constants and report 277 K.</p>
+    <p>The recorded runs use the Tersoff potential to test codes, not to predict silicon. Four of them, 17 to 27 W/(m K), sit an order of magnitude below the other four and below published Tersoff values. Their records do not yet establish the cause. Within those four, kALDo runs 11 to 16% above phono3py with the same solver.</p>
+  </section>
+  </div>
 </main>
 <script src="../assets/vendor/katex/dist/katex.min.js"></script>
 <script src="../assets/map-words.js"></script>
@@ -170,6 +176,9 @@ function render(){
     : '<p class="empty">No comparison groups yet. A group needs values from different methods or codes ' +
       'for the same observable and material under the same recorded conditions.</p>';
   document.getElementById('groups').innerHTML = summary + body + pinHtml();
+  // the browser jumped to a #fragment before the groups above it were drawn; jump again now
+  var t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
 
 load().then(render, function(e){ fail('Could not load the agreement data: ' + e); });

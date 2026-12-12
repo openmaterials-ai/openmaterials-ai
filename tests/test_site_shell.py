@@ -63,7 +63,9 @@ def test_fig1_fallback_rows_equal_the_instances():
     by_id = {i["id"]: i for i in pts}
     for m, shown in re.findall(r'play/#id=([0-9a-f]{64})">([^<]+)<', fig.group(1)):
         assert m in by_id and g3(by_id[m]["value"]) == shown, (m, shown)
-    assert 'href="https://materialscodegraph.com/?ref=omai-home#hero-connect"' in fig.group(1)
+    # the MCG bridge left the figure for one disclosed line under the tools
+    assert 'href="https://materialscodegraph.com/' not in fig.group(1)
+    assert '<a href="https://materialscodegraph.com/?src=omai-home#hero-connect">MaterialsCodeGraph</a>, a paid service from Da Vinci Labs (which also builds this site)' in HOME
 
 
 def test_the_contribute_block_is_the_committed_file():
@@ -204,7 +206,7 @@ def test_the_home_jsonld_matches_the_data_and_the_package():
     assert {"graph.json", "semantics.json", "instances.json", "lean.json", "version.json"} <= \
         {dl["name"] for dl in ds["distribution"]}
     assert graph["Project"]["name"] == "OpenMaterials-AI"
-    assert graph["Project"]["description"] == "A foundation in formation."
+    assert "foundation" not in graph["Project"]["description"]
     pyproject = tomllib.loads((DOCS.parent / "pyproject.toml").read_text())
     assert graph["SoftwareSourceCode"]["name"] == pyproject["project"]["name"]
     assert graph["SoftwareSourceCode"]["version"] == pyproject["project"]["version"]
@@ -308,3 +310,21 @@ def test_bridge_source_links_name_files_that_exist_on_main():
     assert not missing, missing
     for tree in re.findall(re.escape(repo) + r"tree/main/([^\"'#?\s]+)", text):
         assert (root / tree).is_dir(), tree
+
+
+def test_the_home_summary_is_the_build_and_the_page_fetches_only_it():
+    """The homepage reads one small summary file. It must equal what the regenerator builds
+    from the data files, and the page must not fetch the large data files itself."""
+    from omai.map_data import build_summary
+    assert json.loads((DOCS / "data/summary.json").read_text()) == build_summary()
+    fetched = re.findall(r"fetch\(\s*['\"]([^'\"]+)['\"]", HOME)
+    assert fetched == ["data/summary.json"], fetched
+
+
+def test_the_governance_page_carries_the_moved_section():
+    page = (DOCS / "governance" / "index.html").read_text()
+    assert '<link rel="canonical" href="https://openmaterials.ai/governance/">' in page
+    assert 'property="og:title"' in page and 'name="description"' in page
+    assert "?src=omai-governance#hero-connect" in page
+    assert "foundation in formation" not in page and "—" not in page
+    assert 'id="governance"' not in HOME

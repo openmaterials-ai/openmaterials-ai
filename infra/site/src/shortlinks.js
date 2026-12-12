@@ -120,6 +120,7 @@ function shortlinkHTML(envelope, code, origin, { labels = [], noindex = false } 
 <meta property="og:site_name" content="openmaterials.ai">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="https://openmaterials.ai/assets/og.png">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="${esc(origin)}/s/${code}">
 <meta http-equiv="refresh" content="0;url=${esc(target)}">
