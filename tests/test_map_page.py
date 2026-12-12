@@ -142,7 +142,7 @@ def test_rungs_color_quantities_and_formulas(server):
 
 
 def test_zoom_out_reaches_the_whole_map(server):
-    got = run(server, "", """for (let i = 0; i < 60; i++) d.getElementById('zoomOut').click();
+    got = run(server, "", """for (let i = 0; i < 60; i++) w.eval('zoomBy(1.25)');
       const VB = w.eval('VB'), GW = w.eval('GW'), sc = w.eval('scaleOf()');
       const heads = [...d.querySelectorAll('#bands .far-head')].map(t => +t.getAttribute('font-size') * sc);
       return {left: VB.x <= 0, right: VB.x + VB.w >= GW - 60, far: d.getElementById('svg').classList.contains('far'),
@@ -286,7 +286,7 @@ def test_selecting_a_hidden_mark_shows_the_omai_layer(server):
 
 
 def test_overview_heads_stay_inside_their_bands_on_a_phone(server):
-    got = run(server, "", """for (let i = 0; i < 60; i++) d.getElementById('zoomOut').click(); await wait(50);
+    got = run(server, "", """for (let i = 0; i < 60; i++) w.eval('zoomBy(1.25)'); await wait(50);
       return [...d.querySelectorAll('#bands .far-head')].filter(t => getComputedStyle(t).display !== 'none' && t.getAttribute('visibility') !== 'hidden')
         .map(t => { const b = t.getBBox(), left = +t.getAttribute('x') - 26; return b.x + b.width <= left + 360 && b.y + b.height <= +t.dataset.top + 184; });""", 390, 844)
     assert all(got), got
@@ -364,9 +364,9 @@ def test_clearing_the_tag_clears_its_frame(server):
     assert got == {"frames": 0, "hash": "", "dim": 0}
 
 
-def test_the_legend_and_the_caption_do_not_overlap(server):
-    for w_, h_ in ((1400, 900), (1100, 800)):
-        got = run(server, "#layer=lean", """const a = d.querySelector('.legend').getBoundingClientRect(), b = d.getElementById('caption').getBoundingClientRect();
+def test_the_canvas_corner_and_the_caption_do_not_overlap(server):
+    for w_, h_ in ((1400, 900), (1100, 800), (375, 812)):
+        got = run(server, "", """const a = d.querySelector('.corner').getBoundingClientRect(), b = d.getElementById('caption').getBoundingClientRect();
           return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;""", w_, h_)
         assert got is True, (w_, h_)
 
@@ -398,7 +398,7 @@ def test_hashes_keep_the_tag_and_drop_what_it_replaces(server):
 
 
 def test_the_tab_stays_readable_at_any_zoom(server):
-    got = run(server, "#tag=code:kaldo", """for (let i = 0; i < 6; i++) d.getElementById('zoomOut').click(); await wait(50);
+    got = run(server, "#tag=code:kaldo", """for (let i = 0; i < 6; i++) w.eval('zoomBy(1.25)'); await wait(50);
       const t = d.querySelector('#tagFrame .tab-text'); return +t.getAttribute('font-size') * w.eval('scaleOf()');""")
     assert got >= 11
 
@@ -419,3 +419,145 @@ def test_code_options_count_quantities(server):
     got = run(server, "", "return d.querySelector('#tagPick option[value=\\'code:kaldo\\']').textContent;")
     codes = json.loads((DOCS / "data" / "codes.json").read_text())
     assert got.endswith(f"({len([q for q in codes['kaldo'] if any(n['id'] == q for n in GRAPH['nodes'])])})"), got
+
+
+# ---- the explorer round: toolbar, search, drawer, accent, history, loading ----
+
+KAPPA = "ThermalConductivity[bte_solver=direct_inverse]"
+
+
+def test_the_toolbar_holds_four_controls_in_one_row(server):
+    for w_, h_ in ((1400, 900), (1280, 800), (375, 812)):
+        got = run(server, "", """const t = d.querySelector('.toolbar');
+          return {controls: [...t.children].filter(e => !e.classList.contains('push')).length, h: t.getBoundingClientRect().height,
+                  fit: d.documentElement.scrollWidth <= w.innerWidth, zoom: !!d.getElementById('zoomIn'), three: !!t.querySelector('a[href="../map-3d/"]')};""", w_, h_)
+        assert got == {"controls": 4, "h": got["h"], "fit": True, "zoom": False, "three": False}, (w_, got)
+        assert got["h"] < 60, (w_, got)
+
+
+def test_search_lists_matches_and_leaves_the_camera(server):
+    got = run(server, "", """const vb = JSON.stringify(w.eval('VB')), q = d.getElementById('q');
+      q.value = 'thermal conductivity'; q.dispatchEvent(new w.Event('input')); await wait(50);
+      const rows = [...d.querySelectorAll('#results [role=option]')], status = d.getElementById('mapStatus'), lit = d.querySelectorAll('.node:not(.dim)').length;
+      const r = status.getBoundingClientRect(), moved = JSON.stringify(w.eval('VB')) !== vb;
+      q.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}));
+      const active = q.getAttribute('aria-activedescendant');
+      q.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Enter', bubbles: true})); await wait(50);
+      return {rows: rows.length, lit, status: status.textContent, shown: r.width > 0 && r.height > 0,
+              moved, active, first: rows[0].querySelector('.rn').textContent, hash: decodeURIComponent(w.location.hash),
+              panel: d.getElementById('panel').style.display, closed: d.getElementById('results').hidden};""")
+    assert got["rows"] == got["lit"] > 1 and got["status"].startswith(f"{got['rows']} matches") and got["shown"]
+    assert got["moved"] is False and got["active"] == "hit0" and got["closed"] is True and got["panel"] == "block"
+    assert got["hash"].startswith("#node=") and got["first"]
+
+
+def test_a_material_name_lists_its_recorded_values(server):
+    got = run(server, "", """const q = d.getElementById('q'); q.value = 'silicon'; q.dispatchEvent(new w.Event('input'));
+      for (let i = 0; i < 50 && !d.querySelector('#results a[href^="../i/"]'); i++) await wait(100);
+      const box = d.getElementById('results');
+      return {text: box.textContent, values: [...box.querySelectorAll('a[href^="../i/"]')].map(a => a.getAttribute('href')), agreement: !!box.querySelector('a[href="../agreement/"]'), status: d.getElementById('mapStatus').textContent};""")
+    instances = json.loads((DOCS / "data" / "instances.json").read_text())
+    si = [r for r in instances if re.search(r"(^|[^A-Za-z])Si([^a-z]|$)", r["material"])]
+    assert "No quantity on the map is named \u201csilicon\u201d" in got["text"] and got["status"] == "0 matches" and got["agreement"]
+    assert got["values"] and len(got["values"]) == min(6, len(si)) and all(v == f"../i/{r['id']}/" for v, r in zip(got["values"], si))
+
+
+def test_clearing_the_frame_clears_its_words(server):
+    got = run(server, "#tag=" + PTSE2, """const before = d.getElementById('mapStatus').textContent, p = d.getElementById('tagPick');
+      p.value = ''; p.dispatchEvent(new w.Event('change')); await wait(50);
+      return {before, after: d.getElementById('mapStatus').textContent};""")
+    assert got["before"].startswith("paper · ") and got["after"] == ""
+
+
+def test_back_and_forward_walk_the_selections(server):
+    got = run(server, "", """w.navTo('Temperature'); await wait(50); w.navTo('HeatCapacity'); await wait(50);
+      w.history.back(); await wait(300);
+      const back = {hash: w.location.hash, sym: d.querySelector('#panel .name').textContent};
+      w.history.back(); await wait(300);
+      const home = {hash: w.location.hash, panel: d.getElementById('panel').style.display, lit: d.querySelectorAll('.node.dim').length};
+      w.history.forward(); await wait(300);
+      return {back, home, fwd: w.location.hash};""")
+    assert got["back"]["hash"] == "#node=Temperature" and got["back"]["sym"].startswith("Temperature")
+    assert got["home"] == {"hash": "", "panel": "none", "lit": 0} and got["fwd"] == "#node=Temperature"
+
+
+# computed colours read the end state, not a transition in flight
+STILL = "const still = d.createElement('style'); still.textContent = '*{transition:none !important}'; d.head.appendChild(still);"
+ACCENT = STILL + """const probe = d.createElement('i'); probe.style.color = 'var(--accent)'; d.body.appendChild(probe); const accent = getComputedStyle(probe).color; probe.remove();
+  const paint = (el) => { const c = getComputedStyle(el); return [c.fill, c.stroke]; };"""
+
+
+def test_the_accent_marks_only_the_selection(server):
+    got = run(server, "", ACCENT + """
+      const rest = [...d.querySelectorAll('.node rect, .fmark circle')].filter(el => paint(el).includes(accent)).length;
+      w.navTo('Temperature'); await wait(50);
+      const sel = getComputedStyle(d.querySelector('.node.sel rect')).stroke === accent;
+      const obs = getComputedStyle(d.querySelector('.node.obs rect')).strokeDasharray, par = getComputedStyle(d.querySelector('.node.param rect')).strokeDasharray;
+      d.querySelector('input[name=layer][value=lean]').click(); await wait(50);
+      const lean = [...d.querySelectorAll('.node.rung-physlib:not(.out) rect')].filter(el => getComputedStyle(el).fill === accent).length;
+      return {rest, sel, obs, par, lean};""")
+    assert got["rest"] == 0 and got["sel"] is True and got["obs"] == "none" and got["par"] != "none"
+    assert got["lean"] == sum(r["rung"] == "physlib" for r in LAYERS["quantities"].values())
+
+
+def test_the_drawer_reads_physics_first(server):
+    got = run(server, "#node=" + KAPPA.replace("[", "%5B").replace("]", "%5D").replace("=", "%3D"), """const p = d.getElementById('panel'), t = p.textContent;
+      const at = (s) => t.indexOf(s);
+      return {formula: at('Formula on the producing edge'), built: at('Built from'), codes: at('Mapped by'), lean: at('Lean'),
+              open: p.querySelector('details.lean-sec').open, links: [...p.querySelectorAll('.mapby a')].map(a => a.getAttribute('href'))};""")
+    codes = json.loads((DOCS / "data" / "codes.json").read_text())
+    want = sorted(c for c in codes if codes[c] and KAPPA in codes[c])
+    assert -1 < got["formula"] < got["built"] < got["codes"] < got["lean"] and got["open"] is False
+    assert got["links"] == [f"../codes/{c}/" for c in want] and all((DOCS / "codes" / c / "index.html").exists() for c in want)
+
+
+def test_an_automatic_fit_stops_at_twice_the_landing_scale(server):
+    got = run(server, "", """w.navTo('Temperature'); await wait(30); w.eval('fitTo(["Temperature"], "Temperature")');
+      return {sc: w.eval('scaleOf()'), cap: w.eval('MAX_FIT_SCALE')};""")
+    assert got["sc"] <= got["cap"] + 1e-9 and abs(got["cap"] - 1.5) < 1e-9
+
+
+def test_the_landing_view_draws_near_wires_and_a_selection_draws_all_of_its_own(server):
+    got = run(server, "", STILL + """const far = [...d.querySelectorAll('.wire.far:not(.out)')];
+      const hidden = far.filter(el => getComputedStyle(el).opacity === '0').length;
+      const el = far[0], q = el.dataset.q; w.navTo(q); await wait(400);
+      return {far: far.length, hidden, shown: getComputedStyle(el).opacity !== '0', rest: d.getElementById('vp').classList.contains('rest')};""")
+    assert got["far"] > 0 and got["hidden"] == got["far"] and got["shown"] is True and got["rest"] is False
+
+
+def test_formula_marks_have_a_32_unit_target(server):
+    got = run(server, "", "return [...d.querySelectorAll('.fmark .hit')].map(r => [+r.getAttribute('width'), +r.getAttribute('height')]);")
+    assert len(got) == len(LAYERS["formulas"]) and all(wh == [32, 32] for wh in got)
+
+
+def test_the_heavy_files_wait(server):
+    got = run(server, "", """const names = () => w.performance.getEntriesByType('resource').map(r => r.name.split('/data/').pop());
+      const atPaint = names();
+      for (let i = 0; i < 50 && !w.eval('formalLoaded'); i++) await wait(100);
+      const later = names(); d.querySelector('#sharePop summary').click();
+      for (let i = 0; i < 50 && !w.eval('shareKit'); i++) await wait(100);
+      return {bindingsAtPaint: atPaint.includes('formula_bindings.json') && w.eval('formalLoaded') === false, snapAtLoad: later.some(n => n.startsWith('v/')),
+              loaded: w.eval('formalLoaded'), kit: !!w.eval('shareKit')};""")
+    assert got == {"bindingsAtPaint": False, "snapAtLoad": False, "loaded": True, "kit": True}
+
+
+
+def test_an_operator_link_frames_its_quantities(server):
+    got = run(server, "#operator=apply_conductance_drift", """const row = w.eval('formulaBindings').operators['apply_conductance_drift'];
+      return {focus: w.eval('lastFocus'), want: row.inputs.concat(row.outputs).filter(id => w.eval('pos')[id]), status: d.getElementById('mapStatus').textContent};""")
+    assert got["focus"] and sorted(got["focus"]) == sorted(got["want"]) and got["status"].startswith("Operator apply_conductance_drift")
+
+
+def test_the_key_opens_on_screen_on_a_phone(server):
+    # the placeholder is the longest that fits the search box in whatever font the browser has
+    for w_, h_ in ((375, 844), (320, 568)):
+        got = run(server, "", """await d.fonts.ready; await wait(50); d.querySelector('#keyPop summary').click(); await wait(50);
+          const r = d.querySelector('#keyPop .pop-body').getBoundingClientRect(), q = d.getElementById('q'), cs = getComputedStyle(q);
+          const c = d.createElement('canvas').getContext('2d'); c.font = cs.font; const tb = d.querySelector('.toolbar');
+          return {inside: r.top >= 0 && r.left >= 0 && r.bottom <= w.innerHeight && r.right <= w.innerWidth && r.height > 40,
+                  tw: c.measureText(q.placeholder).width, avail: q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+                  placeholder: q.placeholder, row: tb.scrollWidth <= tb.clientWidth};""", w_, h_)
+        # one row at 375 px; at 320 px the search field takes its own row and the full width
+        assert got["inside"] and got["placeholder"] in ("Find a quantity", "Search", "Find"), (w_, got)
+        assert got["tw"] <= got["avail"], (w_, got)
+        assert got["row"] if w_ == 375 else got["avail"] >= 200, (w_, got)

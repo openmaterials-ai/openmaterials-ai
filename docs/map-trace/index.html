@@ -114,7 +114,7 @@
 <div class="toolbar">
   <span class="om-search"><svg class="om-search-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg><input class="om-input" id="q" placeholder="Find a quantity" aria-label="Find a quantity to trace" autocomplete="off"></span>
   <span id="qStatus" aria-live="polite"></span>
-  <nav class="view-switch" aria-label="Map view"><a href="../map/">2D</a><a href="../map-3d/">3D</a><a href="../map-trace/" aria-current="page">Trace</a></nav>
+  <nav class="view-switch" aria-label="Map view"><a href="../map/">2D</a><a href="../map-trace/" aria-current="page">Trace</a></nav>
   <span class="hint"><span><kbd>Click</kbd>: trace a quantity.</span><span><kbd>Shift</kbd>-click: path between two.</span></span>
   <span class="push"></span>
   <button class="btn btn--secondary btn--sm" id="fitBtn" type="button">Fit</button>
@@ -170,10 +170,10 @@ function syncLabels(){
 }
 window.addEventListener('resize', setVB);
 let labelById={};
-function tex(latex,display){ try{ return katex.renderToString(latex,{throwOnError:false,displayMode:!!display}); }catch(e){ return '<code>'+latex+'</code>'; } }
+function tex(latex,display){ try{ return katex.renderToString(latex,{throwOnError:false,displayMode:!!display}); }catch(e){ return '<code>'+esc(''+latex)+'</code>'; } }
 function smooth(pts){ if(!pts||pts.length<2) return ''; if(pts.length===2) return 'M'+pts[0].x+' '+pts[0].y+' L'+pts[1].x+' '+pts[1].y; let d='M'+pts[0].x+' '+pts[0].y; for(let i=1;i<pts.length-1;i++){ const mx=(pts[i].x+pts[i+1].x)/2, my=(pts[i].y+pts[i+1].y)/2; d+=' Q'+pts[i].x+' '+pts[i].y+' '+mx+' '+my; } d+=' L'+pts[pts.length-1].x+' '+pts[pts.length-1].y; return d; }
 function err(m){ var e=document.getElementById('err'); e.style.display='block'; e.textContent='Error: '+m; }
-function esc(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 // the rest caption and the toolbar hint say the same thing, so only one shows
 function showRest(on){ document.getElementById('resthint').hidden=!on; document.querySelector('.toolbar .hint').style.display=on?'none':''; }
 
@@ -196,7 +196,10 @@ function build([graph, semantics]){
   GW=g.graph().width; GH=g.graph().height;
 
   let s='', lhtml='';
-  edges.forEach(e=>{ const ed=g.edge({v:e.source,w:e.target}); if(!ed)return; s+='<path class="edge" data-edge="'+e.source+'>>'+e.target+'" d="'+smooth(ed.points)+'"></path>'; });
+  // every edge into a node ends at the middle of its top side, so the inputs merge into one arrowhead
+  edges.forEach(e=>{ const ed=g.edge({v:e.source,w:e.target}), t=g.node(e.target); if(!ed)return;
+    const pts=ed.points.slice(); if(t) pts[pts.length-1]={x:t.x, y:t.y-t.height/2};
+    s+='<path class="edge" data-edge="'+e.source+'>>'+e.target+'" d="'+smooth(pts)+'"></path>'; });
   graph.nodes.forEach(n=>{ const p=g.node(n.id); pos[n.id]={x:p.x,y:p.y,w:p.width,h:p.height}; const x=p.x-p.width/2, y=p.y-p.height/2; const dest=(n.type==='observable' && (children[n.id]||[]).length===0)?' dest':'';
     s+='<g class="node'+dest+'" data-id="'+esc(n.id)+'" tabindex="0" role="button" aria-label="'+esc(n.id)+'"><rect x="'+x+'" y="'+y+'" width="'+p.width+'" height="'+p.height+'" rx="8"></rect></g>';
     lhtml+='<div class="nlab'+dest+'" data-id="'+esc(n.id)+'" style="left:'+x+'px;top:'+y+'px;width:'+p.width+'px;height:'+p.height+'px">'+symHtml[n.id]+'</div>'; });
@@ -224,10 +227,18 @@ function build([graph, semantics]){
 function fitAll(){ VB={x:0,y:0,w:GW,h:GH}; setVB(); }
 // Frames ids; when the box is larger than the label floor allows, it centers on
 // `anchor` (a node id) before setVB shrinks it, so the anchor stays in view.
+// Frames ids in the part of the canvas the drawer leaves open (the drawer covers the right PANEL_W px on
+// a wide screen). When the set is larger than the label floor allows, the frame centers on `anchor` (a node id).
+const PANEL_W=392;
 function fitTo(ids, anchor){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; ids.forEach(id=>{const q=pos[id]; if(!q)return; x0=Math.min(x0,q.x-q.w/2); y0=Math.min(y0,q.y-q.h/2); x1=Math.max(x1,q.x+q.w/2); y1=Math.max(y1,q.y+q.h/2);}); if(x1<x0)return;
   lastFocus=ids; lastAnchor=anchor||null;
-  const pad=120; VB={x:x0-pad,y:y0-pad,w:(x1-x0)+2*pad,h:(y1-y0)+2*pad};
-  const a=anchor&&pos[anchor]; if(a&&overFloor(VB)>1){ VB.x=a.x-VB.w/2; VB.y=a.y-VB.h/2; }
+  const pad=120, bw=(x1-x0)+2*pad, bh=(y1-y0)+2*pad, a=anchor&&pos[anchor], r=svg.getBoundingClientRect();
+  if(!r.width||!r.height){ VB={x:x0-pad,y:y0-pad,w:bw,h:bh}; setVB(); return; }
+  const inset=(document.getElementById('panel').style.display==='block'&&r.width>960)?PANEL_W:0;
+  const sc=Math.max(MIN_SCALE, Math.min((r.width-inset)/bw, r.height/bh)), free=(r.width-inset)/sc;
+  VB={x:0,y:0,w:r.width/sc,h:r.height/sc};
+  VB.x=(bw<=free||!a) ? x0-pad-(free-bw)/2 : a.x-free/2;
+  VB.y=(bh<=VB.h||!a) ? y0-pad-(VB.h-bh)/2 : a.y-VB.h/2;
   setVB(); }
 document.getElementById('fitBtn').addEventListener('click', ()=>{ if(lastFocus) fitTo(lastFocus, lastAnchor); else fitAll(); });
 
@@ -239,9 +250,12 @@ function pathBetween(a,b){ // directed a->...->b over children; fall back b->a
 }
 
 // ---- visual application ----
-function clearClasses(){ vp.classList.remove('lit'); vp.querySelectorAll('.node').forEach(el=>el.classList.remove('dim','up','down','sel')); vp.querySelectorAll('.edge').forEach(el=>{el.classList.remove('up','down');el.removeAttribute('marker-end');}); }
+function clearClasses(){ headed.clear(); vp.classList.remove('lit'); vp.querySelectorAll('.node').forEach(el=>el.classList.remove('dim','up','down','sel')); vp.querySelectorAll('.edge').forEach(el=>{el.classList.remove('up','down');el.removeAttribute('marker-end');}); }
 function dimAllExcept(keep){ vp.classList.add('lit'); vp.querySelectorAll('.node').forEach(el=> el.classList.toggle('dim', !keep.has(el.dataset.id))); }
-function paintEdge(s,t,kind){ const el=vp.querySelector('.edge[data-edge="'+cssesc(s+'>>'+t)+'"]'); if(el){ el.classList.add(kind); el.setAttribute('marker-end', kind==='up'?'url(#arrU)':'url(#arrD)'); } }
+// Edges into one node end at one point, so one arrowhead per node and direction marks them all.
+const headed=new Set();
+function paintEdge(s,t,kind){ const el=vp.querySelector('.edge[data-edge="'+cssesc(s+'>>'+t)+'"]'); if(!el) return; el.classList.add(kind);
+  if(!headed.has(t+'>>'+kind)){ headed.add(t+'>>'+kind); el.setAttribute('marker-end', kind==='up'?'url(#arrU)':'url(#arrD)'); } }
 function cssesc(s){ return (window.CSS&&CSS.escape)?CSS.escape(s):s.replace(/["\\\]]/g,'\\$&'); }
 function closeBtn(){ return '<button type="button" class="x" aria-label="Close" onclick="resetAll()">&times;</button>'; }
 function clearBtn(label){ return '<button type="button" class="clear" onclick="resetAll()">'+label+'</button>'; }
