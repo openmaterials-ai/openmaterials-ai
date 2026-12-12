@@ -26,7 +26,7 @@ Explore online: [Interactive map](https://openmaterials.ai/map/) · [50 codes bi
 
 ## Quickstart
 
-### Command line (`omai`, from v0.8.0, available on `main` today)
+### Command line (`omai`)
 
 ```bash
 omai info                                      # version and live map counts

@@ -5,9 +5,17 @@ mints, for consumers. Versioning follows README.md ("Versioning"): before 1.0
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
-## Unreleased
+## 0.8.0
 
-- Packaging, CLI, docs, and repo hygiene prep for `0.8.0` (version stays at `0.7.0` until the release cut):
+Every consumer pins `openmaterials-ai==0.8.0`. The minor version follows README "Versioning": three MD heat-current edges are re-keyed for extensive heat current (`contract_kappa[transport_model=green_kubo]`, `contract_kappa[transport_model=nemd]`, `compute_heat_current`), four committed value ids move (detailed below), and new public names are added (`omai.cli` and the `omai` console script, `omai.derived`, `omai.plot_bindings` schema 4 with 24 bound plots, `omai.summary_export`, datasets as evidence with `omai.tools.register_dataset` and `omai.tools.nep_prediction_input`, and 17 new code representations bringing the catalog from 33 to 50 codes). The map moves from graph_version `8491d0b6ad04` to `ef7dc10319b3`, the lineage version from `808a954e386e` to `4e3fe1491f0e`, and the latest share snapshot from `b854d4951869` to `0ec7a1daf7a2`. The packaged kaldo external-solve request moves from `ba921e7c1086` to `f62895c223b2`, and its `lineage_id` (`f64affbf549a`) is unchanged. The 0.8.0 wheel's packaged `omai/data/registry.json` registers 0.7.0 and predates its own tag, so it reports 0.8.0 unregistered until the post-tag registration commit.
+
+- OpenMaterials GTM site, explorer, playground, and codes polish (PRs #298-#303):
+  - Styled all 90 `/i/<id>/` canonical value pages and Worker `/l/` and `/m/` error pages with the shared site shell, upgraded vendored KaTeX to 0.16.47, removed dead `docs/map-lab/`, fixed `CITATION.cff` and `NOTICE`, and added `<>"` XSS validation tests.
+  - Rebuilt the `/map/` explorer around a 4-control toolbar, visible search results dropdown, Back/Forward history (`history.pushState`), physics-first inspector drawer, and clickable `/agreement/` rows.
+  - Repaired `/play/` deep-link routing, added one-click Esfarjani 2011 (Si) demo and PDF relay disclosure on Learn, expanded `MCG_COMPUTABLE` to 52 nodes, and made the Distance tab full-width.
+  - Tightened the homepage (`/`) with `docs/data/summary.json`, unified full-bleed header, `/governance/` page, and `/s/` `og:image` tags in the Worker.
+  - Extracted shared `docs/assets/code-page.css` across all 50 code pages, launched the `/plots/` catalog of all 24 bound plots, and linked all 50 live MaterialsCodeGraph benchmarks on `/codes/qe/` and `/codes/gpumd/`.
+- Packaging, CLI, docs, and repo hygiene (PR #299):
   - Added unified `[project.scripts]` CLI entrypoint `omai = "omai.cli:main"` (`omai info`, `omai resolve`, `omai plots`, `omai validate`, `omai build`), plus PyPI metadata (`[project.urls]`, `classifiers`, `keywords`) in `pyproject.toml`.
   - Rewrote `README.md` into a concise front page with `pip install openmaterials-ai`, verified live counts (`50 codes`, `137 quantities`, `134 operators`, `90 values`, `13` per-domain packages), and moved deep technical contracts into `docs/specs/` (`lineage-and-sharing.md`, `lean-layer.md`, `plot-bindings.md`, `library-contract.md`), guarded by `tests/test_readme_counts.py`.
   - Fixed stale counts and docs drift across `PRODUCT.md`, `CONTRIBUTING.md`, `docs/llms.txt` (compacted Lean summary + added `plot_bindings.json`), `index/README.md` (`omai/index_data.py`), `experiments/silicon_tersoff/README.md`, `omdc/README.md`, `docs/data/briefs/openmaterials-ai.json` (+ `docs/codes/openmaterials-ai/index.html`), and `docs/openmaterials.tex` (+ fixed the KaTeX text-mode `\AA` probe in `omai/doc_html.py` and `docs/document/index.html`).
