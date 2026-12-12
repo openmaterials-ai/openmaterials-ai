@@ -1,6 +1,7 @@
 """Build docs/codes/<key>/index.html, one landing page per code on the map.
 
-Every page is generated, never hand edited. Inputs, all under docs/data:
+Every page is generated, never hand edited. Inputs, all under docs/data (plus
+omai/data/mcg_benchmarks.json for public MaterialsCodeGraph benchmark links):
 
 - ``codes.json``: what the code computes (its map representation), citation, DOI, license, URL;
 - ``registry.json``: releases and visibility (a private code gets no public page);
@@ -8,15 +9,18 @@ Every page is generated, never hand edited. Inputs, all under docs/data:
   by ``omai.refs_export``; without a file the page falls back to the citations in codes.json;
 - ``code_pages.json``: the hand-written summary, tagline and links; a key without a summary gets a
   sentence derived from its representation, never invented prose;
-- ``briefs/<key>.json``: the brief behind the infographic and the detail sections (``omai.briefs``);
-- ``graph.json``: the map itself, for the code's submap (``omai.submap``).
+- ``briefs/<key>.json``: the brief behind the detail sections and poster (``omai.briefs``);
+- ``graph.json``: the map itself, for the code's submap (``omai.submap``);
+- ``omai/data/mcg_benchmarks.json``: published MaterialsCodeGraph benchmark studies per code.
 
-The page opens with the infographic drawn from the brief, then the summary, the detail sections, the
-submap with the quantities served, the releases, the references and the citation line. Each code also
-gets a poster page at ``codes/<key>/infographic/`` (the same infographic on a 1920 x 1080 canvas, not
-indexed) that ``omai.code_cards`` screenshots into the LinkedIn poster and the 1200 x 630 social card
-when Chrome is available; without Chrome a text card drawn as SVG and rasterized with ImageMagick stays.
-The PNGs are a release artifact whose bytes depend on the build machine, the HTML does not.
+The page opens with the summary and links (including the poster download link), then the detail
+sections, the submap with the quantities served, public runs where available, the releases, the
+references and the citation line. Shared code-page styles live in ``docs/assets/code-page.css``.
+Each code also gets a poster page at ``codes/<key>/infographic/`` (on a 1920 x 1080 canvas, not
+indexed) that ``omai.code_cards`` screenshots into the LinkedIn poster and the 1200 x 630 social
+card when Chrome is available; without Chrome a text card drawn as SVG and rasterized with
+ImageMagick stays. The PNGs are a release artifact whose bytes depend on the build machine, the HTML
+does not.
 
 Run as::
 
@@ -32,12 +36,15 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+from urllib.parse import quote
 
 from omai import briefs, infographic, snapshots, submap
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data"
+OMAI_DATA = ROOT / "omai" / "data"
 OUT = ROOT / "docs" / "codes"
 CARDS = ROOT / "docs" / "assets" / "og" / "codes"
 POSTERS = ROOT / "docs" / "assets" / "infographics"
@@ -48,6 +55,119 @@ GROUPS = {
     "applications": ("Applications", "Highly cited studies that cite the code, with a few picked by hand."),
 }
 KEY = re.compile(r"[a-z0-9][a-z0-9.-]*")
+
+MCG_DISCLOSURE = (
+    "These runs were made on MaterialsCodeGraph, a paid service from Da Vinci Labs, "
+    "which also builds this site. Each benchmark page links the run's public files with "
+    "their SHA-256. Third-party pseudopotential and potential files are cited, not served."
+)
+
+UNIT_DISPLAY: dict[str, str] = {
+    "A^2": "Å²",
+    "GPa": "GPa",
+    "J_per_K": "J/K",
+    "J_per_K_per_mol": "J/(mol K)",
+    "J_per_m2": "J/m²",
+    "J_per_m3_per_K": "J/(m³ K)",
+    "J_per_mol": "J/mol",
+    "MW_per_m2_k": "MW/(m² K)",
+    "Pa": "Pa",
+    "Ry_per_bohr": "Ry/bohr",
+    "Ry_per_bohr2": "Ry/bohr²",
+    "Ry_per_bohr3": "Ry/bohr³",
+    "W_per_m_per_K": "W/(m K)",
+    "angstrom": "Å",
+    "angstrom_cubed": "Å³",
+    "angstrom_linear_THz": "Å THz",
+    "angstrom_squared": "Å²",
+    "angular_THz": "THz (angular)",
+    "atm": "atm",
+    "cm2_per_v_s": "cm²/(V s)",
+    "cm^2/s": "cm²/s",
+    "dimensionless": "dimensionless",
+    "eV": "eV",
+    "eV_per_A": "eV/Å",
+    "eV_per_A2": "eV/Å²",
+    "eV_per_A3": "eV/Å³",
+    "eV_per_K": "eV/K",
+    "ev": "eV",
+    "ev_per_atom": "eV/atom",
+    "gram_per_cm3": "g/cm³",
+    "inverse_cm": "cm⁻¹",
+    "kJ_per_mol": "kJ/mol",
+    "kbar": "kbar",
+    "kelvin": "K",
+    "kg_per_m3": "kg/m³",
+    "km_per_s": "km/s",
+    "linear_THz": "THz",
+    "mm2_per_s": "mm²/s",
+    "ms_per_cm": "mS/cm",
+    "mu_B": "μB",
+    "muv_per_k": "μV/K",
+    "per_cm3": "cm⁻³",
+    "per_ev": "eV⁻¹",
+    "per_kelvin": "K⁻¹",
+    "per_linear_THz": "THz⁻¹",
+    "picosecond": "ps",
+    "ry": "Ry",
+    "s_per_m": "S/m",
+    "siemens": "S",
+    "volt": "V",
+}
+
+_SUP = str.maketrans("0123456789+-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻")
+
+
+def format_unit(unit: str | None) -> str:
+    """Turn an internal representation unit token into readable scientific notation."""
+    if not unit:
+        return ""
+    return UNIT_DISPLAY.get(unit, unit.replace("_per_", "/").replace("_", " "))
+
+
+def _sci_replace(m: re.Match[str]) -> str:
+    mant, exp = m.group(1), m.group(2).lstrip("+")
+    return f"{mant} × 10{exp.translate(_SUP)}"
+
+
+def format_prose(text: str) -> str:
+    """Typeset units and numbers in visible prose while leaving machine syntax untouched."""
+    s = text.replace("+/-", "±")
+    s = re.sub(r"\b(m|k|G|M)?W/m2/K\b", r"\1W/(m² K)", s)
+    s = re.sub(r"\b(m|k|G|M)?W/m/K\b", r"\1W/(m K)", s)
+    s = re.sub(r"\b(m|k)?eV/A\^3\b", r"\1eV/Å³", s)
+    s = re.sub(r"\b(m|k)?eV/A\^2\b", r"\1eV/Å²", s)
+    s = re.sub(r"\b(m|k)?eV/A\b", r"\1eV/Å", s)
+    s = re.sub(r"\bg/cm3\b", "g/cm³", s)
+    s = re.sub(r"\bcm\^2/\(V s\)", "cm²/(V s)", s)
+    s = re.sub(r"\bcm\^2/s\b", "cm²/s", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s+A\^-3\b", r"\1 Å⁻³", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s+A\^3\b", r"\1 Å³", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s+A\^2\b", r"\1 Å²", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s+A(?=$|[\s.,;:)])", r"\1 Å", s)
+    s = re.sub(r"(?<!\* )\b(\d+(?:\.\d+)?)e([+-]?\d+)\b", _sci_replace, s)
+    s = re.sub(r"\bmuB\b", "μB", s)
+    s = s.replace("Nose-Hoover", "Nosé-Hoover")
+    s = s.replace("Gruneisen", "Grüneisen")
+    return s
+
+
+def license_label(license_: str, releases: list[dict]) -> str:
+    """Format the code's license line, noting earlier release licenses when a code relicensed."""
+    if not license_:
+        return ""
+    if releases:
+        latest = releases[0]
+        latest_spdx = (latest.get("spdx") or "").strip()
+        latest_ver = (latest.get("version") or latest.get("tag") or "").strip()
+        earlier: list[str] = []
+        for r in releases[1:]:
+            spdx = (r.get("spdx") or "").strip()
+            if spdx and spdx != latest_spdx and spdx not in earlier:
+                earlier.append(spdx)
+        if latest_spdx and latest_ver and earlier:
+            return f"License: {latest_spdx} ({latest_ver}). Earlier releases on record are {', '.join(earlier)}."
+    return f"License: {license_}"
 
 
 def quantities(n: int) -> str:
@@ -60,6 +180,13 @@ def esc(s: object) -> str:
 
 def load(name: str) -> dict:
     return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+def load_mcg_benchmarks() -> dict[str, list[dict]]:
+    path = OMAI_DATA / "mcg_benchmarks.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def display_name(key: str, rep: dict) -> str:
@@ -111,22 +238,50 @@ def rasterize(svg_path: Path, png_path: Path) -> None:
         subprocess.run([conv, str(svg_path), "-define", "png:exclude-chunks=date,time", str(png_path)], check=True)
 
 
+def _mcg_runs_section(key: str, runs: list[dict]) -> str:
+    if not runs:
+        return ""
+    src = quote(f"omai-code-{key}", safe="")
+    items = []
+    for r in runs:
+        slug = r["slug"]
+        href = f"https://materialscodegraph.com/research/{quote(slug, safe='')}/?src={src}"
+        cat = f'<span class="mcg-run-cat">{esc(r["category"])}</span>' if r.get("category") else ""
+        summary = f'<p class="mcg-run-summary">{esc(r["summary"])}</p>' if r.get("summary") else ""
+        items.append(
+            f'<li><div class="mcg-run-head">'
+            f'<a class="mcg-run-title" href="{esc(href)}" rel="noopener">{esc(r["title"])}</a>{cat}'
+            f'</div>{summary}</li>'
+        )
+    count = f'{len(runs)} published benchmark{"s" if len(runs) != 1 else ""} with public files'
+    return (
+        '<section class="gsec" id="runs">'
+        '<h2>Runs of this code with public files</h2>'
+        f'<p class="mcg-disclosure">{esc(MCG_DISCLOSURE)}</p>'
+        f'<p class="mcg-count">{esc(count)}</p>'
+        f'<ul class="mcg-runs">{"".join(items)}</ul>'
+        '</section>'
+    )
+
+
 def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card: bool, brief: dict | None = None,
-         graph: dict | None = None, has_poster: bool = False, share: str = "") -> str:
+         graph: dict | None = None, has_poster: bool = False, share: str = "",
+         mcg_runs: list[dict] | None = None) -> str:
     name = display_name(key, rep)
     nodes = sorted(rep)
-    tagline = text.get("tagline") or f"{quantities(len(nodes))} on the OpenMaterials map."
-    summary = text.get("summary") or (
+    tagline = format_prose(text.get("tagline") or f"{quantities(len(nodes))} on the OpenMaterials map.")
+    summary = format_prose(text.get("summary") or (
         f"{name} has a representation on the OpenMaterials map: a record of the quantities it computes, "
         f"through which interface, with a citation and its license. It serves {quantities(len(nodes))}, listed below."
-    )
+    ))
     groups = node_groups(rep)
     primary = next((g for g in groups if g["citation"]), None)
     url = next((e.get("url") for e in rep.values() if e.get("url")), "")
     license_ = next((e.get("license") for e in rep.values() if e.get("license")), "")
     releases = sorted(reg.get("releases") or [], key=lambda r: r.get("released") or "", reverse=True)
+    lic_text = license_label(license_, releases)
     canonical = f"{SITE}/codes/{key}/"
-    embed_abs = f"{share}?embed=1" if share else f"{SITE}/map/?embed=1#code={key}"
+    embed_abs = f"{share}?embed=1" if share else f"{SITE}/map/?embed=1#code={quote(key, safe='')}"
     snippet = f'<iframe src="{embed_abs}" title="{name} on the OpenMaterials map" width="100%" height="480" loading="lazy" style="border:1px solid #EBEBEB;border-radius:6px"></iframe>'
     og_image = f"{SITE}/assets/og/codes/{key}.png" if has_card else f"{SITE}/assets/og.png"
     description = tagline if tagline.endswith(".") else tagline + "."
@@ -141,31 +296,36 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
         links.append(f'<a href="{esc(text["docs"])}" rel="noopener">Documentation</a>')
     if http(url) and url != text.get("website"):
         links.append(f'<a href="{esc(url)}" rel="noopener">Repository</a>')
-    links.append(f'<a href="../../map/#code={esc(key)}">On the map</a>')
+    links.append(f'<a href="../../map/#code={quote(key, safe="")}">On the map</a>')
     links.append('<a href="../">All codes</a>')
 
-    info_html = ""
+    meta_bits = []
+    if lic_text:
+        meta_bits.append(f'<span class="code-license">{esc(lic_text)}</span>')
     if brief:
-        own = infographic.self_reported(brief, refs)
-        poster_links = '<a href="infographic/">Poster page</a>' + (f'<a href="../../assets/infographics/{esc(key)}.png" download>Download the poster (PNG, 1920 x 1080)</a>' if has_poster else "")
-        info_html = (
-            f'<figure class="gsec info-figure" id="infographic">{infographic.block(brief, name, key, self_reported=own)}'
-            f'<figcaption><span>What {esc(name)} is, how it works and what it is used for, from the sources the figure lists.</span>{poster_links}</figcaption></figure>'
-        )
+        meta_bits.append('<a href="infographic/">Poster page</a>')
+        if has_poster:
+            meta_bits.append(f'<a href="../../assets/infographics/{esc(key)}.png" download>Download the poster (PNG, 1920 × 1080)</a>')
+    meta_html = f'<p class="code-meta">{"".join(meta_bits)}</p>' if meta_bits else ""
+
     detail_html = ""
     if brief and brief.get("detail"):
         detail_html = '<section class="gsec" id="detail"><h2>In more detail</h2>' + "".join(
-            f'<h3>{esc(d["heading"])}</h3><p>{esc(d["text"])}</p>' for d in brief["detail"]
+            f'<h3>{esc(format_prose(d["heading"]))}</h3><p>{infographic._linked(brief, format_prose(d["text"]))}</p>'
+            for d in brief["detail"]
         ) + "</section>"
     submap_html = submap.svg(graph, set(nodes), fit_under=760) if graph else ""
 
     served = "".join(
-        f'<li><a href="../../map/#node={esc(n)}"><span class="bib-node">{esc(n)}</span></a>'
+        f'<li><div class="serves-head"><a href="../../map/#node={quote(n, safe="")}"><span class="bib-node">{esc(n)}</span></a>'
+        + (f'<span class="bib-unit">{esc(format_unit(rep[n]["unit"]))}</span>' if rep[n].get("unit") else "")
+        + "</div>"
         + (f'<span class="bib-api">{esc(rep[n]["api"])}</span>' if rep[n].get("api") else "")
-        + (f'<span class="bib-unit">{esc(rep[n]["unit"])}</span>' if rep[n].get("unit") else "")
         + "</li>"
         for n in nodes
     )
+
+    runs_html = _mcg_runs_section(key, mcg_runs or [])
 
     rel_html = ""
     if releases:
@@ -205,10 +365,12 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
     else:
         cite_html = '<p class="empty">No citation recorded on the map representation.</p>'
 
-    toc = ([("infographic", "At a glance")] if info_html else []) + [("about", f"What {name} is")]
+    toc = [("about", f"What {name} is")]
     if detail_html:
         toc.append(("detail", "In more detail"))
     toc.append(("serves", "On the map"))
+    if runs_html:
+        toc.append(("runs", "Public runs"))
     if rel_html:
         toc.append(("releases", "Releases"))
     toc += [("references", "References"), ("cite", "How to cite")]
@@ -239,33 +401,7 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
 <link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/site.css">
-<style>
-{{EXTRA_CSS}}
-  /* a code's landing page: the infographic first, then the record (generated by omai/code_pages.py) */
-  .info-figure {{ margin: 0 0 8px; }}
-  .info-figure figcaption, .submap-figure figcaption {{ display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); }}
-  .info-figure figcaption a, .submap-figure figcaption a {{ color: var(--ink); }}
-  .submap-figure {{ margin: 16px 0 24px; }}
-  .submap-figure details {{ flex-basis: 100%; margin-top: 4px; }}
-  .submap-figure summary {{ cursor: pointer; }}
-  .submap-figure pre {{ margin: 8px 0 0; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius, 6px); background: var(--surface); font: 400 12px/18px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }}
-  .code-links {{ display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; line-height: 20px; }}
-  .code-links a {{ color: var(--ink); }}
-  .serves {{ display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }}
-  .serves li {{ max-width: none; }}
-  .serves a {{ text-decoration: none; }}
-  .bib-node {{ display: block; font: 400 13px/20px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }}
-  .bib-api, .bib-unit {{ display: block; font: 400 12px/16px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }}
-  .bib-cite {{ margin: 12px 0 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }}
-  .bib-cite-for {{ font: 400 12px/20px var(--font-mono); color: var(--ink-2); }}
-  .refs {{ padding-left: 20px; }}
-  .refs li {{ margin: 8px 0; max-width: none; font-size: 14px; line-height: 20px; }}
-  .refs cite {{ font-style: italic; }}
-  .refs a {{ color: var(--ink); overflow-wrap: anywhere; }}
-  table.releases {{ border-collapse: collapse; margin-top: 12px; font-size: 14px; line-height: 20px; }}
-  table.releases th, table.releases td {{ padding: 6px 16px 6px 0; text-align: left; border-bottom: 1px solid var(--line); }}
-  .empty {{ color: var(--ink-2); }}
-</style>
+<link rel="stylesheet" href="../../assets/code-page.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -282,12 +418,11 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
     <nav class="toc gtoc" aria-label="Contents">{toc_html}</nav>
 
     <article class="prose gwrap">
-      {info_html}
-
       <section class="gsec" id="about">
         <h2>What {esc(name)} is</h2>
         <p>{esc(summary)}</p>
-        <p class="code-links">{"".join(links)}{f'<span>License: {esc(license_)}</span>' if license_ else ""}</p>
+        <p class="code-links">{"".join(links)}</p>
+        {meta_html}
       </section>
 
       {detail_html}
@@ -298,13 +433,15 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
         <figure class="submap-figure">
           <div class="submap">{submap_html}</div>
           <figcaption>
-            <a href="../../map/#code={esc(key)}">Open the full map</a>{f'<a href="{esc(share)}">Share this submap</a>' if share else ""}
+            <a href="../../map/#code={quote(key, safe='')}">Open the full map</a>{f'<a href="{esc(share)}">Share this submap</a>' if share else ""}
             <details><summary>Embed this submap</summary><pre>{esc(snippet)}</pre></details>
           </figcaption>
         </figure>
         <p>Each quantity with the interface the representation records.</p>
         <ul class="serves">{served}</ul>
       </section>
+
+      {runs_html}
 
       {rel_html}
 
@@ -324,7 +461,7 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
 <script src="../../assets/site.js"></script>
 </body>
 </html>
-""".replace("{EXTRA_CSS}", (infographic.CSS if info_html else "") + submap.CSS)
+"""
 
 
 def build(write_cards: bool = True) -> list[str]:
@@ -334,6 +471,7 @@ def build(write_cards: bool = True) -> list[str]:
     graph = load("graph.json")
     latest = load("v/index.json")["latest"]
     snap = load(f"v/{latest}.json")
+    mcg = load_mcg_benchmarks()
     built = []
     for key in sorted(codes):
         if not KEY.fullmatch(key):
@@ -360,7 +498,10 @@ def build(write_cards: bool = True) -> list[str]:
         out = OUT / key / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         share = f"{SITE}/m/{latest[:12]}/{snapshots.encode(snap, snap['codes'][key]['nodes'])}" if key in snap["codes"] else ""
-        out.write_text(page(key, rep, reg, refs, text, has_card, brief, graph, has_poster, share), encoding="utf-8")
+        out.write_text(
+            page(key, rep, reg, refs, text, has_card, brief, graph, has_poster, share, mcg.get(key)),
+            encoding="utf-8",
+        )
         poster = OUT / key / "infographic" / "index.html"
         if brief:
             poster.parent.mkdir(parents=True, exist_ok=True)
@@ -376,8 +517,9 @@ def build(write_cards: bool = True) -> list[str]:
     return built
 
 
-def main() -> int:
-    keys = build()
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    keys = build(write_cards="--no-cards" not in args)
     print(f"{len(keys)} code pages under docs/codes/")
     return 0
 

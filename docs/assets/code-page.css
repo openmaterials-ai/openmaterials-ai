@@ -1,0 +1,72 @@
+/* Shared stylesheet for generated code landing pages (docs/codes/<key>/index.html).
+   Extracted from inline styles by omai/code_pages.py; uses tokens from site.css. */
+
+/* Submap SVG (mirrors omai/submap.py:CSS) */
+.submap { margin: 16px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.submap-svg { display: block; max-width: none; font-family: var(--font-serif); }
+.submap-svg a { text-decoration: none; }
+.submap-svg.fit { width: 100%; height: auto; }
+.sm-col { fill: var(--surface); stroke: var(--line); }
+.sm-tier { font: 500 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; fill: var(--ink-2); }
+.sm-edge { fill: none; stroke: var(--edge); stroke-width: 1.4; opacity: .8; }
+.sm-head { fill: var(--edge); }
+.sm-node rect { fill: var(--page); stroke: var(--accent); stroke-width: 1.4; }
+.sm-node.sm-hid rect { stroke-dasharray: 4 3; }
+.sm-node.sm-ctx rect { stroke: var(--line); }
+.sm-node.sm-ctx .sm-name, .sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+.sm-node:hover rect, .sm-node:focus rect { fill: var(--surface-2); }
+.sm-name { font-size: 13px; fill: var(--ink); }
+.sm-sym { font: 400 12px var(--font-mono); fill: var(--accent); }
+.sm-node.sm-ctx .sm-sym { fill: var(--ink-2); }
+
+/* Submap figure and embed snippet */
+.submap-figure { margin: 16px 0 24px; }
+.submap-figure figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.submap-figure figcaption a { color: var(--ink); }
+.submap-figure details { flex-basis: 100%; margin-top: 4px; }
+.submap-figure summary { cursor: pointer; }
+.submap-figure pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: 400 12px/18px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Code header links, poster links and license line */
+.prose .code-links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; line-height: 20px; max-width: none; }
+.code-links a { color: var(--ink); }
+.prose .code-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
+.code-meta a { color: var(--ink); }
+.code-license { font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* Inline prose citations */
+.info-cite { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.info-cite:hover { text-decoration-color: currentColor; }
+
+/* Served quantities list */
+.serves { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.serves li { max-width: none; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.serves li:last-child { border-bottom: 0; padding-bottom: 0; }
+.serves-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.serves a { text-decoration: none; }
+.serves a:hover .bib-node { text-decoration: underline; text-underline-offset: 3px; }
+.bib-node { font: 400 13.5px/20px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+.bib-unit { font: 400 12px/18px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.bib-api { display: block; margin-top: 2px; font: 400 12px/18px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* Public MaterialsCodeGraph benchmark runs */
+.prose .mcg-disclosure { padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 14px; line-height: 21px; color: var(--ink-2); max-width: none; }
+.prose .mcg-count { margin: 16px 0 8px; font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); max-width: none; }
+.mcg-runs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.mcg-runs li { max-width: none; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.mcg-run-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.mcg-run-title { font: 500 15px/22px var(--font-serif); color: var(--ink); overflow-wrap: anywhere; }
+.mcg-run-cat { font: 400 12px/18px var(--font-mono); color: var(--ink-2); }
+.prose .mcg-run-summary { margin: 4px 0 0; font-size: 14px; line-height: 21px; color: var(--ink-2); max-width: none; }
+
+/* Citations, references and releases */
+.bib-cite { margin: 12px 0 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
+.bib-cite-for { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
+.refs { padding-left: 20px; }
+.refs li { margin: 8px 0; max-width: none; font-size: 14px; line-height: 20px; }
+.refs cite { font-style: italic; }
+.refs a { color: var(--ink); overflow-wrap: anywhere; }
+table.releases { border-collapse: collapse; margin-top: 12px; font-size: 14px; line-height: 20px; width: 100%; max-width: 520px; }
+table.releases th, table.releases td { padding: 8px 16px 8px 0; text-align: left; border-bottom: 1px solid var(--line); }
+table.releases th { font: 500 12px/18px var(--font-mono); color: var(--ink-2); }
+.empty { color: var(--ink-2); }

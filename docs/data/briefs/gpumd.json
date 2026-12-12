@@ -89,7 +89,7 @@
     {
       "glyph": "thermometer",
       "title": "Source-sink conductance in graphene NEMD",
-      "text": "NEMD in GPUMD matches the ballistic AGF conductance of graphene, 12.2 GW/m2/K classical, when Delta T is taken between source and sink. Langevin baths beat Nose-Hoover chains (Li 2019).",
+      "text": "NEMD matches graphene's ballistic conductance, 12.2 GW/(m² K), using source-sink ΔT. Langevin baths give the ballistic conductance, and Nosé-Hoover chains do not (Li 2019).",
       "source": "Li 2019"
     }
   ],
@@ -130,7 +130,7 @@
     },
     {
       "heading": "Heat transport methods",
-      "text": "GPUMD has three built-in routes. Equilibrium MD uses the Green-Kubo relation on the heat current autocorrelation (compute_hac), HNEMD applies a homogeneous driving force (compute_hnemd), and NEMD uses heat source and sink thermostats (ensemble heat_lan and others). Conductivity and conductance decompose spectrally (compute_shc) and by mode (compute_hnema) (Xu 2025). In the 2022 example, five HNEMD runs of 2 ns each gave 5.1 +/- 0.1 W/(m K) for amorphous carbon at 3.0 g/cm3 and 300 K (Fan 2022). Li 2019 used GPUMD to show that NEMD should report the conductance from the source-sink temperature difference and should use Langevin thermostats (Li 2019)."
+      "text": "GPUMD has three built-in routes. Equilibrium MD uses the Green-Kubo relation on the heat current autocorrelation (compute_hac), HNEMD applies a homogeneous driving force (compute_hnemd), and NEMD uses heat source and sink thermostats (ensemble heat_lan and others). Conductivity and conductance decompose spectrally (compute_shc) and by mode (compute_hnema) (Xu 2025). In the 2022 example, five HNEMD runs of 2 ns each gave 5.1 ± 0.1 W/(m K) for amorphous carbon at 3.0 g/cm³ and 300 K (Fan 2022). In graphene NEMD with source-sink ΔT, Langevin baths give the ballistic conductance, and Nosé-Hoover chains do not (Li 2019)."
     },
     {
       "heading": "Files and Python tools",

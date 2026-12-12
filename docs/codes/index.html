@@ -24,24 +24,36 @@
 <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-  /* bibliography entries: one card per code (spec 4.2) */
-  .bib { display: grid; gap: 16px; margin-top: 24px; }
-  .bib-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-  .bib-name { font: 400 16px/24px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
-  /* some licenses run to 72 characters, so this pill wraps inside the card */
-  .bib-lic { height: auto; min-height: 24px; padding-block: 4px; border-radius: 12px; line-height: 16px; white-space: normal; overflow-wrap: anywhere; }
+  /* codes directory controls and bibliography cards */
+  .bib-controls { display: grid; gap: 10px; margin: 20px 0 12px; }
+  .bib-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .bib-filters .select { flex: 1 1 180px; }
+  .bib-status { margin: 0 0 16px; font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); }
+  .bib { display: grid; gap: 16px; margin-top: 8px; }
+  .bib-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .bib-name { font: 500 17px/24px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  /* quiet mono text after the code name rather than a pill */
+  .bib-lic { display: inline; height: auto; min-height: 0; padding: 0; border-radius: 0; background: transparent; font: 400 12.5px/20px var(--font-mono); color: var(--ink-2); white-space: normal; overflow-wrap: anywhere; }
+  .bib-domains { margin: 4px 0 0; font: 400 12px/18px var(--font-mono); color: var(--ink-2); max-width: none; }
   .bib-cite { margin: 12px 0 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); max-width: none; }
   .bib-cite-more { margin-top: 0; }
   .bib-cite-for { font: 400 12px/20px var(--font-mono); color: var(--ink-2); }
-  .bib-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; line-height: 20px; }
+  .bib-links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; line-height: 20px; }
   .bib-links a, .bib-cite-more a { color: var(--ink); overflow-wrap: anywhere; }
   .bib-nodoi, .empty { color: var(--ink-2); }
   .bib details { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .bib summary { cursor: pointer; font-size: 14px; line-height: 20px; color: var(--ink-2); }
   .bib-serves { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
   .bib-serves li { max-width: none; }
+  .bib-serves a { text-decoration: none; }
+  .bib-serves a:hover .bib-node { text-decoration: underline; text-underline-offset: 3px; }
   .bib-node { display: block; font: 400 13px/20px var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
   .bib-api { display: block; font: 400 12px/16px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .bib-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .bib-empty p { margin: 0; color: var(--ink-2); }
+  @media (min-width: 601px) {
+    .bib-controls { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr); align-items: center; }
+  }
 </style>
 </head>
 <body>
@@ -52,7 +64,7 @@
   <header class="page-head">
     <p class="eyebrow">Bibliography</p>
     <h1>The codes the map cites</h1>
-    <p class="lede">Each code on this page has a representation on the map: a record of which quantities the code computes, through which interface, with a citation, a DOI where one exists, and the code's license.</p>
+    <p class="lede">Each code on this page has a representation on the map: a record of which quantities the code computes, through which interface, with a citation, a DOI where one exists, and the code's license. Standard plot recipes bound to these quantities are listed on the <a href="../plots/">Plots</a> page.</p>
   </header>
 
   <div class="page-body">
@@ -65,7 +77,27 @@
     <article class="prose gwrap">
       <section class="gsec" id="bibliography">
         <h2>The bibliography</h2>
-        <p>Entries are sorted by the number of quantities they serve, then by name.</p>
+        <p>Entries are sorted by the number of quantities they serve, then by name. Select any code title to open its landing page, submap and references, or filter below by domain, license or quantity.</p>
+        <div id="bib-controls" class="bib-controls" hidden>
+          <label class="om-search">
+            <span class="sr-only">Filter codes by name, slug, domain, or quantity</span>
+            <svg class="om-search-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+            <input id="bib-search" class="om-input" type="search" placeholder="Find a code, domain, or quantity" autocomplete="off">
+          </label>
+          <div class="bib-filters">
+            <select id="bib-domain" class="select" aria-label="Filter by domain">
+              <option value="">All domains</option>
+            </select>
+            <select id="bib-license" class="select" aria-label="Filter by license">
+              <option value="">All licenses</option>
+              <option value="permissive">Permissive (MIT, BSD, Apache)</option>
+              <option value="copyleft">Copyleft (GPL, LGPL)</option>
+              <option value="proprietary">Proprietary</option>
+            </select>
+            <button type="button" id="bib-reset" class="btn btn--ghost btn--sm" hidden>Reset</button>
+          </div>
+        </div>
+        <p id="bib-status" class="bib-status" role="status" aria-live="polite" hidden></p>
         <noscript><p class="empty">This bibliography renders client-side from the
           published data and needs JavaScript. The raw file is plain JSON in
           <a href="../data/codes.json">../data/codes.json</a>.</p></noscript>
@@ -91,7 +123,7 @@
 
       <section class="gsec" id="posture">
         <h2>What the map takes from a code</h2>
-        <p>A representation records interface facts (keywords, file formats, units), citations, and published equations, written in our own words. The map does not vendor or copy any code's source, so no code's license applies to this repository: the kernel is Apache 2.0 and the map data is CC BY 4.0. Copyleft codes, such as ShengBTE under GPL-3.0-or-later and GPUMD under LGPL-3.0-or-later, are cited and described the same way as permissively licensed ones. The GPL does not restrict describing an interface for interoperability or citing a paper.</p>
+        <p>A representation records interface facts (keywords, file formats, units), citations, and published equations, written in our own words. The map does not vendor or copy any code's source, so no code's license applies to this repository: the kernel is Apache 2.0 and the map data is CC BY 4.0. Copyleft codes, such as ShengBTE under GPL-3.0-or-later and GPUMD (GPL-3.0-or-later through 4.7, LGPL-3.0-or-later from 5.9.1), are cited and described the same way as permissively licensed ones. The GPL does not restrict describing an interface for interoperability or citing a paper.</p>
         <p>Running a code remains under that code's own license, on the side of whoever runs it. Each recorded license comes from the code's own license text, such as its <code>LICENSE</code> file, its package metadata or, for the version of a GNU license, its file headers or README. A DOI is recorded only when one can be verified.</p>
       </section>
     </article>
@@ -102,10 +134,8 @@
 <script src="../assets/sources.js"></script>
 <script>
 /* The codes bibliography. Every entry is read at load from the published
-   ../data/codes.json, the same file the map reads. The shape is
-   { codeName: { NodeName: { name, api, unit, citation, doi, license, url }, ... }, ... };
-   entries within one code share name, citation, license, and url. Nothing about the
-   data is assumed: every string is escaped, and doi or url may be absent. */
+   ../data/codes.json, ../data/registry.json, and ../data/graph.json.
+   Nothing about the data is assumed: every string is escaped, and doi or url may be absent. */
 (function () {
   'use strict';
 
@@ -122,15 +152,52 @@
       '<a href="../data/codes.json">../data/codes.json</a>.</p>';
   }
 
-  // One code -> one card. `entries` is the { NodeName: spec } object. A code
-  // can serve nodes through DIFFERENT methods (per-node credits), so the card
-  // shows every distinct citation it carries, largest coverage first.
+  function licenseFamilies(lic) {
+    var s = String(lic || '');
+    var out = [];
+    if (/^proprietary/i.test(s)) {
+      out.push('proprietary');
+      return out;
+    }
+    if (/\b(?:MIT|BSD|Apache)\b/i.test(s)) out.push('permissive');
+    if (/\bL?GPL\b/i.test(s)) out.push('copyleft');
+    return out;
+  }
+
+  function licenseDisplay(license, regEntry) {
+    if (!license) return '';
+    var rels = (regEntry && Array.isArray(regEntry.releases)) ? regEntry.releases.slice() : [];
+    rels.sort(function (a, b) {
+      var ra = String((a && a.released) || ''), rb = String((b && b.released) || '');
+      return ra < rb ? 1 : ra > rb ? -1 : 0;
+    });
+    if (rels.length > 1) {
+      var latest = rels[0] || {};
+      var latestSpdx = latest.spdx || '';
+      var latestVer = latest.version || latest.tag || '';
+      var earlier = [];
+      for (var i = 1; i < rels.length; i++) {
+        var spdx = (rels[i] && rels[i].spdx) || '';
+        if (spdx && spdx !== latestSpdx && earlier.indexOf(spdx) === -1) earlier.push(spdx);
+      }
+      if (latestSpdx && latestVer && earlier.length) {
+        return latestSpdx + ' (' + latestVer + '; earlier ' + earlier.join(', ') + ')';
+      }
+    }
+    return license;
+  }
+
   var privateCodes = {};
-  function card(name, entries) {
+  var regCodes = {};
+  var nodeTier = {};
+  var tierOrder = {};
+  var records = [];
+
+  function buildRecord(name, entries) {
     var nodes = Object.keys(entries);
     var count = nodes.length;
     var one = {}; one[name] = entries;
-    var label = Sources.codeName(name, one);   // the shared reader: an entry's `name`, else the key
+    var label = Sources.codeName(name, one);
 
     var license = '', url = '';
     nodes.forEach(function (n) {
@@ -138,7 +205,21 @@
       if (!license && e.license) license = e.license;
       if (!url && e.url) url = e.url;
     });
-    // distinct citations, each with its doi and the nodes it covers
+
+    var tierSet = {};
+    nodes.forEach(function (n) {
+      var t = nodeTier[n];
+      if (t) tierSet[t] = true;
+    });
+    var allTiers = Object.keys(tierSet).sort(function (a, b) {
+      return (tierOrder[a] != null ? tierOrder[a] : 1e6) - (tierOrder[b] != null ? tierOrder[b] : 1e6) || (a < b ? -1 : 1);
+    });
+    var displayTiers = allTiers.filter(function (t) { return t !== 'Sources'; });
+    if (!displayTiers.length) displayTiers = allTiers;
+
+    var licText = licenseDisplay(license, regCodes[name]);
+    var licFams = licenseFamilies(licText);
+
     var groups = [];
     nodes.forEach(function (n) {
       var e = entries[n] || {};
@@ -149,23 +230,27 @@
       g.nodes.push(n);
     });
     groups.sort(function (a, b) { return b.nodes.length - a.nodes.length; });
-    // the primary citation is the largest group that actually has one
     var named = groups.filter(function (g) { return g.citation; });
     var primary = named.length ? named[0] : null;
     var citation = primary ? primary.citation : '';
     var doi = primary ? primary.doi : '';
 
     var safeUrl = /^https?:\/\//i.test(url) ? url : '';
-    var nameHtml = safeUrl
-      ? '<a class="bib-name" href="' + esc(safeUrl) + '" rel="noopener">' + esc(label) + '</a>'
-      : '<span class="bib-name">' + esc(label) + '</span>';
+    var pageHref = privateCodes[name] ? '' : (encodeURIComponent(name) + '/');
+    var nameHtml = pageHref
+      ? '<a class="bib-name" href="' + esc(pageHref) + '">' + esc(label) + '</a>'
+      : (safeUrl
+        ? '<a class="bib-name" href="' + esc(safeUrl) + '" rel="noopener">' + esc(label) + '</a>'
+        : '<span class="bib-name">' + esc(label) + '</span>');
 
     var top = '<div class="bib-top">' + nameHtml +
-      (license ? '<span class="bib-lic">' + esc(license) + '</span>' : '') +
+      (licText ? '<span class="bib-lic">' + esc(licText) + '</span>' : '') +
       '</div>';
 
-    // with more than one named method, every citation states its coverage,
-    // the primary included, so no quantity's credit is ambiguous
+    var domainsHtml = displayTiers.length
+      ? '<p class="bib-domains">' + esc(displayTiers.join(' \u00b7 ')) + '</p>'
+      : '';
+
     var primaryLabel = (primary && named.length > 1)
       ? '<span class="bib-cite-for">for ' + esc(primary.nodes.join(', ')) + ':</span> '
       : '';
@@ -185,52 +270,137 @@
         ? '<a href="https://doi.org/' + esc(doi) + '" rel="noopener">doi.org/' + esc(doi) + '</a>'
         : '<span class="bib-nodoi">No DOI recorded.</span>') +
       '<a href="' + esc(mapHref) + '">Show on the map</a>' +
-      (privateCodes[name] ? '' : '<a href="' + esc(encodeURIComponent(name)) + '/">Code page</a>') +
+      (safeUrl ? '<a href="' + esc(safeUrl) + '" rel="noopener">Upstream \u2197</a>' : '') +
       '</div>';
 
     var serves = nodes.slice().sort().map(function (n) {
       var e = entries[n] || {};
       var api = e.api ? '<span class="bib-api">' + esc(e.api) + '</span>' : '';
-      return '<li><span class="bib-node">' + esc(n) + '</span>' + api + '</li>';
+      return '<li><a href="../map/#node=' + encodeURIComponent(n) + '"><span class="bib-node">' + esc(n) + '</span></a>' + api + '</li>';
     }).join('');
     var details = '<details><summary>' + count + ' quantit' +
       (count === 1 ? 'y' : 'ies') + ' served</summary>' +
       '<ul class="bib-serves">' + serves + '</ul></details>';
 
-    return '<div class="bib-card">' + top + cite + links + details + '</div>';
+    var haystack = [
+      name,
+      label,
+      licText,
+      allTiers.join(' '),
+      nodes.join(' '),
+      citation
+    ].join(' ').toLowerCase();
+
+    return {
+      key: name,
+      count: count,
+      tiers: allTiers,
+      licFams: licFams,
+      haystack: haystack,
+      html: '<div class="bib-card" data-code="' + esc(name) + '">' + top + domainsHtml + cite + links + details + '</div>'
+    };
+  }
+
+  function card(name, entries) {
+    return buildRecord(name, entries).html;
+  }
+
+  function render() {
+    var searchEl = document.getElementById('bib-search');
+    var domainEl = document.getElementById('bib-domain');
+    var licenseEl = document.getElementById('bib-license');
+    var resetEl = document.getElementById('bib-reset');
+    var statusEl = document.getElementById('bib-status');
+    var box = document.getElementById('bib');
+
+    var rawQuery = (searchEl.value || '').trim().toLowerCase();
+    var terms = rawQuery ? rawQuery.split(/\s+/) : [];
+    var domain = domainEl.value || '';
+    var lic = licenseEl.value || '';
+
+    var shown = records.filter(function (rec) {
+      if (domain && rec.tiers.indexOf(domain) === -1) return false;
+      if (lic && rec.licFams.indexOf(lic) === -1) return false;
+      for (var i = 0; i < terms.length; i++) {
+        if (rec.haystack.indexOf(terms[i]) === -1) return false;
+      }
+      return true;
+    });
+
+    var active = !!(rawQuery || domain || lic);
+    resetEl.hidden = !active;
+    statusEl.hidden = false;
+    statusEl.textContent = shown.length + ' of ' + records.length + ' codes';
+
+    if (!shown.length) {
+      box.innerHTML = '<div class="bib-empty"><p>No codes match the current filter.</p>' +
+        '<button type="button" class="btn btn--secondary btn--sm" id="bib-empty-reset">Reset filters</button></div>';
+      var emptyBtn = document.getElementById('bib-empty-reset');
+      if (emptyBtn) emptyBtn.addEventListener('click', resetFilters);
+      return;
+    }
+    box.innerHTML = shown.map(function (r) { return r.html; }).join('');
+  }
+
+  function resetFilters() {
+    document.getElementById('bib-search').value = '';
+    document.getElementById('bib-domain').value = '';
+    document.getElementById('bib-license').value = '';
+    render();
+    document.getElementById('bib-search').focus();
   }
 
   fetch('../data/codes.json')
-    .then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (data) {
-      // a code marked private in the registry has no landing page, so its card carries no link to one
-      return fetch('../data/registry.json')
-        .then(function (r) { return r.ok ? r.json() : {}; })
-        .catch(function () { return {}; })
-        .then(function (reg) {
-          var entries = (reg && reg.code) || {};
-          Object.keys(entries).forEach(function (k) { if (entries[k] && entries[k].visibility === 'private') privateCodes[k] = true; });
-          return data;
-        });
-    })
-    .then(function (data) {
-      if (!data || typeof data !== 'object') { fail('The bibliography could not be loaded (unexpected shape).'); return; }
-      var codes = Object.keys(data);
-      if (!codes.length) { fail('The bibliography is empty.'); return; }
-      // quantity count descending, then name ascending
-      codes.sort(function (a, b) {
-        var d = Object.keys(data[b]).length - Object.keys(data[a]).length;
-        return d !== 0 ? d : (a < b ? -1 : a > b ? 1 : 0);
-      });
-      document.getElementById('bib').innerHTML =
-        codes.map(function (c) { return card(c, data[c]); }).join('');
-    })
-    .catch(function (err) {
-      fail('The bibliography could not be loaded (' + err.message + ').');
+      return Promise.all([
+        fetch('../data/registry.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+        fetch('../data/graph.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      ]).then(function (extra) { return [data, extra[0], extra[1]]; });
+    }).then(function (res) {
+    var data = res[0], reg = res[1], graph = res[2];
+    if (!data || typeof data !== 'object') { fail('The bibliography could not be loaded (unexpected shape).'); return; }
+    var entries = (reg && reg.code) || {};
+    regCodes = entries;
+    Object.keys(entries).forEach(function (k) { if (entries[k] && entries[k].visibility === 'private') privateCodes[k] = true; });
+    ((graph && graph.tiers) || []).forEach(function (t, i) { tierOrder[t.name] = t.order != null ? t.order : i; });
+    ((graph && graph.nodes) || []).forEach(function (n) { if (n && n.id && n.tier) nodeTier[n.id] = n.tier; });
+
+    var codes = Object.keys(data);
+    if (!codes.length) { fail('The bibliography is empty.'); return; }
+    codes.sort(function (a, b) {
+      var d = Object.keys(data[b]).length - Object.keys(data[a]).length;
+      return d !== 0 ? d : (a < b ? -1 : a > b ? 1 : 0);
     });
+    records = codes.map(function (c) { return buildRecord(c, data[c]); });
+
+    var tierCounts = {};
+    records.forEach(function (r) {
+      r.tiers.forEach(function (t) { tierCounts[t] = (tierCounts[t] || 0) + 1; });
+    });
+    var tierNames = Object.keys(tierCounts).sort(function (a, b) {
+      if (a === 'Sources' && b !== 'Sources') return 1;
+      if (b === 'Sources' && a !== 'Sources') return -1;
+      return (tierOrder[a] != null ? tierOrder[a] : 1e6) - (tierOrder[b] != null ? tierOrder[b] : 1e6) || (a < b ? -1 : 1);
+    });
+    var domainEl = document.getElementById('bib-domain');
+    tierNames.forEach(function (t) {
+      var opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t + ' (' + tierCounts[t] + ')';
+      domainEl.appendChild(opt);
+    });
+
+    document.getElementById('bib-controls').hidden = false;
+    document.getElementById('bib-search').addEventListener('input', render);
+    domainEl.addEventListener('change', render);
+    document.getElementById('bib-license').addEventListener('change', render);
+    document.getElementById('bib-reset').addEventListener('click', resetFilters);
+
+    render();
+  }).catch(function (err) {
+    fail('The bibliography could not be loaded (' + err.message + ').');
+  });
 })();
 </script>
 <script src="../assets/site.js"></script>

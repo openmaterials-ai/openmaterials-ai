@@ -1066,7 +1066,7 @@ _SITEMAP_HEAD = (
 )
 _SITEMAP_TAIL = (
     "lean/", "lean/roadmap/", "lean/bridge/",
-    "agreement/", "lineage/", "governance/",
+    "agreement/", "lineage/", "plots/", "governance/",
 )
 
 
