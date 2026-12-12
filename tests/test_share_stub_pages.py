@@ -322,7 +322,7 @@ def test_the_sitemap_derives_codes_dynamically_and_adds_each_value(tmp_path):
     assert (_REPO / "docs" / "sitemap.xml").read_text() == built, \
         "docs/sitemap.xml is stale. Rerun python -m omai.map_data"
     codes = json.loads((_REPO / "docs" / "data" / "codes.json").read_text())
-    expected_static = 9 + len(codes) + 5
+    expected_static = 9 + len(codes) + 6
     assert len(SITEMAP_PATHS) == expected_static and len(set(SITEMAP_PATHS)) == expected_static
     locs = re.findall(r"<loc>([^<]+)</loc>", built)
     assert locs[:expected_static] == [f"https://openmaterials.ai/{p}" for p in SITEMAP_PATHS]

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenMaterials | A versioned, content-addressed map of physical quantities</title>
-<meta name="description" content="OpenMaterials is a versioned, content-addressed map of physical quantities and formulas. Simulated and measured values attach to it with their provenance. Data is CC BY 4.0 and code is Apache 2.0.">
+<title>OpenMaterials | An open map of materials physics: quantities, formulas, codes and values</title>
+<meta name="description" content="OpenMaterials links 137 physical quantities through the formulas that connect them, and records which of 50 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.">
 <link rel="canonical" href="https://openmaterials.ai/">
 <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="openmaterials.ai">
-<meta property="og:title" content="OpenMaterials | A versioned, content-addressed map of physical quantities">
-<meta property="og:description" content="Quantities are typed nodes and formulas are executable edges. Values from simulations and measurements attach to the nodes with their provenance.">
+<meta property="og:title" content="OpenMaterials | An open map of materials physics: quantities, formulas, codes and values">
+<meta property="og:description" content="OpenMaterials links 137 physical quantities through the formulas that connect them, and records which of 50 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.">
 <meta property="og:url" content="https://openmaterials.ai/">
 <meta property="og:image" content="https://openmaterials.ai/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
 <script type="application/ld+json" id="om-jsonld">
 {"@context": "https://schema.org", "@graph": [
  {"@type": "Dataset", "@id": "https://openmaterials.ai/#map", "name": "OpenMaterials",
-  "description": "OpenMaterials is a versioned, content-addressed map of physical quantities and formulas. Simulated and measured values attach to it with their provenance. Data is CC BY 4.0 and code is Apache 2.0.",
+  "description": "OpenMaterials links 137 physical quantities through the formulas that connect them, and records which of 50 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.",
   "url": "https://openmaterials.ai/", "version": "4e3fe1491f0e97a2383a1da1013fa4df13a13df1366d8237a902efa155bc5ea0",
   "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true,
   "creator": {"@id": "https://openmaterials.ai/#steward"}, "maintainer": {"@id": "https://openmaterials.ai/#steward"},
@@ -37,8 +37,9 @@
    {"@type": "DataDownload", "name": "semantics.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/semantics.json"},
    {"@type": "DataDownload", "name": "instances.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/instances.json"},
    {"@type": "DataDownload", "name": "lean.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/lean.json"},
+   {"@type": "DataDownload", "name": "plot_bindings.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/plot_bindings.json"},
    {"@type": "DataDownload", "name": "version.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/version.json"}]},
- {"@type": "Project", "@id": "https://openmaterials.ai/#steward", "name": "OpenMaterials-AI", "description": "A foundation in formation.", "url": "https://github.com/openmaterials-ai"},
+ {"@type": "Project", "@id": "https://openmaterials.ai/#steward", "name": "OpenMaterials-AI", "description": "The GitHub organization that holds the OpenMaterials repositories.", "url": "https://github.com/openmaterials-ai"},
  {"@type": "SoftwareSourceCode", "@id": "https://openmaterials.ai/#package", "name": "openmaterials-ai", "version": "0.7.0",
   "codeRepository": "https://github.com/openmaterials-ai/openmaterials-ai", "programmingLanguage": "Python",
   "license": "https://www.apache.org/licenses/LICENSE-2.0", "url": "https://pypi.org/project/openmaterials-ai/",
@@ -53,7 +54,7 @@
   <section class="hero">
     <div class="hero-text">
       <h1>A versioned map of physics.</h1>
-      <p class="lede">OpenMaterials is a typed graph of physical quantities and the formulas that relate them. Representations of <span data-bind="codes">50</span> codes and workflows connect their outputs to its nodes, and values from simulations and measurements attach to those nodes with their provenance and a content hash.</p>
+      <p class="lede">OpenMaterials links <span data-bind="n-nodes">137</span> physical quantities through the formulas that connect them, and records which of <span data-bind="codes">50</span> codes compute each one. Look up a quantity to get its formula, the codes that produce it with their citations, and every published or simulated value with its source. Data CC BY 4.0, code Apache 2.0.</p>
       <div class="cta-row">
         <a class="btn btn--primary" href="map/">Open the map</a>
         <a class="btn btn--secondary" href="#contribute">Contribute a value</a>
@@ -66,32 +67,45 @@
       </dl>
     </div>
     <figure class="fig datum" id="fig-1" aria-labelledby="fig-1-cap">
-      <p class="eyebrow fig-label"><b>Fig. 1</b>Silicon near 300 K, every value on the map</p>
+      <p class="fig-label"><b>Fig. 1</b>Silicon near 300 K, every value on the map</p>
       <div class="fig-plot" id="fig-1-plot" aria-hidden="true"></div>
       <dl class="fig-rows" id="fig-1-rows">
         <div><dt>Measured</dt><dd><a href="play/#id=55ee996282a678f8e01cff39eb1973ca18f17440f6aa80662cff5dd6c32ebe1b">156</a></dd></div>
         <div><dt>Published calculations</dt><dd>118, 123, 140, <a href="play/#id=f735a05c14db39676b46e7f1100c55152afb7bf49cea79c9e1f61b8de075c619">147</a>, 166 (277 K)</dd></div>
         <div><dt>Recorded runs</dt><dd>16.7 to 380</dd></div>
       </dl>
-      <figcaption id="fig-1-cap">Every thermal conductivity value for crystalline silicon between 270 and 310 K on the map, in W/(m K), on a log axis. One measurement, by Glassbrenner and Slack (1964). The published calculations differ in statistics (quantum or classical) and solver (direct inversion or RTA), and Esfarjani et al. (2011) also in force constants and temperature (277 K). The recorded runs use the Tersoff potential to test codes, not to predict silicon. Four of them, 17 to 27 W/(m K), sit an order of magnitude below the other four and below published Tersoff values, for a cause their records do not yet establish; within those four, kALDo runs 11 to 16% above phono3py with the same solver. Each value keeps its conditions, and an incomplete record says so.
+      <figcaption id="fig-1-cap">Thermal conductivity of crystalline silicon between 270 and 310 K, in W/(m K), on a log axis: one measurement (Glassbrenner and Slack 1964), five published calculations and eight recorded Tersoff runs. Each value keeps its conditions. The <a href="agreement/">agreement page</a> explains the spread.
         <span class="src">Source: <a href="data/instances.json">instances.json</a>, map version <span data-bind="version12">4e3fe1491f0e</span>.</span></figcaption>
-      <div class="cta-row">
-        <a class="btn btn--secondary btn--sm" href="https://materialscodegraph.com/?ref=omai-home#hero-connect">Price a calculation on MaterialsCodeGraph</a>
-        <a class="btn btn--secondary btn--sm" href="agreement/">Compare codes on one quantity</a>
-      </div>
     </figure>
   </section>
 
-  <section id="fits">
+  <section id="how">
     <div class="section-head">
-      <h2>Where it fits</h2>
+      <h2>How it works</h2>
     </div>
-    <div class="grid">
-      <dl class="ledger narrow">
-        <div><dt><a href="https://materialsproject.org/">Materials Project</a>, <a href="https://aflow.org/">AFLOW</a>, and <a href="https://jarvis.nist.gov/">JARVIS</a></dt><dd>Each publishes a database of computed materials properties. You can <a href="#contribute">contribute</a> a value from any of them, with its source, when its quantity is on the map and the database's license permits it.</dd></div>
-        <div><dt><a href="https://nomad-lab.eu/">NOMAD</a></dt><dd>A repository of uploaded calculations and experiments, with their files. The map stores no raw files, and a record can point to wherever their owners keep them.</dd></div>
-        <div><dt><a href="https://www.optimade.org/">OPTIMADE</a></dt><dd>A standard API for querying structures across materials databases. OpenMaterials publishes the typed quantities that values attach to, with their formulas, as <a href="guide/#data">JSON files</a>.</dd></div>
-      </dl>
+    <div class="how">
+      <section id="map">
+        <h3>The map</h3>
+        <dl class="ledger">
+          <div><dt>Quantities</dt><dd><span id="s-nodes">137 (123 observable, 11 hidden, 3 parameter)</span></dd></div>
+          <div><dt>Links</dt><dd><span id="s-links">312 (270 formula, 42 parameter)</span></dd></div>
+          <div><dt>Operators</dt><dd><span id="s-ops">134</span>, in <span id="s-tiers">18</span> tiers</dd></div>
+        </dl>
+        <p>Each quantity is a typed node. An observable carries no gauge freedom, so codes given the same inputs should agree on it. A hidden quantity depends on a gauge choice, so codes can differ on it. An operator computes a quantity from its inputs, and its formula links carry the formula. A <a href="codes/">code representation</a> maps one code's outputs onto these nodes, with units and conventions.</p>
+      </section>
+      <section id="values">
+        <h3>Values</h3>
+        <p>A value attaches to a node without changing the graph. It is a small record: the node, the material, the conditions, the number with its units, and the source. Its id is the SHA-256 hash of the record's lineage, so the same claim always gets the same id. The <a href="agreement/">agreement page</a> reports the spread when several methods or codes answer the same question. Values come from published papers and from runs of kALDo, phono3py, Quantum ESPRESSO and xtb.</p>
+        <p class="small">Seed set: <span id="s-values">90</span> values, <span id="s-sim">84</span> from simulations (mostly the maintainers' papers and example runs), <span id="s-meas">6</span> measurements.</p>
+      </section>
+      <section id="protocol">
+        <h3>Protocol</h3>
+        <p>Every node, formula link and value has a content hash. A change to the graph is appended to <a href="https://github.com/openmaterials-ai/openmaterials-ai/blob/main/map/log.jsonl">the map's change log</a> after the gates check identity, connectivity, duplicates and the dimensions of each formula, and after a maintainer reviews it. The map version hashes the head of that log together with the record-format rules, so citing a version pins both.</p>
+      </section>
+      <section id="fits">
+        <h3>Where it fits</h3>
+        <p><a href="https://materialsproject.org/">Materials Project</a>, <a href="https://aflow.org/">AFLOW</a> and <a href="https://jarvis.nist.gov/">JARVIS</a> publish computed properties, and a value from any of them can be <a href="#contribute">contributed</a> with its source when its license permits. <a href="https://nomad-lab.eu/">NOMAD</a> keeps uploaded files, and a record can point to them. <a href="https://www.optimade.org/">OPTIMADE</a> queries structures. OpenMaterials publishes the typed quantities values attach to, with their formulas, as <a href="guide/#data">JSON files</a>.</p>
+      </section>
     </div>
   </section>
 
@@ -102,75 +116,33 @@
     <div class="tools">
       <article class="card">
         <h3>Map</h3>
-        <p>Every quantity is laid out by tier. Select one to see its formula, what it is built from, what it feeds, the codes that compute it, and its Lean dimension where one exists.</p>
+        <p>Every quantity by tier, with its formula, inputs, outputs and the codes that compute it.</p>
         <a class="btn btn--secondary btn--sm" href="map/">Open the map</a>
       </article>
       <article class="card">
         <h3>Tracer</h3>
-        <p>Select a quantity to list each step that builds it and each quantity it feeds. Shift-click a second quantity to get the shortest path between them.</p>
+        <p>Each step that builds a quantity, each quantity it feeds, and the path between two.</p>
         <a class="btn btn--secondary btn--sm" href="map-trace/">Open the tracer</a>
       </article>
       <article class="card">
         <h3>Playground</h3>
-        <p>Open a lineage record, resolve a method name to map nodes, or compare two materials by composition.</p>
+        <p>Open a lineage record, resolve a method name, or compare two materials by composition.</p>
         <a class="btn btn--secondary btn--sm" href="play/">Open the playground</a>
       </article>
       <article class="card">
         <h3>Learn a paper</h3>
-        <p>Drop a PDF and the parser proposes its reported values, each with a verbatim quote and page number, for you to accept or reject.</p>
+        <p>Drop a PDF and accept or reject the values it reports, each with a verbatim quote and page.</p>
         <a class="btn btn--secondary btn--sm" href="play/#tab=learn">Open the Learn tab</a>
       </article>
     </div>
-    <div class="links grid">
-      <div>
-        <h3>Evidence</h3>
-        <dl class="ledger">
-          <div><dt><a href="agreement/">Cross-code agreement</a></dt><dd>Values of one quantity from different methods or codes, with the spread of each group.</dd></div>
-          <div><dt><a href="lineage/">Lineage tour</a></dt><dd>One QHGK thermal conductivity result for amorphous silicon, from its derivation on the map to its lineage record.</dd></div>
-          <div><dt><a href="lean/">Lean</a></dt><dd><span data-bind="lean-ops">85</span> operators carry a compiled Lean theorem under stated conditions, anchored to Physlib where it has a model, and <span data-bind="lean-nodes">132</span> node dimensions are declared, in one package at one pinned Physlib revision.</dd></div>
-          <div><dt><a href="lean/roadmap/">Formalization roadmap</a></dt><dd>Every operator on the map, rated by what a Lean theorem about its formula would take: a closed-form definition, a formula that needs analysis, or an external code output with nothing to prove.</dd></div>
-        </dl>
-      </div>
-      <div>
-        <h3>Build</h3>
-        <dl class="ledger">
-          <div><dt><a href="guide/">Guide</a></dt><dd>Install the omai kernel, resolve a label, load the graph, and parse a paper.</dd></div>
-          <div><dt><a href="document/">Document</a></dt><dd>The full specification, in HTML and PDF.</dd></div>
-          <div><dt><a href="codes/">Codes</a></dt><dd>A page for each code the map cites: what it is, what it computes, its submap, the papers that describe it and the studies that use it. The list carries each code's interface, citation, DOI and license.</dd></div>
-          <div><dt><a href="guide/#data">Data files</a></dt><dd>The main JSON files under <code>/data/</code>, with their shapes.</dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <section id="map">
-    <div class="section-head">
-      <h2>The map</h2>
-    </div>
-    <div class="split">
-      <div class="facts">
-        <dl class="ledger">
-          <div><dt>Quantities</dt><dd><span id="s-nodes">137 (123 observable, 11 hidden, 3 parameter)</span></dd></div>
-          <div><dt>Links</dt><dd><span id="s-links">312 (270 formula, 42 parameter)</span></dd></div>
-          <div><dt>Operators</dt><dd><span id="s-ops">134</span></dd></div>
-          <div><dt>Tiers</dt><dd><span id="s-tiers">18</span></dd></div>
-        </dl>
-        <p>Each quantity is a typed node. An observable carries no gauge freedom, so codes given the same inputs should agree on it. A hidden quantity depends on a gauge choice (an eigenvector phase, or the basis inside a degenerate subspace). It is an intermediate, like the eigenvectors, or an approximation, like the RTA thermal conductivity, and codes can differ on it. An operator computes a quantity from its inputs: formula links carry its symbolic formula, and parameter links supply inputs such as the cell volume. The nodes are grouped into tiers, such as Sources, Harmonic, Transport, Ground state, and Thermochemistry.</p>
-        <p>A code representation records how one code's outputs map onto these nodes, with units and conventions. Representations exist for <a href="codes/kaldo/">kALDo</a>, <a href="codes/phono3py/">phono3py</a>, <a href="codes/shengbte/">ShengBTE</a>, <a href="codes/lammps/">LAMMPS</a>, <a href="codes/gpumd/">GPUMD</a>, <a href="codes/qe/">Quantum ESPRESSO</a>, <a href="codes/vasp/">VASP</a>, and the other codes on the <a href="codes/">codes page</a>, each with its own page.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="pair" id="protocol">
-    <section>
-      <h2>Values</h2>
-      <p>Values attach to nodes without changing the graph. A value is a small record: the node, the material, the conditions, the number with its units, and the source. Its id is the SHA-256 hash of the record's lineage object, so the same claim always gets the same id. When values from different methods or codes answer the same question, the <a href="agreement/">agreement page</a> reports their spread. Values come from published papers and from runs of kALDo, phono3py, Quantum ESPRESSO and xtb.</p>
-      <p class="notice">Seed set: <span id="s-values">90</span> values, <span id="s-sim">84</span> from simulations (mostly the maintainers' papers and example runs), <span id="s-meas">6</span> measurements.</p>
-    </section>
-    <section>
-      <h2>Protocol</h2>
-      <p>Every node, formula link, and value has a content hash. A change to the graph is appended to <a href="https://github.com/openmaterials-ai/openmaterials-ai/blob/main/map/log.jsonl">the map's change log</a> after the gates check identity, connectivity, duplicates, and the dimensions of each formula whose symbols are registered, and after a maintainer reviews it. The map version hashes the head of that log together with the record-format rules, so citing a version pins both.</p>
-    </section>
+    <dl class="ledger links-ledger">
+      <div><dt><a href="agreement/">Cross-code agreement</a></dt><dd>Values of one quantity from different methods or codes, with the spread of each group.</dd></div>
+      <div><dt><a href="lineage/">Lineage tour</a></dt><dd>One QHGK result for amorphous silicon, from its derivation to its lineage record.</dd></div>
+      <div><dt><a href="lean/">Lean</a></dt><dd><span data-bind="lean-ops">85</span> operators carry a compiled Lean theorem under stated conditions, and <span data-bind="lean-nodes">132</span> node dimensions are declared, at one pinned Physlib revision. The <a href="lean/roadmap/">roadmap</a> rates the rest.</dd></div>
+      <div><dt><a href="guide/">Guide</a> and <a href="document/">Document</a></dt><dd>Install the omai kernel, load the graph and parse a paper. The full specification is in HTML and PDF, and the <a href="guide/#data">data files</a> are listed with their shapes.</dd></div>
+      <div><dt><a href="codes/">Codes</a></dt><dd>A page for each code the map cites, with its interface, citation, DOI, license and submap.</dd></div>
+    </dl>
+    <p class="small bridge"><a href="https://materialscodegraph.com/?src=omai-home#hero-connect">MaterialsCodeGraph</a>, a paid service from Da Vinci Labs (which also builds this site), runs simulation codes for AI agents over MCP. Each run gets a binding quote before it starts and a SHA-256 record of its input and output files after it.</p>
   </section>
 
   <section id="contribute">
@@ -182,9 +154,9 @@
         <ol class="steps">
           <li><span class="step-index">01</span><span>Write the file by hand, or call <code>omai.map_data.record_instance</code>, which writes it and computes the id.</span></li>
           <li><span class="step-index">02</span><span>Add it under <a href="https://github.com/openmaterials-ai/openmaterials-ai/tree/main/docs/data/instances"><code>docs/data/instances/</code></a> and open a pull request.</span></li>
-          <li><span class="step-index">03</span><span>Automated checks confirm that the node exists on the map and that the id recomputes from the lineage, and a maintainer reviews the source. The map version does not change.</span></li>
+          <li><span class="step-index">03</span><span>Automated checks confirm that the node exists and that the id recomputes from the lineage, and a maintainer reviews the source. The map version does not change.</span></li>
         </ol>
-        <p class="small">The playground's <a href="play/#tab=learn">Learn tab</a> exports the values you accept from a paper as JSON.</p>
+        <p class="small">The playground's <a href="play/#tab=learn">Learn tab</a> exports the values you accept from a paper as JSON. The rules for records, licenses and removal are on the <a href="governance/">governance page</a>.</p>
       </div>
       <figure class="code" id="contribute-file">
         <figcaption><a href="data/instances/si-diamond-thermalconductivity-bte-solver-direct-inverse-kaldo-2020-barbalinardo.json">One committed value</a></figcaption>
@@ -205,27 +177,6 @@
   }
 }</pre>
       </figure>
-    </div>
-  </section>
-
-  <section id="governance">
-    <div class="section-head">
-      <h2>Governance</h2>
-      <p class="lede">OpenMaterials is stewarded by OpenMaterials-AI, a foundation in formation. The initiative holds the map, the protocol, and the openmaterials.ai name, and changes them only through the gated contribution process. The rules are public in <a href="https://github.com/openmaterials-ai/openmaterials-ai/blob/main/GOVERNANCE.md">GOVERNANCE.md</a>.</p>
-    </div>
-    <div class="grid">
-      <dl class="ledger narrow">
-        <div><dt>Maintainer</dt><dd>Giuseppe Barbalinardo</dd></div>
-        <div><dt>Contact</dt><dd><a href="mailto:hello@dvnclabs.com">hello@dvnclabs.com</a></dd></div>
-        <div><dt>Decision making</dt><dd>A small set of scientific authors reviews changes behind the gates. GOVERNANCE.md names the next step once external contributors arrive: a technical steering group drawn from contributing groups.</dd></div>
-        <div><dt>Licenses</dt><dd>Map data is <a href="https://github.com/openmaterials-ai/openmaterials-ai/blob/main/LICENSE-DATA">CC BY 4.0</a> and code is <a href="https://github.com/openmaterials-ai/openmaterials-ai/blob/main/LICENSE">Apache 2.0</a>.</dd></div>
-        <div><dt>Contributions</dt><dd>Contributors grant OpenMaterials-AI a non-exclusive license to redistribute each record under CC BY 4.0 and keep every other right. There is no copyright assignment and no contributor license agreement.</dd></div>
-        <div><dt>Credit</dt><dd>Reuse credits the map version and, through each record's provenance, the original source.</dd></div>
-        <div><dt>Removal</dt><dd>A rights holder who believes a record entered in error <a href="https://github.com/openmaterials-ai/openmaterials-ai/issues">opens an issue</a>; the record leaves the current view of the map, and the append-only log records the retraction.</dd></div>
-        <div><dt>Openness</dt><dd>Anyone can clone the repository, rerun the gates, and rebuild the Lean proofs.</dd></div>
-        <div><dt>Tools</dt><dd>Da Vinci Labs builds the site, the map views, the tracer, the playground, the codes bibliography, the paper parser, and the codebase readers. Proposals from the parser and the readers enter the map only after the gates and a maintainer accept them.</dd></div>
-        <div><dt>Compute</dt><dd><a href="https://materialscodegraph.com/?ref=omai-governance#hero-connect">MaterialsCodeGraph</a>, from Da Vinci Labs, runs these calculations for AI agents over MCP, with a binding token quote before every run and a permanent record after it.</dd></div>
-      </dl>
     </div>
   </section>
 
@@ -251,56 +202,38 @@
 <div data-site-footer></div>
 <script src="assets/site.js"></script>
 <script>
-/* Each count and the map version are refreshed at load from the published files. The static text is
-   the value at map version 4e3fe1491f0e and stays in place if a file cannot be read. */
+/* The counts, the map version and Fig. 1 refresh at load from data/summary.json (about 2 KB), which
+   the map build writes from the files it summarizes. The static text is the value at map version
+   4e3fe1491f0e and stays in place if the file cannot be read. */
 (function () {
-  function get(p) { return fetch(p).then(function (r) { if (!r.ok) throw new Error(p); return r.json(); }); }
   function put(sel, text) {
     if (text == null) return;
     var els = document.querySelectorAll(sel);
     for (var i = 0; i < els.length; i++) els[i].textContent = text;
   }
-  function count(list, test) { return list.filter(test).length; }
-  function is(key, val) { return function (x) { return x && x[key] === val; }; }
-  function kind(val) { return function (x) { return x && x.source && x.source.kind === val; }; }
-  function skip() {}
-  get('data/graph.json').then(function (g) {
-    var params = count(g.links, is('kind', 'param'));
-    put('#s-nodes', g.nodes.length + ' (' + count(g.nodes, is('type', 'observable')) + ' observable, ' +
-      count(g.nodes, is('type', 'hidden')) + ' hidden, ' + count(g.nodes, is('type', 'parameter')) + ' parameter)');
-    put('#s-links', g.links.length + ' (' + (g.links.length - params) + ' formula, ' + params + ' parameter)');
-    put('#s-tiers', g.tiers.length);
-    put('[data-bind="n-nodes"]', g.nodes.length);
-  }).catch(skip);
-  get('data/lean_roadmap.json').then(function (r) { put('#s-ops', r.rows.length); }).catch(skip);
-  get('data/codes.json').then(function (c) { put('[data-bind="codes"]', Object.keys(c).length); }).catch(skip);
-  get('data/instances.json').then(function (v) {
-    put('#s-values', v.length);
-    put('[data-bind="n-values"]', v.length);
-    put('#s-sim', count(v, kind('simulation')));
-    put('#s-meas', count(v, kind('measurement')));
-    put('[data-bind="n-meas"]', count(v, kind('measurement')));
-    figure1(v);
-  }).catch(skip);
-  get('data/lean.json').then(function (l) { put('[data-bind="lean-nodes"]', Object.keys(l.nodes).length); }).catch(skip);
-  get('data/formula_bindings.json').then(function (b) { put('[data-bind="lean-ops"]', b.coverage.operators_proved === undefined ? b.coverage.operators_compiled : b.coverage.operators_proved); }).catch(skip);
-  get('data/version.json').then(function (v) { put('[data-bind="version12"]', String(v.version).slice(0, 12)); }).catch(skip);
+  fetch('data/summary.json').then(function (r) { if (!r.ok) throw new Error('summary'); return r.json(); }).then(function (s) {
+    put('#s-nodes', s.nodes + ' (' + s.observable + ' observable, ' + s.hidden + ' hidden, ' + s.parameter + ' parameter)');
+    put('#s-links', s.links + ' (' + s.formula_links + ' formula, ' + s.param_links + ' parameter)');
+    put('#s-ops', s.operators); put('#s-tiers', s.tiers);
+    put('[data-bind="n-nodes"]', s.nodes); put('[data-bind="codes"]', s.codes);
+    put('#s-values', s.values); put('[data-bind="n-values"]', s.values);
+    put('#s-sim', s.simulations); put('#s-meas', s.measurements); put('[data-bind="n-meas"]', s.measurements);
+    put('[data-bind="lean-nodes"]', s.lean_nodes); put('[data-bind="lean-ops"]', s.lean_operators);
+    if (/^[0-9a-f]{12,64}$/.test(s.version)) put('[data-bind="version12"]', s.version.slice(0, 12));
+    figure1(s.fig1 || []);
+  }).catch(function () {});
   /* Fig. 1: crystalline silicon's thermal conductivity between 270 and 310 K, one dot per value,
      on a log axis, grouped by where the value comes from. Each dot opens its datasheet. */
   function figure1(all) {
     var NS = 'http://www.w3.org/2000/svg', ROWS = ['Measured', 'Published calculations', 'Recorded runs'];
-    function T(c) { var t = c.T != null ? c.T : c.temperature_K; return parseFloat(t); }
-    var pts = all.filter(function (x) {
-      return /^ThermalConductivity/.test(x.variable) && /^Si( \(diamond\))?$/.test(x.material) && T(x.conditions) >= 270 && T(x.conditions) <= 310 && +x.value > 0;
-    }).map(function (x) {
-      var row = x.source.kind === 'measurement' ? 0 : /^paper:/.test(x.source.ref) ? 1 : 2;
-      return { id: x.id, v: +x.value, row: row, t: T(x.conditions), tip: +(+x.value).toPrecision(3) + ' ' + x.units + ', ' + x.source.ref + ', ' + T(x.conditions) + ' K' };
+    var pts = all.map(function (x) {
+      return { id: x.id, v: +x.value, row: x.row, t: +x.T, tip: +(+x.value).toPrecision(3) + ' ' + x.units + ', ' + x.ref + ', ' + x.T + ' K' };
     }).sort(function (a, b) { return a.v - b.v; });
     if (!pts.length) return;
     // one SVG unit is one CSS pixel at the plot's width, so labels keep their size on phones
     var plot = document.getElementById('fig-1-plot');
     var W = Math.max(280, Math.min(560, plot.clientWidth || 480)), narrow = W < 420;
-    var L = narrow ? 76 : 166, R = W - 10, rowH = 44, top = 14, LO = 10, HI = 500, H = top + ROWS.length * rowH + 30;
+    var L = narrow ? 80 : 172, R = W - 10, rowH = 44, top = 14, LO = 10, HI = 500, H = top + ROWS.length * rowH + 30;
     var LABELS = narrow ? ['Measured', 'Published', 'Runs'] : ROWS;
     function X(v) { v = Math.min(HI, Math.max(LO, v)); return L + (Math.log10(v) - Math.log10(LO)) / (Math.log10(HI) - Math.log10(LO)) * (R - L); }
     function el(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }

@@ -11,7 +11,7 @@ _DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
 def test_run_links_open_the_sign_up_panel():
-    for page, query in (("index.html", "ref=omai-home"), ("index.html", "ref=omai-governance"),
+    for page, query in (("index.html", "src=omai-home"), ("governance/index.html", "src=omai-governance"),
                         ("play/index.html", "src=omai-play"), ("llms.txt", "ref=omai-llms")):
         assert f"https://materialscodegraph.com/?{query}#hero-connect" in (_DOCS / page).read_text(), query
 

@@ -82,16 +82,17 @@ def test_the_header_links_and_marks_the_current_view():
         nav = re.search(r'<nav class="site-nav" aria-label="Primary">(.*?)</nav>', got["header"]).group(1)
         assert re.findall(r">([^<]+)</a>", nav) == ["Map", "Codes", "Playground", "Guide", "Document"], page
         assert re.findall(r'<a href="[^"]*" aria-current="page">([^<]+)</a>', nav) == [current], page
-        assert '<fieldset class="theme">' in got["header"], "the app header carries the theme toggle"
+        assert '<button class="theme-toggle"' in got["header"], "the header carries the theme button"
         assert 'href="https://github.com/openmaterials-ai/openmaterials-ai">GitHub</a>' in got["header"]
     content = _render("https://openmaterials.ai/guide/")
-    assert '<fieldset class="theme">' not in content["header"]
-    assert '<fieldset class="theme">' in content["footer"]
+    # one header on every page: the content pages carry the same theme button, the footer none
+    assert '<button class="theme-toggle"' in content["header"]
+    assert "theme-toggle" not in content["footer"] and "<fieldset" not in content["footer"]
     for legal in (
         "by <a href=\"https://dvnclabs.com\">Da Vinci Labs</a>",
         "LICENSE-DATA\">CC BY 4.0</a>",
         "LICENSE\">Apache 2.0</a>",
-        "GOVERNANCE.md\">Governance</a>",
+        "governance/\">Governance</a>",
         "No cookies or analytics. The site stores your theme choice in your browser. The Playground's Learn tab sends a paper's text through our relay to Anthropic's API, see the note on that tab. Hosted on Cloudflare.",
     ):
         assert legal in content["footer"], legal
