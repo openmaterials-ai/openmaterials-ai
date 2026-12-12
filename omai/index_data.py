@@ -85,9 +85,12 @@ hash at a specific map version.
   registry row ids that name it) and `releases` (`{version, tag, commit,
   released, spdx, license_source}`, the licence read at the tag), projected
   from `docs/data/releases/<rep>.json`.
-- `papers/` and `experiments/` arrive with their first entries later.
+- `papers/`: hand-curated paper records (`papers/<slug>.json`, 11 present)
+  pinning each paper's committed values and derivation formulas onto the map.
+- `experiments/` arrives with its first entries later.
 
-Files here are generated, never hand-edited: run `python -m omai.index_data`.
+Files under `codes/` and this README are generated, never hand-edited: run
+`python -m omai.index_data`.
 """
 
 
