@@ -63,7 +63,9 @@ def test_fig1_fallback_rows_equal_the_instances():
     by_id = {i["id"]: i for i in pts}
     for m, shown in re.findall(r'play/#id=([0-9a-f]{64})">([^<]+)<', fig.group(1)):
         assert m in by_id and g3(by_id[m]["value"]) == shown, (m, shown)
-    assert 'href="https://materialscodegraph.com/?ref=omai-home#hero-connect"' in fig.group(1)
+    # the MCG bridge left the figure for one disclosed line under the tools
+    assert 'href="https://materialscodegraph.com/' not in fig.group(1)
+    assert '<a href="https://materialscodegraph.com/?src=omai-home#hero-connect">MaterialsCodeGraph</a>, a paid service from Da Vinci Labs (which also builds this site)' in HOME
 
 
 def test_the_contribute_block_is_the_committed_file():
@@ -124,7 +126,10 @@ def test_robots_sitemap_and_llms_point_at_real_files():
         "the founder's content signals: search, AI input and AI training all allowed"
     assert "Sitemap: https://openmaterials.ai/sitemap.xml" in robots
     locs = re.findall(r"<loc>([^<]+)</loc>", (DOCS / "sitemap.xml").read_text())
-    assert locs and not [u for u in locs if "/i/" in u], "value pages stay out while they redirect"
+    values = [u for u in locs if "/i/" in u]
+    ids = {e["id"] for e in json.loads((DOCS / "data" / "instances.json").read_text())}
+    assert values == [f"https://openmaterials.ai/i/{rid}/" for rid in sorted(ids)], \
+        "one value page per committed value, in sorted id order"
     llms = re.findall(r"\((https://openmaterials\.ai/[^)]*)\)", (DOCS / "llms.txt").read_text())
     for url in locs + llms:
         assert _docs_file(url).is_file(), url
@@ -178,6 +183,13 @@ def test_the_home_static_text_equals_the_data():
     for bind, want in binds.items():
         got = re.findall(r'data-bind="%s">([^<]*)<' % bind, HOME)
         assert got and set(got) == {str(want)}, f"data-bind={bind}: {got} != {want}"
+    # The Cite block's access date is the reader's today, set by script. Without JS the
+    # static text shows. It is the date of the newest map record, so a reader without JS
+    # never sees an access date older than the version the citation stamps.
+    log = (DOCS.parent / "map" / "log.jsonl").read_text().splitlines()
+    newest = max(json.loads(line)["date"] for line in log if line.strip())
+    got = re.findall(r'data-bind="today">([^<]*)<', HOME)
+    assert got and set(got) == {newest}, f"data-bind=today: {got} != {newest}"
 
 
 def test_the_home_jsonld_matches_the_data_and_the_package():
@@ -194,7 +206,7 @@ def test_the_home_jsonld_matches_the_data_and_the_package():
     assert {"graph.json", "semantics.json", "instances.json", "lean.json", "version.json"} <= \
         {dl["name"] for dl in ds["distribution"]}
     assert graph["Project"]["name"] == "OpenMaterials-AI"
-    assert graph["Project"]["description"] == "A foundation in formation."
+    assert "foundation" not in graph["Project"]["description"]
     pyproject = tomllib.loads((DOCS.parent / "pyproject.toml").read_text())
     assert graph["SoftwareSourceCode"]["name"] == pyproject["project"]["name"]
     assert graph["SoftwareSourceCode"]["version"] == pyproject["project"]["version"]
@@ -277,3 +289,42 @@ def test_the_home_names_codes_that_ran_values():
     ran |= {alias[k] for k in ran if k in alias}
     for key in ("kaldo", "phono3py", "qe", "xtb"):
         assert key in ran and next(iter(codes[key].values()))["name"] in named, key
+
+
+def test_bridge_source_links_name_files_that_exist_on_main():
+    # The Lean bridge page once pinned its source links to an older commit, and four
+    # files added after it returned 404. The links name main, and every linked path
+    # must exist in this tree, so a rename fails here instead of on the live page.
+    repo = "https://github.com/openmaterials-ai/openmaterials-ai/"
+    bridge = DOCS / "lean" / "bridge"
+    text = (bridge / "index.html").read_text() + (bridge / "lib.js").read_text()
+    assert not re.search(re.escape(repo) + r"(?:blob|tree)/[0-9a-f]{7,40}/", text), \
+        "bridge links pin a commit, not main"
+    root = DOCS.parent
+    linked = set(re.findall(re.escape(repo) + r"blob/main/([^\"'#?\s]+)", text))
+    assert linked
+    # lib.js also links each binding's evidence source_path at run time.
+    bindings = (DOCS / "data" / "formula_bindings.json").read_text()
+    linked |= set(re.findall(r'"(lean/bridge/[^"]+\.(?:lean|json))"', bindings))
+    missing = sorted(p for p in linked if not (root / p).is_file())
+    assert not missing, missing
+    for tree in re.findall(re.escape(repo) + r"tree/main/([^\"'#?\s]+)", text):
+        assert (root / tree).is_dir(), tree
+
+
+def test_the_home_summary_is_the_build_and_the_page_fetches_only_it():
+    """The homepage reads one small summary file. It must equal what the regenerator builds
+    from the data files, and the page must not fetch the large data files itself."""
+    from omai.map_data import build_summary
+    assert json.loads((DOCS / "data/summary.json").read_text()) == build_summary()
+    fetched = re.findall(r"fetch\(\s*['\"]([^'\"]+)['\"]", HOME)
+    assert fetched == ["data/summary.json"], fetched
+
+
+def test_the_governance_page_carries_the_moved_section():
+    page = (DOCS / "governance" / "index.html").read_text()
+    assert '<link rel="canonical" href="https://openmaterials.ai/governance/">' in page
+    assert 'property="og:title"' in page and 'name="description"' in page
+    assert "?src=omai-governance#hero-connect" in page
+    assert "foundation in formation" not in page and "—" not in page
+    assert 'id="governance"' not in HOME

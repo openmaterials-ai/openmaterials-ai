@@ -1,0 +1,108 @@
+{
+  "key": "sevennet",
+  "headline": "SevenNet: scalable equivariant graph neural network potentials",
+  "claim": "An MIT-licensed PyTorch E(3)-equivariant interatomic potential package supporting parallel molecular dynamics and multi-fidelity pretrained checkpoints.",
+  "hero": {
+    "glyph": "gpu",
+    "title": "Scalable equivariant MLIP for MD",
+    "text": "SevenNet trains and runs NequIP-family E(3)-equivariant message-passing potentials with spatial parallelization for multi-GPU MD in LAMMPS (Park 2024) and an ASE SevenNetCalculator (SevenNet calculator.py)."
+  },
+  "features": [
+    {
+      "glyph": "pressure",
+      "title": "Stress negation and Voigt order",
+      "text": "Model stress is compression-positive in (xx,yy,zz,xy,yz,zx). calculator.py negates and reorders [0,1,2,4,5,3] (SevenNet force_output.py; SevenNet calculator.py)."
+    },
+    {
+      "glyph": "layers",
+      "title": "Multi-fidelity modal selection",
+      "text": "A multi-fidelity model's modal selects the training data set and its DFT settings (Kim 2025). SevenNet-MF-ompa offers mpa and omat24 (SevenNet calculator.py)."
+    },
+    {
+      "glyph": "gpu",
+      "title": "Optional equivariant GPU kernels",
+      "text": "SevenNetCalculator accepts enable_cueq, enable_flash, and enable_oeq flags for CuEquivariance, FlashTP, and OpenEquivariance acceleration (SevenNet calculator.py)."
+    },
+    {
+      "glyph": "code",
+      "title": "MIT open-source software license",
+      "text": "SevenNet v0.13.0 is distributed under the MIT License per LICENSE and pyproject.toml (SevenNet LICENSE)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "MIT",
+      "label": "license in LICENSE and pyproject.toml",
+      "source": "SevenNet LICENSE"
+    },
+    {
+      "value": "eV/A^3",
+      "label": "ASE Voigt stress in SevenNetCalculator",
+      "source": "SevenNet calculator.py"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Select checkpoint",
+      "text": "Choose a checkpoint (7net-0 by default) and, for a multi-task model, its modal."
+    },
+    {
+      "title": "Build calculator",
+      "text": "Instantiate SevenNetCalculator on CPU or CUDA GPU with optional kernels."
+    },
+    {
+      "title": "Evaluate ASE Atoms",
+      "text": "Run get_potential_energy and get_forces. Call get_stress only on a fully periodic cell."
+    },
+    {
+      "title": "Normalize stress sign",
+      "text": "Negate tensile-positive ASE stress to match map compression-positive Stress."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "gpu",
+      "title": "Parallel GNN molecular dynamics",
+      "text": "Park et al. (2024) introduce spatial domain decomposition for SevenNet message-passing potentials to scale equivariant MLIP molecular dynamics across multiple GPUs.",
+      "source": "Park 2024"
+    },
+    {
+      "glyph": "layers",
+      "title": "Multi-fidelity universal potentials",
+      "text": "Kim et al. (2025) train SevenNet on GGA and meta-GGA data. With meta-GGA data about 10% of the GGA set, Li6PS5Cl Li-ion conductivity is within 10% of the reference high-fidelity MLIP.",
+      "source": "Kim 2025"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Park 2024",
+      "doi": "10.1021/acs.jctc.4c00190"
+    },
+    {
+      "label": "Kim 2025",
+      "doi": "10.1021/jacs.4c14455"
+    },
+    {
+      "label": "SevenNet LICENSE",
+      "url": "https://github.com/MDIL-SNU/SevenNet/blob/3a7552c28b95cacd63040122128671cdf8f1cda8/LICENSE"
+    },
+    {
+      "label": "SevenNet calculator.py",
+      "url": "https://github.com/MDIL-SNU/SevenNet/blob/3a7552c28b95cacd63040122128671cdf8f1cda8/sevenn/calculator.py"
+    },
+    {
+      "label": "SevenNet force_output.py",
+      "url": "https://github.com/MDIL-SNU/SevenNet/blob/3a7552c28b95cacd63040122128671cdf8f1cda8/sevenn/nn/force_output.py"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Scalable equivariant message passing and modals",
+      "text": "SevenNet (v0.13.0, MIT) implements scalable E(3)-equivariant graph neural network interatomic potentials for parallel MD (Park 2024) and ASE evaluation (SevenNet LICENSE; SevenNet calculator.py). Multi-fidelity models condition on a modal label that selects the training data set, and so its DFT settings (Kim 2025). The 7net-mf-ompa modals mpa and omat24 are both PBE(+U). Energies from different checkpoints, modals or D3 settings carry different references and are never subtracted."
+    },
+    {
+      "heading": "Stress sign chain and map coverage",
+      "text": "Inside the network, force_output.py stores KEY.PRED_STRESS as compression-positive -(1/V) dE/d(eps) in (xx, yy, zz, xy, yz, zx) order. SevenNetCalculator.output_to_results() negates it and permutes [0, 1, 2, 4, 5, 3] into tensile-positive ASE Voigt (xx, yy, zz, yz, xz, xy) in eV/A^3 (SevenNet force_output.py; SevenNet calculator.py). Map compression-positive Stress negates atoms.get_stress(), served only for a cell periodic in all three directions. SevenNet reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with zero new map identities."
+    }
+  ]
+}

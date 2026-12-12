@@ -147,13 +147,13 @@ BASELINE_PAIRS = [{'module': 'OMAIPhyslibSemantics', 'name': 'OMAI.PhyslibBridge
 # version stamp and checks its append-only chain.
 PRESERVED_HASHES = {
     "omai/operator/identity.py": "e8be3c3b86521e19c9ed1a855f33d2b187bbc2fb9158f269ae219855295ef9f0",
-    "omai/lineages.py": "3266c424e4920d11bd54a1e8f0fad0fc8aeeb8a2dcfb4c2dbb3da66a61a5c552",
-    "omai/schema.py": "69ee90c2eebf6f891abcc9cc31351b885d23a6f3a6d37e46b810959474bd2f36",
+    "omai/lineages.py": "347c19fd28d78a6733f9ea915c626b1ec6837085fdecd56f14487363772ac8d2",
+    "omai/schema.py": "fc7c2482a5bd054a63cad576b443749d8daf85d47f07e950c6c7bf8c84b6cfb6",
     "omai/vectors/configurations.json": "920e393a2646cb260eca44adf36a494180d5ab0f283dc4f234778c19ee4d9fed",
     "omai/vectors/lineage_ids.json": "cfc3fabec94b6f6316151338de57e6cd520c69ae671cc0e3eb546f3bd7047b35",
     "omai/vectors/models.json": "8ca7486a92055d79065a779e663be9ec7897a078435bec521528ff430ff93872",
     "omai/vectors/overlay.json": "4d26fb3f8a94dcf20e57ab1e71d0a9e11957084cede64af7365078eb8e40d0a2",
-    "omai/vectors/private.json": "42995cae634ce5631dbb654e853239e5357f3f66c3dcd924ffd2b3c2c3b5e279",
+    "omai/vectors/private.json": "2b70fbba401e6b8e5adb6dcafa9a5553696fbec07458859604beabb8754aa4c8",
     "omai/vectors/records.json": "d9aff626f7153b4b0b1b4db40d886b09ac4af8bc354048c221dae79dfa3f777f",
     "omai/vectors/releases.json": "e14c995a44f307fcfce04ea701cb59ad933a7f41239085a9799e6d3ed2c81bd3",
     "omai/vectors/render.json": "4a35e7cd6de890f9ad07435a0c236ce8c6b0aca4df7223d317b99d2ea3ec6d26",

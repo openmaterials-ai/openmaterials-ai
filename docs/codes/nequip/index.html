@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NequIP | OpenMaterials</title>
+<meta name="description" content="6 quantities on the OpenMaterials map. NequIP on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/nequip/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="NequIP | OpenMaterials">
+<meta property="og:description" content="6 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/nequip/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/nequip.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NequIP: 6 quantities on the OpenMaterials map. 6 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/code-page.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>NequIP</h1>
+    <p class="lede">6 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#about">What NequIP is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <section class="gsec" id="about">
+        <h2>What NequIP is</h2>
+        <p>NequIP has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 6 quantities, listed below.</p>
+        <p class="code-links"><a href="https://github.com/mir-group/nequip" rel="noopener">Repository</a><a href="../../map/#code=nequip">On the map</a><a href="../">All codes</a></p>
+        <p class="code-meta"><span class="code-license">License: MIT</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/nequip.png" download>Download the poster (PNG, 1920 × 1080)</a></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>E(3)-equivariant message passing and compilation framework</h3><p>NequIP v0.19.2 is an MIT-licensed framework for training and compiling conservative E(3)-equivariant interatomic potentials (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/LICENSE" rel="noopener">NequIP LICENSE</a>; <a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/CITATION.cff" rel="noopener">NequIP CITATION.cff</a>). The architecture is from <a class="info-cite" href="https://doi.org/10.1038/s41467-022-29939-5" rel="noopener">Batzner 2022</a>, and the rewritten framework with compiled inference is from <a class="info-cite" href="https://doi.org/10.1039/D5DD00423C" rel="noopener">Tan 2026</a>. Unlike strictly local Allegro, NequIP uses multi-hop equivariant message passing over atomic neighborhoods.</p><h3>Units, stress convention, and map coverage</h3><p>In nequip/nn/grad_output.py, ForceStressOutput computes forces = -dE/dr, tensile-positive stress = +(1/V) dE/d(displacement), and virial = -stress * V, while NequIPCalculator in nequip/integrations/ase.py converts stress to ASE Voigt order and scales only by energy_units_to_eV and length_units_to_A (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/nequip/nn/grad_output.py" rel="noopener">NequIP grad_output.py</a>; <a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/nequip/integrations/ase.py" rel="noopener">NequIP ase.py</a>). Map compression-positive Stress negates atoms.get_stress() and is served only for a cell periodic in all three directions. NequIP reuses six existing map nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities.</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>6 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 513 350" width="513" height="350" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C510 66 510 128 476 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C522 66 522 252 476 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 190 292 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C516 66 516 190 476 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 314 292 314" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 128 C522 128 522 314 476 314" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Potential" class="sm-node"><title>Potential: Potential</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Potential</text><text class="sm-sym" x="36" y="80">V</text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Total energy</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Forces</text><text class="sm-sym" x="304" y="142">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=PotentialEnergyFitError" class="sm-node"><title>Potential energy fit error: PotentialEnergyFitError</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Potential energy fit error</text><text class="sm-sym" x="304" y="204">ε<tspan baseline-shift="sub" font-size="75%">E</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="228" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="248">Stress</text><text class="sm-sym" x="304" y="266">σ</text></a><a href="../../map/#node=PotentialForceFitError" class="sm-node"><title>Potential force fit error: PotentialForceFitError</title><rect x="292" y="290" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="310">Potential force fit error</text><text class="sm-sym" x="304" y="328">ε<tspan baseline-shift="sub" font-size="75%">F</tspan></text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=nequip">Open the full map</a><a href="https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000073">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000073?embed=1&quot; title=&quot;NequIP on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><div class="serves-head"><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">atoms.get_forces() via NequIPCalculator (conservative autograd -dE/dr in nequip/nn/grad_output.py:217-229, ase.py:129-133, eV/A)</span></li><li><div class="serves-head"><a href="../../map/#node=Potential"><span class="bib-node">Potential</span></a></div><span class="bib-api">nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=...) (nequip/integrations/mixins.py:25-78, calculator class nequip/integrations/ase.py:13-160)</span></li><li><div class="serves-head"><a href="../../map/#node=PotentialEnergyFitError"><span class="bib-node">PotentialEnergyFitError</span></a><span class="bib-unit">eV/atom</span></div><span class="bib-api">nequip-train (run: [train, test] or ModelFromCheckpoint [test]) EnergyForceMetrics / EnergyForceStressMetrics: test0_epoch/per_atom_energy_rmse (eV/atom)</span></li><li><div class="serves-head"><a href="../../map/#node=PotentialForceFitError"><span class="bib-node">PotentialForceFitError</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">nequip-train (run: [train, test] or ModelFromCheckpoint [test]) EnergyForceMetrics / EnergyForceStressMetrics: test0_epoch/forces_rmse (eV/A)</span></li><li><div class="serves-head"><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-unit">eV/Å³</span></div><span class="bib-api">atoms.get_stress() via NequIPCalculator (nequip/nn/grad_output.py:238-268,275 and ase.py:134-141, tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)</span></li><li><div class="serves-head"><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-unit">eV</span></div><span class="bib-api">atoms.get_potential_energy() via NequIPCalculator (nequip/integrations/ase.py:111-120, eV per cell)</span></li></ul>
+      </section>
+
+      
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">C. W. Tan, M. L. Descoteaux, M. Kotak, et al., High-performance training and inference for deep equivariant interatomic potentials, Digital Discovery 5, 1558-1567 (2026), doi:10.1039/D5DD00423C. Architecture paper: S. Batzner, A. Musaelian, L. Sun, M. Geiger, J. P. Mailoa, M. Kornbluth, N. Molinari, T. E. Smidt, and B. Kozinsky, Nat. Commun. 13, 2453 (2022), doi:10.1038/s41467-022-29939-5. nequip.net foundation potentials: S. R. Kavanagh, C. W. Tan, M. Wang, et al., Fast and Accurate Equivariant Foundation Models for Atomistic Simulation, arXiv:2607.28461 (2026), doi:10.48550/arXiv.2607.28461</p><p><a href="https://doi.org/10.1039/D5DD00423C" rel="noopener">doi.org/10.1039/D5DD00423C</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

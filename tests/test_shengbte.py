@@ -63,7 +63,7 @@ def test_shengbte_group_velocity_to_kaldo_factor_is_ten():
 
 
 def test_shengbte_linewidth_to_kaldo_is_unity():
-    """ShengBTE w_anharmonic and kaldo bandwidth both carry the
+    """ShengBTE w_anharmonic and kaldo anharmonic_bandwidth both carry the
     linewidth_2x_imag_self_energy convention, both in angular_THz. So the
     cross-code factor on identical physics is 1."""
     arr = np.array([0.1, 0.2, 0.5])  # Γ in angular_THz

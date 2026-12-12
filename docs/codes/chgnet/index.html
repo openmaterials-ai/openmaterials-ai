@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHGNet | OpenMaterials</title>
+<meta name="description" content="4 quantities on the OpenMaterials map. CHGNet on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/chgnet/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="CHGNet | OpenMaterials">
+<meta property="og:description" content="4 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/chgnet/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/chgnet.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CHGNet: 4 quantities on the OpenMaterials map. 4 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/code-page.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>CHGNet</h1>
+    <p class="lede">4 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#about">What CHGNet is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <section class="gsec" id="about">
+        <h2>What CHGNet is</h2>
+        <p>CHGNet has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 4 quantities, listed below.</p>
+        <p class="code-links"><a href="https://github.com/CederGroupHub/chgnet" rel="noopener">Repository</a><a href="../../map/#code=chgnet">On the map</a><a href="../">All codes</a></p>
+        <p class="code-meta"><span class="code-license">License: BSD-3-Clause-LBNL</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/chgnet.png" download>Download the poster (PNG, 1920 × 1080)</a></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Pretraining data and shipped checkpoints</h3><p>CHGNet v0.4.2 is a PyTorch graph neural network potential under the LBNL Modified BSD 3-Clause license (<a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/LICENSE" rel="noopener">CHGNet LICENSE</a>; <a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/pyproject.toml" rel="noopener">CHGNet pyproject.toml</a>). CHGNet is pretrained on MPtrj, built from the September 2022 Materials Project GGA/GGA+U calculations with MP2020 compatibility corrections (<a class="info-cite" href="https://doi.org/10.1038/s42256-023-00716-3" rel="noopener">Deng 2023</a>; <a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/README.md" rel="noopener">CHGNet README</a>). Version 0.4.2 ships the 0.3.0 and 0.2.0 MPtrj checkpoints and an r2scan checkpoint fine-tuned from 0.3.0 on MP-r2SCAN (<a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/README.md" rel="noopener">CHGNet README</a>; <a class="info-cite" href="https://doi.org/10.1038/s41524-025-01796-y" rel="noopener">Huang 2025</a>). Predicted energies include the MP2020 anion and +U corrections. Only a VASP MPRelaxSet PAW energy with MaterialsProject2020Compatibility applied compares absolutely, and other codes compare through energy differences (<a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/README.md" rel="noopener">CHGNet README</a>).</p><h3>Units, stress convention, and map coverage</h3><p>model.py returns per-atom energy when is_intensive is True and tensile-positive 3x3 stress in GPa via +(1/V) dE/d(strain) * 160.21766208 (CODATA 2014). CHGNetCalculator multiplies energy by atom count for extensive eV per cell and scales stress by ase.units.GPa to eV/Å³ (<a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/chgnet/model/model.py" rel="noopener">CHGNet model.py</a>; <a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/chgnet/model/dynamics.py" rel="noopener">CHGNet dynamics.py</a>). Map compression-positive Stress is the negation of CHGNetCalculator stress. CHGNet reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with no new map identities. Its site magnetic moments are magnitudes |m| from torch.abs() and stay off the signed MagneticMoment node (<a class="info-cite" href="https://github.com/CederGroupHub/chgnet/blob/8d04abc467630b30cd8349c2fe12eeab10f62171/chgnet/model/model.py" rel="noopener">CHGNet model.py</a>).</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>4 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 508 226" width="508" height="226" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C510 66 510 128 476 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C516 66 516 190 476 190" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Potential" class="sm-node"><title>Potential: Potential</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Potential</text><text class="sm-sym" x="36" y="80">V</text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Total energy</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Forces</text><text class="sm-sym" x="304" y="142">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Stress</text><text class="sm-sym" x="304" y="204">σ</text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=chgnet">Open the full map</a><a href="https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000070">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000070?embed=1&quot; title=&quot;CHGNet on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><div class="serves-head"><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">atoms.get_forces() via CHGNetCalculator (conservative autograd -dE/dr in chgnet/model/model.py:521-524, dynamics.py:169, eV/A)</span></li><li><div class="serves-head"><a href="../../map/#node=Potential"><span class="bib-node">Potential</span></a></div><span class="bib-api">chgnet.model.CHGNet.load(model_name=&#x27;0.3.0&#x27;) wrapped by chgnet.model.dynamics.CHGNetCalculator (chgnet/model/model.py:690-744, chgnet/model/dynamics.py:58-117)</span></li><li><div class="serves-head"><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-unit">eV/Å³</span></div><span class="bib-api">atoms.get_stress() via CHGNetCalculator (stress_weight=ase.units.GPa, chgnet/model/dynamics.py:69,171, tensile-positive ASE Voigt 6-vector in eV/A^3, negate by -1 for map compression-positive Stress)</span></li><li><div class="serves-head"><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-unit">eV</span></div><span class="bib-api">atoms.get_potential_energy() via CHGNetCalculator (chgnet/model/dynamics.py:166-178, extensive eV per cell)</span></li></ul>
+      </section>
+
+      
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">B. Deng, P. Zhong, K. Jun, J. Riebesell, K. Han, C. J. Bartel, and G. Ceder, CHGNet as a pretrained universal neural network potential for charge-informed atomistic modelling, Nature Machine Intelligence 5, 1031-1041 (2023), doi:10.1038/s42256-023-00716-3</p><p><a href="https://doi.org/10.1038/s42256-023-00716-3" rel="noopener">doi.org/10.1038/s42256-023-00716-3</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

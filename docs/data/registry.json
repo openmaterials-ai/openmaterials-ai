@@ -9,6 +9,18 @@
   ]
  },
  "code": {
+  "abinit": {
+   "aliases": [],
+   "releases": []
+  },
+  "allegro": {
+   "aliases": [],
+   "releases": []
+  },
+  "almabte": {
+   "aliases": [],
+   "releases": []
+  },
   "amset": {
    "aliases": [],
    "releases": []
@@ -17,11 +29,43 @@
    "aliases": [],
    "releases": []
   },
+  "bamboo": {
+   "aliases": [],
+   "releases": []
+  },
+  "boltztrap2": {
+   "aliases": [],
+   "releases": []
+  },
+  "chgnet": {
+   "aliases": [],
+   "releases": []
+  },
+  "cp2k": {
+   "aliases": [],
+   "releases": []
+  },
+  "deepmd-kit": {
+   "aliases": [],
+   "releases": []
+  },
+  "dftbplus": {
+   "aliases": [],
+   "releases": []
+  },
   "diffcsp": {
    "aliases": [],
    "releases": []
   },
+  "eon": {
+   "aliases": [],
+   "releases": []
+  },
   "fairchem": {
+   "aliases": [],
+   "releases": []
+  },
+  "gpaw": {
    "aliases": [],
    "releases": []
   },
@@ -35,8 +79,20 @@
      "spdx": "GPL-3.0-or-later",
      "tag": "v3.9.5",
      "version": "3.9.5"
+    },
+    {
+     "commit": "11ba6fbdb4d71b2cdb351b39972fa057521585b3",
+     "license_source": "https://github.com/brucefan1983/GPUMD/tree/v5.9.1 (README.md, the source under src/ is licensed under the GNU Lesser General Public License, version 3 or any later version; src/main_gpumd/main.cu, version 3 or any later version; LICENSES/LGPL-3.0.txt and LICENSES/GPL-3.0.txt; relicensed in commit ebe1eeb083 of 2026-10-05)",
+     "released": "2026-10-05",
+     "spdx": "LGPL-3.0-or-later",
+     "tag": "v5.9.1",
+     "version": "5.9.1"
     }
    ]
+  },
+  "gromacs": {
+   "aliases": [],
+   "releases": []
   },
   "i-pi": {
    "aliases": [],
@@ -108,6 +164,10 @@
    "aliases": [],
    "releases": []
   },
+  "nequip": {
+   "aliases": [],
+   "releases": []
+  },
   "ngspice": {
    "aliases": [],
    "releases": [
@@ -171,6 +231,14 @@
      "spdx": "Apache-2.0 AND CC-BY-4.0",
      "tag": "v0.7.0",
      "version": "0.7.0"
+    },
+    {
+     "commit": "882baad164498db11fcf4a3f13e1209c8340cf89",
+     "license_source": "https://github.com/openmaterials-ai/openmaterials-ai/tree/v0.8.0 (LICENSE, Apache License 2.0; LICENSE-DATA, CC BY 4.0 for the map data, including the package's copy under omai/data/; pyproject.toml license Apache-2.0 AND CC-BY-4.0)",
+     "released": "2026-12-12",
+     "spdx": "Apache-2.0 AND CC-BY-4.0",
+     "tag": "v0.8.0",
+     "version": "0.8.0"
     }
    ]
   },
@@ -215,6 +283,10 @@
    "aliases": [],
    "releases": []
   },
+  "pyscf": {
+   "aliases": [],
+   "releases": []
+  },
   "qe": {
    "aliases": [
     "quantum-espresso"
@@ -247,7 +319,15 @@
    "aliases": [],
    "releases": []
   },
+  "sevennet": {
+   "aliases": [],
+   "releases": []
+  },
   "shengbte": {
+   "aliases": [],
+   "releases": []
+  },
+  "siesta": {
    "aliases": [],
    "releases": []
   },
@@ -259,6 +339,10 @@
    "aliases": [],
    "releases": []
   },
+  "wannier90": {
+   "aliases": [],
+   "releases": []
+  },
   "xtb": {
    "aliases": [],
    "releases": []
@@ -267,6 +351,15 @@
  "configuration": {
   "55bf22ca81868867402ac4ce50a830f91da84c805990c37c3bdafe3b93a69143": "configurations/si-diamond-primitive-mp-149.json",
   "7b5e77b1062f0997037cb9fd490d9edb8fce8099c4f700db334aa8afb8af22be": "configurations/si-diamond-primitive-mp-149.json"
+ },
+ "dataset": {},
+ "dataset_keys": {
+  "Forces": [
+   "structure_set_sha256"
+  ],
+  "PotentialForceFitError": [
+   "heldout_set_sha256"
+  ]
  },
  "model": {
   "52a93e90596829c57d54eef091de6215f1fac7ca15d57eac7568ddfdda26adfb": "models/si-tersoff.json",

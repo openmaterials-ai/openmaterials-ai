@@ -274,3 +274,15 @@ def test_committed_agreement_bundle_matches_a_fresh_build(tmp_path):
     committed = json.loads((_DOCS / "data" / "agreement.json").read_text())
     fresh = json.loads(build_agreement(out=tmp_path / "agreement.json").read_text())
     assert committed == fresh
+
+
+def test_each_member_names_its_instance_page_and_map_node():
+    # The agreement page links a value to /i/<id>/ and a method to /map/#node=<variable>.
+    instances = {r["id"]: r for r in json.loads((_DOCS / "data" / "instances.json").read_text())}
+    graph = {n["id"] for n in json.loads((_DOCS / "data" / "graph.json").read_text())["nodes"]}
+    for g in _real_groups():
+        assert g["observable"] in graph
+        for m in g["members"]:
+            r = instances[m["id"]]
+            assert m["node"] == r["variable"] and m["node"] in graph and m["value"] == r["value"]
+            assert (_DOCS / "i" / m["id"] / "index.html").exists()

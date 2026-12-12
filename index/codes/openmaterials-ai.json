@@ -1,7 +1,7 @@
 {
  "representation": "openmaterials-ai",
- "lineage_version": "808a954e386e5aa5dbb5cc4802fe5b4ca6c5b69df03d237ee9583a54fa15e70d",
- "map_version": "8491d0b6ad048cea62b7cdfac631632debb08a3d354bb25fb9f08191b4cedc66",
+ "lineage_version": "4e3fe1491f0e97a2383a1da1013fa4df13a13df1366d8237a902efa155bc5ea0",
+ "map_version": "ef7dc10319b30081f9f94515f2ca7d379f62c83b654db585899ff3afc7cc1381",
  "covers": [
   {
    "node": "CureConversion",
@@ -77,6 +77,14 @@
    "spdx": "Apache-2.0 AND CC-BY-4.0",
    "tag": "v0.7.0",
    "version": "0.7.0"
+  },
+  {
+   "commit": "882baad164498db11fcf4a3f13e1209c8340cf89",
+   "license_source": "https://github.com/openmaterials-ai/openmaterials-ai/tree/v0.8.0 (LICENSE, Apache License 2.0; LICENSE-DATA, CC BY 4.0 for the map data, including the package's copy under omai/data/; pyproject.toml license Apache-2.0 AND CC-BY-4.0)",
+   "released": "2026-12-12",
+   "spdx": "Apache-2.0 AND CC-BY-4.0",
+   "tag": "v0.8.0",
+   "version": "0.8.0"
   }
  ]
 }

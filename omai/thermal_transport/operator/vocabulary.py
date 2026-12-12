@@ -74,6 +74,8 @@ register_formula_constants({
     r"\tau_{min}",
     "F_e",
     r"\nabla T",
+    # NEMD region volume (the atoms between source and sink, not the cell).
+    "V_{region}",
 })
 
 # Per-space allowed sympy base-symbol names.

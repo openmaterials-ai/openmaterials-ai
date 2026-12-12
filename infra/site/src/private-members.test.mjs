@@ -21,6 +21,18 @@ for (const r of vectors.refused_registries) {
   });
 }
 
+test("a registry with its key tables' nodes reordered gives the same reasons up to order", () => {
+  const sorted = (reasons) => reasons.map((r) => JSON.stringify(r)).sort();
+  for (const table of ["dataset_keys", "citation_keys"]) {
+    const nodes = Object.keys(vectors.registry[table]).reverse();
+    const reordered = { ...vectors.registry, [table]: Object.fromEntries(nodes.map((n) => [n, vectors.registry[table][n]])) };
+    assert.notDeepStrictEqual(Object.keys(reordered[table]), Object.keys(vectors.registry[table]));
+    for (const c of vectors.cases) {
+      assert.deepStrictEqual(sorted(privateReasons(c.member, reordered)), sorted(c.reasons), c.name);
+    }
+  }
+});
+
 test("a registry without its tables throws instead of passing everything", () => {
   for (const bad of [null, {}, { model: {}, configuration: {} }, { ...registry, citation_keys: [] }]) {
     assert.throws(() => privateReasons({ lineage: {} }, bad));
@@ -29,6 +41,7 @@ test("a registry without its tables throws instead of passing everything", () =>
 
 test("the published registry binds the table the vectors and this module bind", () => {
   assert.deepStrictEqual(registry.citation_keys, vectors.registry.citation_keys);
+  assert.deepStrictEqual(registry.dataset_keys, vectors.registry.dataset_keys);
   assert.deepStrictEqual(privateReasons({ lineage: {} }, registry), []);
 });
 

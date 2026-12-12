@@ -56,10 +56,10 @@ def catalogHeatACF (n : ℕ) (J : Fin 3 → ℕ → ℝ) (a b : Fin 3) (tau : �
   (∑ t ∈ Icc 1 n, J a t * J b (t + tau)) / n
 
 /-- The reviewed catalog expression of `contract_kappa[transport_model=green_kubo]`,
-`kappa = V int_0^tau_max Jcorr(tau) d tau / (k_B T^2)`. This definition alone is not a physical
-proof. -/
+`kappa = int_0^tau_max Jcorr(tau) d tau / (V k_B T^2)`, with `J` the extensive heat current.
+This definition alone is not a physical proof. -/
 def greenKubo (V T kB tauMax : ℝ) (Jcorr : ℝ → ℝ) : ℝ :=
-  V * (∫ tau in (0 : ℝ)..tauMax, Jcorr tau) / (kB * T ^ 2)
+  (∫ tau in (0 : ℝ)..tauMax, Jcorr tau) / (V * kB * T ^ 2)
 
 /-- The origin sum `sum_{t=1}^{n} x(t) y(t + k)`. -/
 def lagSum (x y : ℕ → ℝ) (n k : ℕ) : ℝ := ∑ t ∈ Icc 1 n, x t * y (t + k)
@@ -391,13 +391,13 @@ theorem catalogHeatACF_zero_comm (n : ℕ) (J : Fin 3 → ℕ → ℝ) (a b : Fi
 times the current, the symmetrized Green-Kubo conductivity at `tau_max = m dt`, with the integral
 of the sampled catalog autocorrelation evaluated by the trapezoid rule (the exact integral of its
 piecewise-linear interpolant), is the central-difference Einstein-Helfand estimator
-`V (Lambda(m + 1) - Lambda(m - 1)) / (4 k_B T^2 dt)`. -/
+`(Lambda(m + 1) - Lambda(m - 1)) / (4 V k_B T^2 dt)`. -/
 theorem greenKubo_symm_eq_helfand {n m : ℕ} {dt V T kB : ℝ} (hm : 1 ≤ m)
     {J G : Fin 3 → ℕ → ℝ} (hG : ∀ a t, G a (t + 1) = G a t + dt * J a t)
     (hJ : ∀ a t, J a (t + n) = J a t) (a b : Fin 3) :
     (greenKubo V T kB (m * dt) (linearInterp dt (catalogHeatACF n J a b)) +
         greenKubo V T kB (m * dt) (linearInterp dt (catalogHeatACF n J b a))) / 2 =
-      V / (4 * kB * T ^ 2 * dt) *
+      1 / (4 * V * kB * T ^ 2 * dt) *
         (helfandMoment n G a b (m + 1) - helfandMoment n G a b (m - 1)) := by
   obtain ⟨p, rfl⟩ : ∃ p, m = p + 1 := ⟨m - 1, by omega⟩
   have hd1 := helfandMoment_succ_sub hG hJ a b (p + 1)
@@ -415,6 +415,8 @@ theorem greenKubo_symm_eq_helfand {n m : ℕ} {dt V T kB : ℝ} (hm : 1 ≤ m)
       from sum_add_distrib]
   rcases eq_or_ne dt 0 with hdt | hdt
   · subst hdt; simp
+  rcases eq_or_ne V 0 with hV | hV
+  · subst hV; simp
   rcases eq_or_ne kB 0 with hk | hk
   · subst hk; simp
   rcases eq_or_ne T 0 with hT | hT

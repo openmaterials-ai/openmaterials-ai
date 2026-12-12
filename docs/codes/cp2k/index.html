@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP2K | OpenMaterials</title>
+<meta name="description" content="6 quantities on the OpenMaterials map. CP2K on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/cp2k/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="CP2K | OpenMaterials">
+<meta property="og:description" content="6 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/cp2k/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/cp2k.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CP2K: 6 quantities on the OpenMaterials map. 6 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/code-page.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>CP2K</h1>
+    <p class="lede">6 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#about">What CP2K is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <section class="gsec" id="about">
+        <h2>What CP2K is</h2>
+        <p>CP2K has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 6 quantities, listed below.</p>
+        <p class="code-links"><a href="https://www.cp2k.org" rel="noopener">Repository</a><a href="../../map/#code=cp2k">On the map</a><a href="../">All codes</a></p>
+        <p class="code-meta"><span class="code-license">License: GPL-2.0-or-later</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/cp2k.png" download>Download the poster (PNG, 1920 × 1080)</a></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Quickstep GPW/GAPW electronic structure</h3><p>CP2K is a Fortran 2008 quantum chemistry and solid-state physics suite supporting GPW and GAPW DFT, MP2, RPA, GW, tight-binding, and classical force fields with multi-threading, MPI, and CUDA/HIP/OpenCL acceleration (<a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/README.md" rel="noopener">CP2K README</a>; <a class="info-cite" href="https://doi.org/10.1063/5.0007045" rel="noopener">Kuhne 2020</a>). src/start/cp2k.F carries the SPDX header GPL-2.0-or-later (<a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/start/cp2k.F" rel="noopener">CP2K cp2k.F</a>).</p><h3>Output conventions and map coverage</h3><p>Total energy prints in Hartree (<a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/force_env_methods.F" rel="noopener">CP2K force_env_methods.F</a>; <a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/input_cp2k_force_eval.F" rel="noopener">CP2K input_cp2k_force_eval.F</a>). Stdout forces print under FORCES| Atomic forces in hartree/bohr (<a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/force_env_utils.F" rel="noopener">CP2K force_env_utils.F</a>). Analytical stress prints in bar by default or GPa with STRESS_UNIT GPa in the compression-positive convention (<a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/virial_methods.F" rel="noopener">CP2K virial_methods.F</a>; <a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/force_env_methods.F" rel="noopener">CP2K force_env_methods.F</a>). Periodic Gamma-point HOMO-LUMO gaps print in eV without smearing (<a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/qs_scf_post_gpw.F" rel="noopener">CP2K qs_scf_post_gpw.F</a>) and equal BandGap only for a supercell folding both band edges onto Gamma. UKS Mulliken spin moments print in mu_B (<a class="info-cite" href="https://github.com/cp2k/cp2k/blob/67b5da876dd6a76b8b021d5a04d1c81ba79a4c50/src/population_analyses.F" rel="noopener">CP2K population_analyses.F</a>). CP2K reuses six existing map nodes with zero new identities.</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>6 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 508 350" width="508" height="350" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 190 292 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 190 C510 190 510 252 476 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 252 292 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 190 C516 190 516 314 476 314" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 314 292 314" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 128 292 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Structure" class="sm-node"><title>Atomic structure: Structure</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Atomic structure</text><text class="sm-sym" x="36" y="80">𝒮</text></a><a href="../../map/#node=BandGap" class="sm-node"><title>Band gap: BandGap</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Band gap</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">gap</tspan></text></a><a href="../../map/#node=MagneticMoment" class="sm-node"><title>Magnetic moment: MagneticMoment</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Magnetic moment</text><text class="sm-sym" x="304" y="142">m<tspan baseline-shift="super" font-size="75%">spin</tspan></text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Total energy</text><text class="sm-sym" x="304" y="204">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="228" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="248">Forces</text><text class="sm-sym" x="304" y="266">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="290" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="310">Stress</text><text class="sm-sym" x="304" y="328">σ</text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=cp2k">Open the full map</a><a href="https://openmaterials.ai/m/0ec7a1daf7a2/00000000000000fc">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/0ec7a1daf7a2/00000000000000fc?embed=1&quot; title=&quot;CP2K on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><div class="serves-head"><a href="../../map/#node=BandGap"><span class="bib-node">BandGap</span></a><span class="bib-unit">eV</span></div><span class="bib-api">cp2k.psmp stdout &#x27;HOMO - LUMO gap [eV] :&#x27; (src/qs_scf_post_gpw.F:1043-1049) via &amp;DFT &amp;PRINT &amp;MO_CUBES (WRITE_CUBE .FALSE.) on periodic Gamma-point runs without smearing. Under UKS, pair each spin gap with &#x27;Lowest Eigenvalues of the unoccupied subspace spin N&#x27; (src/qs_scf_post_gpw.F:1269-1312) so HOMO_s = LUMO_s - gap_s gives min(LUMO_a, LUMO_b) - max(HOMO_a, HOMO_b), or use &amp;DFT &amp;PRINT &amp;MO EIGENVALUES with ADDED_MOS &gt;= 1 (src/qs_mo_io.F:1540-1546). Units eV.</span></li><li><div class="serves-head"><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">cp2k.psmp stdout &#x27;FORCES| Atomic forces [hartree/bohr]&#x27; block (src/force_env_utils.F:453-538, write_forces_to_screen; &amp;FORCE_EVAL &amp;PRINT &amp;FORCES ON, default FORCE_UNIT hartree/bohr), served in eV/A</span></li><li><div class="serves-head"><a href="../../map/#node=MagneticMoment"><span class="bib-node">MagneticMoment</span></a><span class="bib-unit">μB</span></div><span class="bib-api">cp2k.psmp stdout &#x27;Mulliken Population Analysis&#x27; Spin moment column (src/population_analyses.F:572) under &amp;DFT UKS .TRUE., mu_B</span></li><li><div class="serves-head"><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-unit">GPa</span></div><span class="bib-api">cp2k.psmp stdout &#x27;STRESS| Analytical stress tensor [bar]&#x27; (or &#x27;[GPa]&#x27; with STRESS_UNIT GPa) via &amp;FORCE_EVAL STRESS_TENSOR ANALYTICAL + &amp;PRINT &amp;STRESS_TENSOR ON + RUN_TYPE ENERGY_FORCE (src/virial_methods.F:275-282, src/input_cp2k_force_eval.F:395-399), bar * 1e-4 served in GPa</span></li><li><div class="serves-head"><a href="../../map/#node=Structure"><span class="bib-node">Structure</span></a></div><span class="bib-api">&amp;FORCE_EVAL &amp;SUBSYS &amp;CELL (ABC or A/B/C, periodic) + &amp;COORD in cp2k.inp (Angstrom by default)</span></li><li><div class="serves-head"><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-unit">eV</span></div><span class="bib-api">cp2k.psmp stdout &#x27;ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]&#x27; (src/force_env_methods.F:390-399), Hartree served in eV</span></li></ul>
+      </section>
+
+      
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">T. D. Kuhne, M. Iannuzzi, M. Del Ben, et al., CP2K: An electronic structure and molecular dynamics software package - Quickstep: Efficient and accurate electronic structure calculations, J. Chem. Phys. 152, 194103 (2020)</p><p><a href="https://doi.org/10.1063/5.0007045" rel="noopener">doi.org/10.1063/5.0007045</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

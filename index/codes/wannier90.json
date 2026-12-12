@@ -1,0 +1,25 @@
+{
+ "representation": "wannier90",
+ "lineage_version": "4e3fe1491f0e97a2383a1da1013fa4df13a13df1366d8237a902efa155bc5ea0",
+ "map_version": "ef7dc10319b30081f9f94515f2ca7d379f62c83b654db585899ff3afc7cc1381",
+ "covers": [
+  {
+   "node": "ElectricalConductivity[carrier=electronic]",
+   "uid": "c4a81f649b3964aed4d4b3c48dfec4f252958c9560332286e2105b175794144b",
+   "api": "tr(sigma)/3 of the postw90 BoltzWann seedname_elcond.dat tensor (src/postw90/boltzwann.F90:635-641, SI 1/Ohm/m = S/m, 6 components xx, xy, yy, xz, yz, zz vs Mu(eV), Temp(K)), the sigma of the mean_window triple",
+   "unit": "s_per_m"
+  },
+  {
+   "node": "ElectronicThermalConductivity",
+   "uid": "960b38ae04ecc9fbaacb02d9ae832f15e84b8cac0563e7f6a62ddf32c61d725c",
+   "api": "tr(K)/3 - T * sigma * S^2, the mean_window value of the open-circuit K - T * S^T * sigma * S, with K from postw90 seedname_kappa.dat and the mean_window sigma and S from seedname_elcond.dat and seedname_sigmas.dat (boltzwann.md:45-71, boltzwann.F90:635-657,675-683, W/(m*K))",
+   "unit": "W_per_m_per_K"
+  },
+  {
+   "node": "SeebeckCoefficient",
+   "uid": "80778c5d6cb9f0d1dd23d5c6cd6059acea161892532ce7c581c7477257debf02",
+   "api": "-tr(X)/tr(sigma) with X = -sigma S from postw90 BoltzWann seedname_sigmas.dat and sigma from seedname_elcond.dat (src/postw90/boltzwann.F90:479,495-496,635-657, SI V/K * 1e6 -> uV/K), the S of the mean_window triple",
+   "unit": "muv_per_k"
+  }
+ ]
+}

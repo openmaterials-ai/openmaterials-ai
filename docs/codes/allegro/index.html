@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allegro | OpenMaterials</title>
+<meta name="description" content="6 quantities on the OpenMaterials map. Allegro on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/allegro/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="Allegro | OpenMaterials">
+<meta property="og:description" content="6 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/allegro/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/allegro.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Allegro: 6 quantities on the OpenMaterials map. 6 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/code-page.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>Allegro</h1>
+    <p class="lede">6 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#about">What Allegro is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <section class="gsec" id="about">
+        <h2>What Allegro is</h2>
+        <p>Allegro has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 6 quantities, listed below.</p>
+        <p class="code-links"><a href="https://github.com/mir-group/allegro" rel="noopener">Repository</a><a href="../../map/#code=allegro">On the map</a><a href="../">All codes</a></p>
+        <p class="code-meta"><span class="code-license">License: MIT</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/allegro.png" download>Download the poster (PNG, 1920 × 1080)</a></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Strictly local E(3)-equivariant architecture</h3><p>Allegro replaces multi-hop message passing with iterative tensor products over strictly local pair embeddings within radial cutoff r_max, deriving conservative forces as F_i = -grad_i E (<a class="info-cite" href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">Musaelian 2023</a>). Inside NequIP (<a class="info-cite" href="https://doi.org/10.1039/D5DD00423C" rel="noopener">Tan 2026</a>), stress is computed from the strain derivative with tensile-positive sign convention (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/reference/conventions.md" rel="noopener">NequIP conventions</a>). Trained checkpoints compile via nequip-compile --mode aotinductor --target ase (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/nequip/scripts/compile.py" rel="noopener">NequIP compile.py</a>) and load in ASE via nequip.integrations.ase.NequIPCalculator (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/api/ase.rst" rel="noopener">NequIP ase.rst</a>).</p><h3>NequIP integration and map coverage</h3><p>Distributed on PyPI as nequip-allegro (<a class="info-cite" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md" rel="noopener">Allegro README</a>) under MIT (<a class="info-cite" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/LICENSE" rel="noopener">Allegro LICENSE</a>; <a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/LICENSE" rel="noopener">NequIP LICENSE</a>). Allegro supports mutually exclusive CuEquivariance or custom Triton kernels to speed up training and inference (<a class="info-cite" href="https://github.com/mir-group/allegro/blob/8bd074c87645b3f0c3c0cd45c73db3fea4eb270f/README.md" rel="noopener">Allegro README</a>). A NequIP test run reports per-atom energy and force RMSE on a held-out test split in dataset units (<a class="info-cite" href="https://github.com/mir-group/nequip/blob/627ea6cea84836117e20f15731ac841e176667c0/docs/guide/configuration/metrics.md" rel="noopener">NequIP metrics</a>). In OpenMaterials, Allegro reuses six existing Ground state and Sources nodes (Potential, TotalEnergy, Forces, Stress, PotentialEnergyFitError, and PotentialForceFitError) with zero new map identities.</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>6 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 513 350" width="513" height="350" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="326" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C510 66 510 128 476 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C522 66 522 252 476 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 190 292 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C516 66 516 190 476 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 314 292 314" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 128 C522 128 522 314 476 314" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Potential" class="sm-node"><title>Potential: Potential</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Potential</text><text class="sm-sym" x="36" y="80">V</text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Total energy</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Forces</text><text class="sm-sym" x="304" y="142">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=PotentialEnergyFitError" class="sm-node"><title>Potential energy fit error: PotentialEnergyFitError</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Potential energy fit error</text><text class="sm-sym" x="304" y="204">ε<tspan baseline-shift="sub" font-size="75%">E</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="228" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="248">Stress</text><text class="sm-sym" x="304" y="266">σ</text></a><a href="../../map/#node=PotentialForceFitError" class="sm-node"><title>Potential force fit error: PotentialForceFitError</title><rect x="292" y="290" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="310">Potential force fit error</text><text class="sm-sym" x="304" y="328">ε<tspan baseline-shift="sub" font-size="75%">F</tspan></text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=allegro">Open the full map</a><a href="https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000073">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000073?embed=1&quot; title=&quot;Allegro on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><div class="serves-head"><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">atoms.get_forces() via nequip.integrations.ase.NequIPCalculator (conservative autograd -dE/dr, eV/A)</span></li><li><div class="serves-head"><a href="../../map/#node=Potential"><span class="bib-node">Potential</span></a></div><span class="bib-api">nequip.integrations.ase.NequIPCalculator.from_compiled_model(compile_path, device=&#x27;cuda&#x27;) with nequip-compile &lt;ckpt&gt; &lt;out&gt;.nequip.pt2 --mode aotinductor --target ase --device cuda</span></li><li><div class="serves-head"><a href="../../map/#node=PotentialEnergyFitError"><span class="bib-node">PotentialEnergyFitError</span></a><span class="bib-unit">eV/atom</span></div><span class="bib-api">nequip-train (run: [train, test] or [test]) EnergyForceMetrics / EnergyForceStressMetrics: test0_epoch/per_atom_energy_rmse (eV/atom)</span></li><li><div class="serves-head"><a href="../../map/#node=PotentialForceFitError"><span class="bib-node">PotentialForceFitError</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">nequip-train (run: [train, test] or [test]) EnergyForceMetrics / EnergyForceStressMetrics: test0_epoch/forces_rmse (eV/A)</span></li><li><div class="serves-head"><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-unit">eV/Å³</span></div><span class="bib-api">atoms.get_stress() via nequip.integrations.ase.NequIPCalculator (ASE Voigt 6-vector, eV/A^3)</span></li><li><div class="serves-head"><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-unit">eV</span></div><span class="bib-api">atoms.get_potential_energy() via nequip.integrations.ase.NequIPCalculator (eV per cell)</span></li></ul>
+      </section>
+
+      
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">A. Musaelian, S. Batzner, A. Johansson, L. Sun, C. J. Owen, M. Kornbluth, and B. Kozinsky, Learning local equivariant representations for large-scale atomistic dynamics, Nat. Commun. 14, 579 (2023). Framework paper: C. W. Tan et al., High-performance training and inference for deep equivariant interatomic potentials, Digital Discovery (2026), doi:10.1039/D5DD00423C</p><p><a href="https://doi.org/10.1038/s41467-023-36329-y" rel="noopener">doi.org/10.1038/s41467-023-36329-y</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

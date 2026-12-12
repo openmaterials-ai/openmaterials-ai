@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "code": "bamboo",
+  "display_name": "BAMBOO",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://github.com/bytedance/bamboo",
+      "release": "master at 386ac0f256eb (2026-03-24), carrying the 2025.05 release and its two checkpoints",
+      "commit": "386ac0f256ebd7fea2af83d04e0cf8a48e8ce1a9",
+      "spdx": "GPL-2.0-or-later",
+      "license_evidence": "Source headers in models/bamboo_get.py:4-7 and pair/src/pair_bamboo.cpp:5-8 grant GNU GPL version 2 or any later version. LICENSE carries GPL v2, Notice.txt holds copyright, and README.md:320 states GPL v2 for the project (in-repo checkpoints under benchmark/ carry no per-file notice)."
+    }
+  ],
+  "primary_citation": {
+    "citation": "S. Gong, Y. Zhang, Z. Mu, Z. Pu, H. Wang, X. Han, Z. Yu, M. Chen, T. Zheng, Z. Wang, L. Chen, Z. Yang, X. Wu, S. Shi, W. Gao, W. Yan, and L. Xiang, A predictive machine learning force-field framework for liquid electrolyte development, Nature Machine Intelligence 7, 543-552 (2025), doi:10.1038/s42256-025-01009-7",
+    "doi": "10.1038/s42256-025-01009-7"
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "Potential",
+        "node_uid": "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "TorchScript (.pt)",
+        "api": "LAMMPS pair_style bamboo <rcut_net> <rcut_coul> <rcut_disp> [edge_mode] + pair_coeff <ckpt.pt> <elements...> in Kokkos CUDA mode (pair/src/pair_bamboo.cpp:59-77,146-243,291-294)"
+      },
+      {
+        "node_id": "Structure",
+        "node_uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "Angstrom (LAMMPS data)",
+        "api": "LAMMPS read_data <box.data> (atom_style full, units real, molecule IDs and initial charges, benchmark/in.data)"
+      },
+      {
+        "node_id": "MassDensity",
+        "node_uid": "24749d8ecb8f22bd0931e83ebdc540a6cb0753bd4f3a611f142b31050353d42d",
+        "tier": "Mechanics",
+        "unit": "gram_per_cm3",
+        "native_unit": "g/cm^3",
+        "api": "LAMMPS thermo density column under NPT (benchmark/in.lammps)"
+      },
+      {
+        "node_id": "MeanPotentialEnergy",
+        "node_uid": "31af780e2daebb229b18642e20d5bb48a9ad42e73a0a7689e5ab148e31eaec6f",
+        "tier": "Molecular dynamics",
+        "unit": "ev_per_atom",
+        "native_unit": "kcal/mol (LAMMPS units real)",
+        "api": "mean of LAMMPS thermo pe over NVT production rows of log.lammps / N_atoms (kcal/mol * 0.043364104241800934 / N, CODATA 2018)"
+      },
+      {
+        "node_id": "Diffusivity",
+        "node_uid": "37eb727e4cf5e46c3ca04ff4bea4fe9dbb3f7f3c3fad8a1681c7e9d04bafd34f",
+        "tier": "Diffusion",
+        "unit": "cm^2/s",
+        "native_unit": "A^2/fs",
+        "api": "Einstein slope (1/6) d(MSD)/dt from unwrapped xu yu zu in dump_nvt.lammpstrj (benchmark/in.lammps) or LAMMPS compute msd"
+      }
+    ]
+  }
+}

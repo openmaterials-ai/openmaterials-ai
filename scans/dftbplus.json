@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "code": "dftbplus",
+  "display_name": "DFTB+",
+  "scan_date": "2026-12-10",
+  "upstream_sources": [
+    {
+      "repo": "https://github.com/dftbplus/dftbplus",
+      "tag": "26.1",
+      "commit": "edc91a06bcd72eec31e0e4eefe375d02f7f0c546",
+      "commit_date": "2026-11-20",
+      "commit_url": "https://github.com/dftbplus/dftbplus/commit/edc91a06bcd72eec31e0e4eefe375d02f7f0c546",
+      "spdx": "LGPL-3.0-or-later",
+      "license_evidence": "LICENSE lines 4-7 (LGPL version 3 or any later version), CITATION.cff line 15 (license: LGPL-3.0-or-later), COPYING.LESSER (GNU LGPL v3), and README.rst lines 149-153"
+    }
+  ],
+  "primary_citation": {
+    "citation": "B. Hourahine, M. Berdakin, J. Bich, et al., Recent Developments in DFTB+, a Software Package for Efficient Atomistic Quantum Mechanical Simulations, J. Phys. Chem. A 129, 5373-5390 (2025), doi:10.1021/acs.jpca.5c01146 (preferred-citation in CITATION.cff)",
+    "doi": "10.1021/acs.jpca.5c01146",
+    "companion_dois": [
+      "10.1063/1.5143190"
+    ]
+  },
+  "non_duplication_audit": {
+    "new_nodes_added": 0,
+    "new_edges_added": 0,
+    "reused_nodes": [
+      {
+        "node_id": "Structure",
+        "node_uid": "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239",
+        "tier": "Sources",
+        "unit": null,
+        "native_unit": "Angstrom or fractional (dftb_in.hsd GenFormat)",
+        "api": "dftb_in.hsd Geometry = GenFormat type C (cluster, Cartesian Angstrom), S (periodic, Cartesian Angstrom) or F (periodic, fractional coordinates), lattice vectors in Angstrom"
+      },
+      {
+        "node_id": "TotalEnergy",
+        "node_uid": "cf5a36298543de2027b173b757d38d80b38b66a85d2d3a56f55097e3da0e9a5e",
+        "tier": "Ground state",
+        "unit": "ev",
+        "native_unit": "Hartree and eV (Hartree__eV = 27.2113845 in constants.F90:34). Etotal, not the Mermin, extrapolated, force-related or Gibbs energy (getenergies.F90:377-385)",
+        "api": "detailed.out 'Total energy' line (src/dftbp/dftbplus/mainio.F90:3534,6193)"
+      },
+      {
+        "node_id": "Forces",
+        "node_uid": "9c5a2fdedab6b668ccf5f2043fb4c29a982bcde5063fd6ac8633ee2c7858ecbf",
+        "tier": "Ground state",
+        "unit": "eV_per_A",
+        "native_unit": "Hartree/bohr (-derivs, equal to -dEMermin/dR)",
+        "api": "detailed.out 'Total Forces' block (src/dftbp/dftbplus/mainio.F90:3703-3708), printed only with Analysis { PrintForces = Yes } (parser.F90:5700)"
+      },
+      {
+        "node_id": "Stress",
+        "node_uid": "183e66d4e443326d2c346a0327cdb125026bd8f6a91a9bb97b61265fcade7e85",
+        "tier": "Ground state",
+        "unit": "GPa",
+        "native_unit": "compression-positive Hartree/bohr^3 (main.F90:7753-7754, P = Tr(totalStress)/3, periodic runs with PrintForces only, initprogram.F90:2178-2179), converted to GPa via au__pascal * 1e-9 without negation",
+        "api": "detailed.out 'Total stress tensor' 3x3 block from a static run (src/dftbp/dftbplus/mainio.F90:3709-3714). The MD tensor at mainio.F90:3793-3797 includes the ionic kinetic stress (main.F90:8156) and is not served"
+      }
+    ]
+  }
+}

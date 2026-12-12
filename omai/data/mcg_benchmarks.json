@@ -1,0 +1,356 @@
+{
+  "qe": [
+    {
+      "slug": "wo3-polymorph-tilting-cascade",
+      "title": "How octahedral tilts and W off-centering order the WO₃ polymorphs and open the PBE gap",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "15 Quantum ESPRESSO 7.5 PBE runs relax the atoms of six measured WO₃ structures inside their space groups at the measured lattices. Against cubic WO₃ at its PBE lattice constant, the distorted phases lie 86 to 111 meV per WO₃ lower and the open hexagonal framework 99 meV higher."
+    },
+    {
+      "slug": "wo3-oxygen-vacancy-electrochromic",
+      "title": "Oxygen vacancy in cubic WO3, formation energy, charge states and edge hop barrier from Quantum ESPRESSO",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "Quantum ESPRESSO 7.5 PBE calculations in a 2×2×2 cubic WO₃ cell at our own ACWF lattice constant give a neutral oxygen vacancy formation energy of 3.258 eV against half an O₂ molecule."
+    },
+    {
+      "slug": "tungsten-molybdenum-vacancy-fusion",
+      "title": "How vacancies form and move in bcc tungsten and molybdenum, from PBE and climbing-image NEB",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "Quantum ESPRESSO 7.5 PBE calculations in 54-atom cells give monovacancy formation energies of 3.350 eV for tungsten and 2.888 eV for molybdenum at a 4x4x4 k-mesh, against 3.354 and 2.830 eV from Ma and Dudarev (2019)."
+    },
+    {
+      "slug": "tungsten-molybdenum-elastic-constants",
+      "title": "Elastic constants of bcc tungsten and molybdenum in PBE, where tungsten comes out less isotropic than measured",
+      "category": "Solid mechanics and elastic anisotropy",
+      "published_at": "2026-12-12",
+      "summary": "Twenty-two Quantum ESPRESSO 7.5 PBE energy-strain calculations give C₁₁, C₁₂, C₄₄ = 535, 186, 152 GPa for bcc W and 474, 160, 113 GPa for bcc Mo, against 522, 204, 161 and 464, 159, 109 GPa measured. Mo keeps its measured anisotropy, Zener A = 0.72 against 0.71."
+    },
+    {
+      "slug": "tungsten-110-surface-oxygen-adsorption",
+      "title": "Oxygen on W(110), surface energy, adsorption sites and surface hop barrier from Quantum ESPRESSO",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "Quantum ESPRESSO 7.5 PBE slabs of bcc W(110) at our own ACWF lattice constant give a surface energy of 3.282 J/m² for 9 layers and 3.303 J/m² for the 5-layer 2×2 slab, against published PBE values of 3.230 to 3.35 J/m²."
+    },
+    {
+      "slug": "sulfur-high-pressure-beta-po-bcc",
+      "title": "Compressed sulfur in PBE, from a helical chain to beta-Po and bcc, against diamond-anvil data",
+      "category": "High-pressure condensed matter",
+      "published_at": "2026-12-12",
+      "summary": "Twenty-five Quantum ESPRESSO 7.5 PBE cells of elemental sulfur map the rhombohedral lattice from simple cubic through β-Po to bcc between 5.9 and 10.2 Å³ per atom, plus a helical chain at five volumes and the S₆ crystal."
+    },
+    {
+      "slug": "sulfur-allotropes-so2-oxidation",
+      "title": "Sulfur rings and SO₂ oxidation in plain PBE",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "20 Quantum ESPRESSO 7.5 PBE relaxations of S₂ to S₈, O₂, SO, SO₂, SO₃ and the S and O atoms test where the errors of PBE cancel. The energies per atom of S₂, S₃, S₄ and S₆ above S₈ come out 51.2, 35.7, 22.6, 7.2 kJ/mol against 51.7, 34.6, 23.9, 4.4 kJ/mol from NIST-JANAF."
+    },
+    {
+      "slug": "ozone-s2o2-atmospheric-isomers",
+      "title": "Ring ozone and the Venus OSSO dimers in plain PBE, against CCSD(T), MRCI and NIST-JANAF",
+      "category": "Planetary and atmospheric physical chemistry",
+      "published_at": "2026-12-12",
+      "summary": "Seventeen Quantum ESPRESSO 7.5 PBE runs relax O₃, O₂, SO, SO₂, S₂O and four S₂O₂ isomers in 14 Å boxes. PBE puts ring ozone 1.55 eV above open ozone, against 1.34 to 1.37 eV from multireference and neural-network wave functions."
+    },
+    {
+      "slug": "mos2-2h-1t-1tprime-phase-strain",
+      "title": "2H, 1T and 1T' monolayer MoS2 under biaxial strain",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "22 Quantum ESPRESSO 7.5 PBE relaxations compare the three MoS2 monolayer polymorphs in matched 12-atom cells. At a = 3.19 Å the distorted 1T' phase lies 0.584 eV per MoS2 above 2H and the undistorted 1T phase 0.851 eV above it, against 0.55 and 0.84 eV in Duerloo, Li and Reed (2014)."
+    },
+    {
+      "slug": "moo3-wo3-vapor-oligomers-sublimation",
+      "title": "Why MoO₃ and WO₃ sublime as rings, PBE oligomer energies against NIST-JANAF",
+      "category": "High-temperature vapor chemistry and oxide sublimation",
+      "published_at": "2026-12-12",
+      "summary": "Twenty-two Quantum ESPRESSO 7.5 PBE relaxations of (MoO₃)ₙ and (WO₃)ₙ, n = 1 to 4, and of the α-MoO₃ and γ-WO₃ crystals. Closing the six-membered ring lowers the energy by 3.17 eV per WO₃ and 2.81 eV per MoO₃ against the monomer, and subliming one unit into the trimer costs 1.22 and 0.40 eV instead of 4.39 and 3.21 eV into the monomer."
+    },
+    {
+      "slug": "moo3-oxygen-vacancy-sites-cleavage",
+      "title": "Oxygen vacancies at the three O sites of layered MoO₃ and why plain PBE does not bind its layers",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "16 Quantum ESPRESSO 7.5 PBE runs place a neutral oxygen vacancy at each of the three O sites of α-MoO₃ in a 64-atom cell at the measured lattice. O-rich formation energies against half an O₂ molecule are 3.10 eV (O_t), 3.08 eV (O_a) and 4.41 eV (O_s)."
+    },
+    {
+      "slug": "moo2-wo2-peierls-dimerization",
+      "title": "Metal pairing in MoO₂ and WO₂, rutile against P2₁/c",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "16 Quantum ESPRESSO 7.5 PBE runs compare ideal rutile with the paired-metal P2₁/c structure of MoO₂ and WO₂ in matched 12-atom cells at the measured volume. P2₁/c lies 217 meV per MoO₂ and 220 meV per WO₂ below rutile."
+    },
+    {
+      "slug": "mo-w-bcc-alloy-mixing-enthalpy",
+      "title": "Mixing enthalpy and B2 ordering of bcc Mo-W from matched PBE cells",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-12",
+      "summary": "14 Quantum ESPRESSO 7.5 PBE calculations put ordered bcc Mo-W structures in matched 4-atom cells. B2 MoW has a mixing enthalpy of -13.41 meV/atom, against -10.12 meV/atom for OQMD's hull B2 entry (-9.95 to -10.12 across four entries) and a PBE minimum of -10 meV/atom in Huhn and Widom (2013)."
+    },
+    {
+      "slug": "bcc-w-mo-wulff-surface-anisotropy",
+      "title": "Surface energies, layer relaxations and Wulff shapes of four bcc W and Mo facets from Quantum ESPRESSO",
+      "category": "Crystal growth, surface anisotropy and equilibrium nanoparticle morphology",
+      "published_at": "2026-12-12",
+      "summary": "Quantum ESPRESSO 7.5 PBE slabs give surface energies of 3.28, 4.05, 3.50, 3.59 J/m² for W and 2.81, 3.29, 2.97, 3.04 J/m² for Mo on (110), (100), (211) and (111)."
+    },
+    {
+      "slug": "bcc-w-mo-bain-ideal-shear",
+      "title": "Ideal shear of bcc tungsten and molybdenum on {112} in PBE, where the anti-twinning sense needs 1.8 and 1.5 times the twinning stress",
+      "category": "Computational metallurgy and ideal crystal strength",
+      "published_at": "2026-12-12",
+      "summary": "Twenty-four Quantum ESPRESSO 7.5 PBE calculations shear bcc W and Mo along {112}⟨111⟩ at fixed volume in both senses. The peak stress is 18.4 GPa in the twinning sense and 32.9 GPa in the anti-twinning sense for W, against 19.2 and 34.3 GPa unrelaxed in LDA, and 17.3 and 25.4 GPa for Mo."
+    },
+    {
+      "slug": "ws2-sulfur-vacancy",
+      "title": "The neutral sulfur vacancy in monolayer WS2, on the same setup as our MoS2 result",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Two Quantum ESPRESSO 7.5 PBE relaxations (a pristine 3x3 WS2 layer and the same layer with one S removed) and the S2 molecule run of our MoS2 page give a neutral S-vacancy formation energy of 3.436 eV with mu_S = E(S2)/2, 0.162 eV above MoS2 on the identical setup."
+    },
+    {
+      "slug": "mos2-vacancy-size-convergence",
+      "title": "The neutral sulfur vacancy in monolayer MoS2 against supercell size",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Six new Quantum ESPRESSO 7.5 PBE relaxations extend our 3x3 MoS2 sulfur-vacancy result to 2x2, 4x4 and 5x5 supercells at the same k-point density. The neutral formation energy falls from 3.402 eV at 2x2 to 3.274, 3.255 and 3.243 eV, so the published 3x3 value sits 31 meV above 5x5."
+    },
+    {
+      "slug": "mos2-sulfur-vacancy",
+      "title": "The neutral sulfur vacancy in monolayer MoS2 from three Quantum ESPRESSO relaxations",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Three Quantum ESPRESSO 7.5 PBE relaxations (pristine 3x3 layer, the same layer with one S removed, and an isolated S2 molecule) give a neutral S-vacancy formation energy of 3.274 eV with mu_S = E(S2)/2, 0.116 eV below the 3.39 eV PBE-D3 terrace value of Chen et al. (2026)."
+    },
+    {
+      "slug": "acwf-wo3-eos",
+      "title": "Cubic WO3's PBE equation of state against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Seven Quantum ESPRESSO 7.5 PBE calculations at 0.94 to 1.06 V0, all on one dense 48 x 48 x 48 FFT grid, give cubic ReO3-type WO3 B0 = 231.29 GPa, within 0.03% of the FLEUR and WIEN2k average, and V0 = 55.613 Å³, 0.77% below it. The ACWF metric is 0.7766, outside the good band."
+    },
+    {
+      "slug": "acwf-w-mo-sc-polymorphs",
+      "title": "Tungsten and molybdenum in simple cubic: the 6-fold structural energy and equation of state against all-electron PBE",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of simple-cubic W and Mo, on the exact settings of the published bcc and fcc runs, put simple cubic above bcc by 1421.2 meV/atom for W and 1165.3 meV/atom for Mo, against 1439.0 and 1151.1 from the ACWF all-electron data, and give simple-cubic ACWF metrics of 0.1028 for W and 0.2299 for Mo, both in the good band."
+    },
+    {
+      "slug": "acwf-w-mo-polymorphs",
+      "title": "Tungsten and molybdenum in fcc against bcc: the PBE structural energy and the fcc equation of state",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of face-centred cubic W and Mo, on the exact settings of the published body-centred cubic runs, put fcc above bcc by 472.0 meV/atom for W and 445.9 meV/atom for Mo, against 483 (PAW) and 424 (all-electron) in the PBE literature, and give fcc ACWF metrics of 0.0350 for W and 0.0908 for Mo, both in the excellent band."
+    },
+    {
+      "slug": "acwf-w-mo-diamond-polymorphs",
+      "title": "Tungsten and molybdenum in the diamond structure: the 4-fold structural energy and equation of state against all-electron PBE",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of diamond-structure W and Mo, on the settings of the published bcc, fcc and simple-cubic runs, put diamond above bcc by 2665.8 meV/atom for W and 2246.9 meV/atom for Mo, against 2647.3 and 2229.8 from the ACWF all-electron data, and give diamond ACWF metrics of 0.1120 for W and 0.2889 for Mo, both in the good band."
+    },
+    {
+      "slug": "acwf-tungsten-eos",
+      "title": "Body-centred cubic tungsten's PBE equation of state against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Seven Quantum ESPRESSO 7.5 PBE calculations at 0.94 to 1.06 V0, all on one dense 36 x 36 x 36 FFT grid, give bcc W V0 = 16.1516 Å³ and B0 = 298.94 GPa, within 0.038% and 0.86% of the FLEUR and WIEN2k average, and an ACWF metric of 0.0585 (excellent agreement)."
+    },
+    {
+      "slug": "acwf-sulfur-unaries-eos",
+      "title": "Elemental sulfur in four cubic structures: the SG15 pseudopotential against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Twenty-eight Quantum ESPRESSO 7.5 PBE calculations of sulfur in the bcc, fcc, simple cubic and diamond structures give ACWF metrics of 0.1939, 0.4217, 0.6566 and 0.5074 against the FLEUR and WIEN2k average, in the good band for bcc and outside it for the other three."
+    },
+    {
+      "slug": "acwf-sulfur-simple-oxides-eos",
+      "title": "Sulfur oxides S2O, SO, SO2 and SO3: the SG15 sulfur and oxygen pseudopotentials against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Twenty-eight Quantum ESPRESSO 7.5 PBE calculations of the cubic sulfur oxides S2O, SO, SO2 and SO3 give ACWF metrics of 0.2276, 0.2083, 0.1942 and 0.5612 against the FLEUR and WIEN2k average, in the good band for the first three and outside it for SO3."
+    },
+    {
+      "slug": "acwf-sulfur-higher-oxides-eos",
+      "title": "S2O3 and S2O5: the PBE equation of state of sulfur in the +3 and +5 oxides against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of the ACWF S2O3 and S2O5 crystals, with the SG15 sulfur and oxygen pseudopotentials on one dense 64 x 64 x 64 FFT grid, give V0 = 58.757 and 67.089 Å³ per formula unit, 0.213% and 0.016% above the FLEUR and WIEN2k average, and ACWF metrics of 0.2126 and 0.0176, in the good band for S2O3 and in the excellent band for S2O5."
+    },
+    {
+      "slug": "acwf-oxygen-unaries-eos",
+      "title": "Oxygen in four cubic crystals: the SG15 oxygen pseudopotential against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Twenty-eight Quantum ESPRESSO 7.5 PBE calculations of elemental oxygen in the bcc, fcc, simple-cubic and diamond structures, with no metal in the cell, put V0 within -0.174% to +0.053% of the FLEUR and WIEN2k average, with ACWF metrics of 0.0673, 0.1910, 0.0501 and 0.0533, all in the good band and three in the excellent band, so the shared oxygen file does not by itself give the -0.3% to -0.8% tungsten oxide offsets."
+    },
+    {
+      "slug": "acwf-moo3-eos",
+      "title": "Cubic MoO3's PBE equation of state against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Seven Quantum ESPRESSO 7.5 PBE calculations at 0.94 to 1.06 V0, all on one dense 48 x 48 x 48 FFT grid, give cubic ReO3-type MoO3 V0 = 55.669 Å³ and B0 = 210.14 GPa, within 0.090% and 0.81% of the FLEUR and WIEN2k average, and an ACWF metric of 0.0983 (excellent agreement)."
+    },
+    {
+      "slug": "acwf-moo2-wo2-eos",
+      "title": "Fluorite MoO2 and WO2 against the all-electron reference, and what the oxidation state does to the error",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations, 7 volumes each on one dense 48 x 48 x 48 FFT grid, put fluorite MoO2 at ACWF metric ν = 0.1321 against the FLEUR and WIEN2k average and WO2 at ν = 0.5662, with V0 0.56% low."
+    },
+    {
+      "slug": "acwf-moo-wo-eos",
+      "title": "Rocksalt MoO and WO: the PBE equation of state of the +2 oxides against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of rocksalt MoO and WO, all on one dense 40 x 40 x 40 FFT grid, give V0 = 21.481 and 22.164 Å³ per formula unit, 0.169% and 0.318% below the FLEUR and WIEN2k average, and ACWF metrics of 0.1699 and 0.3185, both in the good band."
+    },
+    {
+      "slug": "acwf-molybdenum-eos",
+      "title": "Body-centred cubic molybdenum's PBE equation of state against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Seven Quantum ESPRESSO 7.5 PBE calculations at 0.94 to 1.06 V0, all on one dense 36 x 36 x 36 FFT grid, give bcc Mo V0 = 15.7753 Å³ and B0 = 262.63 GPa, within 0.109% and 1.32% of the FLEUR and WIEN2k average, and an ACWF metric of 0.1271 (good agreement)."
+    },
+    {
+      "slug": "acwf-mo2o5-w2o5-eos",
+      "title": "Mo2O5 and W2O5: the PBE equation of state of the +5 oxides against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of the ACWF Mo2O5 and W2O5 crystals, all on one dense 64 x 64 x 64 FFT grid, give V0 = 62.860 and 62.541 Å³ per formula unit, 0.069% and 0.383% below the FLEUR and WIEN2k average, and ACWF metrics of 0.0691 and 0.3835, in the excellent band for Mo2O5 and outside the good band for W2O5."
+    },
+    {
+      "slug": "acwf-mo2o3-w2o3-eos",
+      "title": "Mo2O3 and W2O3: the PBE equation of state of the +3 oxides against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of Mo2O3 and W2O3 in the Ag2O3 structure, all on one dense 60 x 60 x 60 FFT grid, give V0 = 56.671 and 56.755 Å³ per formula unit, 0.174% and 0.663% below the FLEUR and WIEN2k average, and ACWF metrics of 0.1752 and 0.6656, in the good band for Mo2O3 and outside the good band for W2O3."
+    },
+    {
+      "slug": "acwf-mo2o-w2o-eos",
+      "title": "Anti-fluorite Mo2O and W2O: the PBE equation of state of the +1 oxides against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Fourteen Quantum ESPRESSO 7.5 PBE calculations of anti-fluorite Mo2O and W2O, all on one dense 48 x 48 x 48 FFT grid, give V0 = 39.640 and 41.755 Å³ per formula unit, 0.193% and 0.065% below the FLEUR and WIEN2k average, and ACWF metrics of 0.1946 and 0.0827, in the good band for Mo2O and in the excellent band for W2O."
+    },
+    {
+      "slug": "acwf-mgo-eos",
+      "title": "MgO's PBE equation of state against the all-electron reference",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Seven Quantum ESPRESSO 7.5 PBE calculations at 0.94 to 1.06 V0 give MgO V0 = 19.2309 Å³ and B0 = 149.00 GPa, within 0.094% and 0.012% of the FLEUR and WIEN2k average, and an ACWF metric of 0.0945 (excellent agreement)."
+    },
+    {
+      "slug": "acwf-al-eos",
+      "title": "Face-centred cubic aluminum's PBE equation of state against the all-electron reference and ACWF's own Quantum ESPRESSO run",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-11",
+      "summary": "Seven Quantum ESPRESSO 7.5 PBE calculations at 0.94 to 1.06 V0 give fcc Al V0 = 16.4346 Å³ and B0 = 77.74 GPa. Against ACWF's own Quantum ESPRESSO run with the same PseudoDojo pseudopotentials the ACWF metric is 0.068 (excellent agreement)."
+    },
+    {
+      "slug": "acwf-si-eos",
+      "title": "Silicon's PBE equation of state from seven Quantum ESPRESSO runs",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-10",
+      "summary": "Seven Quantum ESPRESSO 7.5 PBE calculations at 0.94 to 1.06 V0 fit a third-order Birch-Murnaghan equation of state with V0 = 20.4468 Å³/atom, a0 = 5.4690 Å, and B0 = 88.31 ± 0.01 GPa."
+    },
+    {
+      "slug": "acwf-dft-reproducibility",
+      "title": "Reproducing the ACWF DFT benchmark across Si, Al, and MgO in 41 seconds",
+      "category": "Ground-state DFT",
+      "published_at": "2026-12-08",
+      "summary": "Three open-account Quantum ESPRESSO 7.5 GPU variable-cell relaxations reproduce all-electron ACWF equilibrium lattice constants within 0.018% (Si), 0.034% (MgO), and 0.141% (Al)."
+    }
+  ],
+  "gpumd": [
+    {
+      "slug": "silicon-nep89-vs-focused-nep",
+      "title": "Silicon thermal conductivity at 300 K from the universal NEP89 potential against focused silicon NEP models",
+      "category": "Phonon transport",
+      "published_at": "2026-12-12",
+      "summary": "Three GPUMD v4.7 HNEMD runs of crystalline silicon at 300 K on the universal NEP89 potential give 18.49 ± 2.87 W/(m K) (mean and standard error)."
+    },
+    {
+      "slug": "silicon-spectral-heat-current",
+      "title": "Silicon thermal conductivity, resolved by phonon frequency in one GPU run",
+      "category": "Phonon transport",
+      "published_at": "2026-12-11",
+      "summary": "One GPUMD v4.7 HNEMD run of silicon at 300 K splits the conductivity over phonon frequency. The spectral integral, 89.46 W/(m K), matches the same run's full-run kappa.out mean of 89.79 W/(m K) to 0.37%."
+    },
+    {
+      "slug": "silicon-nep-descriptor-order",
+      "title": "Silicon thermal conductivity at 300 K with 3-, 4- and 5-body NEP descriptors",
+      "category": "Phonon transport",
+      "published_at": "2026-12-11",
+      "summary": "Three GPUMD v4.7 HNEMD runs of silicon at 300 K differ only in the descriptor order of the upstream silicon NEP. The 3-body model gives 82.21 ± 10.64, the 4-body 92.42 ± 15.40 and the 5-body 86.39 ± 8.80 W/(m K)."
+    },
+    {
+      "slug": "silicon-hnemd-size-convergence",
+      "title": "Silicon thermal conductivity at 300 K against HNEMD cell size",
+      "category": "Phonon transport",
+      "published_at": "2026-12-11",
+      "summary": "Six new GPUMD v4.7 HNEMD runs of silicon at 300 K, from 1,728 to 13,824 atoms, join a five-seed 4,096-atom baseline. With the platform's per-run bars one constant fits all five sizes (chi-square 5.61 on 4 degrees of freedom, p = 0.23)."
+    },
+    {
+      "slug": "silicon-hnemd-seed-ensemble",
+      "title": "Silicon thermal conductivity at 300 K from five independent HNEMD seeds",
+      "category": "Phonon transport",
+      "published_at": "2026-12-11",
+      "summary": "Five GPUMD v4.7 HNEMD runs of silicon at 300 K, identical but for the random seed, give 103.52 ± 6.15 W/(m K) (mean and standard error)."
+    },
+    {
+      "slug": "silicon-hnemd-linear-response",
+      "title": "Silicon HNEMD stays linear at a driving force of 0.2 per µm and runs away at 0.5",
+      "category": "Phonon transport",
+      "published_at": "2026-12-11",
+      "summary": "Five GPUMD v4.7 HNEMD runs of silicon at 300 K, at driving forces from 0.2 to 1.0 µm⁻¹, locate the end of linear response. At Fe = 0.2 µm⁻¹ the cumulative conductivity settles at 89.8 W/(m K) over 10 ns."
+    },
+    {
+      "slug": "silicon-gk-seed-ensemble",
+      "title": "Silicon thermal conductivity at 300 K from five Green-Kubo seeds, set against five HNEMD seeds",
+      "category": "Phonon transport",
+      "published_at": "2026-12-11",
+      "summary": "Five GPUMD v4.7 Green-Kubo runs of silicon at 300 K, identical but for the random seed, give 90.24 ± 11.91 W/(m K) (mean and standard error). Five HNEMD runs on the same potential, cell and 10 ns budget give 103.52 ± 6.15 W/(m K)."
+    },
+    {
+      "slug": "sige-tbc-production-convergence",
+      "title": "Si/Ge interface conductance against NEMD production length from GPUMD",
+      "category": "Interface transport",
+      "published_at": "2026-12-11",
+      "summary": "Nine new GPUMD v4.7 NEMD runs of one Si/Ge interface at 300 K with NEP89, set beside three live runs, test whether longer production brings repeats together. From 0.5 to 4 ns the error each run reports shrinks as the window to the power -0.53, but the SD between repeats does not shrink."
+    },
+    {
+      "slug": "sige-tbc-lead-length",
+      "title": "Si/Ge interface conductance against lead length from six GPUMD NEMD runs",
+      "category": "Interface transport",
+      "published_at": "2026-12-11",
+      "summary": "Six GPUMD v4.7 NEMD runs of a Si/Ge interface at 300 K with NEP89, leads of 4.344 to 13.032 nm, give G = 94.7 ± 11.2 MW/(m² K). Repeats at one lead length differ by up to 26.5 MW/(m² K), more than the change across lengths, and 1/G against 1/L extrapolates to G∞ = 82 ± 10 MW/(m² K) with a slope 1.1 standard errors from zero."
+    },
+    {
+      "slug": "sige-tbc-area-and-bias",
+      "title": "Si/Ge interface conductance against cross-section and thermal bias from GPUMD NEMD",
+      "category": "Interface transport",
+      "published_at": "2026-12-11",
+      "summary": "Seven new GPUMD v4.7 NEMD runs of a Si/Ge interface at 300 K with NEP89, set beside three live runs, test the cross-section and the thermal bias. From 2.65 to 18.87 nm² G changes by 0.77 ± 0.69 MW/(m² K) per nm², and between ΔT 60 and 80 K the mean moves by 1%."
+    },
+    {
+      "slug": "sige-interface-conductance",
+      "title": "Si/Ge interface thermal conductance from one GPUMD NEMD run",
+      "category": "Interface transport",
+      "published_at": "2026-12-11",
+      "summary": "A 2048-atom Si/Ge junction driven at 300 ± 30 K in GPUMD v4.7 with the NEP89 potential shows a 39.02 K temperature jump at the interface under a 4.68e9 W/m² heat flux, so G = 119.98 MW/(m² K). Separate code re-derives G from the run's own files to within 3e-5."
+    },
+    {
+      "slug": "silicon-thermal-shootout",
+      "title": "Two ways to compute silicon thermal conductivity on cloud GPUs",
+      "category": "Phonon transport",
+      "published_at": "2026-12-10",
+      "summary": "Focused NEP3 HNEMD gives 124.48 ± 12.49 W/(m K) and Green-Kubo 99.07 ± 61.24 W/(m K) for silicon at 300 K, from the same potential, cell and 10 ns budget."
+    }
+  ]
+}

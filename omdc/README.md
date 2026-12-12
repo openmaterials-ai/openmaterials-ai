@@ -35,8 +35,9 @@ omdc.embed(diamond)                            # the pinned environment set
 omdc.DISTANCES                                 # the registry, with metadata
 ```
 
-`examples/quickstart.py` prints every channel across a small zoo of Si cells
-(hist encoder, so it runs without extras):
+`examples/distance_quickstart.py` prints every channel across a small zoo of Si
+cells (using the `hist` reference encoder, so it requires only the `distance`
+extra, `pip install -e ".[distance]"`, without `mace` or `amd`):
 
 ```
              env-ot    latent    comp    amd     exact

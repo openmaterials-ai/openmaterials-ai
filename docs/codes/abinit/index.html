@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABINIT | OpenMaterials</title>
+<meta name="description" content="5 quantities on the OpenMaterials map. ABINIT on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/abinit/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="ABINIT | OpenMaterials">
+<meta property="og:description" content="5 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/abinit/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/abinit.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ABINIT: 5 quantities on the OpenMaterials map. 5 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/code-page.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>ABINIT</h1>
+    <p class="lede">5 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#about">What ABINIT is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <section class="gsec" id="about">
+        <h2>What ABINIT is</h2>
+        <p>ABINIT has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 5 quantities, listed below.</p>
+        <p class="code-links"><a href="https://www.abinit.org" rel="noopener">Repository</a><a href="../../map/#code=abinit">On the map</a><a href="../">All codes</a></p>
+        <p class="code-meta"><span class="code-license">License: GPL-3.0-only (a small number of routines, e.g. NOMAD CoE low-scaling GW and RPA, Apache-2.0)</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/abinit.png" download>Download the poster (PNG, 1920 × 1080)</a></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Plane-wave and PAW ground-state calculations</h3><p>ABINIT is a Fortran electronic structure code implementing plane-wave and PAW Kohn-Sham DFT, DFPT response functions, and many-body perturbation theory (<a class="info-cite" href="https://doi.org/10.1063/5.0288278" rel="noopener">Verstraete 2025</a>; <a class="info-cite" href="https://doi.org/10.1016/j.cpc.2019.107042" rel="noopener">Gonze 2020</a>; <a class="info-cite" href="https://doi.org/10.1063/1.5144261" rel="noopener">Romero 2020</a>). Release 10.8.3 is licensed under GPL-3.0-only with a small number of routines (e.g. NOMAD CoE low-scaling GW and RPA) under Apache-2.0 (<a class="info-cite" href="https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/COPYING" rel="noopener">ABINIT COPYING</a>).</p><h3>Stress convention and map coverage</h3><p>In m_stress.F90, raw strten is +(1/ucvol) d(Etot)/d(eps) in Hartree/bohr^3 (tensile-positive), and m_gstate.F90 prints &#x27;- sigma(i j)=&#x27; as +strten * HaBohr3_GPa with HaBohr3_GPa = 29421.01576 from defs_basis.F90 (only Pressure = -Tr/3 is compression-positive). Map Stress negates the printed sigma to keep the compression-positive convention, and ABINIT reuses five existing map nodes (Structure, TotalEnergy, Forces, Stress, and BandGap) with zero new map identities (<a class="info-cite" href="https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/src/67_common/m_stress.F90" rel="noopener">ABINIT m_stress.F90</a>; <a class="info-cite" href="https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/src/95_drive/m_gstate.F90" rel="noopener">ABINIT m_gstate.F90</a>; <a class="info-cite" href="https://github.com/abinit/abinit/blob/edbeb6602f0856ff3d74d9b7c6cec29eb01fff99/shared/common/src/10_defs/defs_basis.F90" rel="noopener">ABINIT defs_basis.F90</a>).</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>5 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 508 288" width="508" height="288" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="264" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="264" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 128 292 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 128 C510 128 510 190 476 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 190 292 190" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 128 C516 128 516 252 476 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 252 292 252" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Structure" class="sm-node"><title>Atomic structure: Structure</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Atomic structure</text><text class="sm-sym" x="36" y="80">𝒮</text></a><a href="../../map/#node=BandGap" class="sm-node"><title>Band gap: BandGap</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Band gap</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">gap</tspan></text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Total energy</text><text class="sm-sym" x="304" y="142">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Forces</text><text class="sm-sym" x="304" y="204">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="228" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="248">Stress</text><text class="sm-sym" x="304" y="266">σ</text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=abinit">Open the full map</a><a href="https://openmaterials.ai/m/0ec7a1daf7a2/00000000000000f4">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/0ec7a1daf7a2/00000000000000f4?embed=1&quot; title=&quot;ABINIT on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><div class="serves-head"><a href="../../map/#node=BandGap"><span class="bib-node">BandGap</span></a><span class="bib-unit">eV</span></div><span class="bib-api">abinit log (stdout) &#x27;=== Gap info ===&#x27; block, &#x27;Fundamental gap    = X [eV]&#x27; per spin (src/61_occeig/m_ebands.F90:3019-3021, called from src/95_drive/m_gstate.F90:1470); for nsppol = 2 the gap is min over spins of the CBM minus max over spins of the VBM, from the _EIG file or GSR.nc eigenvalues (Ha); absent for metals and occopt 9; only k-points of the SCF mesh</span></li><li><div class="serves-head"><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">abinit.abo &#x27;cartesian forces (hartree/bohr) at end:&#x27; block (src/95_drive/m_gstate.F90:2184), also the fcart outvars echo and the ResultsGS cartesian_forces YAML (hartree/bohr; 1 Ha/bohr = 51.42206747632595 eV/A, CODATA 2018), served in eV/A</span></li><li><div class="serves-head"><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-unit">GPa</span></div><span class="bib-api">abinit.abo &#x27;- sigma(i j)&#x27; rows under &#x27;-Cartesian components of stress tensor (GPa)&#x27; (src/95_drive/m_gstate.F90:2425-2439), printed as +strten * HaBohr3_GPa (29421.01576 GPa/(Ha/bohr^3), defs_basis.F90:283, CODATA 2022) and tensile-positive; the map&#x27;s sigma is the negated printed value (compression-positive GPa); the bracketed Pressure is -Tr/3</span></li><li><div class="serves-head"><a href="../../map/#node=Structure"><span class="bib-node">Structure</span></a></div><span class="bib-api">abinit.abi periodic cell (acell in Bohr, rprim, ntypat, znucl, typat, xred/xcart)</span></li><li><div class="serves-head"><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-unit">eV</span></div><span class="bib-api">abinit.abo &#x27;etotal&#x27; scalar (outvars echo and ResultsGS YAML; Hartree, 1 Ha = 27.211386245988 eV CODATA 2018), served in eV</span></li></ul>
+      </section>
+
+      
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">M. J. Verstraete et al., Abinit 2025: New capabilities for the predictive modeling of solids and nanomaterials, J. Chem. Phys. 163, 164126 (2025), doi:10.1063/5.0288278. Also: X. Gonze et al., Comput. Phys. Commun. 248, 107042 (2020), doi:10.1016/j.cpc.2019.107042; A. H. Romero et al., J. Chem. Phys. 152, 124102 (2020), doi:10.1063/1.5144261</p><p><a href="https://doi.org/10.1063/5.0288278" rel="noopener">doi.org/10.1063/5.0288278</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

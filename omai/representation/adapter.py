@@ -98,7 +98,7 @@ class SpaceRepresentationSpec:
     observable_normalizations: dict[str, str] = field(default_factory=dict)
     # Per-field native API name in the code. Used by tooling (visualization,
     # docs) to surface what a user actually calls to get this space's data
-    # in the code. Example: kaldo's Linewidth → {"Gamma": "Phonons.bandwidth"};
+    # in the code. Example: kaldo's three-phonon Linewidth → {"Gamma": "Phonons.anharmonic_bandwidth"};
     # shengbte's Linewidth → {"Gamma": "BTE.w_anharmonic"}. May be empty for
     # adapters where the API name lives in prose `notes` instead.
     code_api: dict[str, str] = field(default_factory=dict)

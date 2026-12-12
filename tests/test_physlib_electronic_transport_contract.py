@@ -281,6 +281,38 @@ def test_conventions_a_user_could_get_wrong_are_stated():
         assert phrase in dielectric, phrase
 
 
+
+def _seed_binding(binding_id):
+    seeds = json.loads((ROOT / "omai" / "data" / "physlib_formula_seeds.json").read_text())
+    return next(b for b in seeds["bindings"] if b["id"] == binding_id)
+
+
+@pytest.mark.parametrize("source", [_seed_binding, _binding], ids=["seeds", "packaged"])
+def test_transport_bindings_state_the_mean_window_reduction(source):
+    # Pins the 2026-12-11 text. Main's earlier seeds named one diagonal component only.
+    transport = source("boltzmann-electronic-transport")
+    assert "or its direction mean tr(Sigma)/3" in transport["statement"]
+    text = " ".join(transport["conditions"])
+    for phrase in ("or the direction mean tr(Sigma)/3",
+                   "S = tr(sigma S)/tr(sigma) and kappa_e = tr(K)/3 - T sigma S^2",
+                   "(component mean_window)", "only when S is isotropic",
+                   "S alone equals tr(S)/3 when S or sigma is isotropic"):
+        assert phrase in text, phrase
+    assert any("mean_window triple is adapter code" in r for r in transport["remaining_obligations"])
+    statistics = source("electronic-carrier-statistics")
+    assert "of one diagonal component or of the direction mean" in statistics["statement"]
+    assert "or the direction mean (component mean_window" in " ".join(statistics["conditions"])
+    inputs = source("thermoelectric-input-coefficients")
+    assert "one mean_window triple or along one principal axis fixed by symmetry" in inputs["statement"]
+    assert "same component value" in source("thermoelectric-power-factor")["statement"]
+    total = source("thermoelectric-total-conductivity")
+    assert "mean_diagonal with mean_window" in total["statement"]
+    assert "The total node is a scalar." in total["statement"]
+    assert "rank-two lattice and total nodes" not in total["statement"]
+    assert "not tr(kappa_L + kappa_e tensor)/3" in " ".join(total["conditions"])
+    merit = source("thermoelectric-figure-of-merit")
+    assert "not the mean or the maximum of the directional zT" in merit["statement"]
+
 def test_registry_pins_this_tranche():
     from physlib_tranches import TRANCHES as REGISTRY
     entry = next(t for t in REGISTRY if t["name"] == "electronic-transport")

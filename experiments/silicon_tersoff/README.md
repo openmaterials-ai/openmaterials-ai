@@ -88,8 +88,9 @@ At fixed settings the cross-code ratio is meaningful, the absolute value is not.
 
 Both codes are now forced to Gaussian broadening with σ set in
 `seed.BROADENING_SIGMA_THZ`. With this, the codes' broadening *defaults*
-differ only by interpretation, not by category. `sigma_sweep.py`
-exercises σ ∈ {0.05, 0.10, 0.20, 0.50, 1.00} THz and reports kaldo /
+differ only by interpretation, not by category. A broadening-sweep script
+(recorded at commit `2119cf0` in git history, not kept in the current tree)
+exercised σ ∈ {0.05, 0.10, 0.20, 0.50, 1.00} THz and reported kaldo /
 phono3py ratios:
 
 | σ (THz) | RTA ratio | direct/LBTE ratio |
@@ -108,9 +109,10 @@ the energy-conservation delta function and/or the Gaussian normalization.
 
 ## What this experiment does NOT yet exercise
 
-- Acoustic-sum-rule enforcement. Both codes ran with their respective
-  defaults (kaldo: off; phonopy/phono3py: on internally during FC
-  production).
+- Acoustic-sum-rule enforcement. Neither run imposes it explicitly:
+  kaldo does not by default, and `run_phono3py.py` calls `produce_fc2()`
+  and `produce_fc3()` with their defaults and no symmetrize call. Which
+  phono3py version ran, and so what its defaults did, is not recorded.
 - Absolute κ. The values are not comparable with the literature (see
   Reference numbers); we check cross-code agreement at fixed settings.
 - Isotopic scattering. Both runs used `is_isotope=False`.

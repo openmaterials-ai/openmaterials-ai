@@ -126,9 +126,15 @@ register_symbol_dimensions({
     r"\tau_{min}": TIME,
     # Per-atom virial W_{i,alpha beta} (position times force): energy.
     "W": ENERGY,
-    # Heat current density (energy x velocity per volume, spelled energy x
-    # length / time on the dimension).
+    # Extensive heat current J (energy x velocity, W m), not divided by the
+    # volume. The per-atom energy E in its convective term stays unregistered
+    # (it collides with Young's modulus): dimcheck binds it per edge.
     "J": ENERGY_TIMES_LENGTH_PER_TIME,
+    # HNEMD driving force F_e (1/length) and the NEMD temperature gradient.
+    "F_e": LENGTH**-1,
+    r"\nabla T": TEMPERATURE / LENGTH,
+    # NEMD region volume: the atoms between source and sink, not the cell.
+    "V_{region}": VOLUME,
     # Force constants.
     r"\Phi^{(2)}": ENERGY_PER_LENGTH_SQUARED,
     r"\Phi^{(3)}": ENERGY_PER_LENGTH_CUBED,

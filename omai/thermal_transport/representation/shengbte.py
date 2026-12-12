@@ -117,7 +117,7 @@ SHENGBTE_LINEWIDTH = SpaceRepresentationSpec(
         # BTE.w_anharmonic is the three-phonon scattering rate 1/τ in ps⁻¹.
         # Under the lattice-dynamics convention where Γ is in angular
         # frequency, 1/τ = 2 Im Σ, the same factor of 2 relative to the bare
-        # imaginary self-energy that kaldo's `bandwidth` carries. So
+        # imaginary self-energy that kaldo's `anharmonic_bandwidth` carries. So
         # ShengBTE shares kaldo's normalization choice.
         "Gamma": "linewidth_2x_imag_self_energy",
     },

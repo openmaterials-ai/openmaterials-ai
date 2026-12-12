@@ -13,24 +13,43 @@ The skill never calls amset's Python API directly: it builds the VASP+AMSET
 jobflow DAG through atomate2's VaspAmsetMaker (atomate2.vasp.flows.amset), which
 runs the relax -> dense uniform bands -> elastic tensor -> deformation
 potentials -> static+dielectric -> AMSET-run chain and reads the amset transport
-JSON. So amset's to_data output contract (core/data.py:461-491) is the ground
+JSON. So amset's to_dict JSON output (core/data.py:412-420) is the ground
 truth and VaspAmsetMaker is the provenance layer.
 
   operator Space                                amset artifact                                     units
   ------------------------------------------    -------------------------------------------------  ---------------
   StaticDielectricTensor                        VaspAmsetMaker static+dielectric (flows/amset.py)  dimensionless
-  ElectricalConductivity[carrier=electronic]    to_data cond (data.py:484)                         S/m
-  SeebeckCoefficient                            to_data seebeck (data.py:484)                      muV/K
-  ElectronicThermalConductivity                 to_data kappa (data.py:483-484)                    W/(m K) ('?')
-  CarrierMobility                               to_data mobility (run.py:583,617)                  cm^2/(V s)
+  ElectricalConductivity[carrier=electronic]    JSON conductivity (data.py:417)                    S/m
+  SeebeckCoefficient                            JSON seebeck (data.py:418)                         muV/K
+  ElectronicThermalConductivity                 JSON electronic_thermal_conductivity (data.py:419) W/(m K)
+  CarrierMobility                               mobility (run.py:583,617)                          cm^2/(V s)
 
 Convention traps this module pins (all review-verified):
 
-  * The transport tensors are full (n_doping, n_temperature, 3, 3) arrays, NOT
-    scalars: to_data (data.py:464-489) writes the upper triangle xx,xy,xz,yy,yz,zz
-    (np.triu_indices(3)) per (doping, T) row. The nodes serve the scalar
-    tensor_average (isotropic trace/3, run.py:588-590); the GaAs single-number
-    mobility is a reduction at one (doping, T).
+  * The transport tensors are full (n_doping, n_temperature, 3, 3) arrays, not
+    scalars. The JSON output (file_format json, the default at defaults.yaml:58)
+    holds them in full through to_dict (data.py:412-420, written at 514-519).
+    The txt and csv output holds to_data rows, the upper triangle
+    xx,xy,xz,yy,yz,zz per (doping, T) row (np.triu_indices(3), data.py:464-473).
+    It is refused: it loses the lower half of a nonsymmetric S. On a
+    monoclinic case K rebuilt from it is off by 25 to 32 percent of its
+    largest entry, by the form of K used.
+  * Served scalar. sigma, S and kappa_e serve the mean_window triple of
+    omai/electronic_transport/mean_window.py: sigma = tr(sigma)/3,
+    S = tr(sigma S)/tr(sigma) and kappa_e = tr(K)/3 - T sigma S^2. K is the
+    zero-field tensor K = kappa_e + T sigma S S, the inverse of BoltzTraP2's
+    kappa = L22 - T L11 S S (bandlib.py:541-547), with S in V/K. This is the
+    Onsager triple of the direction-mean transport window, recorded as the
+    condition component=mean_window. amset's printed tensor_average
+    (run.py:588-590) is the mean of np.linalg.eigvalsh (util.py:171-180),
+    which equals trace/3 for any real 3x3. For sigma it equals the served
+    value. For S the two agree when S or sigma is isotropic and in general
+    differ when S is anisotropic.
+    amset prints no tensor_average of kappa_e.
+  * Mobility. The served mobility is tensor_average, which is trace/3. mu is
+    linear in the transport weights at fixed carrier density, so trace/3 is
+    the mean_window value, and the record carries component=mean_window. The
+    GaAs single-number mobility is this reduction at one (doping, T).
   * DOPING SIGN: positive = p-type, negative = n-type (defaults.yaml:8); cm^-3
     input, bohr^-3 internal.
   * sigma is S/m (data.py:484), NOT S/cm (1 S/cm = 100 S/m) and NOT the ionic
@@ -39,10 +58,13 @@ Convention traps this module pins (all review-verified):
   * Seebeck is served in microvolts per kelvin (the raw V/K x 1e6,
     transport.py:191; data.py:484 serializes the micro-sign glyph muV/K, ASCII
     here); the sign carries the carrier type.
-  * kappa's unit is UNCONFIRMED BY amset ITSELF: data.py:483 verbatim
-    '# TODO: confirm unit of kappa', and data.py:484 serializes the header unit
-    as '?'. W/(m K) is the BoltzTraP2 calc_Onsager_coefficients convention;
-    confirm against BoltzTraP2 bandlib before any EXPECTED_AGREE.
+  * kappa_e is in W/(m K). amset leaves it open (data.py:483 '# TODO: confirm
+    unit of kappa', header unit '?' at data.py:484). BoltzTraP2 settles it.
+    calc_Onsager_coefficients divides L11, L12 and L22 by the same cell volume
+    and by SI unit combinations (bandlib.py:516-528), so kappa is in W/(m K)
+    whenever sigma is in S/m. Read at BoltzTraP2 25.3.1. amset 0.5.1 does not
+    pin BoltzTraP2 (METADATA 'Requires-Dist: BoltzTraP2'), so each record
+    states the BoltzTraP2 version.
   * mobility is cm^2/(V s) (transport.py:133-135, run.py:583,617), COMPUTED FOR
     NON-METALS ONLY (transport.py:47-49); separate_mobility (default True) gives
     the per-mechanism breakdown (run.py:615-624).
@@ -69,6 +91,17 @@ from omai.electronic_transport.operator.nodes import (
     ELECTRONIC_THERMAL_CONDUCTIVITY,
     SEEBECK_COEFFICIENT,
     STATIC_DIELECTRIC_TENSOR,
+)
+
+
+# One condition set for the four transport nodes. A key left out lets two
+# different runs group together in cross-code comparison.
+CONDITIONS = (
+    "Each served value records the reduction (component=mean_window), the "
+    "doping (cm^-3, positive p-type) and the temperature T (K) of the grid "
+    "point, the amset version, the BoltzTraP2 version, scattering_type, the "
+    "transport file (JSON or YAML, never txt or csv) and the DFT code, "
+    "functional and k-mesh."
 )
 
 
@@ -100,7 +133,7 @@ AMSET_ELECTRICAL_CONDUCTIVITY = SpaceRepresentationSpec(
     representation_name="amset",
     observable_units={"sigma": "s_per_m"},
     code_api={
-        "sigma": "amset.core.data.to_data cond, S/m (data.py:484); run.py:583 header 'sigma [S/m]'",
+        "sigma": "tr(sigma)/3 of the amset JSON conductivity tensor (to_dict, core/data.py:412-420), S/m (data.py:484); run.py:583 header 'sigma [S/m]'",
     },
     notes=(
         "Electronic electrical conductivity sigma, served in S/m: "
@@ -109,10 +142,13 @@ AMSET_ELECTRICAL_CONDUCTIVITY = SpaceRepresentationSpec(
         "(transport.py:36-39). S/m maps to ELECTRICAL_CONDUCTIVITY (canonical "
         "s_per_m, to_operator 1.0); NOT S/cm (1 S/cm = 100 S/m) and NOT the "
         "ionic sibling's mS/cm (1 mS/cm = 0.1 S/m). A full "
-        "(n_doping, n_temperature, 3, 3) tensor (upper triangle per "
-        "(doping, T), np.triu_indices(3), data.py:464); the node serves the "
-        "tensor_average scalar (run.py:588-590). Positive doping = p-type, "
-        "negative = n-type (defaults.yaml:8)."
+        "(n_doping, n_temperature, 3, 3) tensor, read from the JSON output "
+        "(data.py:412-420). The txt and csv output keeps only the upper "
+        "triangle (np.triu_indices(3), data.py:464-473) and is refused. The "
+        "served scalar is tr(sigma)/3, the sigma of the mean_window triple. It "
+        "equals amset's printed tensor_average (run.py:588-590). Positive "
+        "doping = p-type, negative = n-type (defaults.yaml:8). "
+        + CONDITIONS
     ),
 )
 
@@ -121,7 +157,7 @@ AMSET_SEEBECK_COEFFICIENT = SpaceRepresentationSpec(
     representation_name="amset",
     observable_units={"S_seebeck": "muv_per_k"},
     code_api={
-        "S_seebeck": "amset.core.data.to_data seebeck, muV/K (data.py:484; transport.py:191 *1e6); run.py:583 header 'S [muV/K]'",
+        "S_seebeck": "tr(sigma S)/tr(sigma) from the amset JSON conductivity and seebeck tensors (to_dict, core/data.py:412-420), muV/K (data.py:484; transport.py:191 *1e6)",
     },
     notes=(
         "Seebeck coefficient S, served in microvolts per kelvin: to_data "
@@ -129,9 +165,17 @@ AMSET_SEEBECK_COEFFICIENT = SpaceRepresentationSpec(
         "muv_per_k here); transport.py:191 multiplies the raw V/K by 1e6, so "
         "muv_per_k carries to_operator 1e-6 to the canonical v_per_k. The SIGN "
         "carries the carrier type (positive holes / p-type, negative electrons "
-        "/ n-type). A full (n_doping, n_temperature, 3, 3) tensor served as the "
-        "tensor_average scalar. amset computes S even for metals (only mobility "
-        "is non-metal-only)."
+        "/ n-type). A full (n_doping, n_temperature, 3, 3) tensor, read from "
+        "the JSON output. S = pinv(sigma) L12 (BoltzTraP2 bandlib.py:539-540) "
+        "is a general matrix, and the txt and csv upper triangle loses its "
+        "lower half, so that output is refused. The served scalar is "
+        "tr(sigma S)/tr(sigma), the S of the mean_window triple. amset's "
+        "printed tensor_average (run.py:588-590) is tr(S)/3. The two agree "
+        "when S or sigma is isotropic, as in every nonmagnetic cubic crystal, "
+        "and in general differ when S is anisotropic: -167 against -222 muV/K "
+        "on a monoclinic "
+        "test case. amset computes S even for metals (only mobility is "
+        "non-metal-only). " + CONDITIONS
     ),
 )
 
@@ -140,22 +184,28 @@ AMSET_ELECTRONIC_THERMAL_CONDUCTIVITY = SpaceRepresentationSpec(
     representation_name="amset",
     observable_units={"kappa_e": "W_per_m_per_K"},
     code_api={
-        "kappa_e": "amset.core.data.to_data kappa, header unit '?' (data.py:483-484); electronic_thermal_conductivity field (data.py:80)",
+        "kappa_e": "tr(K)/3 - T sigma S^2 with K = kappa_e + T sigma S S from the amset JSON electronic_thermal_conductivity, conductivity and seebeck tensors (to_dict, core/data.py:412-420; BoltzTraP2 bandlib.py:541-547), W/(m K)",
     },
     notes=(
-        "Electronic thermal conductivity kappa_e, W/(m K) by the BoltzTraP2 "
-        "convention. CAVEAT: amset itself does NOT confirm the unit: "
-        "data.py:483 verbatim '# TODO: confirm unit of kappa', and data.py:484 "
-        "serializes the header unit as '?' (the third entry of "
-        "[('cond','S/m'),('seebeck','muV/K'),('kappa','?')]). W/(m K) is the "
-        "BoltzTraP2 calc_Onsager_coefficients convention; canonical "
-        "W_per_m_per_K to_operator 1.0, BUT confirm against BoltzTraP2 bandlib "
-        "before any cross-code EXPECTED_AGREE. The ELECTRONIC partner of the "
-        "lattice thermal conductivity (kappa_total = lattice + electronic); the "
-        "own electronic_thermal_conductivity tag is the firewall against a "
-        "false-merge on the shared W/(m K) dimension. Full "
-        "(n_doping, n_temperature, 3, 3) tensor served as the tensor_average "
-        "scalar."
+        "Electronic thermal conductivity kappa_e at zero electric current, in "
+        "W/(m K), canonical W_per_m_per_K to_operator 1.0. amset leaves the "
+        "unit open: data.py:483 reads '# TODO: confirm unit of kappa', and "
+        "data.py:484 serializes the header unit as '?'. BoltzTraP2 settles it. "
+        "calc_Onsager_coefficients divides L11, L12 and L22 by the same cell "
+        "volume and by SI unit combinations (bandlib.py:516-528), so kappa is "
+        "in W/(m K) whenever sigma is in S/m. This was read at BoltzTraP2 "
+        "25.3.1. amset 0.5.1 does not pin BoltzTraP2, so the record states its "
+        "version. amset stores BoltzTraP2's kappa = L22 - T L11 S S "
+        "(bandlib.py:541-547, amset transport.py:186-188), so the zero-field "
+        "tensor is K = kappa + T sigma S S with S in V/K. The served scalar is "
+        "tr(K)/3 - T sigma S^2 with the sigma and S of the mean_window triple. "
+        "It is not tr(kappa_e)/3 unless S is isotropic. amset prints no "
+        "tensor_average of kappa_e. The txt and csv output is refused, since "
+        "its upper triangle of S gives K wrong by 25 percent or more on a "
+        "monoclinic case. The ELECTRONIC partner of the lattice thermal "
+        "conductivity (kappa_total = lattice + electronic). The own "
+        "electronic_thermal_conductivity tag is the firewall against a "
+        "false-merge on the shared W/(m K) dimension. " + CONDITIONS
     ),
 )
 
@@ -174,9 +224,12 @@ AMSET_CARRIER_MOBILITY = SpaceRepresentationSpec(
         "(transport.py:47-49). With separate_mobility (default True) amset "
         "reports the per-mechanism breakdown (which channel limits mobility, "
         "run.py:615-624), a resolved-spectrum layer deferred here. Full "
-        "(n_doping, n_temperature, 3, 3) tensor; the GaAs 300 K electron "
-        "~8500 / hole ~400 cm^2/Vs single numbers are a tensor_average at one "
-        "(doping, T)."
+        "(n_doping, n_temperature, 3, 3) tensor. The served scalar is amset's "
+        "tensor_average (run.py:588-590), which is trace/3. At fixed carrier "
+        "density mu is linear in the transport weights, so trace/3 is the "
+        "direction mean (component mean_window). The GaAs 300 K electron "
+        "~8500 / hole ~400 cm^2/Vs single numbers are this reduction at one "
+        "(doping, T). " + CONDITIONS
     ),
 )
 
@@ -270,9 +323,9 @@ AMSET_COMPUTE_ELECTRONIC_THERMAL_CONDUCTIVITY = OperatorRepresentationSpec(
     discretization_choices=dict(_TRANSPORT_DISCRETIZATION),
     notes=(
         _TRANSPORT_OP_NOTE
-        + " kappa's serving unit is unconfirmed by amset (data.py:483 "
-        "'# TODO: confirm unit of kappa', header '?'); W/(m K) by the "
-        "BoltzTraP2 convention, confirm before EXPECTED_AGREE."
+        + " kappa is in W/(m K) whenever sigma is in S/m, by BoltzTraP2's "
+        "calc_Onsager_coefficients (bandlib.py:516-528 at 25.3.1). amset's "
+        "own header unit is '?' (data.py:483-484)."
     ),
 )
 

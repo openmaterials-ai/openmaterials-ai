@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SevenNet | OpenMaterials</title>
+<meta name="description" content="4 quantities on the OpenMaterials map. SevenNet on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/sevennet/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="SevenNet | OpenMaterials">
+<meta property="og:description" content="4 quantities on the OpenMaterials map.">
+<meta property="og:url" content="https://openmaterials.ai/codes/sevennet/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/sevennet.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SevenNet: 4 quantities on the OpenMaterials map. 4 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/code-page.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>SevenNet</h1>
+    <p class="lede">4 quantities on the OpenMaterials map.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#about">What SevenNet is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <section class="gsec" id="about">
+        <h2>What SevenNet is</h2>
+        <p>SevenNet has a representation on the OpenMaterials map: a record of the quantities it computes, through which interface, with a citation and its license. It serves 4 quantities, listed below.</p>
+        <p class="code-links"><a href="https://github.com/MDIL-SNU/SevenNet" rel="noopener">Repository</a><a href="../../map/#code=sevennet">On the map</a><a href="../">All codes</a></p>
+        <p class="code-meta"><span class="code-license">License: MIT</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/sevennet.png" download>Download the poster (PNG, 1920 × 1080)</a></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Scalable equivariant message passing and modals</h3><p>SevenNet (v0.13.0, MIT) implements scalable E(3)-equivariant graph neural network interatomic potentials for parallel MD (<a class="info-cite" href="https://doi.org/10.1021/acs.jctc.4c00190" rel="noopener">Park 2024</a>) and ASE evaluation (<a class="info-cite" href="https://github.com/MDIL-SNU/SevenNet/blob/3a7552c28b95cacd63040122128671cdf8f1cda8/LICENSE" rel="noopener">SevenNet LICENSE</a>; <a class="info-cite" href="https://github.com/MDIL-SNU/SevenNet/blob/3a7552c28b95cacd63040122128671cdf8f1cda8/sevenn/calculator.py" rel="noopener">SevenNet calculator.py</a>). Multi-fidelity models condition on a modal label that selects the training data set, and so its DFT settings (<a class="info-cite" href="https://doi.org/10.1021/jacs.4c14455" rel="noopener">Kim 2025</a>). The 7net-mf-ompa modals mpa and omat24 are both PBE(+U). Energies from different checkpoints, modals or D3 settings carry different references and are never subtracted.</p><h3>Stress sign chain and map coverage</h3><p>Inside the network, force_output.py stores KEY.PRED_STRESS as compression-positive -(1/V) dE/d(eps) in (xx, yy, zz, xy, yz, zx) order. SevenNetCalculator.output_to_results() negates it and permutes [0, 1, 2, 4, 5, 3] into tensile-positive ASE Voigt (xx, yy, zz, yz, xz, xy) in eV/Å³ (<a class="info-cite" href="https://github.com/MDIL-SNU/SevenNet/blob/3a7552c28b95cacd63040122128671cdf8f1cda8/sevenn/nn/force_output.py" rel="noopener">SevenNet force_output.py</a>; <a class="info-cite" href="https://github.com/MDIL-SNU/SevenNet/blob/3a7552c28b95cacd63040122128671cdf8f1cda8/sevenn/calculator.py" rel="noopener">SevenNet calculator.py</a>). Map compression-positive Stress negates atoms.get_stress(), served only for a cell periodic in all three directions. SevenNet reuses four existing map nodes (Potential, TotalEnergy, Forces, and Stress) with zero new map identities.</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>4 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 508 226" width="508" height="226" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="292" y="31">Ground state</text><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C510 66 510 128 476 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M476 66 C516 66 516 190 476 190" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Potential" class="sm-node"><title>Potential: Potential</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Potential</text><text class="sm-sym" x="36" y="80">V</text></a><a href="../../map/#node=TotalEnergy" class="sm-node"><title>Total energy: TotalEnergy</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Total energy</text><text class="sm-sym" x="304" y="80">E<tspan baseline-shift="sub" font-size="75%">tot</tspan></text></a><a href="../../map/#node=Forces" class="sm-node"><title>Forces: Forces</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Forces</text><text class="sm-sym" x="304" y="142">F<tspan baseline-shift="super" font-size="75%">at</tspan></text></a><a href="../../map/#node=Stress" class="sm-node"><title>Stress: Stress</title><rect x="292" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="186">Stress</text><text class="sm-sym" x="304" y="204">σ</text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=sevennet">Open the full map</a><a href="https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000070">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/0ec7a1daf7a2/8000000000000070?embed=1&quot; title=&quot;SevenNet on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><div class="serves-head"><a href="../../map/#node=Forces"><span class="bib-node">Forces</span></a><span class="bib-unit">eV/Å</span></div><span class="bib-api">atoms.get_forces() via SevenNetCalculator (conservative F_i = -dE/dr_i from edge gradients in ForceStressOutputFromEdge, sevenn/nn/force_output.py:177-195, built at model_build.py:615, eV/A)</span></li><li><div class="serves-head"><a href="../../map/#node=Potential"><span class="bib-node">Potential</span></a></div><span class="bib-api">sevenn.calculator.SevenNetCalculator(model=..., modal=..., device=...) (sevenn/calculator.py:20-233), or SevenNetD3Calculator (calculator.py:236-314) for added D3</span></li><li><div class="serves-head"><a href="../../map/#node=Stress"><span class="bib-node">Stress</span></a><span class="bib-unit">eV/Å³</span></div><span class="bib-api">atoms.get_stress() via SevenNetCalculator (sevenn/calculator.py:198-202 negates KEY.PRED_STRESS and permutes [[0,1,2,4,5,3]] to tensile-positive ASE Voigt eV/A^3, negate by -1 for map compression-positive Stress)</span></li><li><div class="serves-head"><a href="../../map/#node=TotalEnergy"><span class="bib-node">TotalEnergy</span></a><span class="bib-unit">eV</span></div><span class="bib-api">atoms.get_potential_energy() via SevenNetCalculator (sevenn/calculator.py:194,205-206, eV per cell)</span></li></ul>
+      </section>
+
+      
+
+      
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">Y. Park, J. Kim, S. Hwang, and S. Han, Scalable Parallel Algorithm for Graph Neural Network Interatomic Potentials in Molecular Dynamics Simulations, J. Chem. Theory Comput. 20, 4857-4868 (2024). Multi-fidelity: J. Kim et al., J. Am. Chem. Soc. 147, 1042-1054 (2025), doi:10.1021/jacs.4c14455. SevenNet-Omni: J. Kim et al., Optimizing Cross-Domain Transfer for Universal Machine Learning Interatomic Potentials, Nat. Commun. 17, 3432 (2026), doi:10.1038/s41467-026-70195-8</p><p><a href="https://doi.org/10.1021/acs.jctc.4c00190" rel="noopener">doi.org/10.1021/acs.jctc.4c00190</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

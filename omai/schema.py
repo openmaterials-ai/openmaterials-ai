@@ -108,7 +108,7 @@ def simulation_record_schema() -> dict:
             },
             "unregistered": {
                 "description": (
-                    "Each cited configuration or model uid that no public "
+                    "Each cited configuration, model or dataset uid that no public "
                     "registry held at minting. Outside identity. A record "
                     "carrying a non-empty list cites private evidence."
                 ),
@@ -118,7 +118,7 @@ def simulation_record_schema() -> dict:
                     "required": ["kind", "uid"],
                     "additionalProperties": False,
                     "properties": {
-                        "kind": {"enum": ["configuration", "model"]},
+                        "kind": {"enum": ["configuration", "dataset", "model"]},
                         "uid": {"description": "The bare uid, no 'sha256:'.",
                                 "type": "string", "pattern": _SHA256},
                     },
@@ -188,8 +188,8 @@ def _lineage_schema() -> dict:
             },
             # Open maps: the KEYS are the experiment's dials, not a fixed
             # vocabulary. Closing these would refuse every new condition. The
-            # model citation keys are the exception: a bare uid, as the lineage
-            # validators require.
+            # model and dataset citation keys are the exception: a bare uid, as
+            # the lineage validators require.
             "conditions": {"type": "object", "properties": _citation_keys()},
             "params": {"type": "object"},
             "hyperparameters": {"type": "object"},
@@ -209,13 +209,15 @@ def _lineage_schema() -> dict:
 
 
 def _citation_keys() -> dict:
-    """Each model citation key (omai.evidence.CITATION_KEYS, checked wherever
-    it appears in conditions) as a bare uid, 64 lowercase hex."""
-    from omai.evidence import CITATION_KEYS
+    """Each model citation key (omai.evidence.CITATION_KEYS) and each dataset
+    key (omai.evidence.DATASET_KEYS), checked wherever it appears in
+    conditions, as a bare uid, 64 lowercase hex."""
+    from omai.evidence import CITATION_KEYS, DATASET_KEYS
 
-    return {key: {"description": "A model uid, 64 lowercase hex, no 'sha256:'.",
+    return {key: {"description": f"A {kind} uid, 64 lowercase hex, no 'sha256:'.",
                   "type": "string", "pattern": _SHA256}
-            for keys in CITATION_KEYS.values() for key in keys}
+            for kind, table in (("model", CITATION_KEYS), ("dataset", DATASET_KEYS))
+            for keys in table.values() for key in keys}
 
 
 def _execution_schema() -> dict:

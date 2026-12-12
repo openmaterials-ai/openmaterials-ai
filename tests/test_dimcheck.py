@@ -1,28 +1,24 @@
 """Sympy expression dimension evaluator + per-domain symbol registry (kernel P1)."""
 from __future__ import annotations
 
-import sympy as sp
 import pytest
+import sympy as sp
+
+import omai.materials.operator  # noqa: F401
 
 # Importing the domain packages triggers their dimensions_registry side
 # effects (symbol -> Dimension), just like the vocabulary registry.
 import omai.thermal_transport.operator  # noqa: F401
-import omai.materials.operator  # noqa: F401
-
-from omai.operator.dimensions import (
-    DIMENSIONLESS,
-    ENERGY,
-    ENERGY_PER_TEMPERATURE,
-    FREQUENCY,
-    TEMPERATURE,
-    THERMAL_CONDUCTIVITY,
-    VOLUME,
-)
 from omai.operator.dimcheck import (
-    DimensionalViolation,
     KNOWN_VIOLATIONS,
+    DimensionalViolation,
     dimension_of,
     dimensional_report,
+)
+from omai.operator.dimensions import (
+    ENERGY,
+    ENERGY_PER_TEMPERATURE,
+    THERMAL_CONDUCTIVITY,
 )
 
 
@@ -86,12 +82,13 @@ def test_local_none_override_shadows_global():
 
 def test_unified_dag_dimensional_report_no_new_violations():
     from omai.map_data import DOMAINS
-    from omai.operator.dimcheck import dimensional_report
+
     nodes, edges, seen = [], [], set()
     for d in DOMAINS:
         for s in d.nodes:
             if s.name not in seen:
-                seen.add(s.name); nodes.append(s)
+                seen.add(s.name)
+                nodes.append(s)
         edges.extend(d.edges)
     report = dimensional_report(tuple(nodes), tuple(edges))
     assert report["violation"] == KNOWN_VIOLATIONS

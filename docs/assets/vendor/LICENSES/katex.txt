@@ -1,4 +1,4 @@
-License texts for KaTeX 0.16.9 (docs/assets/vendor/katex/): MIT for the scripts and CSS, OFL-1.1 for the fonts in dist/fonts/ (unmodified).
+License texts for KaTeX 0.16.47 (docs/assets/vendor/katex/): MIT for the scripts and CSS, OFL-1.1 for the fonts in dist/fonts/ (unmodified).
 Texts are copied verbatim from each package's npm release; for embedded packages, the release resolved on 2026-10-17 from the version ranges the bundle declares.
 
 ========================================================================

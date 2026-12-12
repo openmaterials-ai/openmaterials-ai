@@ -4,12 +4,14 @@ from __future__ import annotations
 import html as _html
 import importlib
 import json
+import math
 import pkgutil
 import re
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from types import ModuleType
+from urllib.parse import quote
 
 import sympy as sp
 
@@ -179,16 +181,11 @@ def build_graph_dict(domains: tuple[Domain, ...]) -> dict:
     return {"nodes": nodes, "links": links, "tiers": tiers}
 
 
-def build_codes(domains: tuple[Domain, ...]) -> dict:
-    # Every code representation on the map must be cited (paper/DOI) and carry its
-    # license (Giuseppe's rule). credits.CODE_CREDITS is the single source of
-    # truth; a representation missing from it gets license "UNKNOWN" here AND the
-    # enforcement test (tests/test_code_credits.py) fails, so no representation can land
-    # uncredited. Credits attach to every per-space entry of the representation so the
-    # site can read them from any of a representation's rows.
+def space_specs(domains: tuple[Domain, ...]):
+    """Every public SpaceRepresentationSpec of the domains' representation packages,
+    in package, module and attribute order."""
     from omai.representation.adapter import SpaceRepresentationSpec
-    from omai.representation.credits import CODE_CREDITS, PER_NODE_CREDITS
-    codes: dict[str, dict[str, dict]] = {}
+
     for d in domains:
         pkg = d.representation_package
         for m in pkgutil.iter_modules(pkg.__path__):
@@ -198,26 +195,39 @@ def build_codes(domains: tuple[Domain, ...]) -> dict:
                     continue
                 obj = getattr(mod, attr)
                 if isinstance(obj, SpaceRepresentationSpec):
-                    api = next(iter(obj.code_api.values()), None) if obj.code_api else None
-                    unit = next(iter(obj.observable_units.values()), None) if obj.observable_units else None
-                    cr = PER_NODE_CREDITS.get(
-                        (obj.representation_name, obj.space.name),
-                        CODE_CREDITS.get(obj.representation_name))
-                    # The display name rides on every entry, as the credits do:
-                    # a sibling key beside the node entries would read as a node.
-                    name = (CODE_CREDITS.get(obj.representation_name) or {}).get("name")
-                    entry = {"name": name or obj.representation_name, "api": api, "unit": unit}
-                    if cr is not None:
-                        entry["citation"] = cr["citation"]
-                        entry["doi"] = cr.get("doi")
-                        entry["license"] = cr["license"]
-                        entry["url"] = cr.get("url")
-                    else:
-                        entry["citation"] = ""
-                        entry["doi"] = None
-                        entry["license"] = "UNKNOWN"
-                        entry["url"] = None
-                    codes.setdefault(obj.representation_name, {})[obj.space.name] = entry
+                    yield obj
+
+
+def build_codes(domains: tuple[Domain, ...]) -> dict:
+    # Every code representation on the map must be cited (paper/DOI) and carry its
+    # license (Giuseppe's rule). credits.CODE_CREDITS is the single source of
+    # truth; a representation missing from it gets license "UNKNOWN" here AND the
+    # enforcement test (tests/test_code_credits.py) fails, so no representation can land
+    # uncredited. Credits attach to every per-space entry of the representation so the
+    # site can read them from any of a representation's rows.
+    from omai.representation.credits import CODE_CREDITS, PER_NODE_CREDITS
+    codes: dict[str, dict[str, dict]] = {}
+    for obj in space_specs(domains):
+        api = next(iter(obj.code_api.values()), None) if obj.code_api else None
+        unit = next(iter(obj.observable_units.values()), None) if obj.observable_units else None
+        cr = PER_NODE_CREDITS.get(
+            (obj.representation_name, obj.space.name),
+            CODE_CREDITS.get(obj.representation_name))
+        # The display name rides on every entry, as the credits do:
+        # a sibling key beside the node entries would read as a node.
+        name = (CODE_CREDITS.get(obj.representation_name) or {}).get("name")
+        entry = {"name": name or obj.representation_name, "api": api, "unit": unit}
+        if cr is not None:
+            entry["citation"] = cr["citation"]
+            entry["doi"] = cr.get("doi")
+            entry["license"] = cr["license"]
+            entry["url"] = cr.get("url")
+        else:
+            entry["citation"] = ""
+            entry["doi"] = None
+            entry["license"] = "UNKNOWN"
+            entry["url"] = None
+        codes.setdefault(obj.representation_name, {})[obj.space.name] = entry
     # Registered releases ride on every entry of their representation, as the
     # credits do, so a reader of codes.json finds them from any of its nodes.
     from omai.evidence import release_files
@@ -225,6 +235,24 @@ def build_codes(domains: tuple[Domain, ...]) -> dict:
         for entry in codes.get(rep, {}).values():
             entry.update(doc)
     return codes
+
+
+def _json_value_kind(v: object) -> str:
+    """The JSON type of a loaded value: number, null, boolean, string, array or
+    object. json.loads also yields NaN and the infinities, which JSON cannot
+    hold, so they read as non-finite numbers."""
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "boolean"
+    if isinstance(v, (int, float)):
+        try:
+            finite = math.isfinite(v)
+        except OverflowError:
+            # an integer too large for a double: JavaScript reads it as Infinity
+            return "non-finite number"
+        return "number" if finite else f"non-finite number {v!r}"
+    return {str: "string", list: "array", dict: "object"}.get(type(v), type(v).__name__)
 
 
 def build_instances(instances_dir: Path | None = None,
@@ -246,9 +274,13 @@ def build_instances(instances_dir: Path | None = None,
     # parameters). The uid pin is injected AT BUILD TIME against the live map,
     # never stored in the hashed lineage, so a value follows its node through
     # supersede chains without stranding its identity.
-    name_to_uid = {n["id"]: n["uid"] for n in build_graph_dict(_domains())["nodes"]}
+    graph = build_graph_dict(_domains())
+    name_to_uid = {n["id"]: n["uid"] for n in graph["nodes"]}
     sim_ids: set[str] | None = None
     out = []
+    by_id: dict[str, dict] = {}
+    names: dict[str, str] = {}
+    derived: list[tuple[str, dict]] = []
     for f in sorted(instances_dir.glob("*.json")):
         rec = json.loads(f.read_text())
         lineage = rec.get("lineage")
@@ -258,6 +290,9 @@ def build_instances(instances_dir: Path | None = None,
         if rec.get("id") != lineage_id(lineage):
             raise ValueError(f"{f.name}: stated id does not recompute from "
                              f"the lineage (identity is the lineage alone)")
+        if rec["id"] in names:
+            raise ValueError(f"{f.name}: id {rec['id'][:12]} is already held by "
+                             f"{names[rec['id']]}")
         if rec.get("kind") not in ("simulation", "measurement"):
             raise ValueError(f"{f.name}: kind must be simulation|measurement")
         node = lineage.get("node")
@@ -266,6 +301,14 @@ def build_instances(instances_dir: Path | None = None,
         values = lineage.get("values") or {}
         if "value" not in values or "units" not in values:
             raise ValueError(f"{f.name}: lineage.values must carry value and units")
+        kind_of_value = _json_value_kind(values["value"])
+        if kind_of_value not in ("number", "null"):
+            raise ValueError(f"{f.name}: lineage.values.value must be a JSON number or "
+                             f"null, got {kind_of_value}")
+        kind_of_unc = _json_value_kind(values.get("uncertainty"))
+        if kind_of_unc not in ("number", "null"):
+            raise ValueError(f"{f.name}: lineage.values.uncertainty must be a JSON number "
+                             f"or null, got {kind_of_unc}")
         legacy_source = rec.get("source")
         if not isinstance(legacy_source, dict) or "ref" not in legacy_source:
             raise ValueError(f"{f.name}: the verbatim source block "
@@ -308,8 +351,22 @@ def build_instances(instances_dir: Path | None = None,
             flat["configuration"] = rec["configuration"]
         if backref is not None:
             flat["simulation"] = backref
+        if rec.get("derived_from") is not None:
+            flat["derived_from"] = rec["derived_from"]
         flat["node_uid"] = name_to_uid[node]
         out.append(flat)
+        by_id[rec["id"]] = rec
+        names[rec["id"]] = f.name
+        if rec.get("derived_from") is not None:
+            derived.append((f.name, rec))
+    if derived:
+        from omai.derived import check_derived, load_table
+
+        table = load_table()
+        operator_uids = {link["op"]: link["uid"] for link in graph["links"]}
+        for name, rec in derived:
+            check_derived(rec, by_id=by_id, operator_uids=operator_uids,
+                          table=table, where=name)
     return out
 
 
@@ -325,20 +382,9 @@ def _canonical_axis(domains: tuple[Domain, ...], variable: str):
     source of truth the spectrum bridge validates a record's axis and value
     units against. Returns the first declaration found (a node's canonical axis
     is a single physical convention; no two specs should disagree)."""
-    from omai.representation.adapter import SpaceRepresentationSpec
-
-    for d in domains:
-        pkg = d.representation_package
-        for m in pkgutil.iter_modules(pkg.__path__):
-            mod = importlib.import_module(f"{pkg.__name__}.{m.name}")
-            for attr in dir(mod):
-                if attr.startswith("_"):
-                    continue
-                obj = getattr(mod, attr)
-                if (isinstance(obj, SpaceRepresentationSpec)
-                        and obj.space.name == variable
-                        and obj.canonical_axis is not None):
-                    return obj.canonical_axis
+    for obj in space_specs(domains):
+        if obj.space.name == variable and obj.canonical_axis is not None:
+            return obj.canonical_axis
     return None
 
 
@@ -437,8 +483,8 @@ def _validate_spectrum(rec: dict, *, name_to_uid: dict, axis_by_var, where: str)
 
 def record_instance(*, domains, variable, material, value, units, source_kind,
                     source_ref, conditions=None, uncertainty=None, detail=None,
-                    configuration=None, simulation=None, instances_dir=None,
-                    slug_hint=None):
+                    configuration=None, simulation=None, derived_from=None,
+                    instances_dir=None, slug_hint=None):
     known = {n["id"] for n in build_graph_dict(domains)["nodes"]}
     if variable not in known:
         raise ValueError(f"unknown variable {variable!r}")
@@ -480,6 +526,17 @@ def record_instance(*, domains, variable, material, value, units, source_kind,
             raise ValueError(
                 "simulation backref must be a 64-hex sha256 record id")
         rec["simulation"] = simulation
+    # Input membership and the condition rules are build_instances' gate.
+    if derived_from is not None:
+        from omai.derived import check_shape, load_table
+
+        entry = check_shape(derived_from, load_table(), where="derived_from")
+        if variable != entry["output"]:
+            raise ValueError(f"{derived_from['operator']} produces "
+                             f"{entry['output']}, not {variable}")
+        rec["derived_from"] = {"operator": derived_from["operator"],
+                               "operator_uid": derived_from["operator_uid"],
+                               "inputs": list(derived_from["inputs"])}
     # The slug is (material, variable, source_ref) plus an optional caller
     # hint (k-mesh, cell size...). One paper legitimately reports several
     # values on the same node for the same material, so an existing file with
@@ -668,9 +725,9 @@ def write_instances(path: Path | None = None) -> Path:
 # /play/#id=<hash> is client-side (a crawler that pastes the link into Slack or
 # a social card never runs the JS, so the permalink unfurls to nothing). These
 # tiny static pages, one per committed value, carry the OG metadata a crawler
-# reads and then redirect a human to the live datasheet: the SAME resolver the
-# playground already speaks (#id=<hash>), so /i/<id>/ is a static shell over the
-# one renderer, never a second one. Byte-consistent with the /l/<id> Worker
+# reads and the value itself, with an ordinary link to the live datasheet: the
+# SAME resolver the playground already speaks (#id=<hash>). The page holds no
+# script, so a reader and a crawler see one document. Byte-consistent with the /l/<id> Worker
 # route (infra/site): both name the value the same way, one at request time for
 # the edge deployment, one at build time for any static host (GitHub Pages).
 def _share_prop(variable: str) -> str:
@@ -690,10 +747,12 @@ def _esc(s: object) -> str:
     return _html.escape(str(s), quote=True)
 
 
-def _js_number(v: object) -> str:
+def js_number(v: object) -> str:
     """A value as JavaScript's String(v) writes it (6.0 -> "6", 1.5e-05 ->
-    "0.000015"), so the stub, the /l/ Worker page, and the datasheet print
-    the same digits. Non-numbers fall back to str()."""
+    "0.000015"). Two contracts rest on it. The stub, the /l/ Worker page and
+    the datasheet print the same digits, and the sweep join (sweep_curves)
+    joins runs on these strings, so a change here moves curves too.
+    Non-numbers fall back to str()."""
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return str(v)
     x = float(v)
@@ -717,11 +776,11 @@ def _js_number(v: object) -> str:
 def _card_number(v: object) -> str:
     """The datasheet's fmtSig, String(Number(v.toPrecision(6))): six
     significant digits, ties away from zero, printed as JavaScript prints the
-    number. Zero and non-numbers go straight to _js_number."""
+    number. Zero and non-numbers go straight to js_number."""
     if isinstance(v, bool) or not isinstance(v, (int, float)) or v == 0:
-        return _js_number(v)
+        return js_number(v)
     d = Decimal(v)
-    return _js_number(float(d.quantize(Decimal(1).scaleb(d.adjusted() - 5),
+    return js_number(float(d.quantize(Decimal(1).scaleb(d.adjusted() - 5),
                                        rounding=ROUND_HALF_UP)))
 
 
@@ -730,29 +789,115 @@ def _card_number(v: object) -> str:
 _SHARE_ID_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
-def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
-    """One crawler-facing stub page per committed value, keyed by canonical id.
+# The fixed text of every value page, its one home. "committed" follows the
+# record grid. The MaterialsCodeGraph paragraph renders on simulation value
+# pages only (never on measurements) and opens with its link.
+VALUE_PAGE_TEXT = {
+    "committed": ("This value is committed to the OpenMaterials map, a versioned map of "
+                  "physical quantities and the formulas that connect them. The record names "
+                  "its source and conditions. Map data is licensed CC BY 4.0."),
+    "mcg_url": "https://materialscodegraph.com/?src=omai-value#hero-connect",
+    "mcg_link": "MaterialsCodeGraph",
+    "mcg_rest": (", a paid service from Da Vinci Labs (which also builds this site), runs "
+                 "simulation codes for AI agents over MCP. Each run gets a binding quote "
+                 "before it starts and a SHA-256 record of its input and output files after it."),
+}
 
-    Projects the same flat instances the site serves into a compact static
-    document each: a title naming the property and material (e.g. "Thermal
-    conductivity of Si | OpenMaterials"), an ``og:description`` carrying the
-    value with units, the record's kind and its source ref, the site's share
-    image, a ``canonical`` link and an instant redirect to the ``/play/#id=<id>``
-    datasheet, plus a visible paragraph with the value and a ``<noscript>`` link
-    so a reader with no JS still sees the value and reaches the datasheet. Every
-    interpolated field is HTML-escaped. Pure: a function of the projection
-    alone, so the wire is testable without touching the tree."""
+
+_COND_UNIT_SUFFIXES = (
+    ("_MW_per_m2K", " MW/(m\u00b2 K)"),
+    ("_kJ_per_mol", " kJ/mol"),
+    ("_W_per_mK", " W/(m K)"),
+    ("_angstrom", " \u00c5"),
+    ("_A2", " \u00c5\u00b2"),
+    ("_deg", "\u00b0"),
+    ("_um", " \u03bcm"),
+    ("_nm", " nm"),
+    ("_K", " K"),
+)
+
+
+def _condition_text(v: object, key: str = "") -> str:
+    """A condition value as the page prints it: a string as written (normalizing
+    bare kelvin suffixes like '1000K'), a number with its physical unit when the
+    key declares one (T -> K, *_angstrom -> Å, etc.), anything else as JSON."""
+    if isinstance(v, str):
+        if key == "T" and re.fullmatch(r"\d+(?:\.\d+)?K", v):
+            return v[:-1] + " K"
+        if key == "T_range" and re.fullmatch(r"\d+(?:\.\d+)?-\d+(?:\.\d+)?K", v):
+            return v[:-1] + " K"
+        return v
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        num = js_number(v)
+        if key == "T":
+            return f"{num} K"
+        for suffix, unit in _COND_UNIT_SUFFIXES:
+            if key.endswith(suffix):
+                return f"{num}{unit}"
+        return num
+    return json.dumps(v, sort_keys=True, ensure_ascii=False)
+
+
+def _source_parts(detail: object) -> dict[str, str]:
+    """Parse bibliographic citation, DOI, and arXiv id from a record's source.detail
+    using the same rules as docs/assets/sources.js:parts()."""
+    d = re.sub(r" ?\[[A-Z]{2,}[^\]]*\]", "", re.sub(r"\s+", " ", str(detail or ""))).strip()
+    m_doi = re.search(r"\bdoi:\s*(10\.[^\s;,]+[^\s;,.])", d, re.I)
+    m_arx = re.search(r"\barXiv:\s*([^\s;,]+[^\s;,.])", d, re.I)
+    doi = m_doi.group(1) if m_doi else ""
+    arxiv = m_arx.group(1) if m_arx else ""
+    cite = ""
+    m = re.match(r"^(.+?) ?\(([^()]*\bp\. ?\d+[^()]*)\)\.? (.+)$", d)
+    if m:
+        cite = re.sub(r",? (?:doi|arXiv):.*$", "", m.group(3)).rstrip(".")
+    else:
+        d_no_doi = re.sub(r",? ?\bdoi:\s*10\.[^\s;,]+[^\s;,.]", "", d, flags=re.I) if doi else d
+        m2 = re.match(r"^([^;()]*\(\d{4}\))(?:; (.*))?$", d_no_doi)
+        if m2:
+            cite = m2.group(1)
+    return {"cite": cite, "doi": doi, "arxiv": arxiv}
+
+
+def _source_citation(src: dict) -> tuple[str, str, str, str]:
+    """Return ``(label, cite, doi, arxiv)`` for a record's source dict.
+
+    When ``detail`` carries a bibliographic citation, ``label`` is the human
+    citation (plus ``doi:...`` or ``arXiv:...`` if present). Otherwise ``label``
+    falls back to ``ref`` without any internal ``paper:`` scheme prefix."""
+    ref = str(src.get("ref") or "")
+    parts = _source_parts(src.get("detail"))
+    cite, doi, arxiv = parts["cite"], parts["doi"], parts["arxiv"]
+    if cite:
+        suffix = f", doi:{doi}" if doi else (f", arXiv:{arxiv}" if arxiv else "")
+        return cite + suffix, cite, doi, arxiv
+    clean_ref = ref[6:] if ref.startswith("paper:") else ref
+    return clean_ref, "", doi, arxiv
+
+
+def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
+    """One static value page per committed value, keyed by canonical id.
+
+    Projects the same flat instances the site serves into a styled static
+    document each: standard site header and compact footer, theme-init script,
+    a title naming the property, material and value (matching the /l/ Worker
+    page), an ``og:description`` and ``meta[name=description]`` carrying the
+    value with units, record kind, and human-readable source citation (no raw
+    ``paper:`` slugs), a 3-column record presentation (Quantity, Conditions with
+    units, Provenance with full content-hash stamp), the fixed committed note,
+    an ordinary link to ``/play/#id=<id>``, and (on simulation records only)
+    the MaterialsCodeGraph disclosure paragraph. No redirect or refresh. Every
+    interpolated field is HTML-escaped. Pure: a function of the projection alone."""
     if instances is None:
         instances = build_instances()
     stubs: dict[str, str] = {}
     for e in instances:
         rid = e["id"]
-        prop = _share_prop(e.get("variable"))
+        variable = e.get("variable")
+        prop = _share_prop(variable)
         mat = e.get("material")
         mat_name = mat.get("name") if isinstance(mat, dict) else mat
         mat_name = str(mat_name) if mat_name else ""
         name = prop + (f" of {mat_name}" if mat_name else "")
-        title = f"{name} | OpenMaterials"
         value = ""
         if e.get("value") is not None:
             value = _card_number(e["value"])
@@ -761,24 +906,90 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
                 value += f" \u00b1 {_card_number(unc)}"
             if e.get("units"):
                 value += f" {e['units']}"
-        # The record's own kind and source ref; nothing is inferred.
+        # Name and value together, so no two pages share a title.
+        title = f"{name}: {value} | OpenMaterials" if value else f"{name} | OpenMaterials"
+        # Human citation from source.detail when present; never leak raw paper: slugs.
         src = e.get("source") or {}
-        ref = str(src.get("ref") or "")
-        facts = ", ".join(x for x in (str(src.get("kind") or ""),
-                                      f"source {ref}" if ref else "") if x)
+        kind = str(src.get("kind") or "")
+        src_label, src_cite, src_doi, src_arxiv = _source_citation(src)
+        src_fact = src_label if src_cite else (f"source {src_label}" if src_label else "")
+        facts = ", ".join(x for x in (kind, src_fact) if x)
         said = (value or "This value") + (f" ({facts})" if facts else "")
         desc = f"{said} is a committed value on the OpenMaterials map."
         target = f"/play/#id={rid}"
         canonical = f"https://openmaterials.ai/i/{rid}/"
+
+        node_href = ""
+        qty_rows: list[tuple[str, str, str]] = []
+        if variable:
+            node_href = "/map/#node=" + quote(str(variable), safe="")
+            # The base node id as link text, the full id in the anchor.
+            base = re.sub(r"\[.*$", "", str(variable))
+            qty_rows.append(("Property", f"<a href=\"{_esc(node_href)}\">{_esc(base)}</a>", ""))
+        if mat_name:
+            qty_rows.append(("Material", _esc(mat_name), ""))
+        if value:
+            qty_rows.append(("Value", _esc(value), " class=\"mono\""))
+
+        conditions = [f"{_esc(k)} = {_esc(_condition_text(v, key=str(k)))}"
+                      for k, v in (e.get("conditions") or {}).items()
+                      if v is not None and v != ""]
+
+        prov_rows: list[tuple[str, str, str]] = []
+        if kind or src_label:
+            if src_cite:
+                src_parts_html = [x for x in (_esc(kind), _esc(src_cite)) if x]
+                src_html = ", ".join(src_parts_html)
+                if src_doi:
+                    doi_href = "https://doi.org/" + quote(src_doi, safe="/")
+                    src_html += f", <a href=\"{_esc(doi_href)}\" rel=\"noopener\">doi:{_esc(src_doi)}</a>"
+                elif src_arxiv:
+                    arx_href = "https://arxiv.org/abs/" + quote(src_arxiv, safe="/")
+                    src_html += f", <a href=\"{_esc(arx_href)}\" rel=\"noopener\">arXiv:{_esc(src_arxiv)}</a>"
+            else:
+                src_html = _esc(", ".join(x for x in (kind, src_label) if x))
+            prov_rows.append(("Source", src_html, ""))
+        prov_rows.append(("Record", f"<code>{_esc(rid)}</code>", ""))
+
+        cols = []
+        if qty_rows:
+            dl_qty = "".join(
+                f"<div><dt>{label}</dt><dd{cls}>{dd}</dd></div>\n"
+                for label, dd, cls in qty_rows
+            )
+            cols.append(f"<div class=\"value-col\">\n<h2>Quantity</h2>\n<dl class=\"ledger\">\n{dl_qty}</dl>\n</div>\n")
+        if conditions:
+            cond_items = "".join(f"<li>{item}</li>\n" for item in conditions)
+            cols.append(f"<div class=\"value-col\">\n<h2>Conditions</h2>\n<ul class=\"value-conds\">\n{cond_items}</ul>\n</div>\n")
+        dl_prov = "".join(
+            f"<div><dt>{label}</dt><dd{cls}>{dd}</dd></div>\n"
+            for label, dd, cls in prov_rows
+        )
+        cols.append(f"<div class=\"value-col\">\n<h2>Provenance</h2>\n<dl class=\"ledger\">\n{dl_prov}</dl>\n</div>\n")
+
+        kind_cls = f" value-kind--{_esc(kind)}" if kind in ("simulation", "measurement") else ""
+        kind_badge = f" \u00b7 <span class=\"value-kind{kind_cls}\">{_esc(kind)}</span>" if kind else ""
+        fig_line = f"<p class=\"figure value-figure\">{_esc(value)}</p>\n" if value else ""
+        map_btn = f"<a class=\"btn btn--secondary btn--sm\" href=\"{_esc(node_href)}\">View on the map</a>" if node_href else ""
+        text = VALUE_PAGE_TEXT
+        mcg_line = (
+            f"<p class=\"value-mcg\"><a href=\"{_esc(text['mcg_url'])}\">{_esc(text['mcg_link'])}</a>"
+            f"{_esc(text['mcg_rest'])}</p>\n"
+        ) if kind == "simulation" else ""
+
         stubs[rid] = (
             "<!DOCTYPE html>\n"
             "<html lang=\"en\">\n"
             "<head>\n"
             "<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>{_esc(title)}</title>\n"
+            "<meta name=\"theme-color\" content=\"#F4F1EA\" media=\"(prefers-color-scheme: light)\">\n"
+            "<meta name=\"theme-color\" content=\"#0F0E0C\" media=\"(prefers-color-scheme: dark)\">\n"
             "<meta property=\"og:type\" content=\"website\">\n"
             "<meta property=\"og:site_name\" content=\"openmaterials.ai\">\n"
             f"<meta property=\"og:title\" content=\"{_esc(title)}\">\n"
+            f"<meta name=\"description\" content=\"{_esc(desc)}\">\n"
             f"<meta property=\"og:description\" content=\"{_esc(desc)}\">\n"
             "<meta property=\"og:image\" "
             "content=\"https://openmaterials.ai/assets/og.png\">\n"
@@ -791,13 +1002,36 @@ def build_share_stubs(instances: list[dict] | None = None) -> dict[str, str]:
             "CC BY 4.0 and code Apache 2.0.\">\n"
             "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
             f"<link rel=\"canonical\" href=\"{_esc(canonical)}\">\n"
-            f"<meta http-equiv=\"refresh\" content=\"0;url={_esc(target)}\">\n"
-            f"<script>location.replace({json.dumps(target)});</script>\n"
+            "<link rel=\"icon\" href=\"/assets/favicon.svg\" type=\"image/svg+xml\">\n"
+            "<link rel=\"apple-touch-icon\" href=\"/assets/apple-touch-icon.png\">\n"
+            "<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>\n"
+            "<link rel=\"preload\" href=\"/assets/fonts/newsreader-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n"
+            "<link rel=\"preload\" href=\"/assets/fonts/jetbrains-mono-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n"
+            "<link rel=\"stylesheet\" href=\"/assets/site.css\">\n"
             "</head>\n"
             "<body>\n"
+            "<a class=\"skip-link\" href=\"#main\">Skip to content</a>\n"
+            "<div data-site-header></div>\n"
+            "<main class=\"frame\" id=\"main\">\n"
+            "<header class=\"page-head value-head\">\n"
+            f"<p class=\"crumb value-stamp\"><a href=\"/map/\">Map</a> / Value{kind_badge} \u00b7 <span class=\"value-hash\" title=\"{_esc(rid)}\">{_esc(rid[:12])}</span></p>\n"
+            f"<h1>{_esc(name)}</h1>\n"
+            f"{fig_line}"
             f"<p>{_esc(name)}: {_esc(said)}.</p>\n"
-            f"<noscript><a href=\"{_esc(target)}\">Open the datasheet: "
-            f"{_esc(name)}</a></noscript>\n"
+            f"<div class=\"cta-row\"><a class=\"btn btn--primary btn--sm\" href=\"{_esc(target)}\">Open the datasheet</a>{map_btn}</div>\n"
+            "</header>\n"
+            "<section class=\"value-body\">\n"
+            "<div class=\"value-grid\">\n"
+            f"{''.join(cols)}"
+            "</div>\n"
+            "<div class=\"value-foot\">\n"
+            f"<p class=\"value-note\">{_esc(text['committed'])}</p>\n"
+            f"{mcg_line}"
+            "</div>\n"
+            "</section>\n"
+            "</main>\n"
+            "<div data-site-footer data-variant=\"compact\"></div>\n"
+            "<script src=\"/assets/site.js\"></script>\n"
             "</body>\n"
             "</html>\n"
         )
@@ -823,6 +1057,113 @@ def write_share_stubs(out_dir: Path | None = None) -> Path:
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(doc)
     return out_dir
+
+
+# The fixed pages of the sitemap, before and after the dynamic code pages.
+_SITEMAP_HEAD = (
+    "", "map/", "map-3d/", "map-trace/", "play/", "guide/", "document/", "openmaterials.pdf",
+    "codes/",
+)
+_SITEMAP_TAIL = (
+    "lean/", "lean/roadmap/", "lean/bridge/",
+    "agreement/", "lineage/", "plots/", "governance/",
+)
+
+
+def sitemap_paths(data_dir: Path | None = None) -> tuple[str, ...]:
+    """Static sitemap paths: the fixed sections plus one ``codes/<slug>/`` per
+    committed code in ``codes.json`` (falling back to ``registry.json``), sorted."""
+    data_dir = data_dir or (_DOCS / "data")
+    codes_path = data_dir / "codes.json"
+    reg_path = data_dir / "registry.json"
+    if codes_path.is_file():
+        slugs = sorted(json.loads(codes_path.read_text()))
+    elif reg_path.is_file():
+        slugs = sorted(json.loads(reg_path.read_text()).get("code", {}))
+    else:
+        slugs = []
+    return _SITEMAP_HEAD + tuple(f"codes/{s}/" for s in slugs) + _SITEMAP_TAIL
+
+
+SITEMAP_PATHS = sitemap_paths()
+
+
+def build_sitemap(instances: list[dict] | None = None, data_dir: Path | None = None) -> str:
+    """docs/sitemap.xml: sitemap_paths(), then one /i/<id>/ value page per
+    committed value in sorted id order. Pure."""
+    if instances is None:
+        instances = build_instances()
+    paths = sitemap_paths(data_dir)
+    urls = [f"https://openmaterials.ai/{path}" for path in paths]
+    urls += [f"https://openmaterials.ai/i/{rid}/" for rid in sorted(e["id"] for e in instances)]
+    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+            + "".join(f"  <url><loc>{_esc(u)}</loc></url>\n" for u in urls)
+            + "</urlset>\n")
+
+
+def write_sitemap(path: Path | None = None) -> Path:
+    """Write docs/sitemap.xml, so a new or removed value moves it in the same build."""
+    path = path or (_DOCS / "sitemap.xml")
+    path.write_text(build_sitemap())
+    return path
+
+
+def _fig1_points(instances: list[dict]) -> list[dict]:
+    """The values in the home page's Fig. 1: crystalline silicon's thermal
+    conductivity between 270 and 310 K, sorted by value. ``row`` is 0 for a
+    measurement, 1 for a published calculation (a ``paper:`` source) and 2 for
+    a recorded run."""
+    def temp(c: dict) -> float:
+        # like JavaScript's parseFloat: the leading number of "300 K" is 300
+        m = re.match(r"\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?", str(c.get("T", c.get("temperature_K"))))
+        return float(m.group(0)) if m else float("nan")
+    pts = []
+    for x in instances:
+        if not str(x.get("variable", "")).startswith("ThermalConductivity"):
+            continue
+        if x.get("material") not in ("Si", "Si (diamond)"):
+            continue
+        t, v = temp(x.get("conditions") or {}), float(x.get("value") or 0)
+        if not (270 <= t <= 310) or v <= 0:
+            continue
+        src = x.get("source") or {}
+        row = 0 if src.get("kind") == "measurement" else 1 if str(src.get("ref", "")).startswith("paper:") else 2
+        pts.append({"id": x["id"], "value": v, "units": x.get("units"), "T": t, "ref": src.get("ref"), "row": row})
+    return sorted(pts, key=lambda p: (p["value"], p["id"]))
+
+
+def build_summary(data_dir: Path | None = None) -> dict:
+    """docs/data/summary.json: the counts and the Fig. 1 points the home page
+    prints, read from the files they summarize, so the home page fetches about
+    1 KB instead of graph, instances, Lean and bindings files. Pure on its inputs."""
+    d = data_dir or (_DOCS / "data")
+    def load(name):
+        return json.loads((d / name).read_text())
+    g, codes, inst = load("graph.json"), load("codes.json"), load("instances.json")
+    lean, roadmap, bindings, ver = load("lean.json"), load("lean_roadmap.json"), load("formula_bindings.json"), load("version.json")
+    types = [n.get("type") for n in g["nodes"]]
+    params = sum(1 for link in g["links"] if link.get("kind") == "param")
+    kinds = [(i.get("source") or {}).get("kind") for i in inst]
+    cov = bindings.get("coverage", {})
+    return {
+        "version": ver["version"],
+        "nodes": len(types), "observable": types.count("observable"), "hidden": types.count("hidden"),
+        "parameter": types.count("parameter"),
+        "links": len(g["links"]), "formula_links": len(g["links"]) - params, "param_links": params,
+        "tiers": len(g["tiers"]), "operators": len(roadmap["rows"]), "codes": len(codes),
+        "values": len(inst), "simulations": kinds.count("simulation"), "measurements": kinds.count("measurement"),
+        "lean_nodes": len(lean["nodes"]),
+        "lean_operators": cov.get("operators_proved", cov.get("operators_compiled")),
+        "fig1": _fig1_points(inst),
+    }
+
+
+def write_summary(path: Path | None = None) -> Path:
+    """Write docs/data/summary.json from the data files written before it."""
+    path = path or (_DOCS / "data" / "summary.json")
+    path.write_text(json.dumps(build_summary(path.parent), separators=(",", ":")))
+    return path
 
 
 def write_spectra(path: Path | None = None) -> Path:
@@ -905,8 +1246,8 @@ def write_configurations(path: Path | None = None) -> Path:
 
 
 def build_registry(data_dir: Path | None = None) -> dict:
-    """``{kind: {uid: record path under docs/data/}}`` for every configuration
-    and model record, each alias mapped to its record's path too
+    """``{kind: {uid: record path under docs/data/}}`` for every configuration,
+    dataset and model record, each alias mapped to its record's path too
     (omai/data/registry.json). The wheel ships no docs/data/, so an installed
     package resolves uids against this file. Each record is checked by its
     kind (omai.evidence.check); a uid or alias registered twice is refused.
@@ -914,7 +1255,10 @@ def build_registry(data_dir: Path | None = None) -> dict:
     codes.json, checked by omai.evidence.check_releases. ``citation_keys``
     is ``{node: [condition keys]}``, omai.evidence.CITATION_KEYS: the keys
     under which a lineage cites a model, which the site reads to tell a record
-    citing unregistered evidence. ``retracted``, present when a record is,
+    citing unregistered evidence. ``dataset_keys`` is the same for datasets,
+    omai.evidence.DATASET_KEYS, and ``dataset`` maps each dataset uid to its
+    record. A model's ``training_set_sha256`` must name one of them.
+    ``retracted``, present when a record is,
     is ``{kind: {uid: {date, reason}}}`` over each uid and alias: those uids
     still resolve, and a reader never offers them as current. ``model_labels``
     is ``{release_label: uid}`` over the model records that state one: an
@@ -922,6 +1266,7 @@ def build_registry(data_dir: Path | None = None) -> dict:
     a code."""
     from omai.evidence import (
         CITATION_KEYS,
+        DATASET_KEYS,
         KINDS,
         check,
         check_releases,
@@ -934,7 +1279,8 @@ def build_registry(data_dir: Path | None = None) -> dict:
     codes = json.loads((data_dir / "codes.json").read_text())
     registry: dict[str, dict] = {
         "citation_keys": {node: list(keys) for node, keys in CITATION_KEYS.items()},
-        "code": check_releases(release_files(data_dir), codes)}
+        "code": check_releases(release_files(data_dir), codes),
+        "dataset_keys": {node: list(keys) for node, keys in DATASET_KEYS.items()}}
     for kind in KINDS:
         entries = registry.setdefault(kind, {})
         for path, record in records(kind, data_dir):
@@ -948,6 +1294,10 @@ def build_registry(data_dir: Path | None = None) -> dict:
                         kind, {})[uid] = record["retracted"]
     registry["model_labels"] = {r["release_label"]: r["uid"]
                                 for _, r in records("model", data_dir) if r.get("release_label")}
+    for path, r in records("model", data_dir):
+        if "training_set_sha256" in r and r["training_set_sha256"] not in registry["dataset"]:
+            raise ValueError(f"{path}: training_set_sha256 "
+                             f"{r['training_set_sha256'][:12]} names no dataset record")
     return registry
 
 
@@ -1151,15 +1501,17 @@ if __name__ == "__main__":
     print("wrote", write_graph())
     print("wrote", write_instances())
     # The per-value share stubs (docs/i/<id>/) are projected from the same
-    # instances, so they regenerate right after instances.json: a crawler-facing
-    # unfurl surface that redirects into the #id= resolver the playground speaks.
+    # instances, so they regenerate right after instances.json: one static
+    # value page each, linking the #id= datasheet the playground speaks.
     print("wrote", write_share_stubs())
     print("wrote", write_spectra())
     print("wrote", write_simulations())
     print("wrote", write_configurations())
     print("wrote", write_codes())
-    # After codes.json: the registry lists every representation's releases.
+    # After codes.json: the registry lists every representation's releases, and
+    # the sitemap derives its codes/<slug>/ URLs from codes.json.
     print("wrote", write_registry())
+    print("wrote", write_sitemap())
     print("wrote", write_catalog())
     # The version stamp is written BEFORE the exports that cite it (the lean
     # bundle stamps it), so every artifact of one build carries THIS build's
@@ -1203,6 +1555,8 @@ if __name__ == "__main__":
     # last, after write_version() has written docs/data/version.json.
     from omai.cross_code import build_agreement as _build_agreement
     print("wrote", _build_agreement())
+    # The home page's counts, read from the files above, after version.json and the roadmap.
+    print("wrote", write_summary())
     # Share links read a frozen snapshot of the files above, so it is taken after all of them.
     from omai.snapshots import write_snapshot as _write_snapshot
     print("wrote snapshot", _write_snapshot())

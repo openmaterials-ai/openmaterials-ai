@@ -3,10 +3,12 @@ message: >-
   If you use the openmaterials map or the omai kernel, please cite the
   project document and state the map version (docs/data/version.json) your
   work used.
-title: "openmaterials.ai: a versioned, content-addressed map of physics"
+title: "openmaterials.ai: an open map of materials physics"
+version: "0.8.0"
+date-released: 2026-12-12
 authors:
   - family-names: Barbalinardo
     given-names: Giuseppe
 repository-code: "https://github.com/openmaterials-ai/openmaterials-ai"
 url: "https://openmaterials.ai"
-license: Apache-2.0
+license: [Apache-2.0, CC-BY-4.0]

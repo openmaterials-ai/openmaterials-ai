@@ -256,16 +256,82 @@ def test_dft_representation_package_discovery_finds_the_specs():
     assert by_rep_space["ase"] == {"Structure"}
     assert "ase" not in by_rep_op
     # gpumd (2026-10-23): the three held-out fit errors, read from nep
-    # prediction mode; no operator spec.
+    # prediction mode, and (2026-12-11) the NEP forces of the same force file.
+    # No operator spec.
     assert by_rep_space["gpumd"] == {
-        "PotentialEnergyFitError", "PotentialForceFitError",
+        "Forces", "PotentialEnergyFitError", "PotentialForceFitError",
         "PotentialVirialFitError"}
     assert "gpumd" not in by_rep_op
+    # allegro (2026-12-10): strictly local E(3)-equivariant MLIP in NequIP;
+    # reuses Potential, TotalEnergy, Forces, Stress, and the energy and force
+    # test-split fit errors, plus solve_ground_state operator spec.
+    assert by_rep_space["allegro"] == {
+        "Potential", "TotalEnergy", "Forces", "Stress",
+        "PotentialEnergyFitError", "PotentialForceFitError"}
+    assert by_rep_op["allegro"] == {"solve_ground_state"}
     # 8 (qe 4 + pymatgen 4) + mace 4 + matgl 5 + fairchem 4 + vasp 7 + mp-api 3
-    # + ase 1 + gpumd 3 = 35 space specs; 2 (qe, pymatgen operator) + 3 MLIP +
-    # 4 vasp = 9 operator specs (mp-api, ase and gpumd add none).
-    assert len(space_specs) == 35, [a for a, _ in space_specs]
-    assert len(op_specs) == 9, [a for a, _ in op_specs]
+    # cp2k (2026-12-10): Quickstep GPW/GAPW Kohn-Sham DFT reusing 6 existing
+    # Ground state and Sources nodes plus 4 ground-state operator specs.
+    assert by_rep_space["cp2k"] == {
+        "Structure", "TotalEnergy", "Forces", "Stress", "BandGap", "MagneticMoment",
+    }
+    assert by_rep_op["cp2k"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell", "compute_band_gap",
+    }
+    # abinit (2026-12-10): plane-wave and PAW Kohn-Sham DFT reusing 5 existing
+    # Ground state and Sources nodes plus 4 ground-state operator specs.
+    assert by_rep_space["abinit"] == {
+        "Structure", "TotalEnergy", "Forces", "Stress", "BandGap",
+    }
+    assert by_rep_op["abinit"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell", "compute_band_gap",
+    }
+    # chgnet (2026-12-10): charge-informed universal MLIP reusing 4 existing
+    # Ground state and Sources nodes plus 1 ground-state operator spec.
+    assert by_rep_space["chgnet"] == {"Potential", "TotalEnergy", "Forces", "Stress"}
+    assert by_rep_op["chgnet"] == {"solve_ground_state"}
+    # deepmd-kit (2026-12-10): multi-backend MLIP reusing the same 4 existing
+    # Ground state and Sources nodes plus 1 ground-state operator spec.
+    assert by_rep_space["deepmd-kit"] == {"Potential", "TotalEnergy", "Forces", "Stress"}
+    assert by_rep_op["deepmd-kit"] == {"solve_ground_state"}
+    # sevennet (2026-12-10): equivariant GNN MLIP reusing the same 4 existing
+    # Ground state and Sources nodes plus 1 ground-state operator spec.
+    assert by_rep_space["sevennet"] == {"Potential", "TotalEnergy", "Forces", "Stress"}
+    assert by_rep_op["sevennet"] == {"solve_ground_state"}
+    # gpaw (2026-12-10): real-space, plane-wave and LCAO PAW Kohn-Sham DFT reusing
+    # 6 existing Ground state and Sources nodes plus 4 ground-state operator specs.
+    assert by_rep_space["gpaw"] == {
+        "Structure", "TotalEnergy", "Forces", "Stress", "BandGap", "MagneticMoment",
+    }
+    assert by_rep_op["gpaw"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell", "compute_band_gap",
+    }
+    # nequip (2026-12-10): multi-hop equivariant MLIP framework reusing the same
+    # 6 nodes as allegro (4 ground state and Sources plus 2 test-split fit errors)
+    # and 1 ground-state operator spec.
+    assert by_rep_space["nequip"] == {
+        "Potential", "TotalEnergy", "Forces", "Stress",
+        "PotentialEnergyFitError", "PotentialForceFitError"}
+    assert by_rep_op["nequip"] == {"solve_ground_state"}
+    # dftbplus (2026-12-10): SCC-DFTB reusing 4 existing Ground state and
+    # Sources nodes plus 3 ground-state operator specs.
+    assert by_rep_space["dftbplus"] == {"Structure", "TotalEnergy", "Forces", "Stress"}
+    assert by_rep_op["dftbplus"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell",
+    }
+    # siesta (2026-12-11): numerical atomic-orbital KS-DFT reusing the same 4
+    # nodes plus its own 3 ground-state operator specs.
+    assert by_rep_space["siesta"] == {"Structure", "TotalEnergy", "Forces", "Stress"}
+    assert by_rep_op["siesta"] == {
+        "solve_ground_state", "compute_forces_hf", "compute_stress_cell",
+    }
+    # + ase 1 + gpumd 4 + allegro 6 + cp2k 6 + abinit 5 + chgnet 4 + deepmd-kit 4
+    # + sevennet 4 + gpaw 6 + nequip 6 + dftbplus 4 + siesta 4 = 85 space specs.
+    # 2 (qe, pymatgen operator) + 3 MLIP + 4 vasp + 1 allegro + 4 cp2k + 4 abinit + 1 chgnet
+    # + 1 deepmd-kit + 1 sevennet + 4 gpaw + 1 nequip + 3 dftbplus + 3 siesta = 32
+    # operator specs.
+    assert len(space_specs) == 85, [a for a, _ in space_specs]
+    assert len(op_specs) == 32, [a for a, _ in op_specs]
 
 
 def test_qe_ground_state_units_are_the_declared_ones():

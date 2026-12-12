@@ -209,7 +209,7 @@ All five licenses verified from primary sources; each JSON entry now carries
 
 | Representation | License (verified 2026-07-11) | Canonical citation | DOI |
 |---|---|---|---|
-| **i-PI** | **dual GPL-2.0 / MIT** (user's choice; `licenses/LICENSE.md`: "distributed under both the GPL and MIT licenses") | Y. Litman, V. Kapil, Y. M. Y. Feldman, et al., i-PI 3.0, J. Chem. Phys. **161**, 062504 (2024) | 10.1063/5.0215869 |
+| **i-PI** | **dual GPL-3.0-or-later / MIT** (user's choice; `licenses/LICENSE.md`: "distributed under both the GPL and MIT licenses") | Y. Litman, V. Kapil, Y. M. Y. Feldman, et al., i-PI 3.0, J. Chem. Phys. **161**, 062504 (2024) | 10.1063/5.0215869 |
 | **PLUMED** | **LGPL-3.0** (`COPYING.LESSER`) | G. A. Tribello, M. Bonomi, D. Branduardi, C. Camilloni, G. Bussi, PLUMED 2, Comput. Phys. Commun. **185**, 604 (2014) | 10.1016/j.cpc.2013.09.018 |
 | **CP2K** | **GPL-2.0-or-later** (`LICENSE`) | T. D. Kuhne, M. Iannuzzi, M. Del Ben, et al., CP2K, J. Chem. Phys. **152**, 194103 (2020) | 10.1063/5.0007045 |
 | **eOn** | **BSD-3-Clause** (repo `LICENSE`, (c) eOn Development Team 2010-present) | S. T. Chill, M. Welborn, R. Terrell, L. Zhang, J.-C. Berthet, A. Pedersen, H. Jonsson, G. Henkelman, EON, Model. Simul. Mater. Sci. Eng. **22**, 055002 (2014) | 10.1088/0965-0393/22/5/055002 |

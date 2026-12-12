@@ -1,10 +1,12 @@
 """Per-code adapter specs for the molecular domain.
 
-Two representations: orca (molecular quantum chemistry, the map's first molecular code) and
-openmm (classical force-field MD, a new engine class). Both attach specs to
-pre-existing nodes (TotalEnergy, Forces, Temperature, Pressure, Trajectory) as
-well as the new molecular nodes (HOMOLUMOGap, ReactionBarrier). build_codes
-discovers every SpaceRepresentationSpec module-level object in this package.
+Five representations: orca (proprietary molecular quantum chemistry), pyscf
+(Apache-2.0 molecular quantum chemistry with the gpu4pyscf GPU backend), openmm
+(classical force-field MD), gromacs (LGPL-2.1-or-later classical MD with
+native CUDA acceleration), and bamboo (GPL-2.0-or-later liquid-electrolyte MLFF
+in LAMMPS). Each attaches specs to pre-existing nodes as well as
+the molecular nodes. build_codes discovers every SpaceRepresentationSpec
+module-level object in this package.
 """
 
 from omai.molecular.representation.orca import (
@@ -16,11 +18,41 @@ from omai.molecular.representation.orca import (
     ORCA_COMPUTE_REACTION_BARRIER,
     ORCA_COMPUTE_BOND_DISSOCIATION,
 )
+from omai.molecular.representation.pyscf import (
+    PYSCF_TOTAL_ENERGY,
+    PYSCF_FORCES,
+    PYSCF_HOMO_LUMO_GAP,
+    PYSCF_BOND_DISSOCIATION_ENERGY,
+    PYSCF_MOLECULAR_FREQUENCY,
+    PYSCF_REACTION_BARRIER,
+    PYSCF_REACTION_ENERGY,
+    PYSCF_COMPUTE_HOMO_LUMO_GAP,
+    PYSCF_COMPUTE_MOLECULAR_FREQUENCIES,
+    PYSCF_COMPUTE_BOND_DISSOCIATION,
+    PYSCF_COMPUTE_REACTION_BARRIER,
+)
 from omai.molecular.representation.openmm import (
     OPENMM_TRAJECTORY,
     OPENMM_TEMPERATURE,
     OPENMM_PRESSURE,
     OPENMM_TOTAL_ENERGY,
+)
+from omai.molecular.representation.gromacs import (
+    GROMACS_MASS_DENSITY,
+    GROMACS_MEAN_SQUARED_DISPLACEMENT,
+    GROMACS_POTENTIAL,
+    GROMACS_PRESSURE,
+    GROMACS_TEMPERATURE,
+    GROMACS_TOTAL_ENERGY,
+    GROMACS_TRAJECTORY,
+    GROMACS_VELOCITY_AUTOCORRELATION,
+)
+from omai.molecular.representation.bamboo import (
+    BAMBOO_DIFFUSIVITY,
+    BAMBOO_MASS_DENSITY,
+    BAMBOO_MEAN_POTENTIAL_ENERGY,
+    BAMBOO_POTENTIAL,
+    BAMBOO_STRUCTURE,
 )
 
 __all__ = [
@@ -31,8 +63,32 @@ __all__ = [
     "ORCA_COMPUTE_HOMO_LUMO_GAP",
     "ORCA_COMPUTE_REACTION_BARRIER",
     "ORCA_COMPUTE_BOND_DISSOCIATION",
+    "PYSCF_TOTAL_ENERGY",
+    "PYSCF_FORCES",
+    "PYSCF_HOMO_LUMO_GAP",
+    "PYSCF_BOND_DISSOCIATION_ENERGY",
+    "PYSCF_MOLECULAR_FREQUENCY",
+    "PYSCF_REACTION_BARRIER",
+    "PYSCF_REACTION_ENERGY",
+    "PYSCF_COMPUTE_HOMO_LUMO_GAP",
+    "PYSCF_COMPUTE_MOLECULAR_FREQUENCIES",
+    "PYSCF_COMPUTE_BOND_DISSOCIATION",
+    "PYSCF_COMPUTE_REACTION_BARRIER",
     "OPENMM_TRAJECTORY",
     "OPENMM_TEMPERATURE",
     "OPENMM_PRESSURE",
     "OPENMM_TOTAL_ENERGY",
+    "GROMACS_MASS_DENSITY",
+    "GROMACS_MEAN_SQUARED_DISPLACEMENT",
+    "GROMACS_POTENTIAL",
+    "GROMACS_PRESSURE",
+    "GROMACS_TEMPERATURE",
+    "GROMACS_TOTAL_ENERGY",
+    "GROMACS_TRAJECTORY",
+    "GROMACS_VELOCITY_AUTOCORRELATION",
+    "BAMBOO_DIFFUSIVITY",
+    "BAMBOO_MASS_DENSITY",
+    "BAMBOO_MEAN_POTENTIAL_ENERGY",
+    "BAMBOO_POTENTIAL",
+    "BAMBOO_STRUCTURE",
 ]

@@ -113,7 +113,7 @@ export function svg(snap, ids, { mapHref = "../../map/", fitUnder = 0 } = {}) {
     const n = L.nodes.get(i);
     const sym = symbolSVG(n.sym);
     const cls = "sm-node" + (L.ctx.has(i) ? " sm-ctx" : "") + (n.type === "hidden" ? " sm-hid" : "");
-    out.push(`<a href="${mapHref}#node=${esc(i)}" class="${cls}"><title>${esc(n.name)}: ${esc(i)}</title>`);
+    out.push(`<a href="${mapHref}#node=${encodeURIComponent(i)}" class="${cls}"><title>${esc(n.name)}: ${esc(i)}</title>`);
     out.push(`<rect x="${f0(p.x)}" y="${f0(p.y)}" width="${BOX_W}" height="${BOX_H}" rx="6"/>`);
     if (sym) {
       out.push(`<text class="sm-name" x="${f0(p.x + 12)}" y="${f0(p.y + 20)}">${esc(truncate(n.name, 26))}</text>`);

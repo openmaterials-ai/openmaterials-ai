@@ -122,9 +122,10 @@ convention.
 Every transport quantity is a function of **(doping, temperature)**, stored as a
 full `(n_doping, n_temperature, 3, 3)` tensor (`data.py` np.zeros
 `n_t_size + (3,3)`; `to_data()` writes the upper triangle xx,xy,xz,yy,yz,zz per
-`(n,t)` row, `data.py:464-489`). They are **full arrays, not scalars**. Scalar
-reduction (`tensor_average`, isotropic trace/3) is a reporting convenience only
-(`run.py:588-590`); the GaAs single-number mobility is a reduction at one
+`(n,t)` row, `data.py:464-489`). They are **full arrays, not scalars**. amset's
+printed `tensor_average` (trace/3, `run.py:588-590`) is a reporting convenience
+only. The map serves the mean_window triple instead (revision of 2026-12-11
+below). The GaAs single-number mobility is a trace/3 reduction at one
 `(doping, T)`. Ingest the full grid via the representation/discretization layer,
 with doping (cm^-3) and T (K) as the grid axes. Doping sign convention: **positive
 = p-type, negative = n-type** (`defaults.yaml:8`).
@@ -399,3 +400,11 @@ channel, wrt}`).
   (VaspAmsetMaker, lattice-vs-electronic kappa mandate);
   `scans/config-thermo-atomistic-skills.md` (IonicConductivity dimension,
   the conductivity-family precedent).
+
+## Revision 2026-12-11: served scalar and kappa unit
+
+The map serves the mean_window triple for `ElectricalConductivity[carrier=electronic]`, `SeebeckCoefficient` and `ElectronicThermalConductivity`: `sigma = tr(sigma)/3`, `S = tr(sigma S)/tr(sigma)` and `kappa_e = tr(K)/3 - T sigma S^2`, recorded as `component=mean_window` (`omai/electronic_transport/mean_window.py`). `K = kappa_e + T sigma S S` is the zero-field tensor, the inverse of BoltzTraP2's `kappa = L22 - T L11 S S` (`bandlib.py:541-547` at 25.3.1), with S converted from muV/K to V/K. The triple is the Onsager triple of the direction-mean transport window. It equals trace/3 of each tensor only when S is isotropic. amset's printed `tensor_average` of S is `tr(S)/3`, so it agrees with the served S when S or sigma is isotropic and in general differs when S is anisotropic: -222 against -167 muV/K on a monoclinic test case. For sigma and mobility the two agree, since both are linear in the transport weights at fixed carrier density.
+
+The tensors are read from the JSON output, `to_dict` (`data.py:412-420`, written at `514-519`, with `file_format: json` the default at `defaults.yaml:58`). The txt and csv output holds `to_data` rows, the upper triangle only (`data.py:464-473`). It loses the lower half of a nonsymmetric S and is refused.
+
+The kappa unit is closed. `calc_Onsager_coefficients` divides L11, L12 and L22 by the same cell volume and by SI unit combinations (`bandlib.py:516-528`), so kappa is in W/(m K) whenever sigma is in S/m. amset 0.5.1 does not pin BoltzTraP2 (`METADATA`, `Requires-Dist: BoltzTraP2`), and the source was read at 25.3.1, so each record states the BoltzTraP2 version.
