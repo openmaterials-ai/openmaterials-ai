@@ -7,7 +7,9 @@ const vm = require('node:vm');
 const FB = require('../lean/bridge/lib.js');
 const LW = require('./lean-map.js');
 const page = fs.readFileSync(__dirname + '/index.html','utf8');
-const handlers = page.slice(page.indexOf('function selectOperator(id){'),page.indexOf("window.addEventListener('hashchange', applyHash);"));
+const handlers = page.slice(page.indexOf('function selectOperator(id, redraw){'),page.indexOf("window.addEventListener('hashchange', applyHash);"));
+// the drawer's Lean wrappers, one line each in the page
+const wrappers = ['function leanSection(', 'function leanText('].map(head => { const i = page.indexOf(head); return page.slice(i, page.indexOf('\n', i)); }).join('\n');
 function harness() {
   class Element {
     constructor(){ this.value=''; this.textContent=''; this.innerHTML=''; this.style={}; this.handlers={}; this.classes={}; this.classList={toggle:(key,value)=>{this.classes[key]=value;}}; }
@@ -26,7 +28,7 @@ function harness() {
   const calls=[];
   const context={URLSearchParams,FB,LW,formalData,formalLoaded:true,layersData:{quantities:{},formulas:{},bindings:{},axioms:[]},LM:{quantities:new Map(),formulas:new Map()},formalDeclarations:FB.declarationIndex(formalData),
     formulaBindings:{operators:{source_formula:formalData.inventory.operators[0]}},document,location,
-    history:{replaceState:(_,__,hash)=>{location.hash=hash.startsWith('#')?hash:'';}},
+    history:{replaceState:(_,__,hash)=>{location.hash=hash.startsWith('#')?hash:'';},pushState:(_,__,hash)=>{location.hash=hash.startsWith('#')?hash:'';}},
     panelEl:new Element(),captionEl:{hidden:false},mapStatus:new Element(),depth:'overview',
     vp:{querySelectorAll:selector=>selector==='.node'?nodeElements:edgeElements},
     pos:{Input:{},Output:{}},nodeById:{Input:{id:'Input'},Output:{id:'Output'}},
@@ -35,7 +37,7 @@ function harness() {
     fitTo:(ids,anchor)=>calls.push({type:'fit',ids,anchor}),
     selectNode:node=>calls.push({type:'node',id:node.id}),
     neighborhood:id=>[id],toggleCode:()=>{},picked:new Set(),};
-  vm.createContext(context);new vm.Script(handlers).runInContext(context);
+  vm.createContext(context);new vm.Script('var bindingsDone=true;\n'+wrappers+'\n'+handlers).runInContext(context);
   return {context,elements,calls,nodeElements,formalData};
 }
 test('map toolbar opens the upstream navigator and leaves scientific records untouched',()=>{

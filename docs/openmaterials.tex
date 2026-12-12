@@ -256,7 +256,7 @@ shape is already here.
 \section{Where we are, and what is next}
 
 Today the framework is real and growing. It has an operator layer and a
-representation layer, 33 ingested representations (kaldo, phono3py, phonopy,
+representation layer, 50 ingested representations (kaldo, phono3py, phonopy,
 pymatgen, ShengBTE, Quantum ESPRESSO, D3Q, VASP, LAMMPS, GPUMD, i-PI, xtb, the
 machine-learned potentials matgl / MACE / fairchem, the database representation mp-api,
 and the CALPHAD, amset, ORCA, OpenMM, and AtomisticSkills mat-* / chem-*
@@ -513,7 +513,7 @@ three exists today; the other two are designed and not yet built.
   \item The code parser will import a codebase as a representation: mapping the
   code's input, output, and intermediate files and key lines onto the nodes and
   edges the code implements (structure), and letting a run of the code be recorded
-  as an instance (values). The 33 representations on today's map were authored by
+  as an instance (values). The 50 representations on today's map were authored by
   hand against this contract; the parser that automates the mapping is not yet
   built.
   \item The run parser will read a concrete run and record its inputs (from the
@@ -836,10 +836,10 @@ the reviewers decide what enters the commons.
 
 Today's map is 303 change records past v1, its frozen genesis version:
 134 typed quantities plus 3 promoted
-parameters, the symbolic formula on every relational edge, 33 representations
+parameters, the symbolic formula on every relational edge, 50 representations
 mapped (phono3py 31 variables, kaldo 28, phonopy 22, pymatgen 22, ShengBTE 20,
-QE 14, GPUMD 14, mp-api 13, LAMMPS 12, VASP 10, pycalphad 7, i-PI 4, and a further
-twenty-one codes and mat-* / chem-* skills at five or fewer each), and real instances
+GPUMD 15, QE 14, mp-api 13, LAMMPS 12, VASP 10, GROMACS 8, pycalphad 7, PySCF 7,
+and a further thirty-seven codes and mat-* / chem-* skills at six or fewer each), and real instances
 computed through the framework: cross-code silicon thermal conductivity
 (Tersoff potential, 8x8x8 mesh, 300 K: kaldo 19.46 RTA and 26.91 direct,
 phono3py 16.74 RTA and 24.30 direct, in W/m K) plus an LGPS activation energy
@@ -1188,7 +1188,7 @@ produced by some operation:
         (Phase 1 stubs the upstream of the potential), or measured observables (a
         thermal conductivity reported from a TDTR experiment, a Raman peak). The
         representation of a source state carries the externally supplied value (e.g.,
-        $5.43\,\textup{\AA}$ for the lattice constant of silicon, or $T = 300\,\text{K}$);
+        $5.43\,\text{\AA}$ for the lattice constant of silicon, or $T = 300\,\text{K}$);
         its discretization scheme is trivial (a singleton choice rather than a refinable
         mesh) but its error is still meaningful (experimental uncertainty, or
         definitional precision).
@@ -2092,7 +2092,7 @@ sense.}
 \subsection{Representation functors (codes)}
 
 Each adapter is a representation functor over the operator DAG. Fifteen
-adapter modules are now ingested in the thermal-transport domain alone (33
+adapter modules are now ingested in the thermal-transport domain alone (50
 representations map the whole graph), in three tiers. The four BTE / harmonic codes that consume
 force constants:
 
@@ -2483,7 +2483,7 @@ We have committed to Python for Sprint 1. The trade-offs were:
 
 The operator layer is an architectural commitment, not an implementation. The implementation
 began as a Python skeleton plus adapters for three thermal-transport codes and has since grown
-to the map of Part~\ref{part:status}, which holds 33 representations. The
+to the map of Part~\ref{part:status}, which holds 50 representations. The
 artifact that motivates the project (a paper-worthy demonstration of cross-code reconciliation
 and decomposed error bounds for lattice thermal conductivity) is downstream of the operator layer but
 is the operator layer's first proof-of-value.
@@ -3346,11 +3346,11 @@ numbers:
         vendored Tersoff potential, each paired with a committed conformance
         target (eight targets total) that a re-run must reproduce within its
         stated tolerance.
-  \item \textbf{Dimensional gate.} Of the 134 operator edges the gate walks, 59
+  \item \textbf{Dimensional gate.} Of the 134 operator edges the gate walks, 62
         are ok, none is a violation (the schematic Gr\"uneisen contraction that
         was one is now the Maradudin-Fein form, which the gate skips: the eigenvector
         symbol carries no dimension and the mass square root $(m_i m_j)^{-1/2}$ is a
-        fractional power the gate does not reduce), and 75 are
+        fractional power the gate does not reduce), and 72 are
         skipped (not closed-form
         \texttt{Eq} edges the gate can check, most of them the opaque solver
         edges of the newer domains, plus the composites depolarization

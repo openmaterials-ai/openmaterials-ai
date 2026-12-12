@@ -89,7 +89,7 @@ def test_footer_links_codes_and_lean():
         "Da Vinci Labs",
         "LICENSE-DATA",
         "LICENSE",
-        "GOVERNANCE.md",
+        "governance/",
         "No cookies or analytics. The site stores your theme choice in your browser. The Playground\\'s Learn tab sends a paper\\'s text through our relay to Anthropic\\'s API, see the note on that tab. Hosted on Cloudflare.",
     ):
         assert needle in SITE_JS, needle

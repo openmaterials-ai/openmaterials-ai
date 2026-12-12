@@ -1066,7 +1066,7 @@ _SITEMAP_HEAD = (
 )
 _SITEMAP_TAIL = (
     "lean/", "lean/roadmap/", "lean/bridge/",
-    "agreement/", "lineage/",
+    "agreement/", "lineage/", "plots/", "governance/",
 )
 
 
@@ -1106,6 +1106,63 @@ def write_sitemap(path: Path | None = None) -> Path:
     """Write docs/sitemap.xml, so a new or removed value moves it in the same build."""
     path = path or (_DOCS / "sitemap.xml")
     path.write_text(build_sitemap())
+    return path
+
+
+def _fig1_points(instances: list[dict]) -> list[dict]:
+    """The values in the home page's Fig. 1: crystalline silicon's thermal
+    conductivity between 270 and 310 K, sorted by value. ``row`` is 0 for a
+    measurement, 1 for a published calculation (a ``paper:`` source) and 2 for
+    a recorded run."""
+    def temp(c: dict) -> float:
+        # like JavaScript's parseFloat: the leading number of "300 K" is 300
+        m = re.match(r"\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?", str(c.get("T", c.get("temperature_K"))))
+        return float(m.group(0)) if m else float("nan")
+    pts = []
+    for x in instances:
+        if not str(x.get("variable", "")).startswith("ThermalConductivity"):
+            continue
+        if x.get("material") not in ("Si", "Si (diamond)"):
+            continue
+        t, v = temp(x.get("conditions") or {}), float(x.get("value") or 0)
+        if not (270 <= t <= 310) or v <= 0:
+            continue
+        src = x.get("source") or {}
+        row = 0 if src.get("kind") == "measurement" else 1 if str(src.get("ref", "")).startswith("paper:") else 2
+        pts.append({"id": x["id"], "value": v, "units": x.get("units"), "T": t, "ref": src.get("ref"), "row": row})
+    return sorted(pts, key=lambda p: (p["value"], p["id"]))
+
+
+def build_summary(data_dir: Path | None = None) -> dict:
+    """docs/data/summary.json: the counts and the Fig. 1 points the home page
+    prints, read from the files they summarize, so the home page fetches about
+    1 KB instead of graph, instances, Lean and bindings files. Pure on its inputs."""
+    d = data_dir or (_DOCS / "data")
+    def load(name):
+        return json.loads((d / name).read_text())
+    g, codes, inst = load("graph.json"), load("codes.json"), load("instances.json")
+    lean, roadmap, bindings, ver = load("lean.json"), load("lean_roadmap.json"), load("formula_bindings.json"), load("version.json")
+    types = [n.get("type") for n in g["nodes"]]
+    params = sum(1 for link in g["links"] if link.get("kind") == "param")
+    kinds = [(i.get("source") or {}).get("kind") for i in inst]
+    cov = bindings.get("coverage", {})
+    return {
+        "version": ver["version"],
+        "nodes": len(types), "observable": types.count("observable"), "hidden": types.count("hidden"),
+        "parameter": types.count("parameter"),
+        "links": len(g["links"]), "formula_links": len(g["links"]) - params, "param_links": params,
+        "tiers": len(g["tiers"]), "operators": len(roadmap["rows"]), "codes": len(codes),
+        "values": len(inst), "simulations": kinds.count("simulation"), "measurements": kinds.count("measurement"),
+        "lean_nodes": len(lean["nodes"]),
+        "lean_operators": cov.get("operators_proved", cov.get("operators_compiled")),
+        "fig1": _fig1_points(inst),
+    }
+
+
+def write_summary(path: Path | None = None) -> Path:
+    """Write docs/data/summary.json from the data files written before it."""
+    path = path or (_DOCS / "data" / "summary.json")
+    path.write_text(json.dumps(build_summary(path.parent), separators=(",", ":")))
     return path
 
 
@@ -1498,6 +1555,8 @@ if __name__ == "__main__":
     # last, after write_version() has written docs/data/version.json.
     from omai.cross_code import build_agreement as _build_agreement
     print("wrote", _build_agreement())
+    # The home page's counts, read from the files above, after version.json and the roadmap.
+    print("wrote", write_summary())
     # Share links read a frozen snapshot of the files above, so it is taken after all of them.
     from omai.snapshots import write_snapshot as _write_snapshot
     print("wrote snapshot", _write_snapshot())

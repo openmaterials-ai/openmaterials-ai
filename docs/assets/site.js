@@ -1,6 +1,7 @@
-/* openmaterials.ai shell (spec 2.3 to 2.5): header, footer, theme toggle, version stamp, copy
+/* openmaterials.ai shell (spec 2.3 to 2.5): header, footer, theme button, version stamp, copy
    buttons. A page places <div data-site-header></div> (data-variant="app" on the four tool pages)
-   and <div data-site-footer></div>, then loads this script. Links resolve against the assets/
+   and <div data-site-footer></div>, then loads this script. Every page gets the same full-bleed
+   header, with the theme button in it. Links resolve against the assets/
    directory the script lives in, so one file serves every page depth. */
 (function () {
   'use strict';
@@ -22,7 +23,7 @@
     ['Map', [['Map', 'map/'], ['Map in 3D', 'map-3d/'], ['Tracer', 'map-trace/'], ['Playground', 'play/'], ['Learn a paper', 'play/#tab=learn']]],
     ['Evidence', [['Cross-code agreement', 'agreement/'], ['Lineage tour', 'lineage/'], ['Lean', 'lean/'], ['Formalization roadmap', 'lean/roadmap/']]],
     ['Reference', [['Guide', 'guide/'], ['Document', 'document/'], ['PDF', 'openmaterials.pdf'], ['Codes', 'codes/']]],
-    ['Project', [['GitHub', REPO], ['Contribute a value', '#contribute'], ['Contribution guide', BLOB + 'CONTRIBUTING.md'], ['Governance', BLOB + 'GOVERNANCE.md'], ['Citation', '#cite']]]
+    ['Project', [['GitHub', REPO], ['Contribute a value', '#contribute'], ['Contribution guide', BLOB + 'CONTRIBUTING.md'], ['Governance', 'governance/'], ['Citation', '#cite']]]
   ];
   var THEMES = [
     ['system', 'System', '<rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/>'],
@@ -34,16 +35,19 @@
     var here = location.href.split('#')[0].split('?')[0];
     return here.indexOf(root) === 0 ? here.slice(root.length).split('/')[0] + '/' : '';
   }
+  // The glyph of assets/logo.svg in ink, without its tile (the tile stays on the favicon and the
+  // touch icon): two sources through one hidden step into the addressed value.
   function mark() {
-    return '<img class="om-mark" src="' + assets + 'logo.svg" alt="" width="20" height="20">openmaterials.ai';
+    return '<svg class="om-mark" viewBox="8 11 50 36" aria-hidden="true" focusable="false" fill="currentColor">' +
+      '<path d="M18.50 21.85 L27.15 27.14 L28.46 25.38 L20.89 18.63 Z"/><path d="M18.92 40.05 L28.33 32.51 L27.08 30.69 L16.66 36.75 Z"/>' +
+      '<path d="M34.73 32.94 L39.20 33.94 L40.22 31.76 L36.60 28.96 Z"/><circle cx="16" cy="17.5" r="4.6"/><circle cx="14" cy="41" r="4.6"/>' +
+      '<circle cx="31.5" cy="29" r="4.6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="47.5" cy="36.5" r="8.6"/>' +
+      '<circle class="om-eye" cx="47.5" cy="36.5" r="3.7"/></svg>openmaterials.ai';
   }
-  // Radios that share a name form one group, so each fieldset gets its own name.
-  function themeField(name) {
-    return '<fieldset class="theme"><legend class="sr-only">Theme</legend>' + THEMES.map(function (t) {
-      return '<label><input type="radio" name="' + name + '" value="' + t[0] + '">' +
-        '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + t[2] + '</svg>' +
-        '<span class="sr-only">' + t[1] + '</span></label>';
-    }).join('') + '</fieldset>';
+  // One button cycles the theme: system, light, dark. Its icon shows the current choice.
+  function themeButton() {
+    return '<button class="theme-toggle" type="button" id="om-theme" aria-label="Theme: System">' +
+      '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + THEMES[0][2] + '</svg></button>';
   }
 
   function header(app) {
@@ -55,10 +59,10 @@
       '<a class="wordmark" href="' + root + '" aria-label="OpenMaterials home">' + mark() + '</a>' +
       '<nav class="site-nav" aria-label="Primary">' + links + '</nav>' +
       '<a class="pill pill--mono at-961" id="om-version" href="' + site('#cite') + '">map ' + VERSION + '</a>' +
-      (app ? themeField('theme') : '') +
+      themeButton() +
       '<a class="btn btn--secondary btn--sm" href="' + REPO + '">GitHub</a>' +
       '<details class="menu"><summary class="btn btn--ghost btn--sm">Menu</summary>' +
-      '<nav aria-label="Menu">' + links + '<a href="' + REPO + '">GitHub</a>' + (app ? themeField('theme-menu') : '') + '</nav></details>' +
+      '<nav aria-label="Menu">' + links + '<a href="' + REPO + '">GitHub</a></nav></details>' +
       '</div></header>';
   }
 
@@ -67,10 +71,10 @@
       '<p>OpenMaterials, by <a href="https://dvnclabs.com">Da Vinci Labs</a> · ' +
       '<a href="' + BLOB + 'LICENSE">Apache 2.0</a> (code) · ' +
       '<a href="' + BLOB + 'LICENSE-DATA">CC BY 4.0</a> (map data) · ' +
-      '<a href="' + BLOB + 'GOVERNANCE.md">Governance</a>.</p>' +
+      '<a href="' + site('governance/') + '">Governance</a>.</p>' +
       '<p class="footer-privacy">No cookies or analytics. The site stores your theme choice in your browser. The Playground\'s Learn tab sends a paper\'s text through our relay to Anthropic\'s API, see the note on that tab. Hosted on Cloudflare.</p>' +
       '</div>';
-    var row = '<div class="footer-row"><span id="om-stamp" class="mono">' + stampHtml(VERSION) + '</span>' + themeField('theme') + '</div>';
+    var row = '<div class="footer-row"><span id="om-stamp" class="mono">' + stampHtml(VERSION) + '</span></div>';
     if (compact) {
       return '<footer class="site-footer site-footer--compact"><div class="wrap">' + legal + row + '</div></footer>';
     }
@@ -89,20 +93,21 @@
   }
 
   function wireTheme() {
-    var html = document.documentElement;
-    var inputs = document.querySelectorAll('.theme input');
+    var html = document.documentElement, btn = document.getElementById('om-theme');
+    if (!btn || !btn.addEventListener) return;
+    function index() { var cur = html.dataset.theme || 'system'; for (var i = 0; i < THEMES.length; i++) if (THEMES[i][0] === cur) return i; return 0; }
     function sync() {
-      var cur = html.dataset.theme || 'system';
-      for (var i = 0; i < inputs.length; i++) inputs[i].checked = inputs[i].value === cur;
+      var t = THEMES[index()];
+      btn.querySelector('svg').innerHTML = t[2];
+      btn.setAttribute('aria-label', 'Theme: ' + t[1]);
+      btn.title = 'Theme: ' + t[1];
     }
-    for (var i = 0; i < inputs.length; i++) {
-      inputs[i].addEventListener('change', function (e) {
-        var v = e.target.value;
-        if (v === 'system') delete html.dataset.theme; else html.dataset.theme = v;
-        try { if (v === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', v); } catch (err) { /* storage blocked: the choice lasts for this view */ }
-        sync();
-      });
-    }
+    btn.addEventListener('click', function () {
+      var v = THEMES[(index() + 1) % THEMES.length][0];
+      if (v === 'system') delete html.dataset.theme; else html.dataset.theme = v;
+      try { if (v === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', v); } catch (err) { /* storage blocked: the choice lasts for this view */ }
+      sync();
+    });
     sync();
   }
 

@@ -66,6 +66,8 @@ def test_guide_data_table_lists_plot_bindings():
     data_sec = g.split('<section class="gsec" id="data">', 1)[1].split("</section>", 1)[0]
     assert 'href="../data/plot_bindings.json"' in data_sec
     assert 'href="../plots/"' in data_sec
+    sitemap = (DOCS / "sitemap.xml").read_text(encoding="utf-8")
+    assert "<loc>https://openmaterials.ai/plots/</loc>" in sitemap
 
 
 @pytest.fixture(scope="module")
