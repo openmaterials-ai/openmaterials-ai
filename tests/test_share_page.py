@@ -23,6 +23,7 @@ def test_page_contract():
     assert 'from "/assets/share.js"' in s and 'from "/assets/submap.js"' in s
     assert "<noscript>" in s
     assert "\u2014" not in s
+    assert 'a.setAttribute("target", "_top")' in s and 'a.target = "_top"' not in s
     for line in submap.CSS.strip().splitlines():
         assert line.strip() in s, line
 
@@ -102,3 +103,4 @@ def test_embed_shows_the_submap_alone(docs_server):
     h, snap = latest()
     out = dom(f"{docs_server}/share/?embed=1#{h[:12]}/{encode(snap, snap['codes']['kaldo']['nodes'])}")
     assert 'class="embed"' in out and '<svg class="submap-svg' in out
+    assert 'target="_top"' in out.split('<div class="submap"')[1].split('</div>')[0]

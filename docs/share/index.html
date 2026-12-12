@@ -169,7 +169,7 @@ async function main() {
   document.title = `${named} | OpenMaterials`;
   $("submap").innerHTML = svg(snap, ids, { mapHref: "/map/", fitUnder: 760 });
   $("embedOut").href = link;
-  if (EMBED) { $("submap").querySelectorAll("a").forEach((a) => { a.target = "_top"; }); return; }
+  if (EMBED) { $("submap").querySelectorAll("a").forEach((a) => { a.setAttribute("target", "_top"); }); return; }
   if (!codes.length) document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
 
   $("eyebrow").textContent = `Shared map selection · snapshot ${hash.slice(0, PREFIX)} · map ${snap.map_version.slice(0, 8)}`;

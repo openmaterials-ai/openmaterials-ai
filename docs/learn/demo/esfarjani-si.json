@@ -5,10 +5,10 @@
     "url": "https://arxiv.org/abs/1107.5288"
   },
   "extraction": {
-    "coverage": ["ThermalConductivity[transport_model=wigner]", "Temperature"],
+    "coverage": ["ThermalConductivity[bte_solver=rta]", "Temperature"],
     "value_instances": [
       {
-        "node_id": "ThermalConductivity[transport_model=wigner]",
+        "node_id": "ThermalConductivity[bte_solver=rta]",
         "material": "Si",
         "conditions": "277 K",
         "value": 166,

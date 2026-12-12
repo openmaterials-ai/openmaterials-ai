@@ -1,14 +1,13 @@
 # Vendored assets
 
 Every third-party asset the public site depends on is committed here so the
-site loads no third-party files at runtime (the map-lab prototypes still
-load KaTeX and dagre from jsDelivr). Downloaded from the official
+site loads no third-party files at runtime. Downloaded from the official
 jsDelivr npm CDN and Google Fonts at build time. Licenses: THIRD_PARTY_NOTICES
 at the repository root and the texts in LICENSES/.
 
 | Asset | Version | Files | Source |
 | --- | --- | --- | --- |
-| KaTeX | 0.16.9 | `katex/dist/katex.min.js`, `katex/dist/katex.min.css`, `katex/dist/contrib/auto-render.min.js`, `katex/dist/fonts/*.woff2` (20) | `cdn.jsdelivr.net/npm/katex@0.16.9/dist/` |
+| KaTeX | 0.16.47 | `katex/dist/katex.min.js`, `katex/dist/katex.min.css`, `katex/dist/contrib/auto-render.min.js`, `katex/dist/fonts/*.woff2` (20) | `cdn.jsdelivr.net/npm/katex@0.16.47/dist/` |
 | dagre | 0.8.5 | `dagre.min.js` | `cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js` |
 | 3d-force-graph | 1.80.0 | `3d-force-graph/3d-force-graph.min.js` (~1.28 MB) | `cdn.jsdelivr.net/npm/3d-force-graph@1.80.0/dist/3d-force-graph.min.js` |
 | pdf.js (pdfjs-dist) | 4.10.38 | `pdfjs/pdf.min.mjs`, `pdfjs/pdf.worker.min.mjs` | `cdn.jsdelivr.net/npm/pdfjs-dist@4/build/` |

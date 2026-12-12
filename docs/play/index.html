@@ -32,31 +32,42 @@
   html,body{height:100%;}
   body.app{height:100vh;height:100dvh;margin:0;display:flex;flex-direction:column;overflow:hidden;max-width:100vw;background:var(--page,#FFFFFF);color:var(--ink,#171717);font:400 14px/20px var(--font-sans,ui-sans-serif,system-ui,sans-serif);-webkit-font-smoothing:antialiased;}
   :focus-visible{outline:2px solid var(--ink,#171717);outline-offset:2px;}
-  /* the tab strip: five tabs and Share; a 3 x 2 grid with Share beside it below 601 px */
+  /* the tab strip: single scrollable row on every viewport, Share compact on mobile */
   .pg-main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;min-width:0;max-width:100vw;overflow:hidden;}
-  .pg-tabs{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:0 var(--inset,16px);border-bottom:1px solid var(--line,#EBEBEB);background:var(--page,#FFFFFF);}
-  .pg-tab{flex:0 0 auto;padding:12px 16px;border:0;background:none;font:inherit;font-weight:500;font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);cursor:pointer;transition:color var(--dur,150ms) var(--ease,ease);}
+  .pg-tabs{flex:0 0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:0;padding:0 var(--inset,16px);border-bottom:1px solid var(--line,#EBEBEB);background:var(--page,#FFFFFF);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .pg-tabs::-webkit-scrollbar{display:none;}
+  .pg-tab{flex:0 0 auto;white-space:nowrap;padding:12px 16px;border:0;background:none;font:inherit;font-weight:500;font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);cursor:pointer;transition:color var(--dur,150ms) var(--ease,ease);}
   .pg-tab:hover{color:var(--ink,#171717);}
   .pg-tab.on{color:var(--ink,#171717);box-shadow:inset 0 -2px 0 var(--ink,#171717);}
   .pg-tabsep{width:1px;height:20px;flex:0 0 auto;margin:0 8px;background:var(--line,#EBEBEB);}
-  #shareBtn{margin-left:auto;}
+  #shareBtn{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+  .pg-share-ico{flex:0 0 auto;}
   @media (max-width:960px){.pg-tab{padding:12px 10px;}}
   @media (max-width:600px){
-    .pg-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:0;}
-    .pg-tabsep{display:none;}
-    .pg-tab{padding:10px 4px;text-align:center;}
-    #shareBtn{grid-column:4;grid-row:1 / span 2;align-self:center;margin-left:8px;}
+    .pg-tabs{padding:0 0 0 8px;}
+    .pg-tab{padding:10px 10px;font-size:13px;}
+    .pg-tabsep{margin:0 4px;}
+    #shareBtn{position:sticky;right:0;margin-left:auto;padding:0 12px;min-width:40px;height:40px;border-radius:0;background:var(--page,#FFFFFF);box-shadow:-1px 0 0 var(--line,#EBEBEB),-12px 0 10px -4px var(--page,#FFFFFF);}
+    #shareBtn:not(.copied) .pg-share-lbl{display:none;}
   }
   /* the tools column and the canvas */
   .pg-body{flex:1 1 auto;display:flex;min-height:0;min-width:0;overflow:hidden;}
   .pg-left{flex:0 0 380px;max-width:42vw;min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line,#EBEBEB);background:var(--page,#FFFFFF);}
+  body.pg-full-left .pg-left{flex:1 1 auto;max-width:none;border-right:none;}
+  body.pg-full-left .pg-canvas{display:none;}
+  body.pg-full-left .pg-panel[data-panel="distance"]{max-width:1080px;width:100%;margin:0 auto;padding:24px var(--inset,20px) 48px;}
   @media (max-width:960px){.pg-left{flex-basis:320px;}}
   .pg-panel{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px;display:none;}
   .pg-panel.on{display:block;}
-  .pg-panel h3{margin:0 0 8px;font-family:inherit;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0;color:var(--ink-2,#4D4D4D);}
-  .pg-panel h4{margin:24px 0 8px;font-family:inherit;font-size:14px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--ink,#171717);}
-  .pg-panel p{margin:0 0 12px;font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);}
-  .pg-panel details{margin:0 0 12px;} .pg-panel summary{cursor:pointer;color:var(--ink,#171717);margin-bottom:8px;}
+  .pg-panel h3{margin:0 0 8px;font-family:var(--font-serif,Georgia,serif);font-size:18px;line-height:24px;font-weight:500;letter-spacing:-.01em;color:var(--ink,#171717);}
+  .pg-panel h4{margin:24px 0 8px;font-family:var(--font-serif,Georgia,serif);font-size:16px;line-height:22px;font-weight:500;letter-spacing:0;color:var(--ink,#171717);}
+  .pg-panel p{margin:0 0 12px;font-family:var(--font-serif,Georgia,serif);font-size:15px;line-height:22px;color:var(--ink-2,#4D4D4D);}
+  .pg-panel details{margin:0 0 12px;}
+  .pg-panel summary{cursor:pointer;font-family:var(--font-serif,Georgia,serif);font-size:14px;line-height:20px;font-weight:500;color:var(--ink,#171717);margin-bottom:8px;}
+  .pg-disclosure{padding:8px 12px;border:1px solid var(--line,#EBEBEB);border-radius:var(--radius,6px);background:var(--surface,#FAFAFA);}
+  .pg-disclosure summary{margin-bottom:0;}
+  .pg-disclosure[open] summary{margin-bottom:8px;}
+  .pg-disclosure p:last-child{margin-bottom:0;}
   .pg-panel a,.lin-stage a{color:var(--ink,#171717);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--ink-2,#4D4D4D);}
   .pg-panel a:hover,.lin-stage a:hover{text-decoration-color:currentColor;}
   .pg-panel .pg-field{display:block;margin:12px 0 6px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-2,#4D4D4D);}
@@ -70,7 +81,7 @@
   .pg-table th,.pg-table td{padding:6px 8px;border-bottom:1px solid var(--line,#EBEBEB);text-align:left;white-space:nowrap;}
   .pg-table th{font-weight:500;color:var(--ink-2,#4D4D4D);}
   .pg-table td:nth-child(2){white-space:normal;min-width:22ch;}
-  .pg-panel .pg-note,.pg-note{font-size:12px;line-height:18px;color:var(--ink-2,#4D4D4D);}
+  .pg-panel .pg-note,.pg-note{font-family:var(--font-serif,Georgia,serif);font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);}
   .pg-input{width:100%;padding:8px 12px;border:0;border-radius:var(--radius,6px);box-shadow:0 0 0 1px var(--line,#EBEBEB);background:var(--page,#FFFFFF);color:var(--ink,#171717);font:inherit;font-size:14px;line-height:20px;}
   textarea.pg-input{resize:vertical;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px;line-height:18px;}
   .pg-examples{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;}
@@ -101,10 +112,11 @@
   .xp-err,.xp-ok{margin-bottom:10px;padding:12px 16px;border:1px solid var(--line,#EBEBEB);border-radius:var(--radius,6px);background:var(--surface,#FAFAFA);color:var(--ink,#171717);font-size:14px;line-height:20px;overflow-wrap:anywhere;}
   .xp-err{border-color:var(--ink,#171717);}
   .pg-sel{display:flex;flex-direction:column;gap:8px;margin:8px 0;}
-  .pg-canvas{position:relative;flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;background:var(--canvas-dots,radial-gradient(circle at 1px 1px,var(--line,#EBEBEB) 1px,transparent 0) 0 0/24px 24px),var(--page,#FFFFFF);}
+  .pg-canvas{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--canvas-dots,radial-gradient(circle at 1px 1px,var(--line,#EBEBEB) 1px,transparent 0) 0 0/24px 24px),var(--page,#FFFFFF);}
+  .pg-stage{position:relative;flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;}
   #pgsvg{width:100%;height:100%;display:block;touch-action:none;}
   #pglabels{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
-  #pglabelsInner{position:absolute;left:0;top:0;transform-origin:0 0;font-size:11px;}
+  #pglabelsInner{position:absolute;left:0;top:0;transform-origin:0 0;font-size:12px;}
   .plab{position:absolute;transform:translate(-50%,-50%);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:1em;color:var(--ink,#171717);white-space:nowrap;pointer-events:none;}
   .plab.dim{color:var(--ink-2,#4D4D4D);}   /* dimmed context: ink-2 labels, never low opacity */
   #pglabelsInner.sparse .plab.dim{display:none;}
@@ -115,8 +127,9 @@
   .pg-edge{fill:none;stroke:var(--edge,#8F8F8F);stroke-width:1;vector-effect:non-scaling-stroke;transition:opacity var(--dur,150ms) var(--ease,ease);}
   .pg-edge.dim{opacity:.1;}
   .pg-edge.hot{stroke:var(--data-obs-line,#4F46E5);stroke-width:2;}
-  .pg-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,80%);color:var(--ink-2,#4D4D4D);font-size:14px;line-height:20px;text-align:center;pointer-events:none;}
-  .pg-caption{position:absolute;left:12px;top:12px;z-index:2;max-width:min(560px,calc(100% - 24px));margin:0;color:var(--ink-2,#4D4D4D);font-size:14px;line-height:20px;pointer-events:none;}
+  .pg-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,80%);color:var(--ink-2,#4D4D4D);font-family:var(--font-serif,Georgia,serif);font-size:15px;line-height:22px;text-align:center;pointer-events:none;}
+  .pg-caption{flex:0 0 auto;margin:0;padding:10px 16px;border-bottom:1px solid var(--line,#EBEBEB);background:var(--surface,#FAFAFA);color:var(--ink-2,#4D4D4D);font-family:var(--font-serif,Georgia,serif);font-size:14px;line-height:20px;}
+  .pg-caption[hidden]{display:none;}
   .pg-node-panel{position:absolute;right:16px;top:16px;z-index:8;width:min(320px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;padding:16px;border-radius:12px;background:var(--page,#FFFFFF);box-shadow:var(--shadow-float,0 0 0 1px #EBEBEB,0 4px 8px -4px rgb(0 0 0 / .04),0 16px 24px -8px rgb(0 0 0 / .06));display:none;}
   .pg-node-panel .x{position:absolute;right:8px;top:8px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--radius,6px);background:transparent;color:var(--ink,#171717);font:inherit;font-size:20px;line-height:1;cursor:pointer;}
   .pg-node-panel .x:hover{background:var(--surface-2,#F2F2F2);}
@@ -182,12 +195,16 @@
   .rec-kv dt{font-size:13px;line-height:20px;color:var(--ink-2,#4D4D4D);}
   .rec-kv dd{margin:0;min-width:0;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:13px;line-height:20px;color:var(--ink,#171717);overflow-wrap:anywhere;}
   .rec-kv dd.wrap{word-break:break-all;}
+  .rec-kv dd.wrap .rec-link-note{word-break:normal;white-space:nowrap;}
+  .pg-left .rec-lede{font-size:18px;line-height:24px;}
+  .pg-left .rec-kv{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;}
   .rec-src dd{font-family:var(--font-sans,ui-sans-serif,system-ui,sans-serif);}   /* quotes and citations are prose, not values */
   /* a labelled sub-group inside a section (Hyperparameters, Conditions, ...) */
   .rec-grp{margin:0 0 8px;}
   .rec-grp:last-child{margin-bottom:0;}
   .rec-grp-lab{margin:8px 0 4px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink,#171717);}
-  .rec-explain{max-width:72ch;margin:2px 0 8px;font-size:13px;line-height:20px;color:var(--ink-2,#4D4D4D);}
+  .rec-explain{max-width:72ch;margin:2px 0 8px;font-family:var(--font-serif,Georgia,serif);font-size:14px;line-height:21px;color:var(--ink-2,#4D4D4D);}
+  .rec-mcg{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#EBEBEB);}
   .rec-complete{margin:12px 0 4px;padding:12px 16px;border:1px solid var(--ink,#171717);border-radius:var(--radius,6px);background:var(--surface,#FAFAFA);}
   .rec-complete-act{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:4px;}
   .rec-complete-act a{min-width:0;font-size:13px;overflow-wrap:anywhere;}
@@ -231,6 +248,7 @@
   @media (max-width:600px){
     .pg-body{flex-direction:column;}
     .pg-left{flex:0 0 auto;max-width:none;max-height:44vh;border-right:none;border-bottom:1px solid var(--line,#EBEBEB);}
+    body.pg-full-left .pg-left{max-height:none;flex:1 1 auto;border-bottom:none;}
     .lin-ingress-row{grid-template-columns:minmax(0,1fr);}
     .lin-actions{justify-content:flex-start;}
     .rec-head{flex-direction:column;align-items:flex-start;gap:6px;}
@@ -239,10 +257,12 @@
 
   /* ---- the Learn tab (ported from the standalone learn page; widths fit
      the tools column) ---- */
-  .dropzone{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:12px;padding:28px 20px 24px;border:1px dashed var(--edge,#8F8F8F);border-radius:var(--radius,6px);background:var(--page,#FFFFFF);text-align:center;transition:background-color var(--dur,150ms) var(--ease,ease);}
+  .dropzone{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:12px;padding:20px 16px;border:1px dashed var(--edge,#8F8F8F);border-radius:var(--radius,6px);background:var(--page,#FFFFFF);text-align:center;transition:background-color var(--dur,150ms) var(--ease,ease);}
   .dropzone.over{background:var(--surface-2,#F2F2F2);}
-  .dropzone .head{font-weight:500;font-size:16px;line-height:24px;color:var(--ink,#171717);}
-  .dropzone .sub2{font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);}
+  .dropzone .head{font-family:var(--font-serif,Georgia,serif);font-weight:500;font-size:17px;line-height:24px;color:var(--ink,#171717);}
+  .dropzone .sub2{font-family:var(--font-serif,Georgia,serif);font-size:14px;line-height:20px;color:var(--ink-2,#4D4D4D);}
+  .dropzone-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;}
+  .dropzone-actions .om-btn,.dropzone-actions .om-btn-primary{white-space:normal;height:auto;min-height:36px;padding:6px 14px;text-align:center;line-height:18px;}
   .dropzone.busy{opacity:.6;pointer-events:none;}
   #fileInput{display:none;}
   #progressList{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
@@ -259,7 +279,8 @@
   .cov-section,.review-section,.export-section{padding:14px 16px;border:1px solid var(--line,#EBEBEB);border-radius:var(--radius,6px);background:var(--page,#FFFFFF);}
   .cov-section .sec-head,.review-section .sec-head,.export-section .sec-head{margin-bottom:10px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-2,#4D4D4D);}
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--radius,6px);background:var(--surface-2,#F2F2F2);color:var(--ink,#171717);font-size:13px;cursor:default;}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:0;border-radius:var(--radius,6px);background:var(--surface-2,#F2F2F2);color:var(--ink,#171717);font:inherit;font-size:13px;cursor:pointer;}
+  .chip:hover{box-shadow:inset 0 0 0 1px var(--edge,#8F8F8F);}
   .chip.has-value{box-shadow:inset 0 0 0 1px var(--ink,#171717);font-weight:500;}
   .chip .chip-count{padding:0 6px;border-radius:9999px;background:var(--page,#FFFFFF);color:var(--ink,#171717);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px;}
   .paper-group{margin-bottom:16px;}.paper-group:last-child{margin-bottom:0;}
@@ -273,7 +294,7 @@
   .vi-cond{color:var(--ink-2,#4D4D4D);}
   .vi-status{align-self:flex-start;padding:2px 8px;border-radius:9999px;background:var(--surface-2,#F2F2F2);color:var(--ink,#171717);font-size:12px;font-weight:500;white-space:nowrap;}
   .vi-status.novel{box-shadow:inset 0 0 0 1px var(--edge,#8F8F8F);}
-  .vi-quote{margin-top:6px;font-size:13px;line-height:20px;color:var(--ink-2,#4D4D4D);overflow-wrap:anywhere;}
+  .vi-quote{margin-top:6px;font-family:var(--font-serif,Georgia,serif);font-size:14px;line-height:21px;color:var(--ink-2,#4D4D4D);overflow-wrap:anywhere;}
   .vi-controls{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;}
   .btn-accept,.btn-reject{height:28px;padding:0 12px;border:0;border-radius:var(--radius,6px);background:var(--page,#FFFFFF);box-shadow:0 0 0 1px var(--line,#EBEBEB);color:var(--ink,#171717);font:inherit;font-size:13px;font-weight:500;cursor:pointer;}
   .btn-accept:hover,.btn-reject:hover{background:var(--surface-2,#F2F2F2);}
@@ -302,30 +323,34 @@
     <span class="pg-tabsep" aria-hidden="true"></span>
     <button class="pg-tab" data-tab="query" type="button">Resolve</button>
     <button class="pg-tab" data-tab="map" type="button">Sub-map</button>
-    <button class="btn btn--secondary btn--sm" id="shareBtn" type="button">Share</button>
+    <button class="btn btn--secondary btn--sm" id="shareBtn" type="button" aria-label="Share"><svg class="pg-share-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l3-3"/><path d="M9 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L12.5 8"/><path d="M7 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L3.5 8"/></svg><span class="pg-share-lbl">Share</span></button>
   </div>
   <div class="pg-body">
   <div class="pg-left">
 
     <div class="pg-panel on" data-panel="learn">
-      <h3>Learn a paper</h3>
-      <p>Drop a PDF. A language model proposes each value the paper reports as a
-        map entry, with a verbatim quote and its page; you accept or reject each
-        one. No account, no API key.</p>
-      <p class="pg-note">Your paper: the browser extracts its text and sends the
-        first 120,000 characters to a relay the OpenMaterials maintainers run on
-        Cloudflare. The relay passes the text to Anthropic's API (Claude Opus 4.8)
-        and returns the reply. It saves no paper text. It keeps a request count per
-        IP address and the day's total spend, each for two days, and Cloudflare logs
-        each request. Limits: five papers per address a day, and a daily budget
-        shared by all visitors.
-        <a href="https://github.com/openmaterials-ai/openmaterials-ai/blob/main/infra/learn-proxy/src/index.js">Relay source</a>.</p>
+      <h3>Extract values from a paper</h3>
+      <p>Drop a PDF to propose each reported value as a map entry with a
+        verbatim quote and page number. No account or API key needed.</p>
       <div class="dropzone" id="dropzone">
         <div class="head">Drop one or more PDFs here</div>
-        <div class="sub2">Or choose files from your computer.</div>
-        <button class="om-btn om-btn-primary" id="chooseBtn" type="button">Choose PDFs</button>
+        <div class="sub2">Or choose files from your computer, or load a sample extraction.</div>
+        <div class="dropzone-actions">
+          <button class="om-btn om-btn-primary" id="chooseBtn" type="button">Choose PDFs</button>
+          <button class="om-btn" id="tryExamplePaper" type="button">Load Esfarjani 2011 (Si)</button>
+        </div>
         <input type="file" id="fileInput" accept="application/pdf" multiple>
       </div>
+      <details class="pg-disclosure"><summary>How your PDF is handled</summary>
+        <p class="pg-note">Your paper: the browser extracts its text and sends the
+          first 120,000 characters to a relay the OpenMaterials maintainers run on
+          Cloudflare. The relay passes the text to Anthropic's API (Claude Opus 4.8)
+          and returns the reply. It saves no paper text. It keeps a request count per
+          IP address and the day's total spend, each for two days, and Cloudflare logs
+          each request. Limits: five papers per address a day, and a daily budget
+          shared by all visitors.
+          <a href="https://github.com/openmaterials-ai/openmaterials-ai/blob/main/infra/learn-proxy/src/index.js">Relay source</a>.</p>
+      </details>
       <div id="progressList"></div>
       <div id="result">
         <div id="resultSummary" class="summary-bar"></div>
@@ -402,7 +427,7 @@
         in any structure: diamond and graphite are both C.</p>
       <p class="pg-pair">
         <input class="pg-input" id="distTryFa" size="10" value="NaCl" aria-label="Formula A">
-        <span>vs.</span>
+        <span>and</span>
         <input class="pg-input" id="distTryFb" size="10" value="KCl" aria-label="Formula B">
         <span id="distTryComp"></span>
       </p>
@@ -411,13 +436,13 @@
       </div>
       <p class="pg-note" id="distTryWord"></p>
       <p class="pg-note">Try:
-        <a href="#" class="dist-try-pair" data-a="NaCl" data-b="KCl">NaCl vs. KCl</a> &middot;
-        <a href="#" class="dist-try-pair" data-a="C" data-b="C">diamond vs. graphite</a> &middot;
-        <a href="#" class="dist-try-pair" data-a="Si" data-b="Ge">Si vs. Ge</a> &middot;
-        <a href="#" class="dist-try-pair" data-a="GaAs" data-b="GaP">GaAs vs. GaP</a> &middot;
-        <a href="#" class="dist-try-pair" data-a="SiO2" data-b="GeO2">SiO2 vs. GeO2</a> &middot;
-        <a href="#" class="dist-try-pair" data-a="Fe" data-b="Au">Fe vs. Au</a> &middot;
-        <a href="#" class="dist-try-pair" data-a="Si" data-b="C3H8O">Si vs. C3H8O (isopropanol)</a>
+        <a href="#" class="dist-try-pair" data-a="NaCl" data-b="KCl">NaCl and KCl</a> &middot;
+        <a href="#" class="dist-try-pair" data-a="C" data-b="C">diamond and graphite</a> &middot;
+        <a href="#" class="dist-try-pair" data-a="Si" data-b="Ge">Si and Ge</a> &middot;
+        <a href="#" class="dist-try-pair" data-a="GaAs" data-b="GaP">GaAs and GaP</a> &middot;
+        <a href="#" class="dist-try-pair" data-a="SiO2" data-b="GeO2">SiO2 and GeO2</a> &middot;
+        <a href="#" class="dist-try-pair" data-a="Fe" data-b="Au">Fe and Au</a> &middot;
+        <a href="#" class="dist-try-pair" data-a="Si" data-b="C3H8O">Si and C3H8O (isopropanol)</a>
       </p>
     </div>
 
@@ -428,7 +453,8 @@
         <p>A lineage record is small. Its identity is its lineage: the output node
           on the map, or, when the map has no node for it, a template with its
           hyperparameters and setup values. Heavy artifacts stay with their host,
-          such as <a href="https://materialscodegraph.com/?ref=omai-playground#hero-connect">MaterialsCodeGraph</a>,
+          such as <a href="https://materialscodegraph.com/?src=omai-play#hero-connect">MaterialsCodeGraph</a>
+          (a paid service from Da Vinci Labs, which also builds this site),
           and the record points to them. Paste a record or drop a <code>.json</code>
           file, including a record served by MaterialsCodeGraph, to open its data
           view: every field of the lineage, its source, where the data lives, and
@@ -451,11 +477,13 @@
   </div>
 
   <div class="pg-canvas canvas">
-    <svg id="pgsvg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="A focused sub-map of the quantities the current tab draws."></svg>
-    <div id="pglabels"><div id="pglabelsInner"></div></div>
     <p id="pgCaption" class="pg-caption" hidden></p>
-    <div class="pg-hint" id="pgHint">Parse a paper, or draw a proposal below the dropzone, and the paper's sub-map appears here.</div>
-    <div class="pg-node-panel" id="pgNodePanel"></div>
+    <div class="pg-stage" id="pgStage">
+      <svg id="pgsvg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="A focused sub-map of the quantities the current tab draws."></svg>
+      <div id="pglabels"><div id="pglabelsInner"></div></div>
+      <div class="pg-hint" id="pgHint">Parse a paper, try the example paper, or draw a proposal below, and the paper's sub-map appears here.</div>
+      <div class="pg-node-panel" id="pgNodePanel"></div>
+    </div>
   </div>
   </div>
 </div>
@@ -464,7 +492,7 @@
   <div class="lin-bar">
     <a id="linBack" href="#/play?tab=lineage">Back to the playground</a>
     <div class="lin-actions">
-      <a id="linRun" class="btn--primary" href="https://materialscodegraph.com/?ref=omai-datasheet#hero-connect" target="_blank" rel="noopener" hidden>Run it for your material</a>
+      <a id="linRun" class="btn--primary" href="https://materialscodegraph.com/?src=omai-play#hero-connect" target="_blank" rel="noopener" hidden>Run it for your material</a>
       <button id="linPaste" type="button">Open another record</button>
     </div>
   </div>
@@ -483,6 +511,7 @@
 </div>
 
 <script src="distance.js"></script>
+<script src="distance-tab.js"></script>
 <script src="../assets/vendor/dagre.min.js"></script>
 <script src="../assets/vendor/katex/dist/katex.min.js"></script>
 <script src="../learn/lib.js"></script>
@@ -499,7 +528,13 @@
 'use strict';
 var HAS_DAGRE = (typeof dagre !== 'undefined');
 var HAS_KATEX = (typeof katex !== 'undefined');
+var PLAY_CONFIG = {
+  shortlinkOrigin: 'https://openmaterials.ai',
+  // Custom-domain follow-up: route learn-proxy on openmaterials.ai once infra/learn-proxy/wrangler.jsonc adds a zone route.
+  learnProxyUrl: 'https://openmaterials-learn.giuseppe-barbalinardo.workers.dev'
+};
 var svg = document.getElementById('pgsvg');
+var stageEl = document.getElementById('pgStage');
 var labelsInner = document.getElementById('pglabelsInner');
 var hint = document.getElementById('pgHint');
 var nodePanel = document.getElementById('pgNodePanel');
@@ -516,6 +551,7 @@ var CODES = {};         // codes.json, for code names and the Method line (sourc
 function codeName(k){ return Sources.codeName(k, CODES); }
 var CONFORMANCE = [];   // conformance/index.json targets: the pinned reproduce runs
 var configByUid = {};   // canonical.uid and aliases -> configuration bundle record for a pinned lineage cell
+var VB_RAW = { x: 0, y: 0, w: 1000, h: 700 };
 var VB = { x: 0, y: 0, w: 1000, h: 700 };
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -523,6 +559,18 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c
 // input, and a javascript: or data: href would run on this page when clicked.
 function webUrl(u){ return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : ''; }
 function tex(s, block){ if (!s) return ''; if (!HAS_KATEX) return esc(s); try { return katex.renderToString(String(s), { throwOnError:false, displayMode: !!block }); } catch(e){ return esc(s); } }
+
+/* The instances projection, fetched once, the same file the map page reads
+   (../data/instances.json): memoized BEFORE mapReady so every consumer
+   (mapReady, Lineage default, #id=, Distance tab) shares one network request. */
+var playInstancesPromise = null;
+function loadPlayInstances(){
+  if (!playInstancesPromise) {
+    playInstancesPromise = fetch('../data/instances.json')
+      .then(function(r){ return r.json(); });
+  }
+  return playInstancesPromise;
+}
 
 /* ---- data load ----------------------------------------------------------- */
 var mapReady = Promise.all([
@@ -581,8 +629,39 @@ function seedUI(){
 }
 
 /* ---- rendering a focused sub-map ----------------------------------------- */
+function applySubmapViewBox(){
+  var cr = svg.getBoundingClientRect();
+  VB = { x: VB_RAW.x, y: VB_RAW.y, w: VB_RAW.w, h: VB_RAW.h };
+  if (cr.width > 0 && cr.height > 0) {
+    // a small sub-map is never magnified past 1.6x, so circles and labels keep a reading size
+    var k = Math.min(cr.width / VB.w, cr.height / VB.h) / 1.6;
+    if (k > 1) {
+      var cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2;
+      VB.w *= k; VB.h *= k; VB.x = cx - VB.w / 2; VB.y = cy - VB.h / 2;
+    }
+  }
+  svg.setAttribute('viewBox', VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h);
+}
+function resyncSubmapLabels(){
+  if (!svg.querySelector('.pg-node')) return;
+  applySubmapViewBox();
+  var rect = svg.getBoundingClientRect();
+  if (!(rect.width > 0 && rect.height > 0)) return;
+  var sc = Math.min(rect.width / VB.w, rect.height / VB.h);
+  var tx = (rect.width - VB.w * sc) / 2 - VB.x * sc;
+  var ty = (rect.height - VB.h * sc) / 2 - VB.y * sc;
+  labelsInner.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')';
+  labelFloor(sc);
+}
+function setSubmapCaption(text){
+  var c = document.getElementById('pgCaption');
+  if (!c) return;
+  c.textContent = text || '';
+  c.hidden = !text;
+  resyncSubmapLabels();
+}
 function renderSubmap(nodeIds, hotEdgeOps, showIds){
-  document.getElementById('pgCaption').hidden = true;   // any later drawing clears the example caption
+  setSubmapCaption('');   // any later drawing clears the previous caption
   var set = {}; nodeIds.forEach(function(id){ set[id] = 1; });
   hotEdgeOps = hotEdgeOps || {};
   // the induced neighborhood: the hit nodes plus their direct neighbors, so an
@@ -610,12 +689,9 @@ function renderSubmap(nodeIds, hotEdgeOps, showIds){
   }
   var xs = ids.map(function(id){ return pos[id].x; }), ys = ids.map(function(id){ return pos[id].y; });
   var minx = Math.min.apply(null, xs) - 60, maxx = Math.max.apply(null, xs) + 60;
-  var miny = Math.min.apply(null, ys) - 50, maxy = Math.max.apply(null, ys) + 50;
-  VB = { x: minx, y: miny, w: Math.max(200, maxx - minx), h: Math.max(150, maxy - miny) };
-  // a small sub-map is never magnified past 1.6x, so circles and labels keep a reading size
-  var cr = svg.getBoundingClientRect(), k = Math.min(cr.width / VB.w, cr.height / VB.h) / 1.6;
-  if (k > 1) { var cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2; VB.w *= k; VB.h *= k; VB.x = cx - VB.w / 2; VB.y = cy - VB.h / 2; }
-  svg.setAttribute('viewBox', VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h);
+  var miny = Math.min.apply(null, ys) - 55, maxy = Math.max.apply(null, ys) + 45;
+  VB_RAW = { x: minx, y: miny, w: Math.max(200, maxx - minx), h: Math.max(150, maxy - miny) };
+  applySubmapViewBox();
 
   var colorOf = function(n){ return n.type === 'observable' ? 'var(--data-obs,#4F46E5)' : (n.type === 'parameter' ? 'var(--edge,#8F8F8F)' : 'var(--ink-2,#4D4D4D)'); };
   var eStr = '';
@@ -648,24 +724,19 @@ svg.addEventListener('keydown', function(e){
 });
 
 function syncLabels(ids, pos, set){
-  var rect = svg.getBoundingClientRect();
-  var sc = Math.min(rect.width / VB.w, rect.height / VB.h);
-  var tx = (rect.width - VB.w * sc) / 2 - VB.x * sc;
-  var ty = (rect.height - VB.h * sc) / 2 - VB.y * sc;
-  labelsInner.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')';
-  labelFloor(sc);
   var h = '';
   ids.forEach(function(id){ var p = pos[id];
     h += '<div class="plab' + (set[id] ? '' : ' dim') + '" style="left:' + p.x + 'px;top:' + (p.y - 17) + 'px">' + (symHtml[id] || esc(id)) + '</div>';
   });
   labelsInner.innerHTML = h;
+  resyncSubmapLabels();
 }
 
 // Labels never render under 12 px: zoomed out, the font grows to compensate,
 // and the labels of dimmed context nodes hide.
 function labelFloor(sc){
   if (!(sc > 0)) return;
-  var px = Math.max(11, 12 / sc); labelsInner.style.fontSize = px + 'px'; labelsInner.classList.toggle('sparse', px > 11);
+  var px = Math.max(12, 12 / sc); labelsInner.style.fontSize = px + 'px'; labelsInner.classList.toggle('sparse', px > 12);
 }
 
 function openNode(id){
@@ -770,7 +841,7 @@ function loadDefaultExample(report){
     renderProposal(p);
     var claims = p.claims || [];
     var nv = claims.filter(function(x){ return x.kind !== 'condition'; }).length, nc = claims.length - nv;
-    var c = document.getElementById('pgCaption'); if (c) { c.textContent = 'Example: ' + nv + (nv === 1 ? ' value' : ' values') + (nc ? ' and ' + nc + (nc === 1 ? ' condition' : ' conditions') : '') + ' from ' + (p.paper || 'a paper'); c.hidden = false; }
+    setSubmapCaption('Example: ' + nv + (nv === 1 ? ' value' : ' values') + (nc ? ' and ' + nc + (nc === 1 ? ' condition' : ' conditions') : '') + ' from ' + (p.paper || 'a paper'));
   }).catch(function(e){
     if (report) document.getElementById('parseResult').innerHTML = '<div class="pg-empty">The example did not load: ' + esc(e.message) + '</div>';
   });
@@ -1049,7 +1120,7 @@ function ingestLineage(raw, sourceLabel){
 // -> ThermalConductivity. The runnable KIND (and the human title) key on the base.
 function baseNode(id){ return String(id == null ? '' : id).replace(/\[.*$/, ''); }
 
-function lineageHashHasRecord(){ return /[#?&]x=([^&]*)/.test(location.hash); }
+function lineageHashHasRecord(){ return /[#?&](?:x|id|s)=([^&]*)/.test(location.hash); }
 
 function setLineageInputs(record){
   var text = JSON.stringify(record, null, 1);
@@ -1058,6 +1129,7 @@ function setLineageInputs(record){
 }
 
 function showLineageError(html){
+  lineageHasRendered = true;
   document.body.classList.remove('lin-open');
   document.getElementById('linIngress').hidden = true;
   selectPlaygroundTab('lineage');
@@ -1136,8 +1208,8 @@ function openFlagshipLineage(){
    the threshold, behavior is unchanged. */
 function showLengthFallback(obj, len, btn, resetLabel){
   var label = resetLabel || 'Copy link';
-  btn.textContent = 'Too long to link';
-  setTimeout(function(){ btn.textContent = label; }, 1600);
+  setShareLabel(btn, 'Too long to link', true);
+  setTimeout(function(){ setShareLabel(btn, label, false); }, 1600);
   var host = document.body.classList.contains('lin-open')
     ? document.getElementById('linRecord') : document.getElementById('xResult');
   var old = document.getElementById('linLenNote'); if (old) old.remove();
@@ -1170,199 +1242,17 @@ async function copyLineageLink(record, btn, opts){
   await copySharedLink(shareEnvelopeFor(record, opts), btn);
 }
 
-/* ---- the Distance tab: the omdc layer, read from its published data ------ */
-var distLoaded = false;
-function renderDistanceTab(){
-  if (distLoaded) return;
-  distLoaded = true;
-  fetch('../data/distances.json').then(function(r){ return r.json(); }).then(function(d){
-    var reg = d.registry || {distances: []};
-    var html = '<table class="pg-table stack"><thead><tr><th>Metric</th><th>What it is</th>' +
-      '<th>True metric</th><th>Invariances</th></tr></thead><tbody>';
-    reg.distances.forEach(function(m){
-      var isDefault = reg.default && reg.default.indexOf(m.id) === 0;
-      html += '<tr><td data-label="Metric"><code>' + esc(m.key) + '</code>' + (isDefault ? ' (default)' : '') + '</td>' +
-        '<td data-label="What it is">' + esc(m.description) + '</td>' +
-        '<td data-label="True metric">' + (m.metric ? 'yes' : 'no') + '</td>' +
-        '<td data-label="Invariances">' + esc((m.invariances || []).join(', ')) + '</td></tr>';
-    });
-    html += '</tbody></table>';
-    document.getElementById('distRegistry').innerHTML = html;
-
-    var zoo = d.zoo || {rows: []};
-    document.getElementById('distZooNote').textContent = zoo.note || '';
-    var ids = reg.distances.filter(function(m){ return !m.input || m.input === 'structure'; })
-      .map(function(m){ return m.id; });
-    var zh = '<table class="pg-table stack"><thead><tr><th>Compared with ' + esc(zoo.reference || 'the reference') + '</th>' +
-      ids.map(function(id){ return '<th>' + esc(id) + '</th>'; }).join('') + '</tr></thead><tbody>';
-    (zoo.rows || []).forEach(function(row){
-      zh += '<tr><td data-label="Compared with ' + esc(zoo.reference || 'the reference') + '">' + esc(row.name) + '</td>' + ids.map(function(id){
-        var v = row.distances ? row.distances[id] : null;
-        return '<td data-label="' + esc(id) + '">' + (v == null ? '∞' : esc(String(v))) + '</td>';
-      }).join('') + '</tr>';
-    });
-    zh += '</tbody></table>';
-    document.getElementById('distZoo').innerHTML = zh;
-
-    var c = d.committed || {};
-    document.getElementById('distCommitted').textContent = c.pairs && c.pairs.length
-      ? 'Committed configurations, pairwise ' + (c.metric || '') + ': ' +
-        c.pairs.map(function(p){ return p.a.name + ' to ' + p.b.name + ' = ' + p.distance; }).join('; ')
-      : '';
-  }).catch(function(e){
-    document.getElementById('distRegistry').innerHTML =
-      '<p class="pg-empty">The distance registry did not load: ' + esc(e.message) + '</p>';
-  });
-}
-document.querySelectorAll('.pg-tab[data-tab="distance"]').forEach(function(btn){
-  btn.addEventListener('click', renderDistanceTab);
-  btn.addEventListener('click', initPapersCompare);
-  btn.addEventListener('click', initTryDistance);
-});
-
-/* ---- how far apart are two materials: the one-number toy ----------------- */
-var tryWired = false;
-function renderTryDistance(){
-  var out = document.getElementById('distTryComp');
-  var word = document.getElementById('distTryWord');
-  var fill = document.getElementById('distTryFill');
-  var fa = window.omdcJS.parseFormula(document.getElementById('distTryFa').value);
-  var fb = window.omdcJS.parseFormula(document.getElementById('distTryFb').value);
-  if (!fa || !fb) {
-    out.textContent = '';
-    fill.style.width = '0';
-    word.textContent = 'Not a parseable formula. Use element symbols, such as Si, GaAs, or SiO2.';
-    return;
-  }
-  var d = window.omdcJS.compElmd(fa, fb);
-  out.textContent = 'comp@1 = ' + (d === 0 ? '0' : d.toFixed(2));
-  fill.style.width = (Math.min(d, 20) / 20 * 100).toFixed(1) + '%';
-  word.textContent =
-    d === 0 ? 'Same composition: any polymorph of one matches the other.' :
-    d <= 1 ? 'Neighbors: one element swapped for an adjacent one on the Pettifor scale.' :
-    d < 4 ? 'Same neighborhood of the periodic table.' :
-    d < 10 ? 'Different chemical families.' :
-    'Unrelated chemistry.';
-}
-function initTryDistance(){
-  if (tryWired) return;
-  tryWired = true;
-  ['distTryFa', 'distTryFb'].forEach(function(id){
-    document.getElementById(id).addEventListener('input', renderTryDistance);
-  });
-  document.querySelectorAll('.dist-try-pair').forEach(function(a){
-    a.addEventListener('click', function(ev){
-      ev.preventDefault();
-      document.getElementById('distTryFa').value = a.getAttribute('data-a');
-      document.getElementById('distTryFb').value = a.getAttribute('data-b');
-      renderTryDistance();
-    });
-  });
-  renderTryDistance();
-}
-
-/* ---- distance between papers: the committed instances, compared ---------- */
-var papersRows = null;
-var papersGroups = {};   // source key -> its records, a numbered family as one source (sources.js)
-function initPapersCompare(){
-  if (papersRows) return;
-  papersRows = [];
-  fetch('../data/instances.json').then(function(r){ return r.json(); }).then(function(rows){
-    papersRows = rows.filter(function(r){ return r && r.source && r.source.ref; });
-    papersGroups = Sources.groups(papersRows);
-    var refs = Object.keys(papersGroups);
-    refs.sort(function(a, b){
-      var pa = a.indexOf('paper:') === 0 ? 0 : 1;
-      var pb = b.indexOf('paper:') === 0 ? 0 : 1;
-      return pa !== pb ? pa - pb : (a < b ? -1 : 1);
-    });
-    // each source titled by its citation, else its key
-    var opts = refs.map(function(r){ return '<option value="' + esc(r) + '">' + esc(Sources.titleOf(papersGroups[r], CODES) || r) + '</option>'; }).join('');
-    var selA = document.getElementById('distPaperA');
-    var selB = document.getElementById('distPaperB');
-    selA.innerHTML = opts; selB.innerHTML = opts;
-    if (refs.length > 1) selB.value = refs[1];
-    // open on the first pair of sources that share a quantity, material and units
-    var S = refs.map(seriesOf);
-    pick: for (var i = 0; i < refs.length; i++) for (var j = i + 1; j < refs.length; j++)
-      if (Object.keys(S[i]).some(function(k){ return k in S[j]; })) { selA.value = refs[i]; selB.value = refs[j]; break pick; }
-    selA.addEventListener('change', renderPapersCompare);
-    selB.addEventListener('change', renderPapersCompare);
-    renderPapersCompare();
-  }).catch(function(e){
-    document.getElementById('distPapers').innerHTML = '<p class="pg-empty">The committed values did not load: ' + esc(e.message) + '</p>';
-  });
-}
-function seriesOf(src){
-  var out = {};
-  (papersGroups[src] || []).forEach(function(r){
-    var T = r.conditions ? r.conditions.T : null;
-    if (typeof r.value !== 'number') return;
-    var key = (r.variable || '?') + ' | ' + (r.material || '?') + ' | ' + (r.units || '');
-    var u = Sources.unit(r.units || '');
-    (out[key] = out[key] || {pts: [], material: r.material, units: u,
-      label: nodeName(r.variable) + ', ' + (r.material || '?') + (u ? ' (' + u + ')' : '')}).pts.push(
-      {x: typeof T === 'number' ? T : null, y: r.value});
-  });
-  return out;
-}
-// A source's values on one shared key, as a reader reads them: "2.3 g/cm3 at 300 K".
-function seriesText(S){
-  return S.pts.map(function(p){ return fmtSig(p.y) + (S.units ? ' ' + S.units : '') + (p.x !== null ? ' at ' + p.x + ' K' : ''); }).join(', ');
-}
-function renderPapersCompare(){
-  var refA = document.getElementById('distPaperA').value;
-  var refB = document.getElementById('distPaperB').value;
-  var A = seriesOf(refA), B = seriesOf(refB);
-  var shared = Object.keys(A).filter(function(k){ return k in B; });
-  var html = '';
-  if (shared.length) {
-    html += '<table class="pg-table stack"><thead><tr><th>Shared quantity</th>' +
-      '<th>Source A</th><th>Source B</th><th>curve@1</th></tr></thead><tbody>';
-    shared.forEach(function(k){
-      var pa = A[k].pts.filter(function(p){ return p.x !== null; });
-      var pb = B[k].pts.filter(function(p){ return p.x !== null; });
-      var cell = 'No shared temperature';
-      var matches = [];
-      pa.forEach(function(pp){ pb.forEach(function(q){ if (pp.x === q.x) matches.push([pp.x, pp.y, q.y]); }); });
-      if (matches.length && !(pa.length > 1 && pb.length > 1)) {
-        cell = matches.map(function(m){
-          var scale = (Math.abs(m[1]) + Math.abs(m[2])) / 2 || 1;
-          return 'at ' + m[0] + ' K: relative difference ' + (Math.abs(m[1] - m[2]) / scale * 100).toFixed(1) + '%';
-        }).join('; ');
-      }
-      if (pa.length > 1 && pb.length > 1) {
-        var d = window.omdcJS.curveRel(pa.map(function(p){ return p.x; }), pa.map(function(p){ return p.y; }),
-                                       pb.map(function(p){ return p.x; }), pb.map(function(p){ return p.y; }));
-        cell = d === null ? 'No shared temperature range' : d.toFixed(4);
-      }
-      html += '<tr><td data-label="Shared quantity">' + esc(A[k].label) + '</td><td data-label="Source A">' + esc(seriesText(A[k])) + '</td>' +
-        '<td data-label="Source B">' + esc(seriesText(B[k])) + '</td><td data-label="curve@1">' + esc(cell) + '</td></tr>';
-    });
-    html += '</tbody></table>';
-  } else {
-    html += '<p class="pg-note">The two sources share no quantity for the same material and units.</p>';
-  }
-  var mats = function(S){
-    var seen = {};
-    Object.keys(S).forEach(function(k){ var m = S[k].material; if (m) seen[m] = window.omdcJS.parseFormula(m); });
-    return seen;
-  };
-  var ma = mats(A), mb = mats(B);
-  var rows = [];
-  Object.keys(ma).forEach(function(a){
-    Object.keys(mb).forEach(function(b){
-      if (ma[a] && mb[b]) rows.push([a, b, window.omdcJS.compElmd(ma[a], mb[b]).toFixed(3)]);
-      else rows.push([a, b, 'Not a parseable formula']);
-    });
-  });
-  if (rows.length) {
-    var cap = 12;
-    html += '<table class="pg-table stack" style="margin-top:10px"><thead><tr><th>Material of A</th><th>Material of B</th><th>comp@1</th></tr></thead><tbody>' +
-      rows.slice(0, cap).map(function(r){ return '<tr><td data-label="Material of A">' + esc(r[0]) + '</td><td data-label="Material of B">' + esc(r[1]) + '</td><td data-label="comp@1">' + esc(r[2]) + '</td></tr>'; }).join('') +
-      '</tbody></table>' + (rows.length > cap ? '<p class="pg-note">Showing ' + cap + ' of ' + rows.length + ' material pairs.</p>' : '');
-  }
-  document.getElementById('distPapers').innerHTML = html;
+/* ---- the Distance tab: delegated to distance-tab.js (reuses loadPlayInstances) */
+var distanceDeps = {
+  esc: esc,
+  fmtSig: fmtSig,
+  nodeName: nodeName,
+  loadPlayInstances: loadPlayInstances,
+  getCodes: function(){ return CODES; }
+};
+window.__PLAY_DISTANCE_DEPS__ = distanceDeps;
+function activateDistanceTab(opts){
+  if (window.PlayDistance) return window.PlayDistance.activate(distanceDeps, opts);
 }
 
 /* ---- the datasheet's one id --------------------------------------------- */
@@ -1400,13 +1290,15 @@ document.addEventListener('click', function(ev){
 });
 
 /* ---- the short-link store (/s on the site Worker) ----------------------- */
-// The Worker origin that holds the KV store. Same-origin when the site is
-// served by the Worker; the staging Worker is the fallback when the page is
-// served statically (GitHub Pages, local http.server), so short links work
-// on every deployment of the SAME site.
-var SHORTLINK_ORIGIN = 'https://openmaterials-site.giuseppe-barbalinardo.workers.dev';
+// The site Worker handles /s and /s/* directly on openmaterials.ai
+// (infra/site/wrangler.jsonc). Same-origin first; fallback to openmaterials.ai
+// when served statically (local http.server, staging preview).
+var SHORTLINK_ORIGIN = PLAY_CONFIG.shortlinkOrigin;
+function shortlinkOrigins(){
+  return location.origin === SHORTLINK_ORIGIN ? [location.origin] : [location.origin, SHORTLINK_ORIGIN];
+}
 async function fetchShortlink(code){
-  var paths = [location.origin + '/s/' + code + '/raw', SHORTLINK_ORIGIN + '/s/' + code + '/raw'];
+  var paths = shortlinkOrigins().map(function(origin){ return origin + '/s/' + code + '/raw'; });
   var lastErr = null;
   for (var i = 0; i < paths.length; i++) {
     try {
@@ -1431,7 +1323,7 @@ async function mintShortlink(env, btn, publishPrivate){
   var refusal = null;
   try {
     // a set opened from (or already given) a short link keeps its code
-    var endpoints = currentShortCode ? [] : [location.origin + '/s/', SHORTLINK_ORIGIN + '/s/'];
+    var endpoints = currentShortCode ? [] : shortlinkOrigins().map(function(origin){ return origin + '/s/'; });
     var res = null, lastErr = null;
     for (var i = 0; i < endpoints.length && !refusal; i++) {
       try {
@@ -1468,10 +1360,35 @@ async function mintShortlink(env, btn, publishPrivate){
   }
 }
 
-// The MCG-computable set (the shipped allowlist): the base map nodes MCG has a wired
-// engine for right now, so the Run button (to the MaterialsCodeGraph connect page)
-// shows only for a runnable node. Static by choice; extend it as MCG wires more kinds.
-var MCG_COMPUTABLE = { 'ThermalConductivity': 1 };
+// The MCG-computable set: base node ids from docs/data/graph.json that
+// MaterialsCodeGraph simulation engines (QE, GPUMD, LAMMPS, kALDo, phono3py,
+// phonopy, xTB, MACE, BoltzTraP2) compute. Measurements never show a Run link.
+var MCG_COMPUTABLE = {
+  // Thermal transport
+  'ThermalConductivity': 1, 'CumulativeKappa': 1, 'InterfaceConductance': 1,
+  'MeanFreeDisplacement': 1, 'HeatCurrentACF': 1,
+  // Phonons, QHA and thermochemistry
+  'Frequency': 1, 'PhononDOS': 1, 'ForceConstants': 1, 'DynamicalMatrix': 1,
+  'Gruneisen': 1, 'ThermalExpansion': 1, 'ThermalGruneisen': 1,
+  'HeatCapacity': 1, 'HeatCapacityConstantP': 1, 'MolarHeatCapacity': 1,
+  'VolumetricHeatCapacity': 1, 'HelmholtzFreeEnergy': 1, 'MolarHelmholtzFreeEnergy': 1,
+  'MolarEntropy': 1, 'MolarInternalEnergy': 1, 'QHAGibbsEnergy': 1, 'MolecularFrequency': 1,
+  // Mechanics, EOS and structure
+  'BulkModulus': 1, 'ShearModulus': 1, 'YoungsModulus': 1, 'PoissonRatio': 1,
+  'ElasticConstants': 1, 'Stress': 1, 'Pressure': 1, 'MassDensity': 1,
+  'CellVolume': 1, 'Structure': 1,
+  // Diffusion and MD
+  'Diffusivity': 1, 'MeanSquaredDisplacement': 1, 'ActivationEnergy': 1,
+  'MigrationBarrier': 1, 'VelocityAutocorrelation': 1,
+  // Electronic, surfaces, reactivity and MLIPs
+  'TotalEnergy': 1, 'Forces': 1, 'FormationEnergy': 1, 'EnergyAboveHull': 1,
+  'SurfaceEnergy': 1, 'AdsorptionEnergy': 1, 'GrainBoundaryEnergy': 1,
+  'ReactionEnergy': 1, 'ReactionBarrier': 1, 'BondDissociationEnergy': 1,
+  'BandGap': 1, 'ElectronicDOS': 1, 'MagneticMoment': 1, 'DielectricTensor': 1,
+  'StaticDielectricTensor': 1, 'BornCharges': 1, 'WorkFunction': 1,
+  'SeebeckCoefficient': 1, 'ElectricalConductivity': 1, 'ElectronicThermalConductivity': 1,
+  'PowerFactor': 1, 'ZT': 1, 'HOMOLUMOGap': 1, 'Voltage': 1
+};
 function isComputable(id){ return !!MCG_COMPUTABLE[baseNode(id)]; }
 
 // The human property name for the headline: nodeName's base (HUMAN_PROP or the de-camelCased
@@ -1903,19 +1820,22 @@ function renderBundle(env){
    pins THIS lineage: a target counts only when its id equals the record's, so
    its conditions are the record's own. */
 function fmt4(v){ return typeof v === 'number' && isFinite(v) ? String(Number(v.toPrecision(4))) : fmtValue(v); }
-function reproduceHTML(node, recordId, note){
+function reproduceHTML(node, recordId, note, kind){
   if (!node) return '';
   var codes = codesByNode[node] || codesByNode[baseNode(node)] || [];
   var targets = CONFORMANCE.filter(function(t){ return recordId && t.id === recordId; });
-  if (!codes.length && !targets.length && !note) return '';
+  var showMcg = isComputable(node) && kind !== 'measurement';
+  if (!codes.length && !targets.length && !note && !showMcg) return '';
   var h = '<div class="rec-sec"><div class="rec-h">Reproduce this</div>';
   if (note) h += '<p class="rec-explain">' + esc(note) + '</p>';
   if (codes.length) {
     h += '<dl class="rec-kv">' + codes.map(function(c){
-      var name = c.url
-        ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(codeName(c.code)) + '</a>'
-        : esc(codeName(c.code));
-      return '<dt>' + name + '</dt><dd class="wrap">' + esc(Sources.clean(c.api) || 'covers this node') + '</dd>';
+      var codeHref = '../codes/' + encodeURIComponent(c.code) + '/';
+      var name = '<a href="' + codeHref + '">' + esc(codeName(c.code)) + '</a>';
+      var upstream = webUrl(c.url)
+        ? ' <span class="rec-link-note">(<a href="' + esc(c.url) + '" target="_blank" rel="noopener">upstream</a>)</span>'
+        : '';
+      return '<dt>' + name + '</dt><dd class="wrap">' + esc(Sources.clean(c.api) || 'covers this node') + upstream + '</dd>';
     }).join('') + '</dl>';
   }
   targets.forEach(function(t){
@@ -1924,9 +1844,17 @@ function reproduceHTML(node, recordId, note){
     var tolText = tol.kind === 'relative'
       ? 'within ' + fmt4((tol.value || 0) * 100) + '%'
       : 'within ±' + fmt4(tol.value) + (exp.units ? ' ' + exp.units : '');
-    h += '<div class="rec-conf"><span class="rec-conf-code">' + esc(t.code || '?') + '</span> conformance target: ' +
+    var confCode = (t.code && CODES[t.code])
+      ? '<a class="rec-conf-code" href="../codes/' + encodeURIComponent(t.code) + '/">' + esc(codeName(t.code)) + '</a>'
+      : '<span class="rec-conf-code">' + esc(t.code || '?') + '</span>';
+    h += '<div class="rec-conf">' + confCode + ' conformance target: ' +
       esc(fmt4(exp.value)) + (exp.units ? ' ' + esc(exp.units) : '') + ', ' + esc(tolText) + '</div>';
   });
+  if (showMcg) {
+    h += '<p class="rec-explain rec-mcg"><a href="https://materialscodegraph.com/?src=omai-play#hero-connect" target="_blank" rel="noopener">MaterialsCodeGraph</a>, ' +
+      'a paid service from Da Vinci Labs (which also builds this site), runs simulation codes for AI agents over MCP. ' +
+      'Each run gets a binding quote before it starts and a SHA-256 record of its input and output files after it.</p>';
+  }
   return h + '</div>';
 }
 
@@ -2010,7 +1938,9 @@ function datasheetHTML(record, valid, opts){
   // ---- THE LINEAGE: every field, as plain labelled information ---------------
   var lineageHTML = '<div class="rec-sec"><div class="rec-h">The lineage</div>';
   var idRows = [];
-  if (node) idRows.push('<dt>node</dt><dd class="wrap">' + esc(node) + (known ? '' : ' (not on this map version)') + '</dd>');
+  if (node) idRows.push('<dt>node</dt><dd class="wrap">' +
+    (known ? '<a href="../map/#node=' + encodeURIComponent(node) + '">' + esc(node) + '</a>'
+           : esc(node) + ' (not on this map version)') + '</dd>');
   var cfgUid = materialConfigUid(lineage.material);
   var cfg = resolveConfiguration(cfgUid);
   var matLabel = mat || (cfg && cfg.name) || '';
@@ -2036,7 +1966,7 @@ function datasheetHTML(record, valid, opts){
   var values = valuesHTML(lineage, node) || resultsHTML(record);
   var recordTail = provenanceHTML(record, lineage, opts.doc) + artifactsHTML(record) +
     (known ? reproduceHTML(node, record.id, (evidenceReasons(record) || []).length &&
-      'Lineage ' + n + ' cites evidence that is not public, so it cannot be rerun from the commons alone.') : '');
+      'Lineage ' + n + ' cites evidence that is not public, so it cannot be rerun from the commons alone.', kind) : '');
   h += '<div class="rec-grid"><div class="rec-col">' + lineageHTML + '</div>';
   if (values) h += '<div class="rec-col">' + values + '</div>';
   if (recordTail) h += '<div class="rec-col">' + recordTail + '</div>';
@@ -2107,19 +2037,6 @@ function renderLineage(record, opts){
   return true;
 }
 
-/* The instances projection, fetched once, the same file the map page reads
-   (../data/instances.json): the resolver reads the same same-origin view the
-   site already serves. The promise is memoized so a
-   second #id= navigation does not refetch. */
-var playInstancesPromise = null;
-function loadPlayInstances(){
-  if (!playInstancesPromise) {
-    playInstancesPromise = fetch('../data/instances.json')
-      .then(function(r){ return r.json(); });
-  }
-  return playInstancesPromise;
-}
-
 /* The datasheet page title for a resolved value: the material and its property,
    the customer-facing pair (matching the datasheet lede), so a shared #id= link
    names what it opens in the tab and in a preview. Restored to the site default
@@ -2154,6 +2071,7 @@ function renderInstanceEmpty(reason, hash){
   h += '<p class="rec-explain"><a href="../map/">Open the map</a> to browse the ' +
     'quantities and values it holds.</p>';
   h += '</div></div>';
+  lineageHasRendered = true;
   document.body.classList.remove('lin-open');
   document.getElementById('linIngress').hidden = true;
   document.title = DEFAULT_PLAY_TITLE;
@@ -2310,8 +2228,11 @@ function selectPlaygroundTab(tab){
   var panel = document.querySelector('.pg-panel[data-panel="' + tab + '"]');
   if (tabButton) { tabButton.classList.add('on'); tabButton.setAttribute('aria-current', 'true'); }   // the selected tab, for assistive tech
   if (panel) panel.classList.add('on');
+  document.body.classList.toggle('pg-full-left', tab === 'distance');
   var hint = document.getElementById('pgHint');
   if (hint && PG_HINTS[tab]) hint.textContent = PG_HINTS[tab];
+  if (tab === 'distance') activateDistanceTab();
+  else resyncSubmapLabels();
 }
 document.querySelectorAll('.pg-tab[data-tab]').forEach(function(t){
   t.addEventListener('click', function(){
@@ -2448,11 +2369,25 @@ document.getElementById('loadMapExample').addEventListener('click', function(){
   renderMapView(ex);
 });
 
+function setShareLabel(btn, text, transient){
+  var lbl = btn.querySelector('.pg-share-lbl');
+  if (lbl) lbl.textContent = text;
+  else btn.textContent = text;
+  btn.setAttribute('aria-label', text);
+  btn.classList.toggle('copied', !!transient);
+}
 document.getElementById('shareBtn').addEventListener('click', async function(){
   var tab = document.querySelector('.pg-tab.on').getAttribute('data-tab');
   var hash = '#/play?tab=' + tab;
   var btn = this;
   if (tab === 'query') hash += '&q=' + encodeURIComponent(document.getElementById('qInput').value);
+  if (tab === 'distance' && window.PlayDistance) {
+    var dp = window.PlayDistance.getShareParams();
+    if (dp.a) hash += '&a=' + encodeURIComponent(dp.a);
+    if (dp.b) hash += '&b=' + encodeURIComponent(dp.b);
+    if (dp.fa) hash += '&fa=' + encodeURIComponent(dp.fa);
+    if (dp.fb) hash += '&fb=' + encodeURIComponent(dp.fb);
+  }
   // the Lineage tab shares the pasted record as an #x= fragment (its own
   // Copy link does the same); everything else shares the lit sub-map as #m=.
   var sharedObj = null;
@@ -2472,8 +2407,8 @@ document.getElementById('shareBtn').addEventListener('click', async function(){
         hash += '&x=' + await gzipToB64url(sharedObj);
       } catch (e) {
         showLineageError('<div class="xp-err">' + esc(e.message) + '</div>');
-        btn.textContent = 'Invalid lineage';
-        setTimeout(function(){ btn.textContent = 'Share'; }, 1400);
+        setShareLabel(btn, 'Invalid lineage', true);
+        setTimeout(function(){ setShareLabel(btn, 'Share', false); }, 1400);
         return;
       }
     }
@@ -2481,14 +2416,14 @@ document.getElementById('shareBtn').addEventListener('click', async function(){
   // query, trace, parse, and map all share the LIT sub-map as an edges+version
   // payload, so any view is a linkable map. (Query/trace also keep their inputs
   // above so the input box repopulates.)
-  else if (svg.querySelector('.pg-node:not(.dim)')) hash += '&m=' + await gzipToB64url(currentMapViewJSON());
+  else if (tab !== 'distance' && svg.querySelector('.pg-node:not(.dim)')) hash += '&m=' + await gzipToB64url(currentMapViewJSON());
   var url = location.origin + location.pathname + hash;
   // a lineage share that would exceed a reliable URL is refused plainly: no
   // hash is set (no broken links) and the envelope is offered as a download
   if (sharedObj && url.length > 8000) { showLengthFallback(sharedObj, url.length, btn, 'Share'); return; }
   if (location.hash !== hash) { skipNextHashApply = hash; location.hash = hash; }
-  if (url.length > 8000) { btn.textContent = 'Too long to link'; setTimeout(function(){ btn.textContent = 'Share'; }, 1600); return; }
-  var done = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Share'; }, 1200); };
+  if (url.length > 8000) { setShareLabel(btn, 'Too long to link', true); setTimeout(function(){ setShareLabel(btn, 'Share', false); }, 1600); return; }
+  var done = function(){ setShareLabel(btn, 'Copied', true); setTimeout(function(){ setShareLabel(btn, 'Share', false); }, 1200); };
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
 });
 
@@ -2504,9 +2439,9 @@ async function applyHash(){
     return;
   }
   // #s=<code>: a stored short link. The payload lives in the Worker's KV, so
-  // the page fetches /s/<code>/raw (same origin behind the Worker; the staging
-  // Worker origin is the fallback when the page is served statically) and
-  // renders it through the SAME dual-read dispatch a #x= link uses.
+  // the page fetches /s/<code>/raw (same origin behind the Worker; openmaterials.ai
+  // fallback when served statically) and renders it through the SAME dual-read
+  // dispatch a #x= link uses.
   var sm = location.hash.match(/[#?&]s=([1-9A-HJ-NP-Za-km-z]{9})/);
   if (sm) {
     var sTabBtn = document.querySelector('.pg-tab[data-tab="lineage"]');
@@ -2521,7 +2456,12 @@ async function applyHash(){
     return;
   }
   // a bare /play/ opens on Learn with the example proposal drawn
-  var m = location.hash.match(/[#?&]tab=([a-z]+)/); if (!m) { if (!location.hash) loadDefaultExample(false); return; }
+  var m = location.hash.match(/[#?&]tab=([a-z]+)/);
+  if (!m) {
+    var bare = location.hash.match(/^#(learn|lineage|distance|query|map|parse|experiment|trace)$/);
+    if (bare) m = bare;
+  }
+  if (!m) { if (!location.hash) loadDefaultExample(false); return; }
   // Legacy tab=experiment is an alias; the UI and every newly minted link use lineage.
   // Legacy tab=parse folded into the Learn tab, which owns proposals now.
   var tab = m[1] === 'experiment' ? 'lineage' : (m[1] === 'parse' ? 'learn' : m[1]);
@@ -2532,6 +2472,18 @@ async function applyHash(){
   if (tab !== 'lineage' || !xm) document.body.classList.remove('lin-open');
   var tabBtn = document.querySelector('.pg-tab[data-tab="' + tab + '"]'); if (tabBtn) tabBtn.click();
   if (tab === 'learn' && !/[#?&]m=/.test(location.hash) && !svg.querySelector('.pg-node')) loadDefaultExample(false);
+  if (tab === 'distance') {
+    var da = location.hash.match(/[#?&]a=([^&]*)/);
+    var db = location.hash.match(/[#?&]b=([^&]*)/);
+    var dfa = location.hash.match(/[#?&]fa=([^&]*)/);
+    var dfb = location.hash.match(/[#?&]fb=([^&]*)/);
+    activateDistanceTab({
+      a: da ? decodeURIComponent(da[1]) : '',
+      b: db ? decodeURIComponent(db[1]) : '',
+      fa: dfa ? decodeURIComponent(dfa[1]) : '',
+      fb: dfb ? decodeURIComponent(dfb[1]) : ''
+    });
+  }
   var q = location.hash.match(/[#?&]q=([^&]*)/);
   if (q) { var v = decodeURIComponent(q[1]); document.getElementById('qInput').value = v; runQuery(v); }
   // the edges+version map payload: renders the shared sub-map. On the Map tab
@@ -2558,31 +2510,21 @@ window.addEventListener('hashchange', function(){
   skipNextHashApply = '';
   mapReady.then(applyHash);
 });
-window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node')) { var ids = [], pos = {}, set = {};
-  // cheap re-sync: recompute label transform against current viewBox (positions unchanged)
-  var rect = svg.getBoundingClientRect(); var sc = Math.min(rect.width / VB.w, rect.height / VB.h);
-  var tx = (rect.width - VB.w * sc) / 2 - VB.x * sc, ty = (rect.height - VB.h * sc) / 2 - VB.y * sc;
-  labelsInner.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')'; labelFloor(sc); } });
-</script>
+window.addEventListener('resize', resyncSubmapLabels);
+if (typeof ResizeObserver !== 'undefined' && stageEl) {
+  new ResizeObserver(resyncSubmapLabels).observe(stageEl);
+}
 
-<script>
-/* ---- the Learn tab engine (ported from the standalone learn page; single
-   implementation, the old /learn/ URL redirects here). Reuses the page's
-   loaded catalogById / nodeById and its katex guard; everything else scoped. */
+/* ---- the Learn tab engine (single implementation; /learn/ redirects here).
+   Reuses the page's shared esc / tex / LearnLib.slugify / catalogById /
+   nodeById / paperLineage / renderSubmap helpers so nothing is duplicated. */
 (function(){
-  'use strict';
   var ACCEPTED = [];
-  var PROXY_URL = 'https://openmaterials-learn.giuseppe-barbalinardo.workers.dev';
+  var PROXY_URL = PLAY_CONFIG.learnProxyUrl;
 
-  function escHtml(x){ return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function lnTex(latex){
-    if (!HAS_KATEX) return escHtml(latex);
-    try { return katex.renderToString(latex, {throwOnError:false}); } catch(e){ return escHtml(latex); }
-  }
   function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
   // quote matching ignores Unicode presentation forms, whitespace and case
   function squash(x){ return String(x || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase(); }
-  function slugify(x){ return String(x).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
 
   async function extractPdfText(file){
     const pdfjs = await import('../assets/vendor/pdfjs/pdf.min.mjs');
@@ -2609,7 +2551,11 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
       + 'In Phase 1 leave formulas as an empty array.';
     const resp = await fetch(PROXY_URL, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({
       model:'claude-opus-4-8', max_tokens:4096,
-      system: sys + '\n\nCATALOG:\n' + JSON.stringify(catalog),
+      system: [{
+        type: 'text',
+        text: sys + '\n\nCATALOG:\n' + JSON.stringify(catalog),
+        cache_control: { type: 'ephemeral' }
+      }],
       messages:[{role:'user', content:'PAPER TEXT:\n' + paperText.slice(0, 120000)}]
     })});
     const msg = await resp.json();
@@ -2646,14 +2592,17 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
   function setRunning(on){
     var dz = document.getElementById('dropzone');
     var choose = document.getElementById('chooseBtn');
+    var exampleBtn = document.getElementById('tryExamplePaper');
     var input = document.getElementById('fileInput');
     if (dz) dz.classList.toggle('busy', !!on);
     if (choose) choose.setAttribute('aria-disabled', on ? 'true' : 'false');
+    if (exampleBtn) exampleBtn.disabled = !!on;
     if (input) input.disabled = !!on;
   }
 
   async function processPdfFiles(files){
     if (!files || !files.length) return;
+    await mapReady;
     document.getElementById('progressList').innerHTML = '';
     var KNOWN = new Set(Object.keys(catalogById));
     var papers = [];
@@ -2676,7 +2625,7 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
           if (unquoted) validated.warnings.push(unquoted === 1 ? '1 value was dropped because its quote does not occur in the paper text.'
             : unquoted + ' values were dropped because their quotes do not occur in the paper text.');
           validated.value_instances = quoted;
-          validated.paper = {title: file.name, ref: slugify(file.name)};
+          validated.paper = {title: file.name, ref: LearnLib.slugify(file.name)};
           papers.push(validated);
           row.setState('done', plural(validated.value_instances.length, 'value', 'values') + ' extracted.');
         } catch(e) {
@@ -2687,6 +2636,25 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
       setRunning(false);
     }
     if (papers.length) renderResult(papers);
+  }
+
+  async function loadExamplePaper(){
+    await mapReady;
+    document.getElementById('progressList').innerHTML = '';
+    var row = makeProgressRow('Esfarjani et al. (2011), Si');
+    try {
+      row.setState('reading', 'Loading sample extraction.');
+      var resp = await fetch('../learn/demo/esfarjani-si.json');
+      if (!resp.ok) throw new Error('Sample paper did not load (' + resp.status + ').');
+      var demo = await resp.json();
+      var KNOWN = new Set(Object.keys(catalogById));
+      var validated = LearnLib.validateExtraction(demo.extraction, KNOWN);
+      validated.paper = demo.paper || { title: 'Esfarjani 2011', ref: 'esfarjani-2011' };
+      row.setState('done', plural(validated.value_instances.length, 'value', 'values') + ' loaded (sample extraction, no relay call).');
+      renderResult([validated]);
+    } catch (e) {
+      row.setState('error', String(e && e.message || e));
+    }
   }
 
   function findAccepted(key){
@@ -2740,12 +2708,14 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
     var chipsDiv = document.createElement('div'); chipsDiv.className = 'chips';
     agg.touched.forEach(function(id){
       var cnt = agg.instanceCount[id] || 0;
-      var chip = document.createElement('span');
+      var chip = document.createElement('button');
+      chip.type = 'button';
       chip.className = 'chip' + (cnt > 0 ? ' has-value' : '');
       var node = nodeById[id];
-      chip.innerHTML = (node && node.symbol) ? lnTex(node.symbol) : escHtml(id);
+      chip.innerHTML = (node && node.symbol) ? tex(node.symbol) : esc(id);
       if (cnt > 0) chip.innerHTML += ' <span class="chip-count">' + cnt + '</span>';
       chip.title = id;
+      chip.addEventListener('click', function(){ openNode(id); });
       chipsDiv.appendChild(chip);
     });
     covEl.appendChild(chipsDiv);
@@ -2765,15 +2735,16 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
         var rowEl = document.createElement('div'); rowEl.className = 'vi-row'; rowEl.id = rowKey;
         var node = vi.node_id ? nodeById[vi.node_id] : null;
         var symHtml;
-        if (vi.node_id && node && node.symbol) symHtml = lnTex(node.symbol);
-        else if (vi.node_id && !node) symHtml = '<code>' + escHtml(vi.node_id) + '</code>';
+        if (vi.node_id && node && node.symbol) symHtml = tex(node.symbol);
+        else if (vi.node_id && !node) symHtml = '<code>' + esc(vi.node_id) + '</code>';
         else symHtml = '';
 
         var valStr = String(vi.value);
         if (vi.uncertainty !== null && vi.uncertainty !== undefined) valStr += ' &plusmn; ' + vi.uncertainty;
-        valStr += ' ' + escHtml(vi.units);
-        var matStr = escHtml(vi.material);
-        if (vi.conditions) matStr += '<span class="vi-cond"> &bull; ' + escHtml(vi.conditions) + '</span>';
+        valStr += ' ' + esc(Sources.unit(vi.units));
+        var matStr = esc(materialName(vi.material));
+        var condText = LearnLib.formatConditions(vi.conditions);
+        if (condText) matStr += '<span class="vi-cond"> &bull; ' + esc(condText) + '</span>';
         var statusCls = vi.node_id ? 'mapped' : 'novel';
 
         var topDiv = document.createElement('div'); topDiv.className = 'vi-row-top';
@@ -2784,7 +2755,7 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
         rowEl.appendChild(topDiv);
 
         var quoteDiv = document.createElement('div'); quoteDiv.className = 'vi-quote';
-        quoteDiv.innerHTML = '&quot;' + escHtml(vi.quote) + '&quot;';
+        quoteDiv.innerHTML = '&quot;' + esc(vi.quote) + '&quot;';
         if (vi.page) quoteDiv.innerHTML += ' <span class="vi-cond">[p.' + vi.page + ']</span>';
         rowEl.appendChild(quoteDiv);
 
@@ -2857,12 +2828,29 @@ window.addEventListener('resize', function(){ if (svg.querySelector('.pg-node'))
       attnEl.style.display = 'none';
     }
 
+    // Draw the paper's sub-map on the right-hand canvas.
+    var touchedIds = Array.from(agg.touched).filter(function(id){ return !!nodeById[id]; });
+    if (touchedIds.length) {
+      var lin = paperLineage(touchedIds);
+      var eops = {};
+      lin.edges.forEach(function(e){ eops[e.op] = 1; });
+      renderSubmap(lin.nodes.filter(function(n){ return lin.touched[n]; }), eops, lin.nodes);
+      var paperTitle = papers.length === 1 && papers[0].paper && papers[0].paper.title
+        ? papers[0].paper.title : plural(papers.length, 'paper', 'papers');
+      setSubmapCaption('Extracted: ' + plural(touchedIds.length, 'node', 'nodes') + ' and ' +
+        plural(totalInstances, 'value', 'values') + ' from ' + paperTitle);
+    } else {
+      renderSubmap([], {});
+    }
+
     refreshSummary();
     document.getElementById('result').style.display = 'flex';
   }
 
   var dz = document.getElementById('dropzone');
   document.getElementById('chooseBtn').addEventListener('click', function(){ document.getElementById('fileInput').click(); });
+  var exBtn = document.getElementById('tryExamplePaper');
+  if (exBtn) exBtn.addEventListener('click', loadExamplePaper);
   dz.addEventListener('dragover', function(ev){ ev.preventDefault(); dz.classList.add('over'); });
   dz.addEventListener('dragleave', function(){ dz.classList.remove('over'); });
   dz.addEventListener('drop', function(ev){

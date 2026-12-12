@@ -17,7 +17,7 @@
 import {
   parsePrefix, resolvePrefix, permalinkHTML, notFoundHTML, ambiguousHTML,
   parseLPath, entriesBySource, entrySourceRef,
-  sourceListingHTML, sourceEmptyHTML, sourceMismatchHTML,
+  sourceListingHTML, sourceEmptyHTML, sourceMismatchHTML, workerShellHTML,
 } from "./resolve.js";
 import {
   MINTS_PER_DAY, randomCode, parseCode, validateMintBody, mintRefusal, memberLabels,
@@ -143,13 +143,21 @@ export default {
     if (url.pathname.startsWith("/l/")) {
       const parsed = parseLPath(decodeURIComponent(url.pathname.slice(3)));
       if (!parsed) {
-        return html("<!doctype html><p>Malformed id: a permalink is /l/&lt;sha256 or 8+ hex prefix&gt;, /l/&lt;scheme:ref&gt;, or /l/&lt;scheme:ref&gt;/&lt;hash&gt;.</p>", 400);
+        return html(workerShellHTML({
+          title: "Malformed id | OpenMaterials",
+          headExtra: `<meta name="robots" content="noindex">\n`,
+          body: `<header class="page-head"><p class="crumb"><a href="/map/">Map</a> / Record</p><h1>Malformed id</h1><p class="lede">A permalink is <code>/l/&lt;sha256 or 8+ hex prefix&gt;</code>, <code>/l/&lt;scheme:ref&gt;</code>, or <code>/l/&lt;scheme:ref&gt;/&lt;hash&gt;</code>.</p><div class="cta-row"><a class="btn btn--primary btn--sm" href="/map/">Open the map</a></div></header>`,
+        }), 400);
       }
       let instances;
       try {
         instances = await assetJSON(env, request, "/data/instances.json");
       } catch (e) {
-        return html("<!doctype html><p>The instance projection is unavailable.</p>", 503);
+        return html(workerShellHTML({
+          title: "Unavailable | OpenMaterials",
+          headExtra: `<meta name="robots" content="noindex">\n`,
+          body: `<header class="page-head"><p class="crumb"><a href="/map/">Map</a> / Record</p><h1>Projection unavailable</h1><p class="lede">The instance projection is unavailable. Try again shortly.</p></header>`,
+        }), 503);
       }
       if (parsed.ref && !parsed.hash) {
         const family = entriesBySource(instances, parsed.ref);
@@ -247,7 +255,11 @@ async function handleShortlink(request, env, url) {
     const raw = url.pathname.endsWith("/raw");
     const seg = url.pathname.slice(3).replace(/\/raw$/, "").replace(/\/$/, "");
     const code = parseCode(seg);
-    if (!code) return html("<!doctype html><p>Malformed short code.</p>", 400);
+    if (!code) return html(workerShellHTML({
+      title: "Malformed short code | OpenMaterials",
+      headExtra: `<meta name="robots" content="noindex">\n`,
+      body: `<header class="page-head"><p class="crumb"><a href="/play/">Playground</a> / Short link</p><h1>Malformed short code</h1><p class="lede">That address is not a valid OpenMaterials short link.</p><div class="cta-row"><a class="btn btn--primary btn--sm" href="/play/">Open the playground</a></div></header>`,
+    }), 400);
     const { value: stored, metadata } = await env.SHORTLINKS.getWithMetadata(`s:${code}`);
     if (stored == null) {
       return raw

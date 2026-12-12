@@ -1,6 +1,6 @@
 """Run links open the MaterialsCodeGraph sign-up panel.
 
-Each link names its place in ref and lands on #hero-connect, the panel with the add command and the
+Each link names its place in ref/src and lands on #hero-connect, the panel with the add command and the
 sign-up link (#connect is only the reference block). The app host ends on a sign-in for a first-time
 visitor, so no page under docs/ links it.
 """
@@ -11,13 +11,9 @@ _DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
 def test_run_links_open_the_sign_up_panel():
-    for page, param, ref in (
-        ("index.html", "ref", "omai-home"),
-        ("index.html", "ref", "omai-governance"),
-        ("play/index.html", "ref", "omai-datasheet"),
-        ("llms.txt", "src", "omai-llms"),
-    ):
-        assert f"https://materialscodegraph.com/?{param}={ref}#hero-connect" in (_DOCS / page).read_text(), ref
+    for page, query in (("index.html", "ref=omai-home"), ("index.html", "ref=omai-governance"),
+                        ("play/index.html", "src=omai-play"), ("llms.txt", "src=omai-llms")):
+        assert f"https://materialscodegraph.com/?{query}#hero-connect" in (_DOCS / page).read_text(), query
 
 
 def test_no_page_links_the_app_host_or_the_reference_block():
