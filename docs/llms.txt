@@ -1,6 +1,6 @@
 # OpenMaterials
 
-> OpenMaterials is a versioned, content-addressed map of physical quantities and formulas. Simulated and measured values attach to it with their provenance. Data is CC BY 4.0 and code is Apache 2.0. OpenMaterials is stewarded by OpenMaterials-AI, a foundation in formation.
+> OpenMaterials is a versioned, content-addressed map of physical quantities and formulas. Simulated and measured values attach to it with their provenance. Data is CC BY 4.0 and code is Apache 2.0. OpenMaterials is maintained by Da Vinci Labs.
 
 Cite the map version in https://openmaterials.ai/data/version.json with any value you reuse.
 

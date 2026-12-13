@@ -141,4 +141,4 @@ Detailed contracts and reference material live in `docs/specs/`:
 
 ## Structure and stewardship
 
-OpenMaterials is stewarded by **OpenMaterials-AI**, an open initiative structured as a foundation in formation. The map data (`map/`, `docs/data/`, `index/`) is licensed under [CC BY 4.0](LICENSE-DATA), and the Python kernel (`omai/`, `omdc/`, `omds/`) is licensed under [Apache 2.0](LICENSE). The web interfaces and AI extraction tooling are built by Da Vinci Labs on top of the commons ([GOVERNANCE.md](GOVERNANCE.md)). Cite via [CITATION.cff](CITATION.cff), naming the map version (`docs/data/version.json`) and, through provenance, the original sources.
+OpenMaterials is maintained by Da Vinci Labs. The map data (`map/`, `docs/data/`, `index/`) is licensed under [CC BY 4.0](LICENSE-DATA), and the Python kernel (`omai/`, `omdc/`, `omds/`) is licensed under [Apache 2.0](LICENSE). The web interfaces and AI extraction tooling are built by Da Vinci Labs on top of the commons ([GOVERNANCE.md](GOVERNANCE.md)). Cite via [CITATION.cff](CITATION.cff), naming the map version (`docs/data/version.json`) and, through provenance, the original sources.
