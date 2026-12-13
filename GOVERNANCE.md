@@ -10,9 +10,10 @@ so the project can be held to them.
    representations, and the evidence attached to them (`map/`, `docs/data/`,
    `index/`), together with the protocol that governs changes (content
    identity, the append-only store, the contribution gates) and its kernel
-   reference implementation. This is the commons. It is maintained by
-   **Da Vinci Labs** and licensed for open reuse (data: CC BY 4.0; kernel
-   code: Apache 2.0).
+   reference implementation. This is the commons. It belongs to the
+   OpenMaterials-AI initiative (the initiative below), is maintained by
+   **Da Vinci Labs**, and is licensed for open reuse (data: CC BY 4.0,
+   kernel code: Apache 2.0).
 2. **The interfaces**: the site, the map views, the tracer, the learn
    pipeline, and the bibliography tooling. Built and maintained by
    **Da Vinci Labs**.
