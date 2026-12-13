@@ -414,3 +414,87 @@ def test_retained_schema_v1_coverage_remains_readable(one_binding):
     one_binding["coverage"]["nodes_proved"] = 1
     with pytest.raises(ValueError, match="coverage counts"):
         validate_formula_bindings(one_binding)
+
+
+def _built_latex():
+    """Every formula string the built files show: node formulas in graph.json, the
+    lineage copy and the latest share snapshot, and the operators' latex in both
+    formula_bindings.json copies."""
+    data = _ROOT / "docs" / "data"
+    graph = json.loads((data / "graph.json").read_text())
+    lineage = json.loads((data / "lineage.json").read_text())["graph"]
+    latest = json.loads((data / "v" / "index.json").read_text())["latest"]
+    snapshot = json.loads((data / "v" / f"{latest}.json").read_text())
+    for where, g in (("graph.json", graph), ("lineage.json", lineage), ("snapshot", snapshot)):
+        for node in g["nodes"]:
+            yield where, node["id"], node.get("formula") or ""
+            for row in node.get("formulas") or []:
+                yield where, row["op"], row["latex"]
+    for path in (_PACKAGE, _ROOT / "docs/data/formula_bindings.json"):
+        for op in json.loads(path.read_text())["inventory"]["operators"]:
+            yield path.name, op["id"], op["formula_latex"]
+
+
+def test_no_built_formula_prints_a_truth_value():
+    bad = [(where, name) for where, name, latex in _built_latex()
+           if "\\text{True}" in latex or "\\text{False}" in latex]
+    assert bad == []
+
+
+def test_an_identity_shows_output_equals_input():
+    """resolve_thermal_conductivity and resolve_effective_conductivity are written
+    sp.Eq(k, k), which sympy evaluates to true. The edge id hashes that srepr, so
+    the formula stays as it is and the map shows output = input: each node's symbol
+    with its field's indices, and an isotropic scalar on the tensor's diagonal."""
+    import sympy as sp
+
+    from omai.map_data import merged_symbols, operator_latex
+
+    symbols = merged_symbols(DOMAINS)
+    ops = {op.name: op for domain in DOMAINS for op in domain.edges}
+    want = {
+        "resolve_thermal_conductivity":
+            r"{\kappa}_{\alpha,\beta} = {\kappa^{\mathrm{dinv}}}_{\alpha,\beta}",
+        "resolve_effective_conductivity":
+            r"{\kappa}_{\alpha,\beta} = \kappa_{c} \delta_{\alpha \beta}",
+    }
+    for name, latex in want.items():
+        assert ops[name].formula is sp.true and formula_fingerprint(ops[name].formula) == "true"
+        assert operator_latex(ops[name], symbols) == latex
+    graph = {n["id"]: n for n in build_graph_dict(DOMAINS)["nodes"]}
+    assert graph["ThermalConductivity"]["formulas"] == [{"op": k, "latex": v} for k, v in want.items()]
+    rows = {op["id"]: op for op in catalog_inventory()["operators"]}
+    assert {k: rows[k]["formula_latex"] for k in want} == want
+    # any other formula prints as sympy prints it
+    other = ops["contract_kappa[bte_solver=direct_inverse]"]
+    assert operator_latex(other, symbols) == sp.latex(other.formula)
+
+
+def test_an_identity_of_any_other_shape_is_refused():
+    import sympy as sp
+
+    from omai.map_data import operator_latex
+    from omai.operator.space import Field
+
+    def space(name, *indices):
+        return SimpleNamespace(name=name, fields=(Field(name="f", dimension=None, indices=indices),))
+
+    def op(inputs, outputs, formula=sp.true):
+        return SimpleNamespace(name="x", formula=formula, inputs=inputs, outputs=outputs)
+
+    vec, mat, scalar = space("V", "alpha"), space("M", "alpha", "beta"), space("S")
+    two = SimpleNamespace(name="T", fields=(Field(name="a", dimension=None, indices=()),
+                                            Field(name="b", dimension=None, indices=())))
+    assert operator_latex(op((scalar,), (scalar,)), {"S": "s"}) == "s = s"
+    assert operator_latex(op((vec,), (vec,)), {}) == r"{V}_{\alpha} = {V}_{\alpha}"
+    for inputs, outputs, message in (((scalar, vec), (mat,), "one input to one output"),
+                                     ((vec,), (mat,), "no identity between the indices"),
+                                     ((scalar,), (vec,), "no identity between the indices"),
+                                     ((mat,), (scalar,), "no identity between the indices"),
+                                     ((two,), (scalar,), "two single-field nodes"),
+                                     ((scalar,), (two,), "two single-field nodes")):
+        with pytest.raises(ValueError, match=message):
+            operator_latex(op(inputs, outputs), {})
+    with pytest.raises(ValueError, match="evaluates to False"):
+        operator_latex(op((scalar,), (scalar,), sp.false), {})
+    assert operator_latex(op((scalar,), (scalar,), None), {}) is None

@@ -25,7 +25,6 @@ from importlib import resources
 from pathlib import Path
 
 import jsonschema
-import sympy as sp
 
 from omai.operator.identity import edge_id, formula_fingerprint, node_id
 
@@ -49,9 +48,10 @@ def catalog_inventory() -> dict[str, list[dict]]:
     Graph presentation links are deliberately NOT the operator inventory:
     they omit zero-input operators and include synthetic parameter links.
     """
-    from omai.map_data import DOMAINS, build_graph_dict
+    from omai.map_data import DOMAINS, build_graph_dict, merged_symbols, operator_latex
 
     graph = build_graph_dict(DOMAINS)
+    symbols = merged_symbols(DOMAINS)
     nodes = [{"id": n["id"], "uid": n["uid"]} for n in graph["nodes"]]
     operators = []
     for domain in DOMAINS:
@@ -62,7 +62,7 @@ def catalog_inventory() -> dict[str, list[dict]]:
                 "uid": edge_id(op, node_id),
                 "domain": domain.name,
                 "formula_sha256": _sha256(formula),
-                "formula_latex": sp.latex(op.formula) if op.formula is not None else "",
+                "formula_latex": operator_latex(op, symbols) or "",
                 "inputs": [space.name for space in op.inputs],
                 "outputs": [space.name for space in op.outputs],
             })
