@@ -300,7 +300,7 @@ not a subset of the cited model's `elements`.
   refuses two overlays with one namespace. An owner who does not want to be
   named uses an opaque namespace, since it survives publication as a name.
 - Governance (added to GOVERNANCE.md): an overlay is not a contribution;
-  nothing in it is licensed to the initiative until registered by pull
+  nothing in it is licensed to anyone until registered by pull
   request. CC BY 4.0 has no share-alike term, so a private overlay is
   permitted; a shared record credits the map through its `lineage_version`.
   The initiative keeps no list of overlays or namespaces.

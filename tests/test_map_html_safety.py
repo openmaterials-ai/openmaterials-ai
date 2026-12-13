@@ -112,6 +112,8 @@ def test_citation_cff_and_notice_metadata():
     # and the data licence is stated in the message.
     assert re.findall(r"^license:.*$", cff, re.M) == ["license: Apache-2.0"]
     assert re.search(r"^title: \S", cff, re.M)
+    # The concept DOI Zenodo minted for v0.9.0 resolves to the newest version.
+    assert re.findall(r"^doi:.*$", cff, re.M) == ['doi: "10.5281/zenodo.25167524"']
     assert "CC-BY-4.0" in cff and "LICENSE-DATA" in cff
     assert re.search(r'^authors:\n  - name: "Da Vinci Labs"$', cff, re.M)
     assert re.search(r'^version:\s*"?\d+\.\d+\.\d+"?$', cff, re.M)

@@ -2,7 +2,7 @@
 
 # openmaterials-ai
 
-[![OpenMaterials map version](https://openmaterials.ai/badge/4e3fe1491f0e.svg)](https://openmaterials.ai/)
+[![OpenMaterials map version](https://openmaterials.ai/badge/4e3fe1491f0e.svg)](https://openmaterials.ai/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25167524.svg)](https://doi.org/10.5281/zenodo.25167524)
 
 OpenMaterials is an open, versioned map of materials physics. It links **137 quantities** through **134 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
 

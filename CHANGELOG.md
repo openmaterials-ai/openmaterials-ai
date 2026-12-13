@@ -1,7 +1,7 @@
 # Changelog
 
 Changes to the `openmaterials-ai` package, its record format and the ids it
-mints, for consumers. Versioning follows docs/specs/library-contract.md ("Versioning"): before 1.0
+mints, for consumers. Versioning follows docs/specs/library-contract.md ("Versioning"). Before 1.0
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
