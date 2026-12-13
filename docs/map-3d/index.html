@@ -383,7 +383,12 @@ function refreshEncoding(){
 }
 
 window.navTo=function(id){ if(nodeById[id]) selectNode(id); };
-function chip(id, cls){ return '<button type="button" class="chip '+(cls||'')+'" onclick="navTo(\''+attr(id).replace(/'/g,"&#39;")+'\')">'+(symHtml[id]||esc(id))+'</button>'; }
+function chip(id, cls){ return '<button type="button" class="chip '+(cls||'')+'" data-nav="'+attr(id)+'">'+(symHtml[id]||esc(id))+'</button>'; }
+panelEl.addEventListener('click', e=>{
+  const nav=e.target.closest('button[data-nav]');
+  if(nav){ navTo(nav.dataset.nav); return; }
+  if(e.target.closest('button[data-clear-sel]')) clearSel();
+});
 
 function codeName(code){ return Sources.codeName(code, codesData); }
 function mappedByHtml(id){
@@ -394,7 +399,7 @@ function openPanel(node){
   const id=node.id;
   const ins=parents[id]||[], outs=children[id]||[];
   const nAnc=ancSet.size, nDesc=descSet.size;
-  let h='<button type="button" class="x" aria-label="Close" onclick="clearSel()">&times;</button>';
+  let h='<button type="button" class="x" aria-label="Close" data-clear-sel>&times;</button>';
   h+='<div><span class="sym">'+tex(node.symbol)+'</span><span class="badge '+node.type+'">'+esc(node.type)+'</span></div>';
   h+='<div class="name">'+esc(node.id)+'<span class="tiertag">'+esc(node.tier||'Other')+'</span>'+'</div>';
   const routes=(node.formulas||[]).length;

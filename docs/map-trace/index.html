@@ -118,7 +118,7 @@
   <span class="hint"><span><kbd>Click</kbd>: trace a quantity.</span><span><kbd>Shift</kbd>-click: path between two.</span></span>
   <span class="push"></span>
   <button class="btn btn--secondary btn--sm" id="fitBtn" type="button">Fit</button>
-  <button class="btn btn--secondary btn--sm" type="button" onclick="resetAll()" aria-label="Reset the trace">Reset</button>
+  <button class="btn btn--secondary btn--sm" id="resetBtn" type="button" aria-label="Reset the trace">Reset</button>
   <button class="btn btn--secondary btn--sm" id="copylink" type="button" aria-label="Copy link to this trace">Copy link</button>
 </div>
 <noscript><p class="notice" style="margin:8px 16px">The tracer runs on JavaScript. The map data is plain JSON at <a href="../data/graph.json">data/graph.json</a>.</p></noscript>
@@ -257,8 +257,11 @@ const headed=new Set();
 function paintEdge(s,t,kind){ const el=vp.querySelector('.edge[data-edge="'+cssesc(s+'>>'+t)+'"]'); if(!el) return; el.classList.add(kind);
   if(!headed.has(t+'>>'+kind)){ headed.add(t+'>>'+kind); el.setAttribute('marker-end', kind==='up'?'url(#arrU)':'url(#arrD)'); } }
 function cssesc(s){ return (window.CSS&&CSS.escape)?CSS.escape(s):s.replace(/["\\\]]/g,'\\$&'); }
-function closeBtn(){ return '<button type="button" class="x" aria-label="Close" onclick="resetAll()">&times;</button>'; }
-function clearBtn(label){ return '<button type="button" class="clear" onclick="resetAll()">'+label+'</button>'; }
+function closeBtn(){ return '<button type="button" class="x" aria-label="Close" data-reset>&times;</button>'; }
+function clearBtn(label){ return '<button type="button" class="clear" data-reset>'+label+'</button>'; }
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+document.getElementById('panel').addEventListener('click', e=>{ if(e.target.closest('[data-reset]')) resetAll(); });
+document.getElementById('pathbar').addEventListener('click', e=>{ if(e.target.closest('[data-reset]')) resetAll(); });
 
 function trace(id){
   showRest(false);

@@ -190,8 +190,8 @@ function permalinkHTML(entry, origin) {
 </head>
 <body>
 <p>${esc(name)}: ${esc(said)}.</p>
-<p><a href="${esc(target)}">Open the datasheet</a></p>
-<script>location.replace(${JSON.stringify(target)});</script>
+<p><a id="om-go" href="${esc(target)}">Open the datasheet</a></p>
+<script>location.replace(document.getElementById('om-go').href);</script>
 </body>
 </html>
 `;

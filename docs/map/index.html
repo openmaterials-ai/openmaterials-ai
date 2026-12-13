@@ -807,8 +807,13 @@ function shareLink(kit){
   return url;
 }
 window.navTo=function(id){ const n=nodeById[id]; if(n) selectNode(n); };
-function chip(id){ return '<button type="button" class="chip" onclick="navTo(\''+attr(id).replace(/'/g,"&#39;")+'\')">'+(symHtml[id]||esc(id))+'</button>'; }
-function closeBtn(){ return '<button type="button" class="x" aria-label="Close" onclick="clearSel()">&times;</button>'; }
+function chip(id){ return '<button type="button" class="chip" data-nav="'+attr(id)+'">'+(symHtml[id]||esc(id))+'</button>'; }
+function closeBtn(){ return '<button type="button" class="x" aria-label="Close" data-clear-sel>&times;</button>'; }
+panelEl.addEventListener('click', e=>{
+  const nav=e.target.closest('button[data-nav]');
+  if(nav){ navTo(nav.dataset.nav); return; }
+  if(e.target.closest('button[data-clear-sel]')) clearSel();
+});
 
 // Each code that computes the quantity, linked to its page, with the interface its representation records.
 function mappedByHtml(id){
