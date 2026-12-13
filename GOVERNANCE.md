@@ -9,8 +9,8 @@ structure and the boundary rule, so the project can be held to them.
    representations, and the evidence attached to them (`map/`, `docs/data/`,
    `index/`), together with the protocol that governs changes (content
    identity, the append-only store, the contribution gates) and its kernel
-   reference implementation. This is the commons: the OpenMaterials
-   project (the initiative below). It is maintained by **Da Vinci Labs**
+   reference implementation. This is the commons (the initiative
+   below). It is maintained by **Da Vinci Labs**
    and licensed for open reuse (data: CC BY 4.0, kernel code: Apache 2.0).
 2. **The interfaces**: the site, the map views, the tracer, the learn
    pipeline, and the bibliography tooling. Built and maintained by
@@ -21,8 +21,8 @@ structure and the boundary rule, so the project can be held to them.
 
 ## The boundary rule
 
-The commons owns the ledger and its laws; companies own tools and products
-built on top. Anything that decides what is true on the map (the store, the
+The ledger and its laws are part of the commons. Companies own tools and
+products built on top. Anything that decides what is true on the map (the store, the
 gates, the identity rules, the genesis hash) is part of the commons and
 changes only through the gated contribution process. Anything that makes
 the map more useful or faster to grow is open territory for anyone,
