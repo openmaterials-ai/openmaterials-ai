@@ -483,12 +483,16 @@ def test_an_identity_of_any_other_shape_is_refused():
         return SimpleNamespace(name="x", formula=formula, inputs=inputs, outputs=outputs)
 
     vec, mat, scalar = space("V", "alpha"), space("M", "alpha", "beta"), space("S")
+    two = SimpleNamespace(name="T", fields=(Field(name="a", dimension=None, indices=()),
+                                            Field(name="b", dimension=None, indices=())))
     assert operator_latex(op((scalar,), (scalar,)), {"S": "s"}) == "s = s"
     assert operator_latex(op((vec,), (vec,)), {}) == r"{V}_{\alpha} = {V}_{\alpha}"
     for inputs, outputs, message in (((scalar, vec), (mat,), "one input to one output"),
                                      ((vec,), (mat,), "no identity between the indices"),
                                      ((scalar,), (vec,), "no identity between the indices"),
-                                     ((mat,), (scalar,), "no identity between the indices")):
+                                     ((mat,), (scalar,), "no identity between the indices"),
+                                     ((two,), (scalar,), "two single-field nodes"),
+                                     ((scalar,), (two,), "two single-field nodes")):
         with pytest.raises(ValueError, match=message):
             operator_latex(op(inputs, outputs), {})
     with pytest.raises(ValueError, match="evaluates to False"):
