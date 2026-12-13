@@ -668,16 +668,21 @@ def test_lead_length_and_cross_section_split_interface_curves():
 
 def test_x_of_the_earlier_sweeps():
     """FillerVolumeFraction and MigrationBarrier are sources, read from a recorded
-    value or from the condition the caller names. CureConversion is derived, so
+    value or from a condition the binding names. CureConversion is derived, so
     only a recorded value places it, and the conditions that set it leave the key."""
     composite = _plot("materials.composite-kappa")
     k = "ThermalConductivity[effective_medium=nan,orientation=random]"
     runs = [_run(k, 0.3 + f, {"f": f, "km_W_per_mK": 0.2}, code="composite_emt")
             for f in (0.05, 0.1)]
-    assert sweep_curves(runs, composite)["unplaced"][0]["reason"] == \
-        "no number for FillerVolumeFraction"
-    curve, = sweep_curves(runs, composite, x_keys=("f",))["curves"]
+    runs.append(_run(k, 0.5, {"km_W_per_mK": 0.2}, code="composite_emt"))
+    got = sweep_curves(runs, composite)
+    assert got["unplaced"] == [{"run": 2, "reason": "no number for FillerVolumeFraction"}]
+    curve, = got["curves"]
     assert [p["x"] for p in curve["points"]] == [0.05, 0.1] and "f" not in curve["conditions"]
+    # a recorded slot with no number never falls back to f
+    bad = _run(k, 0.4, {"f": 0.1}, x={"FillerVolumeFraction": None}, code="composite_emt")
+    assert sweep_curves([bad], composite)["unplaced"] == [
+        {"run": 0, "reason": "the recorded FillerVolumeFraction is not a finite number"}]
 
     cure = _plot("materials.cure-tg")
     runs = [_run("GlassTransitionTemperature", 300.0 + 100 * a,
@@ -690,10 +695,10 @@ def test_x_of_the_earlier_sweeps():
     runs.append(_run("GlassTransitionTemperature", 400.0,
                      {"hold_time_s": 600, "tg_params_sha256": "c" * 64, "CureConversion": 0.4},
                      code="cure_kinetics"))
-    got = sweep_curves(runs, cure, x_keys=("hold_time_s", "CureConversion"))
+    got = sweep_curves(runs, cure)
     assert sorted(len(c["points"]) for c in got["curves"]) == [1, 3]
     assert got["unplaced"] == [{"run": 4, "reason": "no number for CureConversion"}]
-    assert sorted(len(c["points"]) for c in sweep_curves(runs[:3], cure)["curves"]) == [1, 1, 1]
+    assert all("hold_time_s" not in c["conditions"] for c in got["curves"])
 
     vset = _plot("device.vset-barrier")
     runs = [_run("SetVoltage", 5.0, {"calibration": "mos2", "temperature_k": 300},
@@ -731,11 +736,12 @@ def test_each_join_branch_holds():
     assert [u["run"] for u in bad["unplaced"]] == [0, 1, 2, 3] and bad["curves"] == []
     assert bad["unplaced"][2]["reason"] == "a condition is not JSON: nan is not a finite number"
     assert bad["unplaced"][3]["reason"] == "a condition holds a number no double can hold"
-    # x is read from the first of x_keys the run states
-    composite = _plot("materials.composite-kappa")
+    # x is read from the first key of x.conditions the run states
+    composite = copy.deepcopy(_plot("materials.composite-kappa"))
+    composite["x"]["conditions"] = ["f", "phi"]
     k = "ThermalConductivity[effective_medium=nan,orientation=random]"
     run = _run(k, 0.4, {"f": 0.05, "phi": 0.3}, code="composite_emt")
-    curve, = sweep_curves([run], composite, x_keys=("f", "phi"))["curves"]
+    curve, = sweep_curves([run], composite)["curves"]
     assert curve["points"][0]["x"] == 0.05
     # numbers compare by value inside arrays and objects too
     nested = sweep_curves([_run(_GK, 1.0, {"temperature_K": 300, "cell": [8, {"n": 2}]}),
@@ -850,3 +856,106 @@ def test_a_recorded_x_that_is_not_a_finite_number_never_falls_back():
     assert [(u["run"], u["reason"]) for u in out["unplaced"]] == [
         (i, "the recorded Temperature is not a finite number") for i in range(len(bad))]
     assert [p["runs"] for c in out["curves"] for p in c["points"]] == [[len(bad)]]
+
+
+_X_CONDITIONS = {
+    "dft.energy-volume": ["cell_volume_a3"],
+    "device.vset-barrier": [],
+    "materials.composite-kappa": ["f"],
+    "materials.cure-tg": ["hold_time_s", "CureConversion"],
+}
+
+
+def test_each_sweep_names_the_conditions_that_set_its_x():
+    """The list is the binding's, from what the live engines state: qe_pw_structure
+    states cell_volume_a3, composite_emt f, the cure hold its hold time, and no
+    engine states a migration barrier. A Temperature x takes exactly the pair that
+    omai.derived.temperature_k reads. No other plot and no y axis carries a list."""
+    for plot in plot_bindings_module._packaged_bindings()["plots"]:
+        if plot["relation"] != "sweep":
+            assert "conditions" not in plot["x"] and "conditions" not in plot["y"], plot["id"]
+        elif plot["x"]["node"] == "Temperature":
+            assert plot["x"]["conditions"] == ["temperature_K", "T"], plot["id"]
+        else:
+            assert plot["x"]["conditions"] == _X_CONDITIONS[plot["id"]], plot["id"]
+    with pytest.raises(TypeError):
+        sweep_curves([], _plot("materials.composite-kappa"), x_keys=("seed",))
+
+
+@pytest.mark.parametrize("edit, error, message", [
+    (lambda p: p["x"].pop("conditions"), ValueError, "names the conditions that set x"),
+    (lambda p: p["x"].update(conditions=["f", "f"]), jsonschema.ValidationError, "non-unique"),
+    (lambda p: p["x"].update(conditions=[""]), jsonschema.ValidationError, "non-empty"),
+    (lambda p: p["x"].update(conditions="f"), jsonschema.ValidationError, "not of type"),
+    (lambda p: p["y"].update(conditions=["f"]), ValueError,
+     "conditions belong on the x axis of a sweep"),
+])
+def test_the_build_refuses_a_bad_x_conditions_list(edit, error, message):
+    seeds = copy.deepcopy(plot_bindings_module._read_resource("plot_binding_seeds.json"))
+    edit(next(p for p in seeds["plots"] if p["id"] == "materials.composite-kappa"))
+    with pytest.raises(error, match=message):
+        build_plot_bindings(seeds)
+
+
+@pytest.mark.parametrize("plot_id, conditions, message", [
+    ("md.kappa-temperature-gk", ["temperature_K"], "exactly"),
+    ("md.kappa-temperature-gk", ["T", "temperature_K"], "exactly"),
+    ("md.kappa-temperature-gk", ["temperature_K", "T", "seed"], "exactly"),
+    ("phonon.dos", ["f"], "conditions belong on the x axis of a sweep"),
+])
+def test_the_build_refuses_conditions_that_do_not_set_x(plot_id, conditions, message):
+    seeds = copy.deepcopy(plot_bindings_module._read_resource("plot_binding_seeds.json"))
+    next(p for p in seeds["plots"] if p["id"] == plot_id)["x"]["conditions"] = conditions
+    with pytest.raises(ValueError, match=message):
+        build_plot_bindings(seeds)
+
+
+def test_sweep_curves_refuses_a_binding_without_its_list():
+    gk = copy.deepcopy(_plot("md.kappa-temperature-gk"))
+    gk["x"]["conditions"] = ["temperature_K", "T", "seed"]
+    with pytest.raises(ValueError, match="exactly"):
+        sweep_curves([], gk)
+    del gk["x"]["conditions"]
+    with pytest.raises(ValueError, match="names the conditions that set x"):
+        sweep_curves([], gk)
+
+
+def test_a_stated_seed_splits_the_curve():
+    gk = _plot("md.kappa-temperature-gk")
+    runs = [_run(_GK, 1.0, {"temperature_K": t, "seed": s}) for t, s in ((300, 1), (400, 2))]
+    runs.append(_run(_GK, 1.0, {"seed": 3}))
+    out = sweep_curves(runs, gk)
+    assert [c["conditions"] for c in out["curves"]] == [{"seed": 1}, {"seed": 2}]
+    assert out["unplaced"] == [{"run": 2, "reason": "no number for Temperature"}]
+
+
+def test_y_mean_sums_left_to_right_in_run_order():
+    """Exact bits, the same on Python 3.11 and in JavaScript. Ten 0.1 add to
+    0.9999999999999999. 1e16 + 1.0 lies halfway between two doubles 2 apart
+    and rounds to the even one, 1e16, so the three replicas add to 0.0. Python
+    3.12's compensated sum() would give 0.1 and 1/3."""
+    gk = _plot("md.kappa-temperature-gk")
+    tenth = sweep_curves([_run(_GK, 0.1, {"temperature_K": 300}) for _ in range(10)], gk)
+    assert tenth["curves"][0]["points"][0]["y_mean"].hex() == (0.09999999999999999).hex()
+    runs = [_run(_GK, y, {"temperature_K": 300}) for y in (1e16, 1.0, -1e16)]
+    point = sweep_curves(runs, gk)["curves"][0]["points"][0]
+    assert point["y"] == [1e16, 1.0, -1e16] and point["y_mean"] == 0.0
+    # the order is the runs': (-1e16, 1e16, 1.0) cancels first and keeps the 1.0
+    runs = [_run(_GK, y, {"temperature_K": 300}) for y in (-1e16, 1e16, 1.0)]
+    assert sweep_curves(runs, gk)["curves"][0]["points"][0]["y_mean"] == 1.0 / 3
+
+
+def test_the_packaged_file_keeps_x_conditions_on_sweeps_only():
+    payload = copy.deepcopy(plot_bindings_module._packaged_bindings())
+    sweep = next(p for p in payload["plots"] if p["id"] == "materials.composite-kappa")
+    del sweep["x"]["conditions"]
+    with pytest.raises(ValueError, match="only a sweep plot, names the conditions"):
+        validate_plot_bindings(payload)
+    payload = copy.deepcopy(plot_bindings_module._packaged_bindings())
+    next(p for p in payload["plots"] if p["id"] == "phonon.dos")["x"]["conditions"] = []
+    with pytest.raises(ValueError, match="only a sweep plot, names the conditions"):
+        validate_plot_bindings(payload)
+    payload = copy.deepcopy(plot_bindings_module._packaged_bindings())
+    next(p for p in payload["plots"] if p["id"] == "md.kappa-temperature-gk")["x"]["conditions"] = ["T"]
+    with pytest.raises(ValueError, match="exactly"):
+        validate_plot_bindings(payload)

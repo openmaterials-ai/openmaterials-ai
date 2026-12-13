@@ -7,6 +7,7 @@ id.
 
 ## Unreleased
 
+- Each sweep binding names the conditions that set its x in `x.conditions`, and `sweep_curves(runs, plot)` no longer takes `x_keys`, so a caller cannot widen the list. A Temperature x has exactly `["temperature_K", "T"]`, `dft.energy-volume` has `["cell_volume_a3"]`, `materials.composite-kappa` `["f"]`, `materials.cure-tg` `["hold_time_s", "CureConversion"]` and `device.vset-barrier` `[]`. The keys leave the join key, and for a source or Structure parameter x the first one a run states is read as x. A derived x is never read from them. The build refuses a sweep without the list, a list on a y axis or on another relation, and a Temperature list other than the pair. The schema stays at 4 with `conditions` an optional axis field, and only the 12 sweep bindings change. Each replica mean is now a plain sum in run order, so Python 3.11, 3.12 and JavaScript give the same bits: ten replicas of 0.1 give 0.09999999999999999, where 3.12's `sum()` gave 0.1. Every unplaced reason keeps its words.
 - `docs/data/releases/openmaterials-ai.json` registers 0.8.0 (tag v0.8.0, commit 882baad1), so `release_check` resolves an `execution.registry` row naming `openmaterials-ai` 0.8.0. The openmaterials-ai brief and code page install `openmaterials-ai==0.8.0`. No id changes.
 
 ## 0.8.0
