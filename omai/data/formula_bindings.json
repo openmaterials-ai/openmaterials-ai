@@ -7866,7 +7866,7 @@
         "uid": "944a08d41ead4ae8f8b899345c3c046d36fb42fe57b5a62bd17a117de5388738",
         "domain": "composites",
         "formula_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-        "formula_latex": "\\text{True}",
+        "formula_latex": "{\\kappa}_{\\alpha,\\beta} = \\kappa_{c} \\delta_{\\alpha \\beta}",
         "inputs": [
           "ThermalConductivity[effective_medium=nan,orientation=random]"
         ],
@@ -7882,7 +7882,7 @@
         "uid": "516d748ca6d647abd4346336058ba9c42970078bee2991aa45cf8d4cfb8ff49d",
         "domain": "thermal_transport",
         "formula_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-        "formula_latex": "\\text{True}",
+        "formula_latex": "{\\kappa}_{\\alpha,\\beta} = {\\kappa^{\\mathrm{dinv}}}_{\\alpha,\\beta}",
         "inputs": [
           "ThermalConductivity[bte_solver=direct_inverse]"
         ],

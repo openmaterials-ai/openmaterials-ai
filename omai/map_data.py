@@ -61,11 +61,54 @@ def _layers(domains: tuple[Domain, ...]) -> dict[str, int]:
     return cache
 
 
-def build_graph_dict(domains: tuple[Domain, ...]) -> dict:
-    layers = _layers(domains)
+def merged_symbols(domains) -> dict[str, str]:
+    """Node name -> the LaTeX symbol the map draws, later domains winning."""
     symbols: dict[str, str] = {}
     for d in domains:
         symbols.update(d.symbols)
+    return symbols
+
+
+def operator_latex(op, symbols: dict[str, str]) -> str | None:
+    """The LaTeX the map shows for an operator's formula, None when it has none.
+
+    An identity written ``sp.Eq(x, x)`` evaluates to sympy's ``true``, which
+    prints as \\text{True}. The map shows it as output = input instead, each
+    node's symbol with its field's indices. The formula itself is untouched,
+    because the edge id hashes its srepr. Display only: no id reads this."""
+    formula = getattr(op, "formula", None)
+    if formula is None:
+        return None
+    if formula is sp.false:
+        raise ValueError(f"{op.name}: the formula evaluates to False")
+    if formula is not sp.true:
+        return sp.latex(formula)
+    if len(op.inputs) != 1 or len(op.outputs) != 1:
+        raise ValueError(f"{op.name}: an identity maps one input to one output")
+    (src,), (dst,) = op.inputs, op.outputs
+    if len(src.fields) != 1 or len(dst.fields) != 1:
+        raise ValueError(f"{op.name}: an identity relates two single-field nodes")
+    idx = [sp.Symbol(i) for i in dst.fields[0].indices]
+
+    def term(space, indices):
+        name = symbols.get(space.name, space.name)
+        return sp.IndexedBase(name)[indices] if indices else sp.Symbol(name)
+
+    lhs = term(dst, idx)
+    if tuple(src.fields[0].indices) == tuple(dst.fields[0].indices):
+        rhs = term(src, idx)
+    elif not src.fields[0].indices and len(idx) == 2:
+        # an isotropic scalar sits on the diagonal of the tensor
+        rhs = term(src, []) * sp.KroneckerDelta(*idx)
+    else:
+        raise ValueError(f"{op.name}: no identity between the indices "
+                         f"{src.fields[0].indices} and {dst.fields[0].indices}")
+    return sp.latex(sp.Eq(lhs, rhs, evaluate=False))
+
+
+def build_graph_dict(domains: tuple[Domain, ...]) -> dict:
+    layers = _layers(domains)
+    symbols = merged_symbols(domains)
 
     # All producing formulas per node (Pattern C nodes have several producers;
     # the site must show every branch, labeled by its operator). "formula"
@@ -75,7 +118,7 @@ def build_graph_dict(domains: tuple[Domain, ...]) -> dict:
     for d in domains:
         for op in d.edges:
             try:
-                latex = sp.latex(op.formula) if getattr(op, "formula", None) is not None else None
+                latex = operator_latex(op, symbols)
             except Exception:
                 latex = None
             for o in op.outputs:
