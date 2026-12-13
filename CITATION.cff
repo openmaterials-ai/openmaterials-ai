@@ -3,7 +3,7 @@ message: >-
   If you use the openmaterials map or the omai kernel, please cite the
   project document and state the map version (docs/data/version.json) your
   work used. The source code is licensed under Apache-2.0 (LICENSE). The map
-  data in map/, docs/data/ and index/ is licensed under CC-BY-4.0
+  data in map/, docs/data/, index/ and omai/data/ is licensed under CC-BY-4.0
   (LICENSE-DATA).
 title: "openmaterials.ai: an open map of materials physics"
 version: "0.8.0"
