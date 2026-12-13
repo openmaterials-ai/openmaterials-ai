@@ -5,6 +5,10 @@ mints, for consumers. Versioning follows docs/specs/library-contract.md ("Versio
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
+## Unreleased
+
+- `docs/data/releases/openmaterials-ai.json` registers 0.9.0 (tag v0.9.0, commit 278b74e2), so `release_check` resolves an `execution.registry` row naming `openmaterials-ai` 0.9.0. The openmaterials-ai brief and code page install `openmaterials-ai==0.9.0`. No id changes.
+
 ## 0.9.0
 
 Every consumer pins `openmaterials-ai==0.9.0`. No id is re-keyed. The minor version follows the versioning rule in docs/specs/library-contract.md: `omai.map_data` gains the public names `operator_latex` and `merged_symbols`, the module `omai.csp` is new, `omai.plot_bindings.sweep_curves` drops its `x_keys` parameter, and a sweep binding gains the field `x.conditions` (plot_bindings schema_version stays 4). The map stays at graph_version `ef7dc10319b3` and lineage version `4e3fe1491f0e`. The latest share snapshot moves from `0ec7a1daf7a2` to `3bd847ebb350`. The 0.9.0 wheel's packaged `omai/data/registry.json` registers 0.8.0 and predates its own tag, so it reports 0.9.0 unregistered. The post-tag registration commit registers 0.9.0 in the repository and in the next wheel.
