@@ -27,19 +27,29 @@ The checker resolves the authored `plot_binding_seeds.json` against the live map
 
 ## Sweep curve joining (`sweep_curves`)
 
-`sweep_curves(runs, plot, x_keys=())` in `omai/plot_bindings.py` decides which points share a line. Callers that draw sweeps (such as MaterialsCodeGraph) implement the same rule and test against the same cases.
+`sweep_curves(runs, plot)` in `omai/plot_bindings.py` decides which points share a line. Callers that draw sweeps (such as MaterialsCodeGraph) implement the same rule and test against the same cases.
 
-Each run provides `material`, `code`, `conditions`, and `values`. `code` is the code's name (such as `gpumd`); its version is a condition when stated (`code_version`), so runs without a version join across versions.
+Each sweep binding names the conditions that set its x in `x.conditions`, a list of distinct condition keys, `[]` for none. Only the x axis of a sweep carries the list, and every sweep carries one. The caller cannot add a key. A Temperature x has exactly `["temperature_K", "T"]`. The lists follow what the live engines state:
 
-1. **y value:** taken from the run's y node. A run with no finite number there is unplaced. Under a `mean_diagonal` y, a run whose `component` condition is anything other than `mean_diagonal` is unplaced. Under any other y, `component` is an ordinary condition.
-2. **x value:** taken from the run's x node when recorded. A recorded x that is not a finite number (`null`, `NaN`, string, boolean, or an integer no IEEE-754 double can hold) is unplaced and never falls back to a condition. A recorded `Temperature` at or below `0 K` is unplaced with the reason `"Temperature at or below 0 K"`. A source or `Structure` parameter may instead come from conditions. `Temperature` is parsed as `omai.derived.temperature_k` parses it: from `temperature_K`, else `T`, each a JSON number or a string matching `^[ \t]*[-+]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][-+]?[0-9]+)?[ \t]*K[ \t]*$` (finite, `> 0 K`, and if both keys are present they must agree to `1e-6 K`). Any other x is read from the first present key in `x_keys`. A derived x (such as `CureConversion`) is never read from a condition.
-3. **Join key:** `{"code", "conditions", "material"}` with three kinds of keys dropped from `conditions`: temperature keys on a `Temperature` sweep, keys in `x_keys`, and (under a `mean_diagonal` y) `component == "mean_diagonal"`.
-4. **Canonical equality:** two runs share a line when the canonical JSON of their join keys is equal. Canonical JSON sorts object keys by UTF-16 code unit at every depth (matching JavaScript's `Object.keys(o).sort()`), uses compact separators `,` and `:`, preserves non-ASCII characters, and formats numbers as JavaScript's `String(number)` does (`300` equals `300.0`, `[8, 8, 8]` equals `[8.0, 8, 8]`, `true` is not `1`). Runs whose conditions contain `NaN`, infinity, an integer outside double range, or a non-string object key are unplaced.
-5. **Replicas:** runs at one x on one line are replicas (for example, runs whose seeds are not in conditions; a seed in conditions splits the curve, failing closed). Replicas collapse into one point retaining every y and their mean, drawn with spread and never joined by a line.
-6. **Minimum line length:** a line requires at least 2 distinct x values; a single distinct x is drawn as a marker with replica spread and no line.
-7. **Ordering:** curves sort by canonical JSON join key using UTF-16 code-unit order (matching JavaScript `<`), and points sort by x.
+| Plot | `x.conditions` |
+|---|---|
+| every Temperature sweep | `["temperature_K", "T"]` |
+| `dft.energy-volume` | `["cell_volume_a3"]` |
+| `materials.composite-kappa` | `["f"]` |
+| `materials.cure-tg` | `["hold_time_s", "CureConversion"]` |
+| `device.vset-barrier` | `[]` |
 
-A run-length setting changed at one temperature (production steps, correlation steps, number of seeds) splits the line (fail-closed). `sweep_curves` also returns every unplaced run with its reason.
+Each run provides `material`, `code`, `conditions`, and `values`. `code` is the code's name, such as `gpumd`. Its version is a condition when stated (`code_version`), so runs without a version join across versions.
+
+1. y is the run's value of the y node. A run with no finite number there is unplaced. Under a `mean_diagonal` y, a run whose `component` condition is anything other than `mean_diagonal` is unplaced. Under any other y, `component` is an ordinary condition.
+2. x is the run's value of the x node when it recorded one. A recorded x that is not a finite number (`null`, `NaN`, string, boolean, or an integer no IEEE-754 double can hold) is unplaced and never falls back to a condition. A recorded `Temperature` at or below `0 K` is unplaced with the reason `"Temperature at or below 0 K"`. A source or `Structure` parameter may instead come from a condition in `x.conditions`. `Temperature` is parsed as `omai.derived.temperature_k` parses it: from `temperature_K`, else `T`, each a JSON number or a string matching `^[ \t]*[-+]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][-+]?[0-9]+)?[ \t]*K[ \t]*$` (finite, `> 0 K`, and if both keys are present they must agree to `1e-6 K`). Any other x is read from the first key of `x.conditions`, in list order, that the run states. A derived x (such as `CureConversion`) is never read from a condition, though its `x.conditions` still leave the join key.
+3. The join key is `{"code", "conditions", "material"}` with two kinds of keys dropped from `conditions`: the keys in `x.conditions`, and, under a `mean_diagonal` y, a `component` of `"mean_diagonal"`. Every other condition stays, so a stated seed splits the curve.
+4. Two runs share a line when the canonical JSON of their join keys is equal. Canonical JSON sorts object keys by UTF-16 code unit at every depth (matching JavaScript's `Object.keys(o).sort()`), uses compact separators `,` and `:`, preserves non-ASCII characters, and formats numbers as JavaScript's `String(number)` does (`300` equals `300.0`, `[8, 8, 8]` equals `[8.0, 8, 8]`, `true` is not `1`). Runs whose conditions contain `NaN`, infinity, an integer outside double range, or a non-string object key are unplaced.
+5. Runs at one x on one line are replicas, for example runs whose seeds are not in their conditions. A seed in the conditions splits the curve, which fails closed. Replicas collapse into one point retaining every y and their mean, drawn with spread and never joined by a line. The mean is a plain sum in run order, left to right, starting from 0.0, divided by the number of replicas. JavaScript adds this way, and so does Python 3.11's `sum()`, but Python 3.12 compensates `sum()` over floats. Ten replicas of 0.1 give 0.09999999999999999, and (1e16, 1.0, -1e16) give 0.0.
+6. A line needs at least 2 distinct x values. A single distinct x is drawn as a marker with its replica spread and no line.
+7. Curves sort by the canonical JSON of their join key using UTF-16 code-unit order (matching JavaScript `<`), and points sort by x.
+
+A run-length setting changed at one temperature (production steps, correlation steps, number of seeds) splits the line, which fails closed. `sweep_curves` also returns every unplaced run with its reason.
 
 ## Parity plots and `mlip.force-parity`
 

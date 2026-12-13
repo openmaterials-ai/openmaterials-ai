@@ -122,6 +122,14 @@
             "reference",
             "model"
           ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "not": {

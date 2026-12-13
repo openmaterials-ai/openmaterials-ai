@@ -215,6 +215,8 @@ def _check_shape(seed: dict, x: dict, y: dict, x_free: tuple, y_free: tuple,
         raise ValueError(f"{where}: source and metric belong to a parity plot")
     if "series" in x or "requires" in x:
         raise ValueError(f"{where}: series and requires belong on the y axis")
+    if "conditions" in y or (seed["relation"] != "sweep" and "conditions" in x):
+        raise ValueError(f"{where}: conditions belong on the x axis of a sweep plot")
 
 
 def _upstream(start: set[str], operators: dict) -> set[str]:
@@ -400,6 +402,11 @@ def validate_plot_bindings(payload: dict) -> None:
                              "metric")
         if plot["relation"] != "parity" and ("source" in plot["x"] or "source" in plot["y"]):
             raise ValueError(f"{plot['id']}: source belongs to a parity plot")
+        if "conditions" in plot["y"] or (plot["relation"] != "sweep") == ("conditions" in plot["x"]):
+            raise ValueError(f"{plot['id']}: a sweep plot, and only a sweep plot, names the "
+                             "conditions that set x")
+        if plot["relation"] == "sweep":
+            _x_conditions(plot)
 
 
 @lru_cache(maxsize=1)
@@ -552,6 +559,23 @@ def plot_bindings_for_path(nodes, targets=None, operators=None) -> dict[str, lis
 MIN_LINE_POINTS = 2
 
 
+def _x_conditions(plot: dict) -> list[str]:
+    """The conditions that set a sweep's x, as its binding names them in
+    ``x.conditions``: a list of distinct non-empty keys, [] for none. A
+    Temperature x is set by exactly omai.derived.TEMPERATURE_KEYS."""
+    from omai.derived import TEMPERATURE_KEYS
+
+    conditions = plot["x"].get("conditions")
+    if (not isinstance(conditions, list) or len(set(conditions)) != len(conditions)
+            or not all(isinstance(k, str) and k for k in conditions)):
+        raise ValueError(f"{plot.get('id')}: a sweep plot names the conditions that set x in "
+                         "x.conditions, distinct keys, [] for none")
+    if plot["x"]["node"] == "Temperature" and conditions != list(TEMPERATURE_KEYS):
+        raise ValueError(f"{plot.get('id')}: the conditions that set Temperature are exactly "
+                         f"{list(TEMPERATURE_KEYS)}")
+    return conditions
+
+
 def _utf16(s: str) -> bytes:
     """s as UTF-16 code units, big-endian, so bytes compare as JavaScript's
     default string compare and Array.prototype.sort() order strings."""
@@ -598,7 +622,17 @@ def _number(v) -> float | None:
     return x if math.isfinite(x) else None
 
 
-def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
+def _mean(ys: list[float]) -> float:
+    """The replicas' mean, summed left to right in run order as JavaScript adds.
+    Python 3.12 compensates sum() over floats and 3.11 does not, so sum() would
+    give different bits on the two."""
+    t = 0.0
+    for y in ys:
+        t += y
+    return t / len(ys)
+
+
+def sweep_curves(runs, plot: dict) -> dict:
     """Join the runs of a sweep binding into curves, one point per run.
 
     Each run is a mapping with ``material``, ``code`` (the name of the code
@@ -606,18 +640,20 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
     ``values`` ({map node id: number}, the nodes it recorded). y is
     ``values[y node]``. x is ``values[x node]`` when the run recorded it, and
     a recorded Temperature must be above 0 K.
-    Otherwise, only for a source or a Structure parameter, x is a condition:
-    Temperature as omai.derived.temperature_k reads ``temperature_K`` and
-    ``T``, any other x from the first of ``x_keys`` the run states. A derived
-    x, such as CureConversion, is never read from a condition.
+    Otherwise, only for a source or a Structure parameter, x is a condition
+    the binding names in ``x.conditions``: Temperature as
+    omai.derived.temperature_k reads ``temperature_K`` and ``T``, any other x
+    from the first key of the list the run states. A derived x, such as
+    CureConversion, is never read from a condition. The caller cannot add a
+    key: the list is the binding's.
 
     The join key is the material, the code and the conditions less the keys
-    that set x (``x_keys``, and the temperature keys of a Temperature sweep)
-    and, under a mean_diagonal y, less a ``component`` of mean_diagonal.
+    in ``x.conditions`` and, under a mean_diagonal y, less a ``component`` of
+    mean_diagonal.
     Runs share a curve when the canonical JSON of their keys is equal (see
     _canonical_json), so numbers compare by value at every depth. Runs at one
     x on one curve are replicas of one point, never joined by a line: the
-    point keeps every y and their mean. A curve is drawable as a line with
+    point keeps every y and their mean, summed left to right in run order. A curve is drawable as a line with
     MIN_LINE_POINTS distinct x or more. A run with no material, no code, no
     finite number for y or x, conditions with no canonical JSON (a non-finite
     number, an integer no double can hold, a key that is not a string), or,
@@ -634,7 +670,8 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
     _, _, _, sources, parameters = _live_map()
     x_node, y_node = plot["x"]["node"], plot["y"]["node"]
     given = x_node in sources or x_node in parameters
-    dropped = set(x_keys) | (set(TEMPERATURE_KEYS) if x_node == "Temperature" else set())
+    x_conditions = _x_conditions(plot)
+    dropped = set(x_conditions)
     whole = plot["y"].get("reduce", {}).get("rule") == "mean_diagonal"
 
     def x_of(values: dict, conditions: dict) -> float | None:
@@ -643,7 +680,7 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
             return x
         if x_node == "Temperature" and any(k in conditions for k in TEMPERATURE_KEYS):
             return temperature_k(conditions)
-        key = next((k for k in x_keys if k in conditions), None)
+        key = next((k for k in x_conditions if k in conditions), None)
         return None if key is None else _number(conditions[key])
 
     curves: dict = {}
@@ -691,8 +728,7 @@ def sweep_curves(runs, plot: dict, *, x_keys=()) -> dict:
     out = []
     for key in sorted(curves, key=_utf16):
         curve = curves[key]
-        points = [{**p, "y_mean": sum(p["y"]) / len(p["y"])}
-                  for _, p in sorted(curve["points"].items())]
+        points = [{**p, "y_mean": _mean(p["y"])} for _, p in sorted(curve["points"].items())]
         out.append({**curve, "points": points, "drawable": len(points) >= MIN_LINE_POINTS})
     return {"curves": out, "unplaced": unplaced}
 
