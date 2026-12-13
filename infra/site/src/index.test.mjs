@@ -46,3 +46,13 @@ test("the Lean badge counts the formulas with a Lean theorem", async () => {
   assert.equal(res.status, 200);
   assert.equal(await res.text(), statBadgeSVG("Lean theorems", `${f.local + f.physlib}/${total} operators`));
 });
+
+test("Worker HTML responses send hash-pinned Content-Security-Policy-Report-Only without frame blocking", async () => {
+  const { CSP_REPORT_ONLY } = await import("./csp.js");
+  const res = await worker.fetch(new Request("https://openmaterials-site.example.workers.dev/m/not-a-valid-code"), env);
+  assert.equal(res.status, 400);
+  const csp = res.headers.get("content-security-policy-report-only");
+  assert.equal(csp, CSP_REPORT_ONLY);
+  assert.ok(!csp.includes("frame-ancestors"));
+  assert.ok(!csp.split("; ").find((d) => d.startsWith("script-src ")).includes("'unsafe-inline'"));
+});

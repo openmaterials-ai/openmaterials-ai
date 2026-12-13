@@ -127,8 +127,8 @@ function shortlinkHTML(envelope, code, origin, { labels = [], noindex = false } 
 </head>
 <body>
 <p>${esc(title)}: ${esc(desc)}</p>
-<p><a href="${esc(target)}">Open the datasheets</a></p>
-<script>location.replace(${JSON.stringify(target)});</script>
+<p><a id="om-go" href="${esc(target)}">Open the datasheets</a></p>
+<script>location.replace(document.getElementById('om-go').href);</script>
 </body>
 </html>
 `;
