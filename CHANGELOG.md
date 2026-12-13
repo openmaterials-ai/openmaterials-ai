@@ -5,7 +5,9 @@ mints, for consumers. Versioning follows README.md ("Versioning"): before 1.0
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
-## Unreleased
+## 0.9.0
+
+Every consumer pins `openmaterials-ai==0.9.0`. No id is re-keyed. The minor version follows the versioning rule in docs/specs/library-contract.md: `omai.map_data.operator_latex` is a new public name, `omai.plot_bindings.sweep_curves` drops its `x_keys` parameter, and a sweep binding gains the field `x.conditions` (plot_bindings schema 4 is unchanged). The map stays at graph_version `ef7dc10319b3` and lineage version `4e3fe1491f0e`. The latest share snapshot moves from `0ec7a1daf7a2` to `3bd847ebb350`. The 0.9.0 wheel's packaged `omai/data/registry.json` registers 0.8.0 and predates its own tag, so it reports 0.9.0 unregistered until the post-tag registration commit.
 
 - `CITATION.cff` states its licence as the single SPDX string `Apache-2.0` and names the data licence, CC-BY-4.0 for map/, docs/data/, index/ and omai/data/, in its message. Zenodo refused the list `[Apache-2.0, CC-BY-4.0]` ("Not a valid string.") and did not archive v0.8.0. The author is the entity Da Vinci Labs. No id changes.
 - The map shows an identity operator as output = input. `resolve_thermal_conductivity` and `resolve_effective_conductivity` wrote their formula as `sp.Eq(k, k)`, which sympy evaluates to True, so the ThermalConductivity node and both formula bindings printed `\text{True}`. `omai.map_data.operator_latex` now prints `{\kappa}_{\alpha,\beta} = {\kappa^{\mathrm{dinv}}}_{\alpha,\beta}` and `{\kappa}_{\alpha,\beta} = \kappa_{c} \delta_{\alpha \beta}`. The formula itself is unchanged, so no edge id, uid, formula fingerprint or map version moves. A new share snapshot carries the corrected text, and earlier snapshots stay as written.
