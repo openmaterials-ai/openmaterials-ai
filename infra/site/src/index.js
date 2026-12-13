@@ -24,6 +24,7 @@ import {
   shortlinkHTML, shortlinkNotFoundHTML,
 } from "./shortlinks.js";
 import { badgeSVG, statBadgeSVG, BADGE_PATH_RE, STAT_BADGE_PATH_RE } from "./badge.js";
+import { CSP_REPORT_ONLY } from "./csp.js";
 import { CARD_VERSION, parseMPath, shareMeta, shellHTML, oembedJSON, errorHTML } from "./shareroute.js";
 import { PREFIX, decode, encode, resolveSnapshot, withPublicCodes } from "../../../docs/assets/share.js";
 
@@ -65,7 +66,11 @@ const assetText = (env, request, path) => asset(env, request, path, (r) => r.tex
 const html = (body, status, headers = {}) =>
   new Response(body, {
     status,
-    headers: { "content-type": "text/html; charset=utf-8", ...headers },
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "content-security-policy-report-only": CSP_REPORT_ONLY,
+      ...headers,
+    },
   });
 
 // Crawlers skip a stored set that cites evidence outside the public registry.
