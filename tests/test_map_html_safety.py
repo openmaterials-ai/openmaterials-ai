@@ -107,7 +107,12 @@ def test_legacy_map_lab_removed_and_build_hygiene_files_present():
 
 def test_citation_cff_and_notice_metadata():
     cff = (_REPO / "CITATION.cff").read_text()
-    assert "license: [Apache-2.0, CC-BY-4.0]" in cff
+    # Zenodo's CITATION.cff reader takes one SPDX string and refuses a list
+    # ("license": ["Not a valid string."]), so the code licence is the field
+    # and the data licence is stated in the message.
+    assert re.search(r"^license: Apache-2\.0$", cff, re.M)
+    assert "CC-BY-4.0" in cff and "LICENSE-DATA" in cff
+    assert re.search(r'^authors:\n  - name: "Da Vinci Labs"$', cff, re.M)
     assert re.search(r'^version:\s*"?\d+\.\d+\.\d+"?$', cff, re.M)
     assert re.search(r'^date-released:\s*"?\d{4}-\d{2}-\d{2}"?$', cff, re.M)
 

@@ -2,13 +2,14 @@ cff-version: 1.2.0
 message: >-
   If you use the openmaterials map or the omai kernel, please cite the
   project document and state the map version (docs/data/version.json) your
-  work used.
+  work used. The source code is licensed under Apache-2.0 (LICENSE). The map
+  data in map/, docs/data/ and index/ is licensed under CC-BY-4.0
+  (LICENSE-DATA).
 title: "openmaterials.ai: an open map of materials physics"
 version: "0.8.0"
 date-released: 2026-12-12
 authors:
-  - family-names: Barbalinardo
-    given-names: Giuseppe
+  - name: "Da Vinci Labs"
 repository-code: "https://github.com/openmaterials-ai/openmaterials-ai"
 url: "https://openmaterials.ai"
-license: [Apache-2.0, CC-BY-4.0]
+license: Apache-2.0
