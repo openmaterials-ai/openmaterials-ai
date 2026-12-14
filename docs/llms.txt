@@ -1,6 +1,6 @@
 # OpenMaterials
 
-> OpenMaterials is a versioned, content-addressed map of physical quantities and formulas. Simulated and measured values attach to it with their provenance. Data is CC BY 4.0 and code is Apache 2.0. OpenMaterials is stewarded by OpenMaterials-AI, a foundation in formation.
+> OpenMaterials is a versioned, content-addressed map of physical quantities and formulas. Simulated and measured values attach to it with their provenance. Data is CC BY 4.0 and code is Apache 2.0. OpenMaterials is maintained by Da Vinci Labs.
 
 Cite the map version in https://openmaterials.ai/data/version.json with any value you reuse.
 
@@ -15,7 +15,7 @@ Cite the map version in https://openmaterials.ai/data/version.json with any valu
 - [lean.json](https://openmaterials.ai/data/lean.json): each node's dimension as a Physlib seven-base ISQ declaration in the single Lean package, with its Physlib revision and toolchain
 - [formula_bindings.json](https://openmaterials.ai/data/formula_bindings.json): Physlib mappings at a pinned revision, scientific identities, assumptions, and remaining proof obligations; source links are not compiled equivalence proofs
 - [physlib_dimensions.json](https://openmaterials.ai/data/physlib_dimensions.json): seven-base ISQ dimensions for catalog fields, with opaque fields excluded; dimension checks do not establish formula equivalence
-- [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json): hand-reviewed node-to-Physlib crosswalk (48 nodes citing upstream declarations, 89 upstream proposals)
+- [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json): hand-reviewed node-to-Physlib crosswalk (50 nodes citing upstream declarations, 91 upstream proposals)
 - [version.json](https://openmaterials.ai/data/version.json): map version, graph version, and genesis hash
 
 ## Docs
@@ -28,7 +28,7 @@ Cite the map version in https://openmaterials.ai/data/version.json with any valu
 
 ## Formal verification (Lean 4)
 
-- [Lean overview](https://openmaterials.ai/lean/) and [Formula bridge](https://openmaterials.ai/lean/bridge/): one lake package (`lean/bridge/`) on Lean 4.35.0 covering 132 node dimensions and 85 proven operators (29 citing Physlib declarations, 56 local over Mathlib).
+- [Lean overview](https://openmaterials.ai/lean/) and [Formula bridge](https://openmaterials.ai/lean/bridge/): one lake package (`lean/bridge/`) on Lean 4.35.0 covering 136 node dimensions and 85 proven operators (29 citing Physlib declarations, 56 local over Mathlib).
 - Physlib-anchored proofs: harmonic ensembles (F/U/S/C, molar contractions, volumetric heat capacity), static-plus-harmonic `Cp - Cv` and thermal Gruneisen identities, quasiharmonic Gibbs producers, crystal lattice dynamics (dynamical matrix, commensurate dispersion, group velocity, DOS sum rules, Landauer conductance quantum), relaxation-time conductivity, and Boltzmann thermoelectric Onsager moments (nonnegative `kappa_e`, Mahan-Sofo bound, Sommerfeld Lorenz number).
 - Local Mathlib proofs: elastic moduli, composite conductivity, cure kinetics, participation ratio, analog-device metrology, Arrhenius transport, stability and CALPHAD envelopes, atomistic/cell energy derivatives (force/stress balance, acoustic sum rules, elastic symmetries), mobility, Fermi level, static dielectric tensor (generalized Lyddane-Sachs-Teller), MD correlation estimators (MSD/VACF, Green-Kubo/Einstein-Helfand, FFT heat-current), phonon scattering channels, and the direct linearized BTE (Chaput collision matrix symmetry and positive semidefiniteness on shell).
 - Scope limit: compiled model proofs check mathematical identities and dimensions; they do not verify numerical code implementations. Six catalog defects surfaced by formalization were corrected in October 2026.

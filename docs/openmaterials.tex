@@ -277,7 +277,7 @@ thermal conductivity with interfacial resistance), and an analog-device-metrolog
 domain (the conductance family of memristors and memtransistors and the Schottky
 contact that sets it), and a cure-kinetics domain (the degree of cure and glass
 transition of a thermoset); the unified map of
-137 quantities and 134 operators is content-addressed in the log-first store
+141 quantities and 138 operators is content-addressed in the log-first store
 (Part~\ref{part:kernel}), grown past its frozen genesis version through the
 contribution gates. Its node dimensions and its compiled formula proofs live in one Lean~4 package
 pinned to one Physlib revision and rebuilt in CI on every change to the package or its generators, its evidence carries pinned conformance
@@ -411,8 +411,8 @@ A content hash                  & \textbf{uid} & sha256; a 12-hex prefix is disp
 
 \section{The map}
 
-The map is a curated reference graph. Today it holds 137 nodes (134 observable
-and hidden quantities plus 3 promoted parameters) and 312 edges. Nodes are
+The map is a curated reference graph. Today it holds 141 nodes (138 observable
+and hidden quantities plus 3 promoted parameters) and 322 edges. Nodes are
 typed physical quantities. An edge produces one node from a list of input
 nodes, carrying the symbolic formula that relates them (parameter inputs are
 marked as inputs rather than derived through a formula).
@@ -834,8 +834,8 @@ the reviewers decide what enters the commons.
 
 \section{Status and build order}
 
-Today's map is 303 change records past v1, its frozen genesis version:
-134 typed quantities plus 3 promoted
+Today's map is 311 change records past v1, its frozen genesis version:
+138 typed quantities plus 3 promoted
 parameters, the symbolic formula on every relational edge, 50 representations
 mapped (phono3py 31 variables, kaldo 28, phonopy 22, pymatgen 22, ShengBTE 20,
 GPUMD 15, QE 14, mp-api 13, LAMMPS 12, VASP 10, GROMACS 8, pycalphad 7, PySCF 7,
@@ -2489,13 +2489,13 @@ and decomposed error bounds for lattice thermal conductivity) is downstream of t
 is the operator layer's first proof-of-value.
 
 The project's stewardship follows its architecture (2026-07-12). The map, its
-evidence, and the rules that govern changes are the commons, held by
-OpenMaterials-AI, an open initiative structured as a foundation in formation:
+evidence, and the rules that govern changes are the commons, maintained by
+Da Vinci Labs:
 map data is licensed CC BY 4.0, the kernel Apache 2.0, and the governance
-document states the boundary rule plainly: the commons owns the ledger and its
-laws; companies own tools and products built on top. The interfaces and the AI
+document states the boundary rule plainly: the ledger and its laws are part of
+the commons, and companies own tools and products built on top. The interfaces and the AI
 improvement engine are built by Da Vinci Labs against that boundary. The same
-document states data ownership and fairness (2026-07-13): evidence stays its
+document states data ownership and fairness (\mbox{2026-07-13}): evidence stays its
 owner's (contribution grants a non-exclusive CC~BY~4.0 license, never a
 transfer, with no copyright assignment and no CLA), raw simulation and
 experimental artifacts are never ingested, and attribution is enforced in both
@@ -2511,7 +2511,7 @@ Four longer-term directions follow naturally from the design:
         corresponds to a Lean lemma whose statement is the operation's error formula.
         The map's Lean layer is one lake package, \texttt{lean/bridge/}, pinned to
         one Physlib revision and one toolchain. It declares the dimension of each of
-        the 132 map nodes with dimensional content as a Physlib seven-base
+        the 136 map nodes with dimensional content as a Physlib seven-base
         \texttt{Dimension}; the five opaque nodes (\texttt{Structure},
         \texttt{Potential}, \texttt{AssessedDatabase} and the two autocorrelation
         kinds) have none. Its formula theorems are described below. Closed-form
@@ -2519,13 +2519,13 @@ Four longer-term directions follow naturally from the design:
         hypothesis $Y = N/D$ certifies nothing about the physics. An earlier package
         on a separate Physlib pin, which held 18 such restatements and 13 dimension
         coincidences, was retired on 2026-10-28. A public formalization roadmap rates
-        all 134 operators by what a theorem about the formula would take (36
-        closed-form definitions, 54 needing analysis, 44 external code outputs with
+        all 138 operators by what a theorem about the formula would take (36
+        closed-form definitions, 56 needing analysis, 46 external code outputs with
         nothing algebraic to prove) and marks those with a compiled proof. A
         hand-reviewed crosswalk links map nodes to Physlib source declarations
         at the bridge's pinned revision, graded against the declarations the
-        compiled bindings use: 48 of 137 nodes cite at least one (11 with an
-        exact concept match), and each of the other 89 carries a proposal for
+        compiled bindings use: 50 of 141 nodes cite at least one (11 with an
+        exact concept match), and each of the other 91 carries a proposal for
         the upstream definition that would cover it. An ``exact'' label names a
         concept match, not a proof of model equivalence. The
         approximation-error theorems remain future work.
@@ -3279,12 +3279,12 @@ trusted). What remains, in order:
 \label{sec:status-live}
 
 The map is at store head version
-\texttt{ef7dc10319b30081f9f94515f2ca7d379f62c83b654db585899ff3afc7cc1381}
-(2026-12-11, 403 records), 303 change records past the frozen genesis hash
+\texttt{08722e96615df7f1a69edbdb94e6780adf648d3852e372e37534227ab4d7c0dd}
+(2026-12-14, 411 records), 311 change records past the frozen genesis hash
 \texttt{e6e8044e92039696417b53b220b0f3f10559a286b0eaabbe7ea4167ff510f6cd}
 (2026-07-07, the untouched 100-record prefix). Since the lineage became the one
 named artifact, the published stamp also carries the unified \emph{lineage
-version} (\texttt{4e3fe1491f0e\ldots}): one rolling content hash over the
+version} (\texttt{0f7c0e88e2f7\ldots}): one rolling content hash over the
 derivation graph and the instance-format rules together, appended to a chain
 whose root is the genesis, so a change to either the physics or the record
 format moves the one version the published stamp and every page cite (records
@@ -3294,8 +3294,8 @@ per-record frozen pin is designed, not yet carried on the records). The live
 numbers:
 
 \begin{itemize}[leftmargin=2em, itemsep=0.25em]
-  \item \textbf{Structure.} 137 nodes (134 observable and hidden quantities plus 3
-        promoted parameters), 312 rendered links, 134 deduplicated operators,
+  \item \textbf{Structure.} 141 nodes (138 observable and hidden quantities plus 3
+        promoted parameters), 322 rendered links, 138 deduplicated operators,
         rendered in eighteen physics tiers (Sources, Harmonic, Thermodynamics,
         Scattering, Transport, Molecular dynamics, Ground state, Mechanics,
         Stability, Thermochemistry, Quasi-harmonic, Molecular, Electronic
@@ -3313,10 +3313,10 @@ numbers:
   \item \textbf{Representations.} 50 codes mapped, with per-code variable
         coverage: phono3py 31, kaldo 28, phonopy 22, pymatgen 22, ShengBTE 20, GPUMD 15,
         Quantum ESPRESSO 14, mp-api 13, LAMMPS 12, VASP 10, GROMACS 8, pycalphad 7,
-        PySCF 7, CP2K 6, GPAW 6, Allegro 6, NequIP 6, ABINIT 5, BAMBOO 5, matgl 5, mat-elasticity 5,
-        amset 5, ORCA 5, pymatgen-analysis-diffusion 5, D3Q 5, i-PI 4, fairchem 4,
-        CHGNet 4, DeePMD-kit 4, SevenNet 4, DFTB+ 4, SIESTA 4, MACE 4, OpenMM 4, openmaterials-ai 4, ASE
-        3, eOn 3, Wannier90 3, almaBTE 3, BoltzTraP2 3, mat-diffusion-analysis 2, ngspice 2, plumed 2, xtb 2, smol 2,
+        PySCF 7, CP2K 6, GPAW 6, Allegro 6, NequIP 6, openmaterials-ai 6, ABINIT 5, BAMBOO 5, matgl 5, mat-elasticity 5,
+        amset 5, ORCA 5, pymatgen-analysis-diffusion 5, D3Q 5, xtb 5, i-PI 4, fairchem 4,
+        CHGNet 4, DeePMD-kit 4, SevenNet 4, DFTB+ 4, SIESTA 4, MACE 4, OpenMM 4, ASE
+        3, eOn 3, Wannier90 3, almaBTE 3, BoltzTraP2 3, mat-diffusion-analysis 2, ngspice 2, plumed 2, smol 2,
         mat-equation-of-state 1, mat-surface-adsorption 1, rxn-network 1, diffcsp 1,
         mattergen 1.
   \item \textbf{Instances.} 90 recorded values, 84 simulation and 6 measurement.
@@ -3346,11 +3346,11 @@ numbers:
         vendored Tersoff potential, each paired with a committed conformance
         target (eight targets total) that a re-run must reproduce within its
         stated tolerance.
-  \item \textbf{Dimensional gate.} Of the 134 operator edges the gate walks, 62
+  \item \textbf{Dimensional gate.} Of the 138 operator edges the gate walks, 64
         are ok, none is a violation (the schematic Gr\"uneisen contraction that
         was one is now the Maradudin-Fein form, which the gate skips: the eigenvector
         symbol carries no dimension and the mass square root $(m_i m_j)^{-1/2}$ is a
-        fractional power the gate does not reduce), and 72 are
+        fractional power the gate does not reduce), and 74 are
         skipped (not closed-form
         \texttt{Eq} edges the gate can check, most of them the opaque solver
         edges of the newer domains, plus the composites depolarization
@@ -3366,11 +3366,12 @@ numbers:
         the Hasselman-Johnson spherical cross-check), and the two phonon delta
         sums (\texttt{compute\_dos} and \texttt{compute\_phase\_space\_3phonon},
         each a density in frequency), the eleven analog-device-metrology
-        closed forms, the NEMD interface conductance and the two cure-kinetics
-        edges.
+        closed forms, the NEMD interface conductance, the two cure-kinetics
+        edges and the two ideal-gas heat capacity edges (harmonic and
+        quasi-RRHO).
   \item \textbf{Lean layer.} One package at one Physlib pin (Lean~4.35.0)
-        declares the dimension of 132 of the 137 nodes (the other five are
-        opaque by design) and proves conditional theorems about 85 of the 134
+        declares the dimension of 136 of the 141 nodes (the other five are
+        opaque by design) and proves conditional theorems about 85 of the 138
         operator formulas (for an opaque code output, about an interpreted
         definition of it), 29 citing Physlib declarations and 56 as local proofs over
         Mathlib; a CI gate rebuilds it on every relevant pull request
@@ -3401,6 +3402,7 @@ CP2K                         & 6  & GPL-2.0-or-later \\
 GPAW                         & 6  & GPL-3.0-or-later \\
 Allegro                      & 6  & MIT \\
 NequIP                       & 6  & MIT \\
+openmaterials-ai             & 6  & Apache-2.0 AND CC-BY-4.0 \\
 ABINIT                       & 5  & GPL-3.0-only (some Apache-2.0 routines) \\
 BAMBOO                       & 5  & GPL-2.0-or-later \\
 matgl                        & 5  & BSD-3-Clause \\
@@ -3409,6 +3411,7 @@ amset                        & 5  & BSD-3-Clause \\
 ORCA                         & 5  & Proprietary \\
 pymatgen-analysis-diffusion  & 5  & BSD-3-Clause \\
 D3Q (thermal2)               & 5  & GPL-2.0-only (CeCILL-2.1, GPL-3.0-only, Minpack parts) \\
+xtb                          & 5  & LGPL-3.0-or-later \\
 i-PI                         & 4  & GPL-3.0-or-later / MIT \\
 fairchem                     & 4  & MIT \\
 CHGNet                       & 4  & BSD-3-Clause-LBNL \\
@@ -3418,7 +3421,6 @@ DFTB+                        & 4  & LGPL-3.0-or-later \\
 SIESTA                       & 4  & GPL-3.0-only \\
 MACE                         & 4  & MIT \\
 OpenMM                       & 4  & MIT (LGPL parts) \\
-openmaterials-ai             & 4  & Apache-2.0 AND CC-BY-4.0 \\
 ASE                          & 3  & LGPL-2.1-or-later \\
 eOn                          & 3  & BSD-3-Clause \\
 Wannier90                    & 3  & LGPL-2.1-or-later \\
@@ -3427,7 +3429,6 @@ BoltzTraP2                   & 3  & GPL-3.0-or-later \\
 mat-diffusion-analysis       & 2  & MIT \\
 ngspice                      & 2  & BSD-3-Clause (LGPL, MPL-2.0, GPL-2.0-or-later parts, and a permissive Sparse notice) \\
 plumed                       & 2  & LGPL-3.0-or-later \\
-xtb                          & 2  & LGPL-3.0-or-later \\
 smol                         & 2  & BSD-3-Clause \\
 mat-equation-of-state        & 1  & MIT \\
 mat-surface-adsorption       & 1  & MIT \\

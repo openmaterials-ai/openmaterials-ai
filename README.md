@@ -2,9 +2,9 @@
 
 # openmaterials-ai
 
-[![OpenMaterials map version](https://openmaterials.ai/badge/4e3fe1491f0e.svg)](https://openmaterials.ai/)
+[![OpenMaterials map version](https://openmaterials.ai/badge/0f7c0e88e2f7.svg)](https://openmaterials.ai/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25167524.svg)](https://doi.org/10.5281/zenodo.25167524)
 
-OpenMaterials is an open, versioned map of materials physics. It links **137 quantities** through **134 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
+OpenMaterials is an open, versioned map of materials physics. It links **141 quantities** through **138 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
 
 ```bash
 pip install openmaterials-ai          # Python 3.11+
@@ -12,16 +12,16 @@ pip install openmaterials-ai          # Python 3.11+
 
 Explore online: [Interactive map](https://openmaterials.ai/map/) · [50 codes bibliography](https://openmaterials.ai/codes/) · [Cross-code agreement](https://openmaterials.ai/agreement/) · [Playground](https://openmaterials.ai/play/) · [Lean 4 proofs](https://openmaterials.ai/lean/) · [Full specification](https://openmaterials.ai/document/) ([PDF](docs/openmaterials.pdf))
 
-## What is on the map (`4e3fe1491f0e`)
+## What is on the map (`0f7c0e88e2f7`)
 
 | Artifact | Count | Where it lives |
 |---|---|---|
-| Typed quantities | **137** (123 observable, 11 hidden, 3 parameter) | `docs/data/graph.json`, `catalog.json` |
-| Directed links | **312** (270 formula, 42 parameter) | `docs/data/graph.json` |
-| Symbolic operators | **134** across **18** tiers | `omai/*/operator/`, `map/log.jsonl` |
+| Typed quantities | **141** (127 observable, 11 hidden, 3 parameter) | `docs/data/graph.json`, `catalog.json` |
+| Directed links | **322** (280 formula, 42 parameter) | `docs/data/graph.json` |
+| Symbolic operators | **138** across **18** tiers | `omai/*/operator/`, `map/log.jsonl` |
 | Code representations | **50** codes and workflows | `docs/data/codes.json`, `index/codes/` |
 | Committed values | **90** (84 simulations, 6 measurements) | `docs/data/instances/` |
-| Lean 4 formalization | **132** node dimensions, **85** proven operator theorems (Lean 4.35.0) | `lean/bridge/`, `docs/data/formula_bindings.json` |
+| Lean 4 formalization | **136** node dimensions, **85** proven operator theorems (Lean 4.35.0) | `lean/bridge/`, `docs/data/formula_bindings.json` |
 | Bound plots | **24** standard literature plots | `omai/data/plot_bindings.json` |
 
 ## Quickstart
@@ -141,4 +141,4 @@ Detailed contracts and reference material live in `docs/specs/`:
 
 ## Structure and stewardship
 
-OpenMaterials is stewarded by **OpenMaterials-AI**, an open initiative structured as a foundation in formation. The map data (`map/`, `docs/data/`, `index/`) is licensed under [CC BY 4.0](LICENSE-DATA), and the Python kernel (`omai/`, `omdc/`, `omds/`) is licensed under [Apache 2.0](LICENSE). The web interfaces and AI extraction tooling are built by Da Vinci Labs on top of the commons ([GOVERNANCE.md](GOVERNANCE.md)). Cite via [CITATION.cff](CITATION.cff), naming the map version (`docs/data/version.json`) and, through provenance, the original sources.
+OpenMaterials is maintained by Da Vinci Labs. The map data (`map/`, `docs/data/`, `index/`) is licensed under [CC BY 4.0](LICENSE-DATA), and the Python kernel (`omai/`, `omdc/`, `omds/`) is licensed under [Apache 2.0](LICENSE). The web interfaces and AI extraction tooling are built by Da Vinci Labs on top of the commons ([GOVERNANCE.md](GOVERNANCE.md)). Cite via [CITATION.cff](CITATION.cff), naming the map version (`docs/data/version.json`) and, through provenance, the original sources.

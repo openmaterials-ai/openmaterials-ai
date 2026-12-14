@@ -1,8 +1,7 @@
 # Governance
 
-openmaterials.ai is one project in three parts, with three owners. This
-document states the structure, the boundary rule, and the graduation path,
-so the project can be held to them.
+openmaterials.ai is one project in three parts. This document states the
+structure and the boundary rule, so the project can be held to them.
 
 ## The three parts
 
@@ -10,10 +9,9 @@ so the project can be held to them.
    representations, and the evidence attached to them (`map/`, `docs/data/`,
    `index/`), together with the protocol that governs changes (content
    identity, the append-only store, the contribution gates) and its kernel
-   reference implementation. This is the commons. It is stewarded by
-   **OpenMaterials-AI**, an open initiative currently structured as a
-   foundation in formation (see below), and licensed for open reuse
-   (data: CC BY 4.0; kernel code: Apache 2.0).
+   reference implementation. This is the commons. It is maintained by
+   **Da Vinci Labs** and licensed for open reuse (data: CC BY 4.0, kernel
+   code: Apache 2.0).
 2. **The interfaces**: the site, the map views, the tracer, the learn
    pipeline, and the bibliography tooling. Built and maintained by
    **Da Vinci Labs**.
@@ -23,9 +21,9 @@ so the project can be held to them.
 
 ## The boundary rule
 
-The commons owns the ledger and its laws; companies own tools and products
-built on top. Anything that decides what is true on the map (the store, the
-gates, the identity rules, the genesis hash) belongs to the initiative and
+The ledger and its laws are part of the commons. Companies own tools and
+products built on top. Anything that decides what is true on the map (the store, the
+gates, the identity rules, the genesis hash) is part of the commons and
 changes only through the gated contribution process. Anything that makes
 the map more useful or faster to grow is open territory for anyone,
 including commercial actors.
@@ -39,22 +37,11 @@ from simulations, measurements, or parsed papers) never edits the map; it
 attaches to nodes with material, conditions, uncertainty, and verbatim
 provenance. Contributions that cannot cite their source do not enter.
 
-## Decision making, today and later
+## Decision making
 
 Today the project has a small set of scientific authors and maintainer-led
-review behind the gates (a BDFL model). The
-stated intent, in order:
-
-1. Now: public governance (this file), open licenses, the gates as the
-   objective part of review.
-2. As external contributors arrive: a small technical steering group drawn
-   from contributing groups; fiscal sponsorship through an established
-   nonprofit rather than a standalone legal entity.
-3. If and when the community warrants it: a foundation proper, holding the
-   map data, the protocol, and the openmaterials.ai name.
-
-The openmaterials.ai name and the map belong to the initiative through
-each of these stages, not to any company, including Da Vinci Labs.
+review behind the gates (a BDFL model). Governance is public (this file),
+the licenses are open, and the gates are the objective part of review.
 
 ## Licensing
 
@@ -66,25 +53,24 @@ each of these stages, not to any company, including Da Vinci Labs.
   courtesy.
 * Private overlays (an owner's additions to the map, kept by the owner;
   `docs/specs/models-releases-overlays.md`): an overlay is not a
-  contribution; nothing in it is licensed to the initiative until registered
+  contribution, and nothing in it is licensed to anyone until registered
   by pull request. CC BY 4.0 has no share-alike term, so a private overlay is
   permitted; a shared record credits the map through its `lineage_version`.
-  The initiative keeps no list of overlays or namespaces.
+  The maintainers keep no list of overlays or namespaces.
 
 ## Data ownership and fairness
 
 The map runs on other people's science: simulations someone paid compute
 for, measurements someone ran a lab for, codes someone maintains, papers
 someone wrote. The rules below keep that exchange fair. They are
-commitments of the initiative, not courtesies.
+commitments of the maintainers, not courtesies.
 
 * **Contributed values stay their owner's.** Appending evidence to the
   map transfers nothing. Whatever rights exist in a contributed record
   (for a measured fact, often none; for a curated dataset, sometimes
   many) remain with the contributor or the original rights holder. By
-  contributing, you grant the initiative a worldwide, non-exclusive,
-  royalty-free license to redistribute the record under CC BY 4.0, and
-  you keep everything else. There is no copyright assignment and no
+  contributing, you license the record under CC BY 4.0, and you keep
+  everything else. There is no copyright assignment and no
   contributor license agreement.
 * **Raw artifacts never enter the store.** The map holds derived values
   with conditions, uncertainty, and provenance. It never ingests the

@@ -196,15 +196,19 @@ def test_the_home_jsonld_matches_the_data_and_the_package():
     import tomllib
     block = re.search(r'<script type="application/ld\+json" id="om-jsonld">(.*?)</script>', HOME, re.S)
     graph = {n["@type"]: n for n in json.loads(block.group(1))["@graph"]}
-    steward = {"@id": "https://openmaterials.ai/#steward"}
+    maintainer = {"@id": "https://openmaterials.ai/#maintainer"}
     ds = graph["Dataset"]
     assert ds["version"] == _data("version.json")["version"]
     assert ds["license"] == "https://creativecommons.org/licenses/by/4.0/"
-    assert ds["creator"] == steward and ds["maintainer"] == steward
+    assert ds["creator"] == maintainer and ds["maintainer"] == maintainer
     for dl in ds["distribution"]:
         assert _docs_file(dl["contentUrl"]).is_file(), dl["contentUrl"]
     assert {"graph.json", "semantics.json", "instances.json", "lean.json", "version.json"} <= \
         {dl["name"] for dl in ds["distribution"]}
+    assert graph["Organization"] == {"@type": "Organization", "@id": maintainer["@id"], "name": "Da Vinci Labs",
+                                     "description": "The company that maintains OpenMaterials.",
+                                     "url": "https://dvnclabs.com"}
+    assert graph["SoftwareSourceCode"]["maintainer"] == maintainer
     assert graph["Project"]["name"] == "OpenMaterials-AI"
     assert "foundation" not in graph["Project"]["description"]
     pyproject = tomllib.loads((DOCS.parent / "pyproject.toml").read_text())
@@ -328,3 +332,16 @@ def test_the_governance_page_carries_the_moved_section():
     assert "?src=omai-governance#hero-connect" in page
     assert "foundation in formation" not in page and "—" not in page
     assert 'id="governance"' not in HOME
+
+
+def test_no_foundation_or_steward_claim_in_public_copy():
+    """OpenMaterials is maintained by Da Vinci Labs. No public text calls the
+    project a foundation in formation or says OpenMaterials-AI stewards it."""
+    root = DOCS.parent
+    files = [root / "README.md", root / "GOVERNANCE.md", root / "PRODUCT.md",
+             root / "CONTRIBUTING.md", DOCS / "llms.txt", DOCS / "openmaterials.tex",
+             *DOCS.rglob("*.html")]
+    for f in files:
+        text = f.read_text(encoding="utf-8").lower()
+        for phrase in ("foundation in formation", "stewarded by"):
+            assert phrase not in text, f"{f.relative_to(root)}: {phrase}"
