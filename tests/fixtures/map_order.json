@@ -27,7 +27,7 @@
  "BandGap": [
   6,
   0,
-  1
+  2
  ],
  "BareDynamicalMatrix": [
   1,
@@ -37,7 +37,7 @@
  "BondDissociationEnergy": [
   11,
   1,
-  2
+  6
  ],
  "BornCharges": [
   0,
@@ -47,7 +47,7 @@
  "BulkModulus": [
   7,
   3,
-  1
+  0
  ],
  "CalphadMolarEntropy": [
   9,
@@ -72,7 +72,7 @@
  "ChemicalPotential": [
   9,
   3,
-  3
+  4
  ],
  "ClassificationAccuracy": [
   16,
@@ -237,12 +237,12 @@
  "Gruneisen": [
   3,
   0,
-  3
+  5
  ],
  "HOMOLUMOGap": [
   11,
   0,
-  1
+  5
  ],
  "HeatCapacity": [
   2,
@@ -274,6 +274,21 @@
   0,
   4
  ],
+ "IdealGasMolarHeatCapacityP": [
+  11,
+  2,
+  1
+ ],
+ "IdealGasMolarHeatCapacityP[approximation=qrrho]": [
+  11,
+  2,
+  0
+ ],
+ "InfraredIntensity": [
+  11,
+  1,
+  3
+ ],
  "InterfaceConductance": [
   15,
   0,
@@ -302,17 +317,17 @@
  "Linewidth[channel=anharmonic_3ph]": [
   3,
   0,
-  0
+  1
  ],
  "Linewidth[channel=boundary]": [
   3,
   1,
-  5
+  4
  ],
  "Linewidth[channel=isotope]": [
   3,
   0,
-  1
+  0
  ],
  "Linewidth[channel=total]": [
   3,
@@ -322,7 +337,7 @@
  "MagneticMoment": [
   6,
   0,
-  3
+  4
  ],
  "MassDensity": [
   7,
@@ -332,12 +347,12 @@
  "MeanFreeDisplacement[bte_solver=direct_inverse]": [
   4,
   2,
-  7
+  9
  ],
  "MeanFreeDisplacement[bte_solver=rta]": [
   4,
   2,
-  10
+  12
  ],
  "MeanPotentialEnergy": [
   5,
@@ -357,7 +372,7 @@
  "ModalDiffusivity": [
   4,
   2,
-  9
+  7
  ],
  "MolarEnthalpy": [
   9,
@@ -372,7 +387,7 @@
  "MolarGibbsEnergy": [
   9,
   2,
-  2
+  3
  ],
  "MolarHeatCapacity": [
   2,
@@ -397,7 +412,12 @@
  "MolecularFrequency": [
   11,
   0,
-  0
+  4
+ ],
+ "MolecularReactionEnthalpy": [
+  11,
+  2,
+  2
  ],
  "ParticipationRatio": [
   1,
@@ -407,12 +427,12 @@
  "PhaseFraction": [
   9,
   1,
-  4
+  2
  ],
  "PhaseSpace3Phonon": [
   3,
   0,
-  4
+  3
  ],
  "PhononDOS": [
   1,
@@ -437,12 +457,12 @@
  "PotentialEnergyFitError": [
   6,
   1,
-  2
+  3
  ],
  "PotentialForceFitError": [
   6,
   2,
-  4
+  1
  ],
  "PotentialOfMeanForce": [
   5,
@@ -467,7 +487,7 @@
  "Pressure": [
   7,
   1,
-  0
+  1
  ],
  "ProgrammingPulseEnergy": [
   16,
@@ -487,7 +507,7 @@
  "ReactionBarrier[construction=neb_mep]": [
   11,
   1,
-  3
+  7
  ],
  "ReactionEnergy": [
   8,
@@ -567,7 +587,7 @@
  "ThermalConductivity[bte_solver=rta]": [
   4,
   3,
-  11
+  10
  ],
  "ThermalConductivity[contribution=total]": [
   14,
@@ -612,12 +632,12 @@
  "ThermalConductivity[transport_model=qhgk]": [
   4,
   2,
-  5
+  4
  ],
  "ThermalConductivity[transport_model=wigner]": [
   4,
   4,
-  12
+  11
  ],
  "ThermalConductivity[transport_model=wigner_coherences]": [
   4,
@@ -627,7 +647,7 @@
  "ThermalConductivity[transport_model=wigner_populations]": [
   4,
   3,
-  4
+  5
  ],
  "ThermalExpansion": [
   10,
