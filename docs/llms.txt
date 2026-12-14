@@ -15,7 +15,7 @@ Cite the map version in https://openmaterials.ai/data/version.json with any valu
 - [lean.json](https://openmaterials.ai/data/lean.json): each node's dimension as a Physlib seven-base ISQ declaration in the single Lean package, with its Physlib revision and toolchain
 - [formula_bindings.json](https://openmaterials.ai/data/formula_bindings.json): Physlib mappings at a pinned revision, scientific identities, assumptions, and remaining proof obligations; source links are not compiled equivalence proofs
 - [physlib_dimensions.json](https://openmaterials.ai/data/physlib_dimensions.json): seven-base ISQ dimensions for catalog fields, with opaque fields excluded; dimension checks do not establish formula equivalence
-- [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json): hand-reviewed node-to-Physlib crosswalk (48 nodes citing upstream declarations, 89 upstream proposals)
+- [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json): hand-reviewed node-to-Physlib crosswalk (50 nodes citing upstream declarations, 91 upstream proposals)
 - [version.json](https://openmaterials.ai/data/version.json): map version, graph version, and genesis hash
 
 ## Docs
