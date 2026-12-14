@@ -21,8 +21,8 @@ structure and the boundary rule, so the project can be held to them.
 
 ## The boundary rule
 
-The commons owns the ledger and its laws; companies own tools and products
-built on top. Anything that decides what is true on the map (the store, the
+The ledger and its laws are part of the commons. Companies own tools and
+products built on top. Anything that decides what is true on the map (the store, the
 gates, the identity rules, the genesis hash) is part of the commons and
 changes only through the gated contribution process. Anything that makes
 the map more useful or faster to grow is open territory for anyone,

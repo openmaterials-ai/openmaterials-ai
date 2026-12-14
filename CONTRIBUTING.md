@@ -56,7 +56,7 @@ When you contribute code, you contribute it under Apache-2.0. When you contribut
 
 ## No CLA, no copyright assignment
 
-This project does **not** require a Contributor License Agreement and does **not** ask you to assign copyright. Contributors retain ownership of their contributions; they are simply licensed to the project (and to everyone) under the applicable license above.
+This project does **not** require a Contributor License Agreement and does **not** ask you to assign copyright. Contributors keep ownership of their contributions. They are licensed to everyone under the applicable license above.
 
 ## Attribution
 
