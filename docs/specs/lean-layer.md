@@ -2,7 +2,7 @@
 
 [![Physlib bridge check](https://github.com/openmaterials-ai/openmaterials-ai/actions/workflows/physlib-bridge.yml/badge.svg)](https://github.com/openmaterials-ai/openmaterials-ai/actions/workflows/physlib-bridge.yml)
 
-The map's Lean layer is one lake package, `lean/bridge/`, pinned to one [Physlib](https://github.com/leanprover-community/physlib) revision on Lean 4.35.0. Every node with dimensional content (132 of 137 nodes) is declared as a Physlib seven-base ISQ `Dimension`, and the compiled formula bridges prove conditional theorems about the map's formulas (85 of 134 operators proved: 29 citing Physlib declarations and 56 local over Mathlib).
+The map's Lean layer is one lake package, `lean/bridge/`, pinned to one [Physlib](https://github.com/leanprover-community/physlib) revision on Lean 4.35.0. Every node with dimensional content (136 of 141 nodes) is declared as a Physlib seven-base ISQ `Dimension`, and the compiled formula bridges prove conditional theorems about the map's formulas (85 of 138 operators proved: 29 citing Physlib declarations and 56 local over Mathlib).
 
 Reproduce the build locally with:
 
@@ -15,7 +15,7 @@ CI rebuilds the package on every change to `lean/bridge/` or its generators. Clo
 - Coverage overview: [openmaterials.ai/lean/](https://openmaterials.ai/lean/)
 - Formula bridge: [openmaterials.ai/lean/bridge/](https://openmaterials.ai/lean/bridge/)
 - Formalization roadmap: [openmaterials.ai/lean/roadmap/](https://openmaterials.ai/lean/roadmap/)
-- Hand-reviewed crosswalk: [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json). 48 of 137 nodes cite at least one Physlib declaration at the pinned revision (11 with an exact concept match), and each of the remaining 89 carries a proposal for the upstream definition that would cover it. An `exact` label names a concept match, not a proof of model-specific equivalence; where a compiled binding exists, the binding is the proof.
+- Hand-reviewed crosswalk: [physlib_crosswalk.json](https://openmaterials.ai/data/physlib_crosswalk.json). 50 of 141 nodes cite at least one Physlib declaration at the pinned revision (11 with an exact concept match), and each of the remaining 91 carries a proposal for the upstream definition that would cover it. An `exact` label names a concept match, not a proof of model-specific equivalence; where a compiled binding exists, the binding is the proof.
 
 ## Compiled Physlib bridges
 

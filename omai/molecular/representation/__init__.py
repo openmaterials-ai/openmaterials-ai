@@ -1,10 +1,12 @@
 """Per-code adapter specs for the molecular domain.
 
-Five representations: orca (proprietary molecular quantum chemistry), pyscf
+Seven representations: orca (proprietary molecular quantum chemistry), pyscf
 (Apache-2.0 molecular quantum chemistry with the gpu4pyscf GPU backend), openmm
 (classical force-field MD), gromacs (LGPL-2.1-or-later classical MD with
-native CUDA acceleration), and bamboo (GPL-2.0-or-later liquid-electrolyte MLFF
-in LAMMPS). Each attaches specs to pre-existing nodes as well as
+native CUDA acceleration), bamboo (GPL-2.0-or-later liquid-electrolyte MLFF
+in LAMMPS), xtb (GFN2-xTB normal modes, IR intensities and reaction
+enthalpies) and openmaterials-ai (the commons' own RRHO evaluator of the
+ideal-gas heat capacity). Each attaches specs to pre-existing nodes or to
 the molecular nodes. build_codes discovers every SpaceRepresentationSpec
 module-level object in this package.
 """
@@ -54,6 +56,20 @@ from omai.molecular.representation.bamboo import (
     BAMBOO_POTENTIAL,
     BAMBOO_STRUCTURE,
 )
+from omai.molecular.representation.xtb import (
+    XTB_MOLECULAR_FREQUENCY,
+    XTB_INFRARED_INTENSITY,
+    XTB_MOLECULAR_REACTION_ENTHALPY,
+    XTB_COMPUTE_MOLECULAR_FREQUENCIES,
+    XTB_COMPUTE_INFRARED_INTENSITIES,
+    XTB_COMPUTE_MOLECULAR_REACTION_ENTHALPY,
+)
+from omai.molecular.representation.openmaterials_ai import (
+    OMAI_IDEAL_GAS_MOLAR_HEAT_CAPACITY_P,
+    OMAI_IDEAL_GAS_MOLAR_HEAT_CAPACITY_P_QRRHO,
+    OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY,
+    OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY_QRRHO,
+)
 
 __all__ = [
     "ORCA_TOTAL_ENERGY",
@@ -91,4 +107,14 @@ __all__ = [
     "BAMBOO_MEAN_POTENTIAL_ENERGY",
     "BAMBOO_POTENTIAL",
     "BAMBOO_STRUCTURE",
+    "XTB_MOLECULAR_FREQUENCY",
+    "XTB_INFRARED_INTENSITY",
+    "XTB_MOLECULAR_REACTION_ENTHALPY",
+    "XTB_COMPUTE_MOLECULAR_FREQUENCIES",
+    "XTB_COMPUTE_INFRARED_INTENSITIES",
+    "XTB_COMPUTE_MOLECULAR_REACTION_ENTHALPY",
+    "OMAI_IDEAL_GAS_MOLAR_HEAT_CAPACITY_P",
+    "OMAI_IDEAL_GAS_MOLAR_HEAT_CAPACITY_P_QRRHO",
+    "OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY",
+    "OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY_QRRHO",
 ]

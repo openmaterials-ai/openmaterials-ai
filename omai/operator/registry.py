@@ -210,6 +210,9 @@ QUANTITY_TAGS: dict[str, str] = {
     "potential_virial_fit_error": "Raw RMSE of the per-atom virial components of a fitted interatomic potential against held-out reference virials (from the reference stress); ENERGY (eV/atom). The error on the held-out labels' distribution, not a measure of accuracy outside it.",
     "potential_uncertainty_exceedance": "Fraction of one molecular dynamics run's uncertainty checks at which the largest per-atom force spread of a committee of machine-learned potentials exceeds a threshold sigma; DIMENSIONLESS, in [0, 1]. Size dependent (a maximum over atoms). An active-learning stopping criterion for a fitted potential at the run's conditions: a low value means a small spread among the members' forces on the sampled configurations, not that the potential is accurate there. Not a property of the material.",
     "mean_potential_energy": "Ensemble average of the potential energy of an atomistic cell per atom, <U>/N, sampled by classical molecular dynamics; ENERGY (eV/atom). Excludes the kinetic energy. Classical nuclei, so no zero-point energy. The zero of energy is the potential's own. Distinct from the per-mode harmonic internal_energy, the total_energy of one static structure and the lattice-model configurational_energy.",
+    "ideal_gas_molar_heat_capacity_p": "Constant-pressure heat capacity C_p(T) of one isolated molecule treated as an ideal gas, per mole of molecules; J/(K mol). The normal modes contribute their quantum harmonic (or quasi-rigid-rotor) Cv, and the external terms add 5R/2 for an atom, 7R/2 for a linear molecule and 4R for a nonlinear one. Distinct from the per-mole-of-cells harmonic molar_heat_capacity (a crystal's Cv) and the QHA heat_capacity_constant_p.",
+    "infrared_intensity": "Integrated infrared absorption intensity of one molecular normal mode, indexed like molecular_frequency by the mode index m; km/mol native. Proportional to the squared derivative of the molecular dipole along the mode.",
+    "molecular_reaction_enthalpy": "Standard reaction enthalpy Delta_r H(T) of a balanced gas-phase reaction of molecules, per mole of reaction as written: the stoichiometric sum of the product enthalpies minus the reactant enthalpies, each the electronic energy plus the zero-point and thermal enthalpy of its normal modes and the ideal-gas external terms; kJ/mol. Distinct from the solid-state reaction_energy, which combines per-atom formation energies of crystals, and from the CALPHAD molar_enthalpy of a phase.",
 }
 
 
@@ -378,4 +381,12 @@ LABEL_KEYS: dict[str, frozenset[str]] = {
     # label (alongside effective_medium=nan). Collision-free against every other
     # label key: no key or value overlaps.
     "orientation": frozenset({"random", "aligned"}),
+    # The soft-mode treatment of an ideal-gas heat capacity: qrrho (the
+    # quasi-RRHO interpolation of each mode toward the free-rotor R/2). Carried
+    # by IdealGasMolarHeatCapacityP[approximation=qrrho], which shares the
+    # ideal_gas_molar_heat_capacity_p tag and dimension with the harmonic node
+    # and is kept a distinct node only by this label, as the BTE solutions are
+    # by bte_solver. The harmonic node carries no label. A fresh key, so no
+    # value collides with another key's.
+    "approximation": frozenset({"qrrho"}),
 }

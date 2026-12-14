@@ -41,7 +41,7 @@ def test_the_tracer_frames_the_trace_left_of_the_drawer(server):
             const traced = [...d.querySelectorAll('.node.up rect, .node.down rect, .node.sel rect')].map(box);
             return {sel: [sel.left, sel.right, sel.top, sel.bottom], all: traced.every(r => r.left >= 0 && r.right <= free && r.top >= cy.top && r.bottom <= cy.bottom), n: traced.length}; };
           const big = seen();
-          w.trace('FormationEnergy'); await wait(200);
+          w.trace('ThermalConductivity[effective_medium=nan,orientation=aligned]'); await wait(200);
           return {big, small: seen(), free, top: cy.top, bottom: cy.bottom};""", w_, h_)
         s_ = got["big"]["sel"]
         assert 0 <= s_[0] and s_[1] <= got["free"] and abs((s_[0] + s_[1]) / 2 - got["free"] / 2) < 2, (w_, got)

@@ -1,13 +1,31 @@
 {
  "representation": "xtb",
- "lineage_version": "4e3fe1491f0e97a2383a1da1013fa4df13a13df1366d8237a902efa155bc5ea0",
- "map_version": "ef7dc10319b30081f9f94515f2ca7d379f62c83b654db585899ff3afc7cc1381",
+ "lineage_version": "0f7c0e88e2f7e4e524d1dbd5d1a4b22cbf7492165e0a8191dd856234542ccc36",
+ "map_version": "08722e96615df7f1a69edbdb94e6780adf648d3852e372e37534227ab4d7c0dd",
  "covers": [
+  {
+   "node": "InfraredIntensity",
+   "uid": "a4d1c8cc29160367d3ce0d6ad27e0c8dde975dee0699116ac0c9981085a6e298",
+   "api": "xtb <geom> --ohess tight --gfn 2: the 'IR Inten    --' lines of g98.out, km/mol",
+   "unit": "km_per_mol"
+  },
   {
    "node": "MolarHeatCapacity",
    "uid": "4fa2d8e16bde42f794f150f5d149e5d645d63f7ddaac59cef79bd41771b13c17",
    "api": "xtb <geom> --ohess --temp <T>  (THERMO block, Cp row)",
    "unit": "J_per_K_per_mol"
+  },
+  {
+   "node": "MolecularFrequency",
+   "uid": "e1270ea9a293c9107226bf831f60985f5525a0c386dca70841743bdc5d082c26",
+   "api": "xtb <geom> --ohess tight --gfn 2: the 'Frequencies --' lines of g98.out, cm^-1",
+   "unit": "inverse_cm"
+  },
+  {
+   "node": "MolecularReactionEnthalpy",
+   "uid": "5201fe13af396ae618272126deb5d50f199d4b98f579d0f83c5a10cefeec7842",
+   "api": "xtb <geom> --ohess tight --gfn 2 per species: 'TOTAL ENERGY' (Eh) plus the RRHO enthalpy of the g98.out modes, dH = sum(s_i H_i), 1 Eh = 2625.4996394799 kJ/mol",
+   "unit": "kJ_per_mol"
   },
   {
    "node": "ReactionEnergy",
