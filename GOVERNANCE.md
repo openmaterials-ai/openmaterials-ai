@@ -9,9 +9,9 @@ structure and the boundary rule, so the project can be held to them.
    representations, and the evidence attached to them (`map/`, `docs/data/`,
    `index/`), together with the protocol that governs changes (content
    identity, the append-only store, the contribution gates) and its kernel
-   reference implementation. This is the commons (the initiative
-   below). It is maintained by **Da Vinci Labs**
-   and licensed for open reuse (data: CC BY 4.0, kernel code: Apache 2.0).
+   reference implementation. This is the commons. It is maintained by
+   **Da Vinci Labs** and licensed for open reuse (data: CC BY 4.0, kernel
+   code: Apache 2.0).
 2. **The interfaces**: the site, the map views, the tracer, the learn
    pipeline, and the bibliography tooling. Built and maintained by
    **Da Vinci Labs**.
@@ -41,7 +41,7 @@ provenance. Contributions that cannot cite their source do not enter.
 
 Today the project has a small set of scientific authors and maintainer-led
 review behind the gates (a BDFL model). Governance is public (this file),
-the licences are open, and the gates are the objective part of review.
+the licenses are open, and the gates are the objective part of review.
 
 ## Licensing
 
@@ -56,7 +56,7 @@ the licences are open, and the gates are the objective part of review.
   contribution, and nothing in it is licensed to anyone until registered
   by pull request. CC BY 4.0 has no share-alike term, so a private overlay is
   permitted; a shared record credits the map through its `lineage_version`.
-  The initiative keeps no list of overlays or namespaces.
+  The maintainers keep no list of overlays or namespaces.
 
 ## Data ownership and fairness
 

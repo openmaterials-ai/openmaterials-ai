@@ -303,7 +303,7 @@ not a subset of the cited model's `elements`.
   nothing in it is licensed to anyone until registered by pull
   request. CC BY 4.0 has no share-alike term, so a private overlay is
   permitted; a shared record credits the map through its `lineage_version`.
-  The initiative keeps no list of overlays or namespaces.
+  The maintainers keep no list of overlays or namespaces.
 - Hosting overlays (per account, keyed by map version) is a host's concern,
   outside the commons.
 
