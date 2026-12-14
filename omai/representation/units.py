@@ -47,6 +47,7 @@ from omai.operator.dimensions import (
     TEMPERATURE,
     THERMAL_CONDUCTANCE,
     THERMAL_CONDUCTIVITY,
+    POWER_DENSITY,
     POWER_FACTOR,
     THERMAL_EXPANSIVITY,
     TIME,
@@ -142,6 +143,10 @@ KJ_PER_MOL = Unit("kJ_per_mol", ENERGY_PER_MOLE, 1000.0)
 # over wavenumber). Quantum-chemistry codes (xtb, ORCA, Gaussian) print km/mol.
 M_PER_MOL = Unit("m_per_mol", LENGTH_PER_MOLE, 1.0, si_scale=1.0)
 KM_PER_MOL = Unit("km_per_mol", LENGTH_PER_MOLE, 1000.0)
+
+
+# Canonical volumetric heat source: W/m^3. Device solvers take it per region.
+W_PER_M3 = Unit("W_per_m3", POWER_DENSITY, 1.0, si_scale=1.0)
 
 
 # Canonical FC3 unit: eV/Å³ (the "physicist's" form of the third potential
@@ -366,6 +371,7 @@ UNITS: dict[str, Unit] = {
         KJ_PER_MOL,
         M_PER_MOL,
         KM_PER_MOL,
+        W_PER_M3,
         EV_PER_A3,
         EV_PER_A2,
         RY_PER_BOHR2,

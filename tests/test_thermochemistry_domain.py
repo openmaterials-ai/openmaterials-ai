@@ -45,7 +45,8 @@ def test_thermochemistry_domain_between_stability_and_materials():
         "thermal_transport", "dft_ground_state", "mechanics", "stability",
         "thermochemistry", "quasiharmonic", "molecular",
         "electronic_transport", "materials", "thermodynamic_identities",
-        "composites", "analog_device_metrology", "cure_kinetics"]
+        "composites", "analog_device_metrology", "cure_kinetics",
+        "device_thermal"]
 
 
 def test_thermochemistry_declares_the_single_tier():
@@ -377,8 +378,11 @@ def test_map_has_one_hundred_nodes_and_fifteen_tiers():
     # metrology, no new tier). +1 for MeanPotentialEnergy
     # (Molecular dynamics, no new tier). +4 for the molecular gas-phase
     # thermochemistry nodes, the two Cp variants among them (Molecular, no new tier).
-    assert len(g["nodes"]) == 141
-    assert len(g["tiers"]) == 18
+    # +2 for the device-thermal domain: VolumetricHeatSource (Sources) and
+    # DevicePeakTemperatureRise[transport_model=fourier] in the new Device thermal
+    # tier, the 19th tier.
+    assert len(g["nodes"]) == 143
+    assert len(g["tiers"]) == 19
 
 
 # --------------------------------------------------------------------------

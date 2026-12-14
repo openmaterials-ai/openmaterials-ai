@@ -213,6 +213,8 @@ QUANTITY_TAGS: dict[str, str] = {
     "ideal_gas_molar_heat_capacity_p": "Constant-pressure heat capacity C_p(T) of one isolated molecule treated as an ideal gas, per mole of molecules; J/(K mol). The normal modes contribute their quantum harmonic (or quasi-rigid-rotor) Cv, and the external terms add 5R/2 for an atom, 7R/2 for a linear molecule and 4R for a nonlinear one. Distinct from the per-mole-of-cells harmonic molar_heat_capacity (a crystal's Cv) and the QHA heat_capacity_constant_p.",
     "infrared_intensity": "Integrated infrared absorption intensity of one molecular normal mode, indexed like molecular_frequency by the mode index m; km/mol native. Proportional to the squared derivative of the molecular dipole along the mode.",
     "molecular_reaction_enthalpy": "Standard reaction enthalpy Delta_r H(T) of a balanced gas-phase reaction of molecules, per mole of reaction as written: the stoichiometric sum of the product enthalpies minus the reactant enthalpies, each the electronic energy plus the zero-point and thermal enthalpy of its normal modes and the ideal-gas external terms; kJ/mol. Distinct from the solid-state reaction_energy, which combines per-atom formation energies of crystals, and from the CALPHAD molar_enthalpy of a phase.",
+    "device_peak_temperature_rise": "Steady-state peak temperature rise of a device over its heat sink: the maximum of T over the device minus the sink temperature, with every heat source on and one face held at the sink temperature; TEMPERATURE (K). A property of one device design (its geometry, materials, interfaces and heat sources), not of a material. A transient rise is a function of time and a different quantity.",
+    "volumetric_heat_source": "Heat generated per unit volume in a region of a device or body, the source term q_V of the heat equation; POWER_DENSITY (W/m^3). Given as an input here. A Joule-heating or absorption edge may produce it.",
 }
 
 
@@ -284,7 +286,7 @@ LABEL_KEYS: dict[str, frozenset[str]] = {
     "bte_solver": frozenset({"rta", "direct_inverse"}),
     "transport_model": frozenset(
         {"wigner", "wigner_populations", "wigner_coherences", "qhgk",
-         "green_kubo", "nemd", "hnemd", "landauer"}
+         "green_kubo", "nemd", "hnemd", "landauer", "fourier"}
     ),
     "channel": frozenset({"anharmonic_3ph", "isotope", "boundary", "total"}),
     "wrt": frozenset({"omega", "mfp"}),
