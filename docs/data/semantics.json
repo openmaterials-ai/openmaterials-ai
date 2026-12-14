@@ -1641,6 +1641,36 @@
 "uid": "5789aa6f8439e8b71b48197dd92c6f608f2bf3ca9900bc631d2321f5eded13cb"
 },
 {
+"curated": [
+"device-thermal",
+"volumetric-heat-generation"
+],
+"id": "VolumetricHeatSource",
+"kind": "node",
+"labels": [
+"VolumetricHeatSource",
+"q_V",
+"volumetric heat source"
+],
+"uid": "c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab"
+},
+{
+"curated": [
+"device-temperature-rise",
+"device-thermal",
+"hotspot-temperature-rise",
+"steady-heat-conduction"
+],
+"id": "DevicePeakTemperatureRise[transport_model=fourier]",
+"kind": "node",
+"labels": [
+"DevicePeakTemperatureRise[transport_model=fourier]",
+"\\Delta T_{\\mathrm{peak}}",
+"device peak temperature rise transport model fourier"
+],
+"uid": "d0db43f5eb0a8ab605568f743ab1fa79347e016ff1f2fc548e020d044d662d64"
+},
+{
 "curated": [],
 "id": "CellVolume",
 "kind": "node",
@@ -3042,6 +3072,19 @@
 "dibenedetto_glass_transition"
 ],
 "uid": "68e156cfe2da68f22c0e5c3c0bdc6426ce2fad2aa8a25714d90d79343d8d2ed4"
+},
+{
+"curated": [
+"device-thermal",
+"steady-heat-conduction"
+],
+"id": "solve_steady_heat_conduction[transport_model=fourier]",
+"kind": "edge",
+"labels": [
+"solve steady heat conduction transport model fourier",
+"solve_steady_heat_conduction[transport_model=fourier]"
+],
+"uid": "034dad0ba2918486bf6e7fec9952669846dd9f0ad64553296d86e33f62132991"
 },
 {
 "curated": [],

@@ -4758,6 +4758,13 @@
         "reason": "No matching current Physlib Nan/Hasselman-Johnson/depolarization/interfacial NEMD formula model identified. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
       },
       {
+        "id": "DevicePeakTemperatureRise[transport_model=fourier]",
+        "uid": "d0db43f5eb0a8ab605568f743ab1fa79347e016ff1f2fc548e020d044d662d64",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "DielectricTensor",
         "uid": "a84077d8f12cf490f370b5cd0b98a47e3e31b7ec75fc8763699763f8b2313db4",
         "binding_ids": [],
@@ -5704,6 +5711,13 @@
         ],
         "status": "mapped",
         "reason": "See the conditions and evidence for each mapping."
+      },
+      {
+        "id": "VolumetricHeatSource",
+        "uid": "c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "WorkFunction",
@@ -7907,6 +7921,20 @@
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas."
       },
       {
+        "id": "provide_volumetric_heat_source",
+        "uid": "50c9044ebfee8faba2b8d3b61da41ad4d50cd4f5ab4f7477d0b73f25625c26d3",
+        "domain": "device_thermal",
+        "formula_sha256": "34b9159b224db3b1a95d1533072fb90e3bed0529b203ab88dc277495e3124b80",
+        "formula_latex": "q_{V} = q_{V,provided}",
+        "inputs": [],
+        "outputs": [
+          "VolumetricHeatSource"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "ramp_set_voltage",
         "uid": "9ab6278d7c06fcac5a8f9bcea7c65eb193c793c435822f24ca6762da34880dea",
         "domain": "analog_device_metrology",
@@ -8175,6 +8203,24 @@
         "reason": "No current Physlib Kohn-Sham, DFT, atomistic derivative, or ground-state producer formula identification found in the audited source."
       },
       {
+        "id": "solve_steady_heat_conduction[transport_model=fourier]",
+        "uid": "034dad0ba2918486bf6e7fec9952669846dd9f0ad64553296d86e33f62132991",
+        "domain": "device_thermal",
+        "formula_sha256": "fb65586af21627ce4dfb9bcb0ea5429af58e2b01e545a9f9f4ca0e3e5ec6b53b",
+        "formula_latex": "\\Delta T_{\\mathrm{peak}} = F_{\\mathrm{heat}}{\\left(\\kappa,G_{int},q_{V} \\right)}",
+        "inputs": [
+          "ThermalConductivity",
+          "InterfaceConductance",
+          "VolumetricHeatSource"
+        ],
+        "outputs": [
+          "DevicePeakTemperatureRise[transport_model=fourier]"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "subthreshold_conductance_tangent_time",
         "uid": "f98ab6a713f029111d0c63c1017b87934ee2d50296f1e0a49289217cb20495eb",
         "domain": "analog_device_metrology",
@@ -8252,9 +8298,9 @@
     ]
   },
   "coverage": {
-    "nodes_total": 141,
+    "nodes_total": 143,
     "nodes_mapped": 35,
-    "operators_total": 138,
+    "operators_total": 140,
     "operators_mapped": 29,
     "nodes_local": 44,
     "operators_local": 56,

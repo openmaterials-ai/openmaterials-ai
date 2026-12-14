@@ -2,57 +2,57 @@
  "ActivationEnergy": [
   13,
   3,
-  0
+  2
  ],
  "AdsorptionEnergy": [
   8,
   0,
-  1
+  2
  ],
  "AssessedDatabase": [
   9,
   0,
-  6
+  3
  ],
  "AtomCount": [
   0,
   0,
-  11
+  4
  ],
  "AtomicMass": [
   0,
   0,
-  9
+  3
  ],
  "BandGap": [
   6,
   0,
-  2
+  1
  ],
  "BareDynamicalMatrix": [
   1,
   0,
-  6
+  5
  ],
  "BondDissociationEnergy": [
   11,
   1,
-  6
+  2
  ],
  "BornCharges": [
   0,
   2,
-  1
+  9
  ],
  "BulkModulus": [
   7,
   3,
-  0
+  5
  ],
  "CalphadMolarEntropy": [
   9,
   1,
-  1
+  0
  ],
  "CarrierDensity": [
   13,
@@ -67,52 +67,52 @@
  "CellVolume": [
   0,
   0,
-  8
+  2
  ],
  "ChemicalPotential": [
   9,
   3,
-  4
+  2
  ],
  "ClassificationAccuracy": [
   16,
   3,
-  6
+  5
  ],
  "ConductanceDriftExponent": [
   16,
   1,
-  5
+  10
  ],
  "ConductanceRelaxationTime": [
   16,
   3,
-  11
+  3
  ],
  "ConductanceState": [
   16,
   2,
-  7
+  8
  ],
  "ConductanceWindow": [
   16,
   3,
-  12
+  11
  ],
  "ConfigurationalEnergy": [
   13,
   0,
-  1
+  0
  ],
  "CumulativeKappa[wrt=mfp]": [
   4,
   3,
-  3
+  10
  ],
  "CumulativeKappa[wrt=omega]": [
   4,
   3,
-  8
+  9
  ],
  "CureConversion": [
   17,
@@ -122,42 +122,47 @@
  "DepolarizationFactor": [
   15,
   0,
-  6
+  1
+ ],
+ "DevicePeakTemperatureRise[transport_model=fourier]": [
+  18,
+  0,
+  0
  ],
  "DielectricTensor": [
   0,
   2,
-  2
+  8
  ],
  "Diffusivity": [
   13,
   2,
-  2
+  3
  ],
  "DotProductError": [
   16,
   4,
-  10
+  13
  ],
  "DynamicalMatrix": [
   1,
   1,
-  2
+  3
  ],
  "Eigenvectors": [
   1,
   2,
-  1
+  4
  ],
  "ElasticConstants": [
   7,
   2,
-  3
+  6
  ],
  "ElectricalConductivity[carrier=electronic]": [
   12,
   1,
-  4
+  2
  ],
  "ElectricalConductivity[carrier=ionic]": [
   13,
@@ -167,7 +172,7 @@
  "ElectronAffinity": [
   16,
   0,
-  4
+  6
  ],
  "ElectronicDOS": [
   12,
@@ -177,12 +182,12 @@
  "ElectronicThermalConductivity": [
   12,
   1,
-  2
+  3
  ],
  "EnergyAboveHull": [
   8,
   1,
-  6
+  4
  ],
  "Entropy": [
   2,
@@ -192,17 +197,17 @@
  "FillerVolumeFraction": [
   15,
   0,
-  5
+  2
  ],
  "ForceConstants[order=2]": [
   0,
   1,
-  10
+  6
  ],
  "ForceConstants[order=3]": [
   0,
   3,
-  6
+  10
  ],
  "Forces": [
   6,
@@ -217,7 +222,7 @@
  "Frequency": [
   1,
   2,
-  5
+  2
  ],
  "GlassTransitionTemperature": [
   17,
@@ -227,22 +232,22 @@
  "GrainBoundaryEnergy": [
   8,
   0,
-  0
+  3
  ],
  "GroupVelocity": [
   1,
   3,
-  4
+  6
  ],
  "Gruneisen": [
   3,
   0,
-  5
+  1
  ],
  "HOMOLUMOGap": [
   11,
   0,
-  5
+  0
  ],
  "HeatCapacity": [
   2,
@@ -257,32 +262,32 @@
  "HeatCapacity[method=pimd]": [
   5,
   1,
-  3
+  4
  ],
  "HeatCurrent": [
   5,
   1,
-  12
+  9
  ],
  "HeatCurrentACF": [
   5,
   2,
-  13
+  12
  ],
  "HelmholtzFreeEnergy": [
   2,
   0,
-  4
+  0
  ],
  "IdealGasMolarHeatCapacityP": [
   11,
   2,
-  1
+  4
  ],
  "IdealGasMolarHeatCapacityP[approximation=qrrho]": [
   11,
   2,
-  0
+  6
  ],
  "InfraredIntensity": [
   11,
@@ -292,92 +297,92 @@
  "InterfaceConductance": [
   15,
   0,
-  3
+  0
  ],
  "InterfaceConductance[transport_model=nemd]": [
   5,
   2,
-  1
+  10
  ],
  "InterfaceTrapRelaxationTime": [
   16,
   2,
-  13
+  4
  ],
  "InternalEnergy": [
   2,
   0,
-  0
+  4
  ],
  "IsotopeAbundances": [
   0,
   3,
-  4
+  7
  ],
  "Linewidth[channel=anharmonic_3ph]": [
   3,
   0,
-  1
+  5
  ],
  "Linewidth[channel=boundary]": [
   3,
   1,
-  4
+  2
  ],
  "Linewidth[channel=isotope]": [
   3,
   0,
-  0
+  4
  ],
  "Linewidth[channel=total]": [
   3,
   2,
-  2
+  3
  ],
  "MagneticMoment": [
   6,
   0,
-  4
+  0
  ],
  "MassDensity": [
   7,
   0,
-  2
+  0
  ],
  "MeanFreeDisplacement[bte_solver=direct_inverse]": [
   4,
   2,
-  9
+  11
  ],
  "MeanFreeDisplacement[bte_solver=rta]": [
   4,
   2,
-  12
+  0
  ],
  "MeanPotentialEnergy": [
   5,
   1,
-  6
+  7
  ],
  "MeanSquaredDisplacement": [
   5,
   1,
-  7
+  13
  ],
  "MigrationBarrier": [
   13,
   1,
-  3
+  1
  ],
  "ModalDiffusivity": [
   4,
   2,
-  7
+  5
  ],
  "MolarEnthalpy": [
   9,
   1,
-  5
+  4
  ],
  "MolarEntropy": [
   2,
@@ -387,7 +392,7 @@
  "MolarGibbsEnergy": [
   9,
   2,
-  3
+  1
  ],
  "MolarHeatCapacity": [
   2,
@@ -397,12 +402,12 @@
  "MolarHelmholtzFreeEnergy": [
   2,
   1,
-  5
+  1
  ],
  "MolarInternalEnergy": [
   2,
   1,
-  1
+  5
  ],
  "MolarVolume": [
   14,
@@ -412,37 +417,37 @@
  "MolecularFrequency": [
   11,
   0,
-  4
+  5
  ],
  "MolecularReactionEnthalpy": [
   11,
   2,
-  2
+  7
  ],
  "ParticipationRatio": [
   1,
   3,
-  0
+  1
  ],
  "PhaseFraction": [
   9,
   1,
-  2
+  6
  ],
  "PhaseSpace3Phonon": [
   3,
   0,
-  3
+  0
  ],
  "PhononDOS": [
   1,
   4,
-  3
+  0
  ],
  "PhononTransmission": [
   4,
   0,
-  0
+  2
  ],
  "PoissonRatio": [
   7,
@@ -452,7 +457,7 @@
  "Potential": [
   0,
   0,
-  3
+  0
  ],
  "PotentialEnergyFitError": [
   6,
@@ -462,22 +467,22 @@
  "PotentialForceFitError": [
   6,
   2,
-  1
+  2
  ],
  "PotentialOfMeanForce": [
   5,
   1,
-  2
+  5
  ],
  "PotentialUncertaintyExceedance[method=committee_force_spread]": [
   5,
   1,
-  9
+  6
  ],
  "PotentialVirialFitError": [
   6,
   2,
-  0
+  4
  ],
  "PowerFactor": [
   14,
@@ -487,12 +492,12 @@
  "Pressure": [
   7,
   1,
-  1
+  2
  ],
  "ProgrammingPulseEnergy": [
   16,
   3,
-  8
+  2
  ],
  "QHAGibbsEnergy": [
   10,
@@ -502,52 +507,52 @@
  "QuantumKineticEnergy": [
   5,
   1,
-  4
+  3
  ],
  "ReactionBarrier[construction=neb_mep]": [
   11,
   1,
-  7
+  1
  ],
  "ReactionEnergy": [
   8,
   1,
-  4
+  6
  ],
  "RetentionTime": [
   16,
   0,
-  0
+  1
  ],
  "SchottkyBarrierHeight[band_carrier=electron]": [
   16,
   1,
-  3
+  7
  ],
  "SeebeckCoefficient": [
   12,
   1,
-  3
+  4
  ],
  "SetVoltage": [
   16,
   0,
-  1
+  0
  ],
  "ShearModulus": [
   7,
   3,
-  6
+  3
  ],
  "StateCoefficientOfVariation": [
   16,
   3,
-  9
+  12
  ],
  "StaticDielectricTensor": [
   0,
   4,
-  5
+  12
  ],
  "Stress": [
   6,
@@ -557,17 +562,17 @@
  "Structure": [
   0,
   0,
-  7
+  1
  ],
  "SurfaceEnergy": [
   8,
   0,
-  3
+  0
  ],
  "Temperature": [
   0,
   3,
-  0
+  5
  ],
  "ThermalConductance[transport_model=landauer]": [
   4,
@@ -577,17 +582,17 @@
  "ThermalConductivity": [
   4,
   4,
-  2
+  12
  ],
  "ThermalConductivity[bte_solver=direct_inverse]": [
   4,
   3,
-  6
+  13
  ],
  "ThermalConductivity[bte_solver=rta]": [
   4,
   3,
-  10
+  3
  ],
  "ThermalConductivity[contribution=total]": [
   14,
@@ -597,37 +602,37 @@
  "ThermalConductivity[effective_medium=nan,orientation=aligned]": [
   15,
   1,
-  2
+  3
  ],
  "ThermalConductivity[effective_medium=nan,orientation=random]": [
   15,
   1,
-  4
+  5
  ],
  "ThermalConductivity[role=filler]": [
   15,
   0,
-  1
+  4
  ],
  "ThermalConductivity[role=matrix]": [
   15,
   0,
-  0
+  6
  ],
  "ThermalConductivity[transport_model=green_kubo]": [
   5,
   3,
-  0
+  11
  ],
  "ThermalConductivity[transport_model=hnemd]": [
   5,
   2,
-  5
+  2
  ],
  "ThermalConductivity[transport_model=nemd]": [
   5,
   2,
-  10
+  1
  ],
  "ThermalConductivity[transport_model=qhgk]": [
   4,
@@ -637,27 +642,27 @@
  "ThermalConductivity[transport_model=wigner]": [
   4,
   4,
-  11
+  7
  ],
  "ThermalConductivity[transport_model=wigner_coherences]": [
   4,
   2,
-  13
+  6
  ],
  "ThermalConductivity[transport_model=wigner_populations]": [
   4,
   3,
-  5
+  8
  ],
  "ThermalExpansion": [
   10,
   1,
-  3
+  1
  ],
  "ThermalGruneisen": [
   10,
   2,
-  1
+  3
  ],
  "TotalEnergy": [
   6,
@@ -672,32 +677,37 @@
  "TransitionTemperature": [
   9,
   2,
-  0
+  5
  ],
  "VelocityAutocorrelation": [
   5,
   1,
-  11
+  0
  ],
  "Voltage": [
   8,
   0,
-  2
+  1
  ],
  "VolumetricHeatCapacity": [
   2,
   1,
   7
  ],
+ "VolumetricHeatSource": [
+  0,
+  5,
+  11
+ ],
  "WorkFunction": [
   16,
   0,
-  2
+  9
  ],
  "YoungsModulus": [
   7,
   4,
-  5
+  1
  ],
  "ZT": [
   14,

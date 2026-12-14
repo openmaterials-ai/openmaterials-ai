@@ -1876,13 +1876,13 @@
  "counts": {
   "formulas": {
    "local": 56,
-   "none": 53,
+   "none": 55,
    "physlib": 29,
    "stated": 0
   },
   "quantities": {
    "local": 47,
-   "none": 69,
+   "none": 71,
    "physlib": 25,
    "stated": 0
   }
@@ -3468,6 +3468,15 @@
    "rung": "none",
    "tier": "Transport"
   },
+  "provide_volumetric_heat_source": {
+   "bindings": [],
+   "inputs": [],
+   "outputs": [
+    "VolumetricHeatSource"
+   ],
+   "rung": "none",
+   "tier": "Sources"
+  },
   "ramp_set_voltage": {
    "bindings": [
     "analog-device-metrology"
@@ -3660,6 +3669,19 @@
    ],
    "rung": "none",
    "tier": "Ground state"
+  },
+  "solve_steady_heat_conduction[transport_model=fourier]": {
+   "bindings": [],
+   "inputs": [
+    "ThermalConductivity",
+    "InterfaceConductance",
+    "VolumetricHeatSource"
+   ],
+   "outputs": [
+    "DevicePeakTemperatureRise[transport_model=fourier]"
+   ],
+   "rung": "none",
+   "tier": "Device thermal"
   },
   "subthreshold_conductance_tangent_time": {
    "bindings": [],
@@ -3887,6 +3909,12 @@
    "related": [],
    "rung": "local",
    "via": "formulas"
+  },
+  "DevicePeakTemperatureRise[transport_model=fourier]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
   },
   "DielectricTensor": {
    "bindings": [],
@@ -4715,6 +4743,12 @@
    "rung": "physlib",
    "via": "formulas"
   },
+  "VolumetricHeatSource": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "WorkFunction": {
    "bindings": [],
    "related": [],
@@ -4865,7 +4899,7 @@
  },
  "tiers": [
   {
-   "formulas": 9,
+   "formulas": 10,
    "name": "Sources",
    "theorems": 4
   },
@@ -4953,6 +4987,11 @@
    "formulas": 2,
    "name": "Cure kinetics",
    "theorems": 2
+  },
+  {
+   "formulas": 1,
+   "name": "Device thermal",
+   "theorems": 0
   }
  ],
  "upstream": {

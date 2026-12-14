@@ -2,9 +2,9 @@
 
 # openmaterials-ai
 
-[![OpenMaterials map version](https://openmaterials.ai/badge/0f7c0e88e2f7.svg)](https://openmaterials.ai/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25167524.svg)](https://doi.org/10.5281/zenodo.25167524)
+[![OpenMaterials map version](https://openmaterials.ai/badge/64b57b920058.svg)](https://openmaterials.ai/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25167524.svg)](https://doi.org/10.5281/zenodo.25167524)
 
-OpenMaterials is an open, versioned map of materials physics. It links **141 quantities** through **138 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
+OpenMaterials is an open, versioned map of materials physics. It links **143 quantities** through **140 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
 
 ```bash
 pip install openmaterials-ai          # Python 3.11+
@@ -12,16 +12,16 @@ pip install openmaterials-ai          # Python 3.11+
 
 Explore online: [Interactive map](https://openmaterials.ai/map/) · [50 codes bibliography](https://openmaterials.ai/codes/) · [Cross-code agreement](https://openmaterials.ai/agreement/) · [Playground](https://openmaterials.ai/play/) · [Lean 4 proofs](https://openmaterials.ai/lean/) · [Full specification](https://openmaterials.ai/document/) ([PDF](docs/openmaterials.pdf))
 
-## What is on the map (`0f7c0e88e2f7`)
+## What is on the map (`64b57b920058`)
 
 | Artifact | Count | Where it lives |
 |---|---|---|
-| Typed quantities | **141** (127 observable, 11 hidden, 3 parameter) | `docs/data/graph.json`, `catalog.json` |
-| Directed links | **322** (280 formula, 42 parameter) | `docs/data/graph.json` |
-| Symbolic operators | **138** across **18** tiers | `omai/*/operator/`, `map/log.jsonl` |
+| Typed quantities | **143** (129 observable, 11 hidden, 3 parameter) | `docs/data/graph.json`, `catalog.json` |
+| Directed links | **325** (283 formula, 42 parameter) | `docs/data/graph.json` |
+| Symbolic operators | **140** across **19** tiers | `omai/*/operator/`, `map/log.jsonl` |
 | Code representations | **50** codes and workflows | `docs/data/codes.json`, `index/codes/` |
 | Committed values | **90** (84 simulations, 6 measurements) | `docs/data/instances/` |
-| Lean 4 formalization | **136** node dimensions, **85** proven operator theorems (Lean 4.35.0) | `lean/bridge/`, `docs/data/formula_bindings.json` |
+| Lean 4 formalization | **138** node dimensions, **85** proven operator theorems (Lean 4.35.0) | `lean/bridge/`, `docs/data/formula_bindings.json` |
 | Bound plots | **24** standard literature plots | `omai/data/plot_bindings.json` |
 
 ## Quickstart
@@ -109,9 +109,10 @@ omai/
   cli.py             # unified `omai` CLI dispatcher
   operator/          # Spaces, Operators, sympy formulas, gauge discipline, dimensions, identity
   representation/    # units, normalizations, per-code specs, execute/compose/cross-check runtime
-  <13 domain pkgs>/  # thermal_transport, dft_ground_state, mechanics, stability, thermochemistry,
+  <14 domain pkgs>/  # thermal_transport, dft_ground_state, mechanics, stability, thermochemistry,
                      #   quasiharmonic, molecular, electronic_transport, materials,
-                     #   thermodynamic_identities, composites, analog_device_metrology, cure_kinetics
+                     #   thermodynamic_identities, composites, analog_device_metrology, cure_kinetics,
+                     #   device_thermal
   paper_parser/      # PDF -> gated evidence proposal (six stages) + figure-caption verifier
   map_data.py        # unified multi-domain export -> docs/data/*.json, docs/i/, docs/sitemap.xml
   store.py           # log-first store: push, read, diff, verify
