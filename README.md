@@ -2,7 +2,7 @@
 
 # openmaterials-ai
 
-[![OpenMaterials map version](https://openmaterials.ai/badge/4e3fe1491f0e.svg)](https://openmaterials.ai/)
+[![OpenMaterials map version](https://openmaterials.ai/badge/4e3fe1491f0e.svg)](https://openmaterials.ai/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25167524.svg)](https://doi.org/10.5281/zenodo.25167524)
 
 OpenMaterials is an open, versioned map of materials physics. It links **137 quantities** through **134 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
 
@@ -141,4 +141,4 @@ Detailed contracts and reference material live in `docs/specs/`:
 
 ## Structure and stewardship
 
-OpenMaterials is stewarded by **OpenMaterials-AI**, an open initiative structured as a foundation in formation. The map data (`map/`, `docs/data/`, `index/`) is licensed under [CC BY 4.0](LICENSE-DATA), and the Python kernel (`omai/`, `omdc/`, `omds/`) is licensed under [Apache 2.0](LICENSE). The web interfaces and AI extraction tooling are built by Da Vinci Labs on top of the commons ([GOVERNANCE.md](GOVERNANCE.md)). Cite via [CITATION.cff](CITATION.cff), naming the map version (`docs/data/version.json`) and, through provenance, the original sources.
+OpenMaterials is maintained by Da Vinci Labs. The map data (`map/`, `docs/data/`, `index/`) is licensed under [CC BY 4.0](LICENSE-DATA), and the Python kernel (`omai/`, `omdc/`, `omds/`) is licensed under [Apache 2.0](LICENSE). The web interfaces and AI extraction tooling are built by Da Vinci Labs on top of the commons ([GOVERNANCE.md](GOVERNANCE.md)). Cite via [CITATION.cff](CITATION.cff), naming the map version (`docs/data/version.json`) and, through provenance, the original sources.

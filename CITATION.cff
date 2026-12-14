@@ -6,6 +6,7 @@ message: >-
   data in map/, docs/data/, index/ and omai/data/ is licensed under CC-BY-4.0
   (LICENSE-DATA).
 title: "openmaterials.ai: an open map of materials physics"
+doi: "10.5281/zenodo.25167524"
 version: "0.9.0"
 date-released: 2026-12-13
 authors:

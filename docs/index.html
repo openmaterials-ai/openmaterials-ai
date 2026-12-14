@@ -29,7 +29,7 @@
   "description": "OpenMaterials links 137 physical quantities through the formulas that connect them, and records which of 50 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.",
   "url": "https://openmaterials.ai/", "version": "4e3fe1491f0e97a2383a1da1013fa4df13a13df1366d8237a902efa155bc5ea0",
   "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true,
-  "creator": {"@id": "https://openmaterials.ai/#steward"}, "maintainer": {"@id": "https://openmaterials.ai/#steward"},
+  "creator": {"@id": "https://openmaterials.ai/#maintainer"}, "maintainer": {"@id": "https://openmaterials.ai/#maintainer"},
   "distribution": [
    {"@type": "DataDownload", "name": "graph.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/graph.json"},
    {"@type": "DataDownload", "name": "catalog.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/catalog.json"},
@@ -39,11 +39,12 @@
    {"@type": "DataDownload", "name": "lean.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/lean.json"},
    {"@type": "DataDownload", "name": "plot_bindings.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/plot_bindings.json"},
    {"@type": "DataDownload", "name": "version.json", "encodingFormat": "application/json", "contentUrl": "https://openmaterials.ai/data/version.json"}]},
+ {"@type": "Organization", "@id": "https://openmaterials.ai/#maintainer", "name": "Da Vinci Labs", "description": "The company that maintains OpenMaterials.", "url": "https://dvnclabs.com"},
  {"@type": "Project", "@id": "https://openmaterials.ai/#steward", "name": "OpenMaterials-AI", "description": "The GitHub organization that holds the OpenMaterials repositories.", "url": "https://github.com/openmaterials-ai"},
  {"@type": "SoftwareSourceCode", "@id": "https://openmaterials.ai/#package", "name": "openmaterials-ai", "version": "0.9.0",
   "codeRepository": "https://github.com/openmaterials-ai/openmaterials-ai", "programmingLanguage": "Python",
   "license": "https://www.apache.org/licenses/LICENSE-2.0", "url": "https://pypi.org/project/openmaterials-ai/",
-  "maintainer": {"@id": "https://openmaterials.ai/#steward"}}]}
+  "maintainer": {"@id": "https://openmaterials.ai/#maintainer"}}]}
 </script>
 </head>
 <body class="home">
@@ -182,12 +183,13 @@
 
   <section class="close" id="cite">
     <h2>Cite the map version you use: <span class="hash" data-bind="version12">4e3fe1491f0e</span>.</h2>
-    <p class="cite-text">Barbalinardo, G. openmaterials.ai: an open map of materials physics. Map version <span data-bind="version12">4e3fe1491f0e</span>. https://openmaterials.ai, accessed <span data-bind="today">2026-12-11</span>.</p>
+    <p class="cite-text">Da Vinci Labs. openmaterials.ai: an open map of materials physics. Map version <span data-bind="version12">4e3fe1491f0e</span>. https://doi.org/10.5281/zenodo.25167524, accessed <span data-bind="today">2026-12-11</span>.</p>
     <figure class="code">
       <figcaption>BibTeX</figcaption>
 <pre>@misc{openmaterials-<span data-bind="version12">4e3fe1491f0e</span>,
-  author = {Barbalinardo, Giuseppe},
+  author = {{Da Vinci Labs}},
   title  = {{openmaterials.ai}: an open map of materials physics},
+  doi    = {10.5281/zenodo.25167524},
   url    = {https://openmaterials.ai},
   note   = {Map version <span data-bind="version12">4e3fe1491f0e</span>, accessed <span data-bind="today">2026-12-11</span>}
 }</pre>

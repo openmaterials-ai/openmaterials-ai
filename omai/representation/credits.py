@@ -584,10 +584,9 @@ CODE_CREDITS: dict[str, dict] = {
     # --- the package's own evaluators ---
     "openmaterials-ai": {
         "name": "openmaterials-ai",
-        "citation": "G. Barbalinardo, openmaterials.ai: a versioned, "
-        "content-addressed map of physics (CITATION.cff), the openmaterials-ai "
-        "package (software)",
-        "doi": None,
+        "citation": "Da Vinci Labs, openmaterials.ai: an open map of materials "
+        "physics (CITATION.cff), the openmaterials-ai package (software)",
+        "doi": "10.5281/zenodo.25167524",
         "license": "Apache-2.0 AND CC-BY-4.0",
         "license_source": "pyproject.toml license expression and the LICENSE, "
         "LICENSE-DATA and NOTICE files (code Apache-2.0, map data CC BY 4.0)",
