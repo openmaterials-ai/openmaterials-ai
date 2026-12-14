@@ -55,8 +55,8 @@ solve_steady_heat_conduction_fourier = Operator(
         "least one region has a heat source. There are 0 or more interfaces. "
         "Conductivities do not depend on temperature, so the problem is linear "
         "and the rise does not depend on T_sink. No convection or radiation. "
-        "Fourier conduction holds where layers are thicker than the phonon mean "
-        "free path. The device file and the sink face are conditions of every "
+        "Fourier conduction holds where layers and heat sources are larger than "
+        "the phonon mean free path. The device file and the sink face are conditions of every "
         "value. Not sympy-executable: a boundary-value solve, for example by "
         "finite elements, evaluates it."
     ),

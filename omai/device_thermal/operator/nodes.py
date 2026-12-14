@@ -37,14 +37,15 @@ DEVICE_PEAK_TEMPERATURE_RISE_FOURIER = ObservableSpace(
         "Steady-state peak temperature rise of a device over its heat sink, "
         "max T over the device minus T_sink, in K, from Fourier heat conduction: "
         "conductivities independent of temperature, no convection or radiation, "
-        "and each interface a thin layer of resistance 1/G. With every heat "
+        "and a temperature jump across each interface whose heat flux is G "
+        "times the jump. With every heat "
         "source on, one face of the device is held at T_sink and no heat leaves "
         "the others. The device file (its regions, their conductivities, the "
         "interfaces and the heat sources) is a condition of every value, as is "
         "the sink face. The problem is linear, so the rise does not depend on "
         "T_sink, which is recorded as a condition only. Fourier conduction fails "
-        "in layers thinner than the phonon mean free path, where a "
-        "ballistic-diffusive model gives a larger rise."
+        "for layers or heat sources smaller than the phonon mean free path, "
+        "where a ballistic-diffusive model usually gives a larger rise."
     ),
 )
 
