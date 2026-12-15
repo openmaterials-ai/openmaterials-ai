@@ -380,8 +380,9 @@ def test_map_has_one_hundred_nodes_and_fifteen_tiers():
     # thermochemistry nodes, the two Cp variants among them (Molecular, no new tier).
     # +2 for the device-thermal domain: VolumetricHeatSource (Sources) and
     # DevicePeakTemperatureRise[transport_model=fourier] in the new Device thermal
-    # tier, the 19th tier.
-    assert len(g["nodes"]) == 143
+    # tier, the 19th tier. +2 for ballistic/NEGF electronic transport:
+    # BallisticConductance and JunctionCurrent (Electronic transport, no new tier).
+    assert len(g["nodes"]) == 145
     assert len(g["tiers"]) == 19
 
 
@@ -430,7 +431,7 @@ def test_pycalphad_is_a_representation_and_the_config_thermo_scan_added_three_re
     from omai.map_data import build_codes
 
     codes = build_codes(DOMAINS)
-    assert len(codes) == 50  # 48 with almabte (2026-12-11), 49 with siesta (2026-12-11), 50 with boltztrap2 (2026-12-11)
+    assert len(codes) == 51  # 48 with almabte, 49 with siesta, 50 with boltztrap2, 51 with transiesta
     assert "materialscodegraph" not in codes
     assert "xtb" in codes
     assert "pycalphad" in codes

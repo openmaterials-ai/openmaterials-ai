@@ -1116,6 +1116,34 @@
   },
   "uid": "40d04377570142198d0a7f3d505de3b8fa6fdcf0418622be679aceec11b13264"
  },
+ "42bf85b7c7a561dc1b4427b1cdb844fde8f844e50fd1205e942d257211e1a5a1": {
+  "identity": {
+   "formula": "Equality(Symbol('G_{bal}'), Function('G_{bal}^{LB}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "inputs": [
+    "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+    "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239"
+   ],
+   "output": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb",
+   "outputs": [
+    "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb"
+   ],
+   "schemes": {
+    "method": "landauer_buttiker",
+    "regime": "zero_bias_coherent"
+   }
+  },
+  "meta": {
+   "description": "Zero-bias coherent Landauer-Buttiker ballistic conductance per repeated transverse supercell G_{bal} = G_{bal}^{LB}[Structure, Potential]: computed from the open-boundary scattering matrix or equilibrium Green's function between two semi-infinite periodic leads at the Fermi level E_F, G_{bal} = (e^2 / h) sum_{k_||} w_{k_||} Tr[t^dagger(k_||, E_F) t(k_||, E_F)] with sum_{k_||} w_{k_||} = 1 and the transport axis orthogonal to the transverse cell vectors. Uses the spin-unambiguous full spin-space trace convention (conductance quantum G_0 = e^2 / h, preventing factor-of-2 double-counting under spin-orbit coupling). Implicit (open-boundary quantum scattering / Green's function solve), so not sympy-executable.",
+   "formula_latex": "G_{bal} = G_{bal}^{LB}{\\left(\\mathcal{S},V \\right)}",
+   "formula_srepr": "Equality(Symbol('G_{bal}'), Function('G_{bal}^{LB}')(Symbol('\\\\mathcal{S}'), Symbol('V')))",
+   "name": "compute_ballistic_conductance",
+   "schemes": {
+    "method": "landauer_buttiker",
+    "regime": "zero_bias_coherent"
+   }
+  },
+  "uid": "42bf85b7c7a561dc1b4427b1cdb844fde8f844e50fd1205e942d257211e1a5a1"
+ },
  "450186839ad821ee4b3973b73d4aebbb8b6ebe40e9e8cb0be20b43aca0f65329": {
   "identity": {
    "formula": "Equality(Symbol('\\\\bar{U}'), Mul(Pow(Symbol('N', positive=True, integer=True), Integer(-1)), Pow(Symbol('N_s', positive=True, integer=True), Integer(-1)), Sum(Function('V')(Indexed(IndexedBase(Symbol('R')), Symbol('m', integer=True))), Tuple(Symbol('m', integer=True), Integer(1), Symbol('N_s', positive=True, integer=True)))))",
@@ -2344,6 +2372,35 @@
    "schemes": {}
   },
   "uid": "944a08d41ead4ae8f8b899345c3c046d36fb42fe57b5a62bd17a117de5388738"
+ },
+ "94acf69a3609d39ced405e3645f002861173ca6594bea23f727f012aa5e76dd0": {
+  "identity": {
+   "formula": "Equality(Symbol('I_{junc}'), Function('I_{junc}^{NEGF}')(Symbol('\\\\mathcal{S}'), Symbol('V'), Symbol('T'), Symbol('V_{bias}')))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "80a4273845e09207860e06db18d1f1ee5670a9b9c8b1020a99928c872878f901",
+    "db1df71467f5a79440f849704ac20a33573ed4e270b5ebba59549272b2475239"
+   ],
+   "output": "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a",
+   "outputs": [
+    "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a"
+   ],
+   "schemes": {
+    "method": "negf_landauer",
+    "regime": "finite_bias_steady_state"
+   }
+  },
+  "meta": {
+   "description": "Steady-state finite-bias open-boundary NEGF Landauer-Buttiker current across a two-terminal junction per repeated transverse supercell, I_{junc} = I_{junc}^{NEGF}[Structure, Potential, T, V_{bias}]: I_{junc}(V_{bias}) = (e / h) integral T(E, V_{bias}) [f_L(E) - f_R(E)] dE with self-consistent Hartree and Kohn-Sham potential under electrode chemical potentials mu_L - mu_R = e V_{bias} and Fermi-Dirac electrode temperature T. T(E, V_{bias}) uses the spin-unambiguous full spin-space trace sum_{k_||} w_{k_||} Tr[Gamma_L G^r Gamma_R G^a] with sum_{k_||} w_{k_||} = 1. Admissible outputs require terminal current conservation |I_L - I_R| / max(|I_L|, |I_R|, 1 pA) < 1e-3. Implicit (self-consistent open-boundary NEGF solve), so not sympy-executable.",
+   "formula_latex": "I_{junc} = I_{junc}^{NEGF}{\\left(\\mathcal{S},V,T,V_{bias} \\right)}",
+   "formula_srepr": "Equality(Symbol('I_{junc}'), Function('I_{junc}^{NEGF}')(Symbol('\\\\mathcal{S}'), Symbol('V'), Symbol('T'), Symbol('V_{bias}')))",
+   "name": "compute_junction_current",
+   "schemes": {
+    "method": "negf_landauer",
+    "regime": "finite_bias_steady_state"
+   }
+  },
+  "uid": "94acf69a3609d39ced405e3645f002861173ca6594bea23f727f012aa5e76dd0"
  },
  "979756d34934118442ec22671b68e036b5e9751c95ed110d3a508ba2dee95288": {
   "identity": {

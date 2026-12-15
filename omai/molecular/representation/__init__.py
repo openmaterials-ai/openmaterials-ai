@@ -70,6 +70,10 @@ from omai.molecular.representation.openmaterials_ai import (
     OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY,
     OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY_QRRHO,
 )
+from omai.molecular.representation.qe import (
+    QE_REACTION_BARRIER,
+    QE_COMPUTE_REACTION_BARRIER,
+)
 
 __all__ = [
     "ORCA_TOTAL_ENERGY",
@@ -117,4 +121,6 @@ __all__ = [
     "OMAI_IDEAL_GAS_MOLAR_HEAT_CAPACITY_P_QRRHO",
     "OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY",
     "OMAI_RRHO_IDEAL_GAS_HEAT_CAPACITY_QRRHO",
+    "QE_REACTION_BARRIER",
+    "QE_COMPUTE_REACTION_BARRIER",
 ]

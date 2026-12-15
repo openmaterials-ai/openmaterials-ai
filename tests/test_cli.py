@@ -39,13 +39,13 @@ def test_cli_info_text_and_json(capsys):
     assert cli.main(["info"]) == 0
     out = capsys.readouterr().out
     assert f"openmaterials-ai {omai.__version__}" in out
-    assert "Codes:" in out and "50" in out
+    assert "Codes:" in out and "51" in out
 
     assert cli.main(["info", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["version"] == omai.__version__
-    assert data["codes"] == 50
-    assert data["quantities"] == 143
+    assert data["codes"] == 51
+    assert data["quantities"] == 145
     assert data["plots"] == 24
     assert data["lean_operators_proved"] == 85
 
@@ -55,9 +55,9 @@ def test_cli_info_package_mode_without_checkout(monkeypatch, capsys):
     assert cli.main(["info", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["source"] == "package"
-    assert data["codes"] == 50
-    assert data["quantities"] == 143
-    assert data["operators"] == 140
+    assert data["codes"] == 51
+    assert data["quantities"] == 145
+    assert data["operators"] == 142
     assert data["plots"] == 24
 
 

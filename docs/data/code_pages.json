@@ -108,8 +108,8 @@
   "website": "https://github.com/materialsvirtuallab/pymatgen-analysis-diffusion"
  },
  "qe": {
-  "tagline": "Plane-wave DFT and density-functional perturbation theory.",
-  "summary": "Quantum ESPRESSO is a suite for electronic structure calculations with plane waves and pseudopotentials. pw.x computes total energies, forces and stresses. ph.x computes phonons by density-functional perturbation theory. Further packages cover molecular dynamics, spectroscopy and transport. On the map it serves the ground-state and harmonic quantities.",
+  "tagline": "Plane-wave DFT, DFPT, CI-NEB, and coherent ballistic transport.",
+  "summary": "Quantum ESPRESSO is a suite for electronic structure calculations with plane waves and pseudopotentials. pw.x computes total energies, forces and stresses; ph.x computes phonons by density-functional perturbation theory; neb.x computes climbing-image NEB barriers; pp.x and projwfc.x extract surface work functions and electronic DOS; and pwcond.x computes coherent ballistic conductance.",
   "website": "https://www.quantum-espresso.org"
  },
  "qe-d3q": {
@@ -164,7 +164,12 @@
  },
  "ngspice": {
   "tagline": "An open-source SPICE circuit simulator.",
-  "summary": "ngspice is the open-source circuit simulator descended from Berkeley SPICE 3f5, with XSPICE mixed-signal extensions. It solves DC, AC and transient analyses of circuits built from device models and behavioral sources, so a device characterized on the map can be placed in a circuit and simulated at the circuit level. On the map it serves the quantities read back from its operating-point (.op) analyses.",
+  "summary": "ngspice is the open-source circuit simulator descended from Berkeley SPICE 3f5, with XSPICE mixed-signal extensions. It solves DC, AC and transient analyses of circuits built from device models and behavioral sources, so a device characterized on the map can be placed in a circuit and simulated at the circuit level. On the map it serves quantities read back from operating-point (.op) and transient (.tran) analyses.",
   "website": "https://ngspice.sourceforge.io"
+ },
+ "transiesta": {
+  "tagline": "Open-boundary DFT-NEGF quantum transport in SIESTA.",
+  "summary": "TranSIESTA and TBtrans (inside SIESTA 5.4.2, GPL-3.0-only) solve open-boundary non-equilibrium Green's function Kohn-Sham DFT with semi-infinite periodic electrodes to compute zero-bias coherent ballistic conductance and self-consistent finite-bias junction currents.",
+  "website": "https://siesta-project.org"
  }
 }

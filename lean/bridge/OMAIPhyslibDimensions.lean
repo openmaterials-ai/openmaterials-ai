@@ -53,6 +53,16 @@ def dimension_AtomicMass_field_parameter : Dimension ISQDimensionBase := ofFunct
   | .current => 0
   | .luminousIntensity => 0
 
+-- BallisticConductance / G_bal; uid ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb
+def dimension_BallisticConductance_field_G_bal : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => -1
+  | .length => -2
+  | .time => 3
+  | .temperature => 0
+  | .amount => 0
+  | .current => 2
+  | .luminousIntensity => 0
+
 -- BandGap / E_gap; uid 7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135
 def dimension_BandGap_field_E_gap : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 1
@@ -642,6 +652,16 @@ def dimension_IsotopeAbundances_field_g : Dimension ISQDimensionBase := ofFuncti
   | .temperature => 0
   | .amount => 0
   | .current => 0
+  | .luminousIntensity => 0
+
+-- JunctionCurrent / I_junc; uid 092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a
+def dimension_JunctionCurrent_field_I_junc : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 0
+  | .temperature => 0
+  | .amount => 0
+  | .current => 1
   | .luminousIntensity => 0
 
 -- Linewidth[channel=anharmonic_3ph] / Gamma; uid f52d161ad0be284c121c6fd10fe403c922aaa59646746c12719622004da5fa3a

@@ -7,6 +7,10 @@
   "name": "solve_bte[bte_solver=direct_inverse]",
   "auxiliary_sha256": "78c67a3e7822bfbe8d1fb087a0f0f589cd0b0cf40027d606f665e25b2131e6ea"
  },
+ "42bf85b7c7a561dc1b4427b1cdb844fde8f844e50fd1205e942d257211e1a5a1": {
+  "name": "compute_ballistic_conductance",
+  "auxiliary_sha256": "ec91df2e658a1ebfda297e4f6662c308e92a1cd164680f3ce6b8924c3f8fc81d"
+ },
  "557f968b85bdc45e519be10b1f5648d2d50005c4b18092f0435a0c74768a797a": {
   "name": "evaluate_reservoir_classification",
   "auxiliary_sha256": "1dea24cf1aa1dc6a30d5fee3b525fb333faa29380f709e9aab5d4cb7e875186d"
@@ -14,6 +18,10 @@
  "93c6afe349f877656a16d18074e195ac4257226ce9d863d7f5d10ce96b679715": {
   "name": "compute_participation_ratio",
   "auxiliary_sha256": "b10d97b494bd2128fddaa730a929ea881962935573ca34ad7d682b66c060afaf"
+ },
+ "94acf69a3609d39ced405e3645f002861173ca6594bea23f727f012aa5e76dd0": {
+  "name": "compute_junction_current",
+  "auxiliary_sha256": "e5349900e03f8270f6345030296c6847024d41c7b6b545195c51b9f5fc82b7cd"
  },
  "bed23822fc14b9f811e9d35b8361d56e0e38a34327b9e5b2c4e7f5aad6eebb72": {
   "name": "compute_linewidth[channel=anharmonic_3ph]",

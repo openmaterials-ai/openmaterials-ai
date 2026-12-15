@@ -178,9 +178,20 @@ def test_build_codes_qe_covers_14_including_the_ground_state():
     from omai.map_data import build_codes
 
     qe = build_codes(DOMAINS)["qe"]
-    # 13 plus the ev.x BulkModulus row of the mechanics domain (2026-10-01).
-    assert len(qe) == 14
-    for name in ("Structure", "TotalEnergy", "Forces", "Stress", "BulkModulus"):
+    # 13 plus ev.x BulkModulus (2026-10-01) plus neb.x ReactionBarrier[construction=neb_mep],
+    # pp.x WorkFunction, projwfc.x ElectronicDOS, and pwcond.x BallisticConductance (2026-12-15).
+    assert len(qe) == 18
+    for name in (
+        "Structure",
+        "TotalEnergy",
+        "Forces",
+        "Stress",
+        "BulkModulus",
+        "ReactionBarrier[construction=neb_mep]",
+        "WorkFunction",
+        "ElectronicDOS",
+        "BallisticConductance",
+    ):
         assert name in qe, f"qe coverage missing {name}"
 
 

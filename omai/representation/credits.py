@@ -471,6 +471,22 @@ CODE_CREDITS: dict[str, dict] = {
         "lines 15-18 (version 3 or any later version)",
         "url": "https://gitlab.com/sousaw/BoltzTraP2",
     },
+    "transiesta": {
+        "name": "TranSIESTA",
+        "citation": "N. Papior, N. Lorente, T. Frederiksen, A. Garcia, and "
+        "M. Brandbyge, Improvements on non-equilibrium and transport Green "
+        "function techniques: The next-generation TranSIESTA, Comput. Phys. "
+        "Commun. 212, 8-24 (2017)",
+        "doi": "10.1016/j.cpc.2016.09.022",
+        "license": "GPL-3.0-only",
+        "license_source": "gitlab.com/siesta-project/siesta tag 5.4.2 (commit "
+        "e486d12067b96ff688179f0496d0ec21b6fae0ab, 2025-12-16, "
+        "https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab): "
+        "COPYING lines 1-2 hold the GNU GPL version 3 text without an or-later "
+        "clause; TranSIESTA and TBtrans ship inside SIESTA 5.4.2 under "
+        "GPL-3.0-only (bundled components keep their own terms per NOTICE.txt)",
+        "url": "https://siesta-project.org",
+    },
     # --- materials / structure & configuration -------------------------------
     "pymatgen": {
         "name": "pymatgen",
@@ -767,4 +783,17 @@ CODE_CREDITS: dict[str, dict] = {
 # same bar as a CODE_CREDITS entry. build_codes applies these after the
 # code-level credit, and the enforcement test fails on an override that points
 # at a representation/node pair not present on the map.
-PER_NODE_CREDITS: dict[tuple[str, str], dict] = {}
+PER_NODE_CREDITS: dict[tuple[str, str], dict] = {
+    ("qe", "BallisticConductance"): {
+        "name": "Quantum ESPRESSO",
+        "citation": "A. Smogunov, A. Dal Corso, and E. Tosatti, Ballistic "
+        "conductance of magnetic Co and Ni nanowires with ultrasoft "
+        "pseudopotentials, Phys. Rev. B 70, 045417 (2004)",
+        "doi": "10.1103/PhysRevB.70.045417",
+        "license": "GPL-2.0-or-later",
+        "license_source": "q-e/LICENSE (vendored clone, GPL v2); README.md at "
+        "qe-7.5 grants version 2 or any later version (read 2026-11-18); "
+        "PWCOND ships inside Quantum ESPRESSO under the same GPL-2.0-or-later grant",
+        "url": "https://www.quantum-espresso.org",
+    },
+}

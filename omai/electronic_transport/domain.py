@@ -11,6 +11,8 @@ SYMBOLS: dict[str, str] = {
     "SeebeckCoefficient": r"S",
     "ElectronicThermalConductivity": r"\kappa_e",
     "CarrierMobility": r"\mu_e",
+    "BallisticConductance": r"G_{bal}",
+    "JunctionCurrent": r"I_{junc}",
 }
 
 ELECTRONIC_TRANSPORT = Domain(

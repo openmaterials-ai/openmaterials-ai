@@ -8,9 +8,14 @@ from omai.representation.units import UNITS
 
 def test_representation_covers_conductance_state_and_dot_product_error():
     codes = build_codes(DOMAINS)
-    assert set(codes["ngspice"]) == {"ConductanceState", "DotProductError"}
+    assert set(codes["ngspice"]) == {
+        "ConductanceState",
+        "DotProductError",
+        "ProgrammingPulseEnergy",
+    }
     assert codes["ngspice"]["ConductanceState"]["unit"] == "siemens"
     assert codes["ngspice"]["DotProductError"]["unit"] == "dimensionless"
+    assert codes["ngspice"]["ProgrammingPulseEnergy"]["unit"] == "joule"
     for entry in codes["ngspice"].values():
         assert entry["unit"] in UNITS
 

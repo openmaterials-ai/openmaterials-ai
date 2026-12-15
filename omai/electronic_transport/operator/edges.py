@@ -55,23 +55,27 @@ from __future__ import annotations
 
 import sympy as sp
 
-from omai.operator.operator import Operator
+from omai.operator.dimensions import VOLTAGE
+from omai.operator.operator import Operator, Parameter
 from omai.electronic_transport.operator.nodes import (
+    BALLISTIC_CONDUCTANCE,
     CARRIER_MOBILITY,
     ELECTRICAL_CONDUCTIVITY_ELECTRONIC,
     ELECTRONIC_DOS,
     ELECTRONIC_THERMAL_CONDUCTIVITY,
+    JUNCTION_CURRENT,
     SEEBECK_COEFFICIENT,
     STATIC_DIELECTRIC_TENSOR,
 )
 from omai.mechanics.operator.nodes import ELASTIC_CONSTANTS
 from omai.materials.operator.shared_primitives import STRUCTURE
-from omai.thermal_transport.operator.nodes import POTENTIAL
 from omai.thermal_transport.operator.nodes import (
-    EIGENVECTORS,
     BORN_CHARGES,
     DIELECTRIC_TENSOR,
+    EIGENVECTORS,
     FREQUENCY_STATE,
+    POTENTIAL,
+    TEMPERATURE_STATE,
 )
 
 
@@ -252,6 +256,68 @@ compute_electronic_dos = Operator(
 )
 
 
+_G_bal = sp.Symbol(r"G_{bal}")
+_I_junc = sp.Symbol(r"I_{junc}")
+_V_pot = sp.Symbol("V")
+_T_elec = sp.Symbol("T")
+_V_bias = sp.Symbol(r"V_{bias}")
+_G_bal_lb = sp.Function(r"G_{bal}^{LB}")
+_I_negf = sp.Function(r"I_{junc}^{NEGF}")
+
+compute_ballistic_conductance = Operator(
+    name="compute_ballistic_conductance",
+    inputs=(STRUCTURE, POTENTIAL),
+    outputs=(BALLISTIC_CONDUCTANCE,),
+    schemes={"method": "landauer_buttiker", "regime": "zero_bias_coherent"},
+    formula=sp.Eq(_G_bal, _G_bal_lb(_S_struct, _V_pot)),
+    auxiliary_formulas=(
+        r"G_{bal} = \frac{e^2}{h} \sum_{\mathbf{k}_\parallel} w_{\mathbf{k}_\parallel}"
+        r"\,\mathrm{Tr}\!\left[t^\dagger(\mathbf{k}_\parallel, E_F)\,t(\mathbf{k}_\parallel, E_F)\right]",
+    ),
+    is_executable_in_sympy_override=False,
+    description=(
+        "Zero-bias coherent Landauer-Buttiker ballistic conductance per repeated "
+        "transverse supercell G_{bal} = G_{bal}^{LB}[Structure, Potential]: "
+        "computed from the open-boundary scattering matrix or equilibrium "
+        "Green's function between two semi-infinite periodic leads at the Fermi "
+        "level E_F, G_{bal} = (e^2 / h) sum_{k_||} w_{k_||} "
+        "Tr[t^dagger(k_||, E_F) t(k_||, E_F)] with sum_{k_||} w_{k_||} = 1 and "
+        "the transport axis orthogonal to the transverse cell vectors. Uses the "
+        "spin-unambiguous full spin-space trace convention (conductance quantum "
+        "G_0 = e^2 / h, preventing factor-of-2 double-counting under spin-orbit "
+        "coupling). Implicit (open-boundary quantum scattering / Green's "
+        "function solve), so not sympy-executable."
+    ),
+)
+
+compute_junction_current = Operator(
+    name="compute_junction_current",
+    inputs=(STRUCTURE, POTENTIAL, TEMPERATURE_STATE),
+    outputs=(JUNCTION_CURRENT,),
+    parameters=(Parameter(r"V_{bias}", VOLTAGE),),
+    schemes={"method": "negf_landauer", "regime": "finite_bias_steady_state"},
+    formula=sp.Eq(_I_junc, _I_negf(_S_struct, _V_pot, _T_elec, _V_bias)),
+    auxiliary_formulas=(
+        r"I_{junc}(V_{bias}) = \frac{e}{h} \int_{-\infty}^{\infty} "
+        r"T(E, V_{bias}) \left[f_L(E) - f_R(E)\right] dE",
+    ),
+    is_executable_in_sympy_override=False,
+    description=(
+        "Steady-state finite-bias open-boundary NEGF Landauer-Buttiker current "
+        "across a two-terminal junction per repeated transverse supercell, "
+        "I_{junc} = I_{junc}^{NEGF}[Structure, Potential, T, V_{bias}]: "
+        "I_{junc}(V_{bias}) = (e / h) integral T(E, V_{bias}) [f_L(E) - f_R(E)] dE "
+        "with self-consistent Hartree and Kohn-Sham potential under electrode "
+        "chemical potentials mu_L - mu_R = e V_{bias} and Fermi-Dirac electrode "
+        "temperature T. T(E, V_{bias}) uses the spin-unambiguous full spin-space "
+        "trace sum_{k_||} w_{k_||} Tr[Gamma_L G^r Gamma_R G^a] with "
+        "sum_{k_||} w_{k_||} = 1. Admissible outputs require terminal current "
+        "conservation |I_L - I_R| / max(|I_L|, |I_R|, 1 pA) < 1e-3. Implicit "
+        "(self-consistent open-boundary NEGF solve), so not sympy-executable."
+    ),
+)
+
+
 EDGES: tuple[Operator, ...] = (
     compute_static_dielectric,
     compute_electronic_dos,
@@ -259,4 +325,6 @@ EDGES: tuple[Operator, ...] = (
     compute_seebeck,
     compute_electronic_thermal_conductivity,
     compute_carrier_mobility,
+    compute_ballistic_conductance,
+    compute_junction_current,
 )

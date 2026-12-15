@@ -7,11 +7,14 @@ the network a netlist describes (the operating point, DC sweeps, transients,
 small-signal AC and noise) for whatever device models the netlist carries.
 The facts below are read from the ngspice-47 user's manual and sources.
 
-  operator Space    ngspice output                                     unit
-  ----------------  -------------------------------------------------  -------------
-  ConductanceState  .op: branch current of the read source over V_read  siemens
-  DotProductError   .op per input pattern: the readout node voltages,   dimensionless
-                    reduced against the ideal products
+  operator Space          ngspice output                                       unit
+  ----------------------  ---------------------------------------------------  -------------
+  ConductanceState        .op: branch current of the read source over V_read   siemens
+  DotProductError         .op per input pattern: the readout node voltages,    dimensionless
+                          reduced against the ideal products
+  ProgrammingPulseEnergy  .tran: time integral of I_cell(t) * V_cell(t) dt     joule
+                          (dissipative core energy and crossing-aware
+                          compliance overshoot, separated from 0.5 C V^2)
 
 Conventions this module pins down:
 
@@ -36,7 +39,11 @@ programming dynamics of its own beyond what the device model integrates.
 
 from __future__ import annotations
 
-from omai.analog_device_metrology.operator.nodes import CONDUCTANCE_STATE, DOT_PRODUCT_ERROR
+from omai.analog_device_metrology.operator.nodes import (
+    CONDUCTANCE_STATE,
+    DOT_PRODUCT_ERROR,
+    PROGRAMMING_PULSE_ENERGY,
+)
 from omai.representation.adapter import SpaceRepresentationSpec
 
 NGSPICE_CONDUCTANCE_STATE = SpaceRepresentationSpec(
@@ -94,5 +101,42 @@ NGSPICE_DOT_PRODUCT_ERROR = SpaceRepresentationSpec(
         "sampled value converges to that edge's closed form when that error is "
         "relative, level-independent and independent per cell, as agauss(G_i, "
         "c*G_i, 1) draws it; for large c a Gaussian draw can go negative."
+    ),
+)
+
+NGSPICE_PROGRAMMING_PULSE_ENERGY = SpaceRepresentationSpec(
+    space=PROGRAMMING_PULSE_ENERGY,
+    representation_name="ngspice",
+    observable_units={"E_pulse": "joule"},
+    code_api={
+        "E_pulse": (
+            ".tran with bounded TMAX and numdgt=15: E_diss = integral_{t0}^{t1} "
+            "I_cell(t) * V_cell(t) dt via wrdata or meas tran integ on the "
+            "resistive core branch (I_cell = -i(vsense)), with crossing-aware "
+            "compliance overshoot E_excess separated from reversible capacitive "
+            "charging energy 0.5 C V^2 (joule)"
+        ),
+    },
+    notes=(
+        "Dissipative electrical energy per programming pulse in joules from "
+        "an ngspice transient simulation (.tran with TMAX small enough to "
+        "resolve pulse edges and state-switching transitions, wrdata at "
+        "numdgt=15 or meas tran integ): E_diss = integral_{t0}^{t1} "
+        "I_cell(t) * V_cell(t) dt. Measure I_cell(t) = -i(vsense) through a "
+        "zero-volt sense source placed strictly in series with the resistive "
+        "device core so that reversible reactive charging energy stored on "
+        "shunt or parasitic capacitance (E_cap = 0.5 * C * V^2 on charge; "
+        "C * V^2 dissipated in external drive resistance over a full charge-"
+        "discharge cycle) is separated from the core dissipation E_diss and "
+        "reported separately in conditions rather than conflated with it. "
+        "Under compliance-limited switching (current clamp I_comp), report "
+        "compliance-overshoot excess energy E_excess = integral_{|I_cell(t)| > "
+        "I_comp} (|I_cell(t)| - I_comp) * |V_cell(t)| dt using exact linear "
+        "interpolation of the threshold-crossing instants t_cross where "
+        "|I_cell(t_cross)| = I_comp, ensuring bipolar SET/RESET consistency "
+        "and 0 <= E_excess <= E_diss without coarse-step smearing. "
+        "Pulse amplitude, width, rise/fall times, compliance current, "
+        "parasitic capacitance, pre/post device states, temperature, and "
+        "compact-model identity ride in instance conditions."
     ),
 )

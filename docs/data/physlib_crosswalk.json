@@ -869,7 +869,9 @@
    }
   ],
   "VolumetricHeatSource": [],
-  "DevicePeakTemperatureRise[transport_model=fourier]": []
+  "DevicePeakTemperatureRise[transport_model=fourier]": [],
+  "BallisticConductance": [],
+  "JunctionCurrent": []
  },
  "needs_upstream": {
   "ActivationEnergy": "An Arrhenius rate law with the activation energy E_a in the Boltzmann factor exp(-E_a / (kB T)), in Thermodynamics next to Temperature.β. The Lean bridge formalizes it locally in OMAIMaterialsTransport, the upstreaming candidate.",
@@ -964,6 +966,8 @@
   "InfraredIntensity": "Needs a molecular dipole moment as a function of nuclear positions and its derivative along a normal coordinate of the mass-weighted Hessian, the integrated band intensity being proportional to the squared derivative.",
   "MolecularReactionEnthalpy": "Needs the ideal-gas enthalpy of one molecule from its rigid-rotor harmonic-oscillator partition function (electronic energy, zero-point and thermal vibrational energy, translational and rotational terms, pV) and the signed stoichiometric sum over a balanced reaction.",
   "VolumetricHeatSource": "Needs a heat source density on a spatial domain, the power per unit volume entering the energy balance of a heat-conducting body. The Physlib library has no heat equation.",
-  "DevicePeakTemperatureRise[transport_model=fourier]": "Needs the steady heat equation div(kappa grad T) + q_V = 0 on a piecewise domain with a Dirichlet face, adiabatic faces and interface jump conditions of conductance G, and the maximum of its solution over the domain. The Physlib library has no heat equation."
+  "DevicePeakTemperatureRise[transport_model=fourier]": "Needs the steady heat equation div(kappa grad T) + q_V = 0 on a piecewise domain with a Dirichlet face, adiabatic faces and interface jump conditions of conductance G, and the maximum of its solution over the domain. The Physlib library has no heat equation.",
+  "BallisticConductance": "Needs an open-boundary electronic scattering matrix t(k_||, E_F) between semi-infinite periodic leads and the Landauer-Buttiker conductance G = (e^2 / h) sum_{k_||} w_{k_||} Tr[t^dagger t] under the spin-unambiguous trace convention. Physlib has no electronic Landauer scattering formalism.",
+  "JunctionCurrent": "Needs a finite-bias non-equilibrium Green's function (NEGF) transmission function T(E, V) with left and right electrode Fermi-Dirac distributions and the steady-state Landauer-Buttiker current integral I(V) = (e / h) integral T(E, V) [f_L(E) - f_R(E)] dE. Physlib has no NEGF electronic transport formalism."
  }
 }

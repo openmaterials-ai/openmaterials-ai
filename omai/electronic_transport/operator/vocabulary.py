@@ -27,4 +27,6 @@ register_space_symbols({
     # (the spectral variable the delta sum runs over), exactly as PhononDOS
     # owns g and its omega binning.
     "ElectronicDOS": {"g_E", "E"},
+    "BallisticConductance": {r"G_{bal}"},
+    "JunctionCurrent": {r"I_{junc}"},
 })

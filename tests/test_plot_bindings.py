@@ -548,7 +548,7 @@ def test_parity_moves_no_other_plot_for_any_code(monkeypatch):
 
     parity = set()
     codes = sorted((_ROOT / "index/codes").glob("*.json"))
-    assert len(codes) == 50
+    assert len(codes) == 51
     for path in codes:
         nodes = sorted({row["node"] for row in json.loads(path.read_text())["covers"]})
         with_parity = resolve(nodes, payload)

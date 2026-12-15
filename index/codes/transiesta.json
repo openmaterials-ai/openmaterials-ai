@@ -1,0 +1,19 @@
+{
+ "representation": "transiesta",
+ "lineage_version": "5a983076cbad565f07925ff6edba52f179a4c781677f83a70b94ee49048e5649",
+ "map_version": "c66db91e8a653770f1fc345e3332c49abf3d7ea9175c907291d6db4ae3af133a",
+ "covers": [
+  {
+   "node": "BallisticConductance",
+   "uid": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb",
+   "api": "tbtrans zero-bias (TS.Voltage 0 eV) k_||-averaged transmission at E_F from <SystemLabel>.TBT.AVTRANS / <SystemLabel>.TBT.nc multiplied by G_0 = e^2 / h (siemens per transverse supercell)",
+   "unit": "siemens"
+  },
+  {
+   "node": "JunctionCurrent",
+   "uid": "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a",
+   "api": "transiesta (SolutionMethod transiesta, TS.Voltage) + tbtrans integrated finite-bias Landauer-Buttiker current TBT.Current / <SystemLabel>.TBT.nc in ampere per transverse supercell",
+   "unit": "ampere"
+  }
+ ]
+}
