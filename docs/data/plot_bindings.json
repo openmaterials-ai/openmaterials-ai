@@ -141,7 +141,7 @@
         "dimension": "thermal_conductivity"
       },
       "style": "line",
-      "why": "The slope at low loading shows whether the interface resistance lets the filler raise the conductivity at all. Below a critical filler size it lowers it. The effective-medium formula assumes non-interacting filler, roughly below a volume fraction of 0.25."
+      "why": "The slope at low loading shows whether the interface resistance lets the filler raise the conductivity at all. Below a critical filler size it lowers it. The effective-medium formula assumes non-interacting, well-dispersed filler (dilute loading)."
     },
     {
       "id": "materials.cure-tg",
