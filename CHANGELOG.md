@@ -5,6 +5,10 @@ mints, for consumers. Versioning follows docs/specs/library-contract.md ("Versio
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
+## Unreleased
+
+- `docs/data/releases/openmaterials-ai.json` registers 0.11.0 (tag v0.11.0, commit 304b82d9), so `release_check` resolves an `execution.registry` row naming `openmaterials-ai` 0.11.0. The openmaterials-ai brief and code page install `openmaterials-ai==0.11.0`. No id changes.
+
 ## 0.11.0
 
 Every consumer pins `openmaterials-ai==0.11.0`. No id is re-keyed. The minor version follows the versioning rule in docs/specs/library-contract.md: the module `omai.device_thermal` is new, and the map gains two nodes, two edges, the dimension POWER_DENSITY and the `transport_model` value `fourier`.
