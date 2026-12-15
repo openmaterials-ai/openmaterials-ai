@@ -2,7 +2,7 @@
 
 # openmaterials-ai
 
-[![OpenMaterials map version](https://openmaterials.ai/badge/fc0e4fa29c02.svg)](https://openmaterials.ai/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25167524.svg)](https://doi.org/10.5281/zenodo.25167524)
+[![OpenMaterials map version](https://openmaterials.ai/badge/c64f946a9e6f.svg)](https://openmaterials.ai/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25167524.svg)](https://doi.org/10.5281/zenodo.25167524)
 
 OpenMaterials is an open, versioned map of materials physics. It links **143 quantities** through **140 operators**, maps **50 codes** onto the shared nodes, and attaches **90 sourced values** with provenance and content hashes. Data is plain JSON under **CC BY 4.0**, and the `omai` Python kernel is **Apache 2.0**.
 
@@ -12,7 +12,7 @@ pip install openmaterials-ai          # Python 3.11+
 
 Explore online: [Interactive map](https://openmaterials.ai/map/) · [50 codes bibliography](https://openmaterials.ai/codes/) · [Cross-code agreement](https://openmaterials.ai/agreement/) · [Playground](https://openmaterials.ai/play/) · [Lean 4 proofs](https://openmaterials.ai/lean/) · [Full specification](https://openmaterials.ai/document/) ([PDF](docs/openmaterials.pdf))
 
-## What is on the map (`fc0e4fa29c02`)
+## What is on the map (`c64f946a9e6f`)
 
 | Artifact | Count | Where it lives |
 |---|---|---|

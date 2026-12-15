@@ -126,12 +126,13 @@ FILLER_VOLUME_FRACTION = ObservableSpace(
     tier="Composite",
     description=(
         "The volume fraction f of the dispersed filler phase in the composite: "
-        "dimensionless, the loading knob of the effective-medium mixing. Valid "
-        "for the non-interacting (ideal-dispersion) EMT in roughly [0, 0.25); "
-        "above that, or near a filler-filler contact network, the Nan formula no "
-        "longer applies (no percolation is modeled); no bound is proved. Zero "
-        "loading returns the matrix "
-        "conductivity exactly. The reference epoxy draft uses f = 0.05 (5 vol%)."
+        "dimensionless, the loading knob of the effective-medium mixing. The Nan "
+        "formula treats the inclusions as non-interacting and well dispersed, so "
+        "it is a dilute-loading model. It models no percolation and does not "
+        "apply near a filler-filler contact network. No upper bound on f is "
+        "proved or cited here, so an engine that serves the formula sets its own "
+        "limit. Zero loading returns the matrix conductivity exactly. The "
+        "reference epoxy draft uses f = 0.05 (5 vol%)."
     ),
 )
 
