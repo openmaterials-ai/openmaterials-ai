@@ -103,9 +103,10 @@ INTERFACE_CONDUCTANCE_NODE = ObservableSpace(
     fields=(Field("G_int", INTERFACE_CONDUCTANCE, indices=()),),
     tier="Composite",
     description=(
-        "The Kapitza (interfacial) thermal boundary conductance G at the "
-        "filler/matrix interface: power per unit area per kelvin, the genuinely "
-        "NEW physics this domain adds. Dimension INTERFACE_CONDUCTANCE "
+        "The Kapitza (interfacial) thermal boundary conductance G of an "
+        "interface between two solids: power per unit area per kelvin. Here at "
+        "the filler/matrix interface of a composite, and in the device-thermal "
+        "domain between two regions of a device. Dimension INTERFACE_CONDUCTANCE "
         "(1,0,-3,-1,0,0,0) = W/(m^2 K), a conductance PER AREA (THERMAL_CONDUCTANCE "
         "W/K over an area) and equally THERMAL_CONDUCTIVITY over a length, so the "
         "Kapitza radius a_K = km/G is exactly a LENGTH (the dimensional gate "

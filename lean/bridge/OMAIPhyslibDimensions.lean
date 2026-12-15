@@ -263,6 +263,16 @@ def dimension_DepolarizationFactor_field_L33 : Dimension ISQDimensionBase := ofF
   | .current => 0
   | .luminousIntensity => 0
 
+-- DevicePeakTemperatureRise[transport_model=fourier] / dT_peak; uid d0db43f5eb0a8ab605568f743ab1fa79347e016ff1f2fc548e020d044d662d64
+def dimension_DevicePeakTemperatureRise_transport_model_fourier_field_dT_peak : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 0
+  | .temperature => 1
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
 -- DielectricTensor / epsilon_infinity; uid a84077d8f12cf490f370b5cd0b98a47e3e31b7ec75fc8763699763f8b2313db4
 def dimension_DielectricTensor_field_epsilon_infinity : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 0
@@ -1363,6 +1373,16 @@ def dimension_VolumetricHeatCapacity_field_C_V_vol : Dimension ISQDimensionBase 
   | .length => -1
   | .time => -2
   | .temperature => -1
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- VolumetricHeatSource / q_V; uid c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab
+def dimension_VolumetricHeatSource_field_q_V : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -3
+  | .temperature => 0
   | .amount => 0
   | .current => 0
   | .luminousIntensity => 0

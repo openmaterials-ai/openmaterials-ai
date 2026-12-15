@@ -45,7 +45,7 @@ def test_cli_info_text_and_json(capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["version"] == omai.__version__
     assert data["codes"] == 50
-    assert data["quantities"] == 141
+    assert data["quantities"] == 143
     assert data["plots"] == 24
     assert data["lean_operators_proved"] == 85
 
@@ -56,8 +56,8 @@ def test_cli_info_package_mode_without_checkout(monkeypatch, capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["source"] == "package"
     assert data["codes"] == 50
-    assert data["quantities"] == 141
-    assert data["operators"] == 138
+    assert data["quantities"] == 143
+    assert data["operators"] == 140
     assert data["plots"] == 24
 
 

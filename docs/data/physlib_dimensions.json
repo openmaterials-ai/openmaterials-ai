@@ -1,9 +1,9 @@
 {
   "physlib_rev": "9b583cb6ef6e9cc537c4d4b786b508de1abbcf42",
   "lean_toolchain": "leanprover/lean4:v4.35.0",
-  "catalog_nodes": 141,
-  "fields": 143,
-  "encoded_fields": 138,
+  "catalog_nodes": 143,
+  "fields": 145,
+  "encoded_fields": 140,
   "opaque_fields": 5,
   "records": [
     {
@@ -482,6 +482,24 @@
         0
       ],
       "declaration": "OMAI.PhyslibBridge.ISQ.dimension_DepolarizationFactor_field_L33",
+      "status": "encoded"
+    },
+    {
+      "node": "DevicePeakTemperatureRise[transport_model=fourier]",
+      "node_uid": "d0db43f5eb0a8ab605568f743ab1fa79347e016ff1f2fc548e020d044d662d64",
+      "field": "dT_peak",
+      "dimension": "temperature",
+      "indices": [],
+      "exponents": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "declaration": "OMAI.PhyslibBridge.ISQ.dimension_DevicePeakTemperatureRise_transport_model_fourier_field_dT_peak",
       "status": "encoded"
     },
     {
@@ -2656,6 +2674,24 @@
         0
       ],
       "declaration": "OMAI.PhyslibBridge.ISQ.dimension_VolumetricHeatCapacity_field_C_V_vol",
+      "status": "encoded"
+    },
+    {
+      "node": "VolumetricHeatSource",
+      "node_uid": "c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab",
+      "field": "q_V",
+      "dimension": "power_density",
+      "indices": [],
+      "exponents": [
+        1,
+        -1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "declaration": "OMAI.PhyslibBridge.ISQ.dimension_VolumetricHeatSource_field_q_V",
       "status": "encoded"
     },
     {

@@ -148,6 +148,18 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "reaction-enthalpy": (
         "MolecularReactionEnthalpy", "compute_molecular_reaction_enthalpy",
     ),
+    # Steady heat conduction in a device.
+    "device-temperature-rise": ("DevicePeakTemperatureRise[transport_model=fourier]",),
+    "hotspot-temperature-rise": ("DevicePeakTemperatureRise[transport_model=fourier]",),
+    "steady-heat-conduction": (
+        "DevicePeakTemperatureRise[transport_model=fourier]",
+        "solve_steady_heat_conduction[transport_model=fourier]",
+    ),
+    "volumetric-heat-generation": ("VolumetricHeatSource",),
+    "device-thermal": (
+        "VolumetricHeatSource", "DevicePeakTemperatureRise[transport_model=fourier]",
+        "solve_steady_heat_conduction[transport_model=fourier]",
+    ),
     # NO-HOME markers live in the alignment files, not here: an alias
     # must point at something that exists (the gate below enforces it).
 }

@@ -42,7 +42,8 @@ def test_mechanics_domain_in_domains_between_ground_state_and_stability():
         "thermal_transport", "dft_ground_state", "mechanics", "stability",
         "thermochemistry", "quasiharmonic", "molecular",
         "electronic_transport", "materials", "thermodynamic_identities",
-        "composites", "analog_device_metrology", "cure_kinetics"]
+        "composites", "analog_device_metrology", "cure_kinetics",
+        "device_thermal"]
 
 
 def test_mechanics_domain_declares_mechanics_tier():
@@ -168,8 +169,10 @@ def test_no_node_uid_collisions_at_105_nodes():
     # IdealGasMolarHeatCapacityP[approximation=qrrho], InfraredIntensity and
     # MolecularReactionEnthalpy (Molecular tier). The count includes the three
     # parameter nodes.
+    # 143 with VolumetricHeatSource (Sources tier) and
+    # DevicePeakTemperatureRise[transport_model=fourier] (Device thermal tier).
     g = build_graph_dict(DOMAINS)
-    assert len(g["nodes"]) == 141
+    assert len(g["nodes"]) == 143
     uids = [n["uid"] for n in g["nodes"]]
     assert len(set(uids)) == len(uids), "node uid collision"
 

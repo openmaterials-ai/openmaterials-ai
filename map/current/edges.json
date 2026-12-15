@@ -48,6 +48,33 @@
   ],
   "uid": "02678de87aa09f341bbac81cbc6b0504afe2c8f889e4eab5d0700c3fe09f7dd0"
  },
+ "034dad0ba2918486bf6e7fec9952669846dd9f0ad64553296d86e33f62132991": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\Delta T_{\\\\mathrm{peak}}'), Function('F_{\\\\mathrm{heat}}')(IndexedBase(Symbol('\\\\kappa')), Symbol('G_{int}', positive=True), Symbol('q_V')))",
+   "inputs": [
+    "2995dc3d963a6d387aa5b62d35a7248391ce3ce8047c0dc381cfc1cc99ef08f9",
+    "a03324d4def54619f16ee80ccf176b95a59808141651debabbf1611b7e3a12d5",
+    "c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab"
+   ],
+   "output": "d0db43f5eb0a8ab605568f743ab1fa79347e016ff1f2fc548e020d044d662d64",
+   "outputs": [
+    "d0db43f5eb0a8ab605568f743ab1fa79347e016ff1f2fc548e020d044d662d64"
+   ],
+   "schemes": {
+    "transport_model": "fourier"
+   }
+  },
+  "meta": {
+   "description": "Steady Fourier heat conduction in a device: div(kappa grad T) + q_V = 0 in every region, T = T_sink on the sink face, zero normal heat flux on every other face, and across each interface a heat flux G_int times the temperature jump. The rise is Delta T_peak = max T - T_sink. Each region has its own conductivity (scalar, or diagonal along x, y and z) and at least one region has a heat source. There are 0 or more interfaces. Conductivities do not depend on temperature, so the problem is linear and the rise does not depend on T_sink. No convection or radiation. Fourier conduction holds where layers and heat sources are larger than the phonon mean free path. The device file and the sink face are conditions of every value. Not sympy-executable: a boundary-value solve, for example by finite elements, evaluates it.",
+   "formula_latex": "\\Delta T_{\\mathrm{peak}} = F_{\\mathrm{heat}}{\\left(\\kappa,G_{int},q_{V} \\right)}",
+   "formula_srepr": "Equality(Symbol('\\\\Delta T_{\\\\mathrm{peak}}'), Function('F_{\\\\mathrm{heat}}')(IndexedBase(Symbol('\\\\kappa')), Symbol('G_{int}', positive=True), Symbol('q_V')))",
+   "name": "solve_steady_heat_conduction[transport_model=fourier]",
+   "schemes": {
+    "transport_model": "fourier"
+   }
+  },
+  "uid": "034dad0ba2918486bf6e7fec9952669846dd9f0ad64553296d86e33f62132991"
+ },
  "0438b30a3ed499df2f925e42d7b0ffc9bcff837ab8fdaa3f83985ce27c29421c": {
   "identity": {
    "formula": "Equality(Symbol('V_m'), Mul(Symbol('N_A'), Symbol('V_{cell}', positive=True)))",
@@ -1269,6 +1296,25 @@
    "d4303ca638ffb5ca529f8c681909d728647149d1b79fd02ec8a18c9270afc05c"
   ],
   "uid": "504b2deeec3553dc90f91bdc0b4136feaf52abcbc585edd65500d5cab9f27cb2"
+ },
+ "50c9044ebfee8faba2b8d3b61da41ad4d50cd4f5ab4f7477d0b73f25625c26d3": {
+  "identity": {
+   "formula": "Equality(Symbol('q_V'), Symbol('q_{V,provided}'))",
+   "inputs": [],
+   "output": "c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab",
+   "outputs": [
+    "c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab"
+   ],
+   "schemes": {}
+  },
+  "meta": {
+   "description": "Source: the heat a region of a device generates per unit volume.",
+   "formula_latex": "q_{V} = q_{V,provided}",
+   "formula_srepr": "Equality(Symbol('q_V'), Symbol('q_{V,provided}'))",
+   "name": "provide_volumetric_heat_source",
+   "schemes": {}
+  },
+  "uid": "50c9044ebfee8faba2b8d3b61da41ad4d50cd4f5ab4f7477d0b73f25625c26d3"
  },
  "516d748ca6d647abd4346336058ba9c42970078bee2991aa45cf8d4cfb8ff49d": {
   "identity": {

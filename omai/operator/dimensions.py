@@ -222,6 +222,11 @@ INTERFACE_CONDUCTANCE = Dimension("interface_conductance", (1, 0, -3, -1, 0, 0, 
 # molar absorptivity (m^2/mol) integrated over wavenumber (m^-1). Canonical unit
 # m_per_mol. The quantum-chemistry convention km/mol carries 1e3.
 LENGTH_PER_MOLE = Dimension("length_per_mole", (0, 1, 0, 0, -1, 0, 0))
+# Power per volume: W/m^3 = M L^-1 T^-3 (1,-1,-3,0,0,0,0). The VolumetricHeatSource
+# node carries it: the heat a region of a device generates per unit volume.
+# Distinct from ENERGY_PER_LENGTH_CUBED (1,-1,-2), an energy density. Canonical
+# unit W_per_m3.
+POWER_DENSITY = Dimension("power_density", (1, -1, -3, 0, 0, 0, 0))
 
 
 DIMENSIONS: dict[str, Dimension] = {
@@ -266,5 +271,6 @@ DIMENSIONS: dict[str, Dimension] = {
         POWER_FACTOR,
         INTERFACE_CONDUCTANCE,
         LENGTH_PER_MOLE,
+        POWER_DENSITY,
     ]
 }
