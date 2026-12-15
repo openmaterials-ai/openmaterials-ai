@@ -69,6 +69,7 @@ def test_the_backfill_registers_each_pair_under_its_exact_string():
     assert lin.release_check(_rows(("openmaterials-ai", "0.8.0"))) == []
     assert lin.release_check(_rows(("openmaterials-ai", "0.9.0"))) == []
     assert lin.release_check(_rows(("openmaterials-ai", "0.10.0"))) == []
+    assert lin.release_check(_rows(("openmaterials-ai", "0.11.0"))) == []
     assert lin.release_check(_rows(("gpumd", "v4.7"))) == [
         {"id": "gpumd", "version": "v4.7", "reason": "version not registered"}]
 
