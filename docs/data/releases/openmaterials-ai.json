@@ -68,7 +68,7 @@
     {
       "commit": "d2bbf3579b5bb467d8f898feeeefe83124e3c123",
       "license_source": "https://github.com/openmaterials-ai/openmaterials-ai/tree/v0.10.0 (LICENSE, Apache License 2.0; LICENSE-DATA, CC BY 4.0 for the map data, including the package's copy under omai/data/; pyproject.toml license Apache-2.0 AND CC-BY-4.0)",
-      "released": "2026-12-14",
+      "released": "2026-12-15",
       "spdx": "Apache-2.0 AND CC-BY-4.0",
       "tag": "v0.10.0",
       "version": "0.10.0"
