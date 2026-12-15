@@ -5,6 +5,10 @@ mints, for consumers. Versioning follows docs/specs/library-contract.md ("Versio
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
+## Unreleased
+
+- `docs/data/releases/openmaterials-ai.json` registers 0.10.0 (tag v0.10.0, commit d2bbf357), so `release_check` resolves an `execution.registry` row naming `openmaterials-ai` 0.10.0. The openmaterials-ai brief and code page install `openmaterials-ai==0.10.0`. No id changes.
+
 ## 0.10.0
 
 Every consumer pins `openmaterials-ai==0.10.0`. No id is re-keyed. The minor version follows the versioning rule in docs/specs/library-contract.md: the module `omai.molecular.evaluate` is new, and the map gains four nodes, four edges and the label key `approximation`.
