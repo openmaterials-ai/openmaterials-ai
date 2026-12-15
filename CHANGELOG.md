@@ -5,7 +5,9 @@ mints, for consumers. Versioning follows docs/specs/library-contract.md ("Versio
 an identity change takes the minor version, and this file lists every re-keyed
 id.
 
-## Unreleased
+## 0.11.0
+
+Every consumer pins `openmaterials-ai==0.11.0`. No id is re-keyed. The minor version follows the versioning rule in docs/specs/library-contract.md: the module `omai.device_thermal` is new, and the map gains two nodes, two edges, the dimension POWER_DENSITY and the `transport_model` value `fourier`.
 
 - FillerVolumeFraction's description states the dilute-loading assumption of the Nan formula (non-interacting, well-dispersed inclusions, no percolation) and drops the uncited range [0, 0.25). The filler_volume_fraction quantity tag and the caption of the composite-kappa plot on /plots/ drop the same range. No upper bound on the filler fraction is proved or cited, so an engine that serves the formula sets its own limit. One edit_meta record (417). No uid moves. The graph version moves from `134658bfa81a` to `0b0aec11503d`, the lineage version from `fc0e4fa29c02` to `c64f946a9e6f` and the share snapshot from `e6aa4a40f57d` to `652ba306a228`. The packaged kaldo request is re-minted (`2072d64acde0` to `6f69879813a8`).
 - `docs/data/releases/openmaterials-ai.json` registers 0.10.0 (tag v0.10.0, commit d2bbf357), so `release_check` resolves an `execution.registry` row naming `openmaterials-ai` 0.10.0. The openmaterials-ai brief and code page install `openmaterials-ai==0.10.0`. No id changes.
