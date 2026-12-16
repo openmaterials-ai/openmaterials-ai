@@ -15,13 +15,12 @@ ngspice (.tran ProgrammingPulseEnergy):
         checked individually; separate AlwireAl.cond.out stdout vs trans.alwire
         tran_file fixtures and Pt wire SOC fixture)
       - QE 7.5 projwfc.x .pdos_tot vs separate .pdos_atm#..._wfc#... files
-      - SIESTA/TBtrans 5.4.2 (code_api, node-specific notes body, CONDITIONS,
-        both operator discretization_choices, node/edge descriptions, registry
-        tag, and brief checked individually; ASCII AVTRANS eV vs NetCDF
-        .TBT[_UP|_DN].nc Ry unit-attribute validation, consistent Ry->eV
-        conversion, single wkpt weighting, spin-preserving stdout parsing,
-        and NetCDF == AVTRANS == stdout agreement for both unpolarized and
-        unequal-channel collinear polarized runs)
+      - SIESTA/TBtrans 5.4.2 (module docstring, frozen TRANSIESTA_CONVENTIONS,
+        code_api, node-specific notes body, CONDITIONS, both operator
+        discretization_choices & notes, node/edge descriptions, registry tag,
+        and brief checked individually; genuine 25-point native TBtrans 5.4.2
+        NetCDF Ry vs ASCII AVTRANS eV vs g12.6 stdout equivalence with
+        separate synthetic unequal-k weight discrimination)
       - Consistent JunctionCurrent bias/temperature contract (V_{bias} in volts
         via declared_parameter_unit, joule vs eV integration equivalence,
         isothermal positive-slope / reversal symmetry, and thermoelectric
@@ -305,13 +304,27 @@ def test_catalog_graph_lean_isq_and_semantics_cover_new_nodes():
 
 def _validate_qe_pwcond_fields(
     *,
+    module_doc: str,
     conventions: dict,
     code_api: str,
     notes: str,
     op_choices: dict[str, str],
 ) -> None:
     """Validate EVERY QE 7.5 pwcond.x physics-bearing field independently."""
-    # Structured declaration.
+    # Structured declaration: pin EVERY key and value!
+    assert set(conventions.keys()) == {
+        "qe_release",
+        "allowed_pseudopotentials",
+        "excluded_pseudopotentials",
+        "native_nspin1_t_tot_factor",
+        "raw_nspin1_single_spin_factor",
+        "collinear_nspin2_per_spin_factor",
+        "noncolin_soc_spinor_factor",
+        "bulk_mode_count_tol",
+        "transport_axis",
+        "first_layer_anchor",
+        "mpi_pools",
+    }
     assert conventions["qe_release"] == "7.5"
     assert conventions["allowed_pseudopotentials"] == ("NC", "USPP")
     assert conventions["excluded_pseudopotentials"] == ("PAW",)
@@ -320,6 +333,19 @@ def _validate_qe_pwcond_fields(
     assert conventions["collinear_nspin2_per_spin_factor"] == 1.0
     assert conventions["noncolin_soc_spinor_factor"] == 1.0
     assert conventions["bulk_mode_count_tol"] == 1e-3
+    assert conventions["transport_axis"] == "z"
+    assert conventions["first_layer_anchor"] == "z=0"
+    assert conventions["mpi_pools"] == 1
+
+    # Field 0: Module docstring independently.
+    assert module_doc
+    doc_norm = _collapse_ws(module_doc)
+    assert "PAW pseudopotentials are unsupported and must be excluded" in doc_norm
+    assert "DIRECTLY with factor 1: G_bal = (e^2 / h) * T_tot" in doc_norm
+    assert "Tr[t^dagger t] = T_up + T_dn and G_bal = (e^2 / h) * (T_tot_up + T_tot_dn)" in doc_norm
+    assert "Consume directly with factor 1: G_bal = (e^2 / h) * T_tot (NO extra factor of 2)" in doc_norm
+    assert "(extra factor of 2)" not in doc_norm
+    assert not re.search(r"T_up\s*-\s*T_dn|T_tot_up\s*-\s*T_tot_dn", doc_norm)
 
     # Field 1: SpaceRepresentationSpec.code_api["G_bal"] independently.
     assert "pwcond.x" in code_api
@@ -371,16 +397,38 @@ def _validate_qe_pwcond_fields(
 
 def _validate_qe_neb_fields(
     *,
+    module_doc: str,
     conventions: dict,
     notes: str,
     electric_field_choice: str,
 ) -> None:
     """Validate QE 7.5 sawtooth eamp vs ESM bc2-only esm_efield fields independently."""
+    assert set(conventions.keys()) == {
+        "qe_release",
+        "sawtooth_unit_v_per_a",
+        "esm_bc2_unit_v_per_a",
+        "uniform_esm_bc_allowed",
+        "uniform_esm_bc_excluded",
+        "sawtooth_bare_ionic_force_sign_plus_z",
+        "esm_bc2_bare_ionic_force_sign_plus_z",
+        "equivalent_esm_efield_over_eamp",
+    }
+    assert conventions["qe_release"] == "7.5"
     assert conventions["uniform_esm_bc_allowed"] == ("bc2",)
     assert conventions["uniform_esm_bc_excluded"] == ("bc3",)
+    assert conventions["sawtooth_bare_ionic_force_sign_plus_z"] == +1
+    assert conventions["esm_bc2_bare_ionic_force_sign_plus_z"] == -1
     assert conventions["equivalent_esm_efield_over_eamp"] == -2.0
     assert math.isclose(conventions["sawtooth_unit_v_per_a"], 51.4220674763, rel_tol=1e-12)
     assert math.isclose(conventions["esm_bc2_unit_v_per_a"], 25.7110337382, rel_tol=1e-12)
+
+    # Check module docstring independently.
+    assert module_doc
+    doc_norm = _collapse_ws(module_doc)
+    assert "51.4220674763 V/A" in doc_norm and "25.7110337382 V/A" in doc_norm
+    assert "STRICTLY esm_bc='bc2'" in doc_norm
+    assert "esm_bc='bc3' does NOT apply a uniform esm_efield" in doc_norm
+    assert "+2 * Z_v * eamp" in doc_norm and "-Z_v * esm_efield" in doc_norm
 
     # Check notes independently.
     assert "51.4220674763" in notes and "25.7110337382" in notes
@@ -423,8 +471,39 @@ def _assert_no_unsupported_542_soc(text: str, label: str) -> None:
         )
 
 
+_EXPECTED_TRANSIESTA_CONVENTION_KEYS = frozenset({
+    "siesta_release",
+    "supported_spin_modes",
+    "unsupported_spin_modes",
+    "spin_factor_nspin1",
+    "spin_factor_nspin2_per_channel",
+    "avtrans_energy_unit",
+    "avtrans_already_k_averaged",
+    "netcdf_energy_unit",
+    "netcdf_mu_unit",
+    "netcdf_kt_unit",
+    "netcdf_k_resolved",
+    "netcdf_has_scalar_current",
+    "rydberg_ev",
+    "fermi_window_sign",
+    "isothermal_common_temperature",
+    "voltage_parameter",
+    "voltage_unit",
+    "conservation_opposed_flux_op",
+    "conservation_rel_tol",
+    "conservation_floor_ampere",
+    "conservation_floor_after_spin_normalization",
+    "require_tbt_t_all",
+})
+
+
+def _collapse_ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _validate_transiesta_fields(
     *,
+    module_doc: str,
     conventions: dict,
     conditions: str,
     bc_api: str,
@@ -432,15 +511,19 @@ def _validate_transiesta_fields(
     jc_api: str,
     jc_notes: str,
     op_bc_choices: dict[str, str],
+    op_bc_notes: str,
     op_jc_choices: dict[str, str],
+    op_jc_notes: str,
     op_jc_param_units: dict[str, str],
     edge_jc_description: str,
     node_jc_description: str,
     registry_tag_desc: str,
     brief: dict,
 ) -> None:
-    """Validate EVERY TranSIESTA / TBtrans 5.4.2 physics-bearing field independently."""
-    # Structured declaration.
+    """Validate EVERY TranSIESTA / TBtrans 5.4.2 physics-bearing field independently
+    and cross-bind ALL fields of TRANSIESTA_CONVENTIONS against prose, APIs, and specs."""
+    # Structured declaration: pin EVERY key and value (zero omitted fields!).
+    assert set(conventions.keys()) == _EXPECTED_TRANSIESTA_CONVENTION_KEYS
     assert conventions["siesta_release"] == "5.4.2"
     assert conventions["supported_spin_modes"] == ("non-polarized", "polarized")
     assert conventions["unsupported_spin_modes"] == ("non-collinear", "spin-orbit")
@@ -456,23 +539,73 @@ def _validate_transiesta_fields(
     assert math.isclose(conventions["rydberg_ev"], _RYDBERG_EV, rel_tol=1e-12)
     assert conventions["fermi_window_sign"] == "f_L(E) - f_R(E)"
     assert conventions["isothermal_common_temperature"] is True
+    assert conventions["voltage_parameter"] == r"V_{bias}"
+    assert conventions["voltage_unit"] == "volt"
     assert conventions["conservation_opposed_flux_op"] == "add"
+    assert math.isclose(conventions["conservation_rel_tol"], 1e-3, rel_tol=0.0, abs_tol=0.0)
+    assert math.isclose(conventions["conservation_floor_ampere"], 1e-12, rel_tol=0.0, abs_tol=0.0)
     assert conventions["conservation_floor_after_spin_normalization"] is True
+    assert conventions["require_tbt_t_all"] is True
+
+    # Derived canonical strings bound directly to TRANSIESTA_CONVENTIONS.
+    nc_unit = conventions["netcdf_energy_unit"]
+    av_unit = conventions["avtrans_energy_unit"]
+    v_param = conventions["voltage_parameter"]
+    v_unit = conventions["voltage_unit"]
+    tbt_t_all_str = "TBT.T.All true" if conventions["require_tbt_t_all"] else "TBT.T.All false"
+    cons_floor_label = "1 pA" if math.isclose(conventions["conservation_floor_ampere"], 1e-12, rel_tol=0.0) else "WRONG"
+    cons_tol_label = "1e-3" if math.isclose(conventions["conservation_rel_tol"], 1e-3, rel_tol=0.0) else "WRONG"
+    cons_expr = f"|I_{{L->R}} + I_{{R->L}}| / max(|I_{{L->R}}|, |I_{{R->L}}|, {cons_floor_label}) < {cons_tol_label}"
+
+    # Field 0: Module docstring independently (catches transiesta.py:58 NetCDF unit Ry -> eV!).
+    assert module_doc, "transiesta module docstring must be non-empty"
+    doc_norm = _collapse_ws(module_doc)
+    assert f'(E/mu/kT in {nc_unit}, k-resolved with wkpt)' in doc_norm
+    assert f'({nc_unit} -> {av_unit}/J, k-weight by wkpt once)' in doc_norm
+    assert f'stored in RYDBERGS (unit="{nc_unit}", NOT {av_unit}; 1 {nc_unit} = {conventions["rydberg_ev"]} {av_unit})' in doc_norm
+    assert 'unit="eV"' not in doc_norm
+    assert f'energy column E is in {av_unit}' in doc_norm
+    assert "do NOT re-weight" in doc_norm
+    assert "weight k-resolved transmission by wkpt ONCE" in doc_norm
+    assert "does NOT store a scalar integrated TBT.Current" in doc_norm
+    assert "G_bal = 2 * (e^2 / h) * T_1(E_F, V=0)" in doc_norm
+    assert "I_junc = 2 * I_stdout(L -> R)" in doc_norm
+    assert "G_bal = (e^2 / h) * (T_up(E_F, V=0) + T_dn(E_F, V=0))" in doc_norm
+    assert "I_junc = I_up(L -> R) + I_dn(L -> R)" in doc_norm
+    assert not re.search(r"T_up\([^)]*\)\s*-\s*T_dn|I_up\([^)]*\)\s*-\s*I_dn", doc_norm)
+    assert "Non-collinear and spin-orbit transport are NOT implemented in TranSIESTA / TBtrans 5.4.2" in doc_norm
+    assert f"{v_param} is declared in {v_unit}s" in doc_norm
+    assert f'[{conventions["fermi_window_sign"]}]' in doc_norm
+    assert "T_L = T_R = T" in doc_norm
+    assert "contour.eq inside each TS.ChemPot.<name>" in doc_norm
+    assert "TS.Contours.Eq" not in doc_norm
+    assert f"enable {tbt_t_all_str}" in doc_norm
+    assert cons_expr in doc_norm
+    assert f"{cons_floor_label} floor applied AFTER spin normalization" in doc_norm
+    doc_without_caution = re.sub(
+        r"NEVER subtract raw opposed fluxes\s*\|I_\{L->R\} - I_\{R->L\}\|",
+        "",
+        doc_norm,
+    )
+    _assert_no_opposed_subtraction(doc_without_caution, "module_doc")
+    _assert_no_unsupported_542_soc(doc_norm, "module_doc")
 
     # Field 1: TRANSIESTA_BALLISTIC_CONDUCTANCE.code_api["G_bal"] independently.
     assert "2 * (e^2/h) * T_1 for nspin=1" in bc_api
     assert "(e^2/h) * (T_up + T_dn) for collinear nspin=2" in bc_api
-    assert "<SystemLabel>.TBT.AVTRANS_<El1>-<El2> (E in eV)" in bc_api
-    assert "<SystemLabel>.TBT.nc (E/mu/kT in Ry, weighted once by wkpt" in bc_api
+    assert not re.search(r"T_up\s*-\s*T_dn", bc_api)
+    assert f"<SystemLabel>.TBT.AVTRANS_<El1>-<El2> (E in {av_unit})" in bc_api
+    assert f"<SystemLabel>.TBT.nc (E/mu/kT in {nc_unit}, weighted once by wkpt" in bc_api
     assert "TBT.nc (E in eV" not in bc_api
     _assert_no_unsupported_542_soc(bc_api, "bc_api")
 
     # Field 2: TRANSIESTA_JUNCTION_CURRENT.code_api["I_junc"] independently.
     assert "2 * I_1 for nspin=1" in jc_api
     assert "I_up + I_dn for collinear nspin=2" in jc_api
-    assert "<SystemLabel>.TBT[_UP|_DN].AVTRANS_<El1>-<El2> (E in eV, already k-averaged)" in jc_api
-    assert "<SystemLabel>.TBT[_UP|_DN].nc (E, mu, kT in Ry with unit='Ry'" in jc_api
-    assert "13.605693122994 eV/Ry" in jc_api
+    assert not re.search(r"I_up\s*-\s*I_dn", jc_api)
+    assert f"<SystemLabel>.TBT[_UP|_DN].AVTRANS_<El1>-<El2> (E in {av_unit}, already k-averaged)" in jc_api
+    assert f"<SystemLabel>.TBT[_UP|_DN].nc (E, mu, kT in {nc_unit} with unit='{nc_unit}'" in jc_api
+    assert f"{conventions['rydberg_ev']} {av_unit}/{nc_unit}" in jc_api
     assert "weight k-resolved T by wkpt once" in jc_api
     assert ".TBT.nc stores no scalar integrated TBT.Current" in jc_api
     assert "eV-grid Landauer integral of directional T from <SystemLabel>.TBT[_UP|_DN].AVTRANS_<El1>-<El2> / <SystemLabel>.TBT[_UP|_DN].nc" not in jc_api
@@ -482,36 +615,44 @@ def _validate_transiesta_fields(
     bc_body = _strip_conditions(bc_notes, conditions)
     assert "2 * (e^2 / h) * T_1(E_F)" in bc_body
     assert "(e^2 / h) * (T_up(E_F) + T_dn(E_F))" in bc_body
-    assert "<SystemLabel>.TBT.AVTRANS_<El1>-<El2> (E in eV, already k_||-averaged)" in bc_body
-    assert "<SystemLabel>.TBT.nc (E, mu, kT in Ry with unit='Ry'" in bc_body
-    assert "13.605693122994 eV/Ry" in bc_body
+    assert not re.search(r"T_up\(E_F\)\s*-\s*T_dn\(E_F\)", bc_body)
+    assert f"<SystemLabel>.TBT.AVTRANS_<El1>-<El2> (E in {av_unit}, already k_||-averaged)" in bc_body
+    assert f"<SystemLabel>.TBT.nc (E, mu, kT in {nc_unit} with unit='{nc_unit}'" in bc_body
+    assert f"{conventions['rydberg_ev']} {av_unit}/{nc_unit}" in bc_body
     assert "weight k-resolved T by wkpt once" in bc_body
     assert "Non-collinear and spin-orbit transport are NOT supported in TranSIESTA / TBtrans 5.4.2" in bc_body
     _assert_no_unsupported_542_soc(bc_body, "bc_body")
 
     # Field 4: TRANSIESTA_JUNCTION_CURRENT.notes body (excluding CONDITIONS).
     jc_body = _strip_conditions(jc_notes, conditions)
-    assert "[f_L(E) - f_R(E)]" in jc_body
+    assert f'[{conventions["fermi_window_sign"]}]' in jc_body
     assert not re.search(r"\[\s*f_R\s*\(E\)\s*-\s*f_L\s*\(E\)\s*\]", jc_body)
-    assert "V_bias = (mu_L - mu_R) / e" in jc_body
+    assert f"V_bias = (mu_L - mu_R) / e (in {v_unit}s" in jc_body
     assert "T_L = T_R = T" in jc_body
     assert "local overrides of global ElectronicTemperature" in jc_body
     assert "I_junc = 2 * I_stdout(L -> R)" in jc_body
     assert "I_junc = I_up(L -> R) + I_dn(L -> R)" in jc_body
-    assert "ASCII .TBT[_UP|_DN].AVTRANS_<El1>-<El2> (energy column E in eV, already k_||-averaged)" in jc_body
+    assert not re.search(r"I_up\(L -> R\)\s*-\s*I_dn\(L -> R\)", jc_body)
+    assert f"ASCII .TBT[_UP|_DN].AVTRANS_<El1>-<El2> (energy column E in {av_unit}, already k_||-averaged)" in jc_body
     assert "NetCDF .TBT[_UP|_DN].nc" in jc_body
-    assert "E, mu, and kT in Ry with unit='Ry'" in jc_body
+    assert f"E, mu, and kT in {nc_unit} with unit='{nc_unit}'" in jc_body
     assert "no scalar integrated TBT.Current" in jc_body
     assert "read and validate unit attributes" in jc_body
-    assert "13.605693122994 eV/Ry" in jc_body
+    assert f"{conventions['rydberg_ev']} {av_unit}/{nc_unit}" in jc_body
     assert "weight k-resolved data by wkpt once" in jc_body
+    # Precision wording: reject "match identically" overclaim; require g12.6 + near-zero wording.
+    assert "match identically" not in jc_body
+    assert (
+        "full-precision NetCDF and AVTRANS integrations agree tightly and match printed "
+        "stdout within TBtrans g12.6 output precision plus a small absolute allowance near zero"
+    ) in jc_body
     assert "Non-collinear and spin-orbit transport are NOT supported in TranSIESTA / TBtrans 5.4.2" in jc_body
     assert ".TSDE" in jc_body
     assert "contour.eq" in jc_body and "TS.ChemPot.<name>" in jc_body and "TS.Contour.<segment>" in jc_body
     assert "TS.Contours.Eq" not in jc_body
-    assert "TBT.T.All true" in jc_body
-    assert "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3" in jc_body
-    assert "1 pA floor applied after spin normalization" in jc_body
+    assert tbt_t_all_str in jc_body
+    assert cons_expr in jc_body
+    assert f"{cons_floor_label} floor applied after spin normalization" in jc_body
     _assert_no_opposed_subtraction(jc_body, "jc_body")
     assert "|I_L - I_R|" not in jc_body
     _assert_no_unsupported_542_soc(jc_body, "jc_body")
@@ -520,65 +661,92 @@ def _validate_transiesta_fields(
     assert "multiply per-spin TBtrans outputs by 2" in conditions
     assert "sum _UP and _DN channels once" in conditions
     assert "non-collinear and spin-orbit transport are unsupported in SIESTA/TranSIESTA/TBtrans 5.4.2" in conditions
-    assert "unit='Ry', 1 Ry = 13.605693122994 eV" in conditions
+    assert f"unit='{nc_unit}', 1 {nc_unit} = {conventions['rydberg_ev']} {av_unit}" in conditions
+    assert "weight by wkpt once" in conditions
     assert "contour.eq inside each TS.ChemPot.<name> and named TS.Contour.<segment> blocks" in conditions
     assert "TS.Contours.Eq" not in conditions
     assert "T_L = T_R = T" in conditions
-    assert "TBT.T.All true" in conditions
-    assert "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3" in conditions
-    assert "1 pA floor applied after spin normalization" in conditions
+    assert f"{v_param} in {v_unit}s" in conditions
+    assert tbt_t_all_str in conditions
+    assert cons_expr in conditions
+    assert f"{cons_floor_label} floor applied after spin normalization" in conditions
     _assert_no_opposed_subtraction(conditions, "conditions")
     assert "|I_L - I_R|" not in conditions
     _assert_no_unsupported_542_soc(conditions, "conditions")
 
-    # Field 6: Operator discretization choices individually (BOTH operators!).
-    for op_name, choices in (("compute_ballistic_conductance", op_bc_choices), ("compute_junction_current", op_jc_choices)):
-        spin_txt = choices["spin_support_and_normalization"]
-        assert "unpolarized nspin=1 (2x TBtrans" in spin_txt, op_name
-        assert "collinear polarized nspin=2" in spin_txt, op_name
-        assert "non-collinear and spin-orbit transport are unsupported in 5.4.2" in spin_txt, op_name
-        _assert_no_unsupported_542_soc(spin_txt, f"{op_name}.spin_support_and_normalization")
+    # Field 6: Operator discretization choices & notes individually (BOTH operators!).
+    # Pins exact arithmetic for T_up + T_dn (line 308), I_up + I_dn (line 327),
+    # and "weight k once" (line 325) plus exact parameter_units == {V_{bias}: volt}!
+    bc_spin = op_bc_choices["spin_support_and_normalization"]
+    assert "unpolarized nspin=1 (2x TBtrans per-spin T_1)" in bc_spin
+    assert "collinear polarized nspin=2 (T_up + T_dn)" in bc_spin
+    assert not re.search(r"T_up\s*-\s*T_dn", bc_spin)
+    assert "non-collinear and spin-orbit transport are unsupported in 5.4.2" in bc_spin
+    _assert_no_unsupported_542_soc(bc_spin, "compute_ballistic_conductance.spin_support_and_normalization")
 
-        unit_txt = choices["units_and_storage"]
-        assert "ASCII .AVTRANS_<El1>-<El2> uses E in eV" in unit_txt, op_name
-        assert "NetCDF .TBT[_UP|_DN].nc" in unit_txt and "in Ry (unit='Ry', 13.605693122994 eV/Ry)" in unit_txt, op_name
-        assert "validate unit attributes" in unit_txt, op_name
+    jc_spin = op_jc_choices["spin_support_and_normalization"]
+    assert "unpolarized nspin=1 (2x TBtrans per-spin stdout/transmission)" in jc_spin
+    assert "collinear polarized nspin=2 (I_up + I_dn)" in jc_spin
+    assert not re.search(r"I_up\s*-\s*I_dn", jc_spin)
+    assert "non-collinear and spin-orbit transport are unsupported in 5.4.2" in jc_spin
+    _assert_no_unsupported_542_soc(jc_spin, "compute_junction_current.spin_support_and_normalization")
+
+    bc_units = op_bc_choices["units_and_storage"]
+    assert f"ASCII .AVTRANS_<El1>-<El2> uses E in {av_unit} (already k-averaged)" in bc_units
+    assert f"NetCDF .TBT[_UP|_DN].nc uses E, mu, kT in {nc_unit} (unit='{nc_unit}', {conventions['rydberg_ev']} {av_unit}/{nc_unit})" in bc_units
+    assert "validate unit attributes" in bc_units
+
+    jc_units = op_jc_choices["units_and_storage"]
+    assert f"ASCII .AVTRANS_<El1>-<El2> uses E in {av_unit} (already k-averaged)" in jc_units
+    assert f"NetCDF .TBT[_UP|_DN].nc stores E, mu, and kT in {nc_unit} (unit='{nc_unit}', {conventions['rydberg_ev']} {av_unit}/{nc_unit}) and k-resolved T with wkpt (no scalar TBT.Current)" in jc_units
+    assert "validate unit attributes, convert E/mu/kT/dE consistently, weight k once, and cross-check NetCDF vs AVTRANS vs stdout" in jc_units
+    assert "weight k twice" not in jc_units.lower()
 
     assert "contour.eq inside TS.ChemPot.<name>" in op_bc_choices["contours_and_kmesh"]
+    assert "weight k-resolved .TBT.nc once by wkpt, do not re-weight k-averaged AVTRANS" in op_bc_choices["contours_and_kmesh"]
+    assert "twice" not in op_bc_choices["contours_and_kmesh"].lower()
     assert "TS.Contours.Eq" not in op_bc_choices["contours_and_kmesh"]
     assert "contour.eq inside TS.ChemPot.<name>" in op_jc_choices["contours_and_quadrature"]
     assert "TS.Contours.Eq" not in op_jc_choices["contours_and_quadrature"]
     assert "T_L = T_R = T" in op_jc_choices["electrodes_bias_and_temperature"]
-    assert "V_{bias} in volts" in op_jc_choices["electrodes_bias_and_temperature"]
-    assert "TBT.T.All true" in op_jc_choices["conservation_and_symmetry"]
-    assert "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3" in op_jc_choices["conservation_and_symmetry"]
+    assert f"{v_param} in {v_unit}s" in op_jc_choices["electrodes_bias_and_temperature"]
+    assert tbt_t_all_str in op_jc_choices["conservation_and_symmetry"]
+    assert cons_expr in op_jc_choices["conservation_and_symmetry"]
+    assert f"{cons_floor_label} floor after spin normalization" in op_jc_choices["conservation_and_symmetry"]
     _assert_no_opposed_subtraction(op_jc_choices["conservation_and_symmetry"], "op_jc.conservation_and_symmetry")
-    assert op_jc_param_units == {r"V_{bias}": "volt"}
+    assert op_jc_param_units == {v_param: v_unit}
+
+    assert "unpolarized and collinear polarized only" in op_bc_notes
+    assert f"ASCII AVTRANS in {av_unit} vs NetCDF .TBT.nc in {nc_unit}" in op_bc_notes
+    assert "unpolarized and collinear polarized only" in op_jc_notes
+    assert f"{v_param} in {v_unit}s" in op_jc_notes
+    assert f"ASCII AVTRANS in {av_unit} vs NetCDF .TBT.nc in {nc_unit}" in op_jc_notes
 
     # Field 7: Node & Edge descriptions individually (catches unequal-T edge mutation!).
     assert "single common electrode temperature T_L = T_R = T" in edge_jc_description
     assert "excluding thermoelectric T_L != T_R gradients" in edge_jc_description
-    assert "[f_L(E) - f_R(E)]" in edge_jc_description
+    assert f'[{conventions["fermi_window_sign"]}]' in edge_jc_description
     assert not re.search(r"\[\s*f_R\s*\(E\)\s*-\s*f_L\s*\(E\)\s*\]", edge_jc_description)
-    assert "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3" in edge_jc_description
+    assert cons_expr in edge_jc_description
     _assert_no_opposed_subtraction(edge_jc_description, "edge_jc_description")
     assert "at equal electrode temperatures T_L = T_R = T" in node_jc_description
-    assert "[f_L(E) - f_R(E)]" in node_jc_description
-    assert "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3" in node_jc_description
+    assert f'[{conventions["fermi_window_sign"]}]' in node_jc_description
+    assert cons_expr in node_jc_description
 
     # Field 8: Registry tag description & brief detail sections individually.
-    assert "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3" in registry_tag_desc
+    assert cons_expr in registry_tag_desc
     assert "only when I_L and I_R are co-oriented" in registry_tag_desc
-    assert "1 pA floor applied after spin normalization" in registry_tag_desc
+    assert f"{cons_floor_label} floor applied after spin normalization" in registry_tag_desc
     _assert_no_opposed_subtraction(registry_tag_desc, "registry_tag_desc")
 
     d0 = brief["detail"][0]["text"]
     d1 = brief["detail"][1]["text"]
     assert "contour.eq inside TS.ChemPot.<name>" in d0
-    assert "E, mu, and kT in Ry (13.605693122994 eV/Ry)" in d0
+    assert f"E, mu, and kT in {nc_unit} ({conventions['rydberg_ev']} {av_unit}/{nc_unit})" in d0
     assert "non-collinear and spin-orbit transport are unsupported in 5.4.2" in d1
-    assert "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3" in d1
-    assert "1 pA floor after spin normalization" in d1
+    assert cons_expr in d1
+    assert f"{cons_floor_label} floor after spin normalization" in d1
+    assert tbt_t_all_str in d1
     assert "within 1e-3" not in d1
     _assert_no_opposed_subtraction(d1, "brief.detail[1]")
     _assert_no_unsupported_542_soc(json.dumps(brief), "brief")
@@ -591,12 +759,24 @@ def _validate_ngspice_pulse_fields(
     notes: str,
 ) -> None:
     """Validate EVERY ngspice pulse-energy physics-bearing field independently."""
+    assert set(conventions.keys()) == {
+        "ngspice_release",
+        "core_voltage_expr",
+        "forward_probe",
+        "forward_probe_current_sign",
+        "reversed_probe",
+        "reversed_probe_current_sign",
+        "overshoot_excess_expr",
+        "capacitive_energy_expr",
+    }
     assert conventions["ngspice_release"] == "47"
+    assert conventions["core_voltage_expr"] == "V(core, 0)"
     assert conventions["forward_probe"] == "Vsense drive core 0"
     assert conventions["forward_probe_current_sign"] == +1
     assert conventions["reversed_probe"] == "Vsense core drive 0"
     assert conventions["reversed_probe_current_sign"] == -1
     assert conventions["overshoot_excess_expr"] == "(|I_cell(t)| - I_comp) * |V_cell(t)|"
+    assert conventions["capacitive_energy_expr"] == "Delta E_cap = 0.5 * C * (V(t1)^2 - V(t0)^2)"
 
     # Field 1: code_api["E_pulse"] independently.
     assert "for Vsense drive core 0 with core between core and 0, V_cell = V(core, 0) and I_cell = +i(vsense)" in code_api
@@ -621,6 +801,8 @@ def _validate_ngspice_pulse_fields(
 
 
 def test_qe_representations_and_pwcond_per_node_credit():
+    import omai.electronic_transport.representation.qe as qe_et_mod
+    import omai.molecular.representation.qe as qe_mol_mod
     from omai.analog_device_metrology.representation.qe import QE_WORK_FUNCTION
     from omai.electronic_transport.representation.qe import (
         QE_BALLISTIC_CONDUCTANCE,
@@ -643,6 +825,7 @@ def test_qe_representations_and_pwcond_per_node_credit():
     assert rb["unit"] == "ev"
     assert "neb.x" in rb["api"]
     _validate_qe_neb_fields(
+        module_doc=qe_mol_mod.__doc__,
         conventions=QE_EFIELD_CONVENTIONS,
         notes=QE_REACTION_BARRIER.notes,
         electric_field_choice=QE_COMPUTE_REACTION_BARRIER.discretization_choices["electric_field"],
@@ -650,18 +833,21 @@ def test_qe_representations_and_pwcond_per_node_credit():
     # Negative mutation tests on QE NEB spec:
     with pytest.raises(AssertionError):
         _validate_qe_neb_fields(
+            module_doc=qe_mol_mod.__doc__,
             conventions=QE_EFIELD_CONVENTIONS,
             notes=QE_REACTION_BARRIER.notes.replace("esm_bc='bc2'", "esm_bc='bc2'/'bc3'"),
             electric_field_choice=QE_COMPUTE_REACTION_BARRIER.discretization_choices["electric_field"],
         )
     with pytest.raises(AssertionError):
         _validate_qe_neb_fields(
+            module_doc=qe_mol_mod.__doc__,
             conventions=QE_EFIELD_CONVENTIONS,
             notes=QE_REACTION_BARRIER.notes.replace("OPPOSITE", "identical"),
             electric_field_choice=QE_COMPUTE_REACTION_BARRIER.discretization_choices["electric_field"],
         )
     with pytest.raises(AssertionError):
         _validate_qe_neb_fields(
+            module_doc=qe_mol_mod.__doc__,
             conventions=QE_EFIELD_CONVENTIONS,
             notes=QE_REACTION_BARRIER.notes,
             electric_field_choice=QE_COMPUTE_REACTION_BARRIER.discretization_choices["electric_field"].replace(
@@ -691,15 +877,17 @@ def test_qe_representations_and_pwcond_per_node_credit():
     assert bc["unit"] == "siemens"
     assert "pwcond.x" in bc["api"]
     _validate_qe_pwcond_fields(
+        module_doc=qe_et_mod.__doc__,
         conventions=QE_PWCOND_CONVENTIONS,
         code_api=QE_BALLISTIC_CONDUCTANCE.code_api["G_bal"],
         notes=QE_BALLISTIC_CONDUCTANCE.notes,
         op_choices=QE_COMPUTE_BALLISTIC_CONDUCTANCE.discretization_choices,
     )
     # Negative mutation tests killing ALL QE pwcond mutations:
-    # (1) Change unpolarized direct factor to 2 in notes (qe.py:154).
+    # (1) Change unpolarized direct factor to 2 in notes (qe.py:171).
     with pytest.raises(AssertionError):
         _validate_qe_pwcond_fields(
+            module_doc=qe_et_mod.__doc__,
             conventions=QE_PWCOND_CONVENTIONS,
             code_api=QE_BALLISTIC_CONDUCTANCE.code_api["G_bal"],
             notes=QE_BALLISTIC_CONDUCTANCE.notes.replace(
@@ -708,21 +896,31 @@ def test_qe_representations_and_pwcond_per_node_credit():
             ),
             op_choices=QE_COMPUTE_BALLISTIC_CONDUCTANCE.discretization_choices,
         )
-    # (2) Recommend an extra factor of 2 for SOC in notes (qe.py:161-162).
+    # (2) Recommend an extra factor of 2 for SOC in notes (qe.py:178) or docstring (qe.py:65).
     with pytest.raises(AssertionError):
         _validate_qe_pwcond_fields(
+            module_doc=qe_et_mod.__doc__,
             conventions=QE_PWCOND_CONVENTIONS,
             code_api=QE_BALLISTIC_CONDUCTANCE.code_api["G_bal"],
             notes=QE_BALLISTIC_CONDUCTANCE.notes.replace("(NO extra factor of 2)", "(extra factor of 2)"),
             op_choices=QE_COMPUTE_BALLISTIC_CONDUCTANCE.discretization_choices,
         )
-    # (3) Change SOC operator discretization choice to 2x (qe.py:195).
+    with pytest.raises(AssertionError):
+        _validate_qe_pwcond_fields(
+            module_doc=qe_et_mod.__doc__.replace("(NO extra factor of 2)", "(extra factor of 2)"),
+            conventions=QE_PWCOND_CONVENTIONS,
+            code_api=QE_BALLISTIC_CONDUCTANCE.code_api["G_bal"],
+            notes=QE_BALLISTIC_CONDUCTANCE.notes,
+            op_choices=QE_COMPUTE_BALLISTIC_CONDUCTANCE.discretization_choices,
+        )
+    # (3) Change SOC operator discretization choice to 2x (qe.py:212).
     with pytest.raises(AssertionError):
         bad_choices = dict(QE_COMPUTE_BALLISTIC_CONDUCTANCE.discretization_choices)
         bad_choices["verification_and_spin"] = bad_choices["verification_and_spin"].replace(
             "1x spinor T/T_tot for SOC", "2x spinor T/T_tot for SOC"
         )
         _validate_qe_pwcond_fields(
+            module_doc=qe_et_mod.__doc__,
             conventions=QE_PWCOND_CONVENTIONS,
             code_api=QE_BALLISTIC_CONDUCTANCE.code_api["G_bal"],
             notes=QE_BALLISTIC_CONDUCTANCE.notes,
@@ -731,6 +929,7 @@ def test_qe_representations_and_pwcond_per_node_credit():
     # (4) Replace API multiplier with 2 * T_tot.
     with pytest.raises(AssertionError):
         _validate_qe_pwcond_fields(
+            module_doc=qe_et_mod.__doc__,
             conventions=QE_PWCOND_CONVENTIONS,
             code_api=QE_BALLISTIC_CONDUCTANCE.code_api["G_bal"].replace("1 * T_tot", "2 * T_tot"),
             notes=QE_BALLISTIC_CONDUCTANCE.notes,
@@ -757,6 +956,7 @@ def test_qe_representations_and_pwcond_per_node_credit():
 
 
 def test_transiesta_representation_credits_brief_and_site_pages():
+    import omai.electronic_transport.representation.transiesta as ts_mod
     from omai.electronic_transport.operator.edges import compute_junction_current
     from omai.electronic_transport.operator.nodes import JUNCTION_CURRENT
     from omai.electronic_transport.representation.transiesta import (
@@ -778,13 +978,20 @@ def test_transiesta_representation_credits_brief_and_site_pages():
     assert TRANSIESTA_COMPUTE_BALLISTIC_CONDUCTANCE.operator.name == "compute_ballistic_conductance"
     assert TRANSIESTA_COMPUTE_JUNCTION_CURRENT.operator.name == "compute_junction_current"
 
-    # P1-04: V_{bias} parameter unit MUST be declared in volts (never KeyError!).
-    assert TRANSIESTA_COMPUTE_JUNCTION_CURRENT.declared_parameter_unit(r"V_{bias}") == "volt"
+    # P1-04: V_{bias} parameter unit MUST be declared in volts (bound to TRANSIESTA_CONVENTIONS!).
+    assert (
+        TRANSIESTA_COMPUTE_JUNCTION_CURRENT.declared_parameter_unit(
+            TRANSIESTA_CONVENTIONS["voltage_parameter"]
+        )
+        == TRANSIESTA_CONVENTIONS["voltage_unit"]
+        == "volt"
+    )
 
     brief = briefs.load("transiesta")
     assert brief is not None and briefs.validate(brief) == []
 
     base_kwargs = {
+        "module_doc": ts_mod.__doc__,
         "conventions": TRANSIESTA_CONVENTIONS,
         "conditions": CONDITIONS,
         "bc_api": TRANSIESTA_BALLISTIC_CONDUCTANCE.code_api["G_bal"],
@@ -792,7 +999,9 @@ def test_transiesta_representation_credits_brief_and_site_pages():
         "jc_api": TRANSIESTA_JUNCTION_CURRENT.code_api["I_junc"],
         "jc_notes": TRANSIESTA_JUNCTION_CURRENT.notes,
         "op_bc_choices": TRANSIESTA_COMPUTE_BALLISTIC_CONDUCTANCE.discretization_choices,
+        "op_bc_notes": TRANSIESTA_COMPUTE_BALLISTIC_CONDUCTANCE.notes,
         "op_jc_choices": TRANSIESTA_COMPUTE_JUNCTION_CURRENT.discretization_choices,
+        "op_jc_notes": TRANSIESTA_COMPUTE_JUNCTION_CURRENT.notes,
         "op_jc_param_units": TRANSIESTA_COMPUTE_JUNCTION_CURRENT.parameter_units,
         "edge_jc_description": compute_junction_current.description,
         "node_jc_description": JUNCTION_CURRENT.description,
@@ -801,15 +1010,16 @@ def test_transiesta_representation_credits_brief_and_site_pages():
     }
     _validate_transiesta_fields(**base_kwargs)
 
-    # Negative mutation tests killing EVERY TranSIESTA / TBtrans single-field mutation:
+    # Negative mutation tests killing EVERY TranSIESTA / TBtrans single-field mutation
+    # (covering all 13 Round 2/3 mutations PLUS all 8 Round 3 surviving mutations = 21+ total):
     mutations = [
-        # (1) Remove factor of 2 in conductance API.
+        # (1) Remove factor of 2 in conductance API (transiesta.py:202).
         {"bc_api": base_kwargs["bc_api"].replace("2 * (e^2/h) * T_1", "(e^2/h) * T_1")},
-        # (2) Remove factor of 2 in current API.
+        # (2) Remove factor of 2 in current API (transiesta.py:241).
         {"jc_api": base_kwargs["jc_api"].replace("2 * I_1 for nspin=1", "I_1 for nspin=1")},
-        # (3) Remove factor of 2 in explicit stdout equation in jc_notes.
+        # (3) Remove factor of 2 in explicit stdout equation in jc_notes (transiesta.py:269).
         {"jc_notes": base_kwargs["jc_notes"].replace("I_junc = 2 * I_stdout(L -> R)", "I_junc = I_stdout(L -> R)")},
-        # (4) Subtract raw opposed fluxes |I_{L->R} - I_{R->L}| in jc_notes body only.
+        # (4) Subtract raw opposed fluxes |I_{L->R} - I_{R->L}| in jc_notes body only (transiesta.py:290).
         {
             "jc_notes": base_kwargs["jc_notes"].replace(
                 "|I_{L->R} + I_{R->L}|", "|I_{L->R} - I_{R->L}|", 1
@@ -819,7 +1029,7 @@ def test_transiesta_representation_credits_brief_and_site_pages():
         {"jc_notes": base_kwargs["jc_notes"].replace("[f_L(E) - f_R(E)]", "[f_R(E) - f_L(E)]")},
         # (6) Disable all-direction output TBT.T.All.
         {"jc_notes": base_kwargs["jc_notes"].replace("TBT.T.All true", "TBT.T.All false", 1)},
-        # (7) Advertise SOC in operator discretization_choices.
+        # (7) Advertise SOC in operator discretization_choices (transiesta.py:327 / 308).
         {
             "op_jc_choices": {
                 **base_kwargs["op_jc_choices"],
@@ -832,14 +1042,14 @@ def test_transiesta_representation_credits_brief_and_site_pages():
                 "spin_support_and_normalization": "non-collinear and spin-orbit transport are supported in 5.4.2",
             }
         },
-        # (8) Substitute unequal temperatures in the edge description.
+        # (8) Substitute unequal temperatures in the edge description (edges.py:322).
         {
             "edge_jc_description": base_kwargs["edge_jc_description"].replace(
                 "single common electrode temperature T_L = T_R = T",
                 "distinct electrode temperatures T_L and T_R",
             )
         },
-        # (9) Label NetCDF .TBT.nc energy grid as eV instead of Ry in current API or notes.
+        # (9) Label NetCDF .TBT.nc energy grid as eV instead of Ry in current API or notes (transiesta.py:246).
         {
             "jc_api": base_kwargs["jc_api"].replace(
                 "E, mu, kT in Ry with unit='Ry'", "E, mu, kT in eV"
@@ -850,7 +1060,7 @@ def test_transiesta_representation_credits_brief_and_site_pages():
                 "E, mu, and kT in Ry with unit='Ry'", "E, mu, and kT in eV", 1
             )
         },
-        # (10) Omit conservation denominator in brief detail.
+        # (10) Omit conservation denominator in brief detail (briefs/transiesta.json:105).
         {
             "brief": {
                 **brief,
@@ -865,6 +1075,73 @@ def test_transiesta_representation_credits_brief_and_site_pages():
                     },
                 ],
             }
+        },
+        # --- All 8 additional Round 3 surviving single-field mutations ---
+        # (R3-1) transiesta.py:308: T_up + T_dn -> T_up - T_dn in compute_ballistic_conductance.
+        {
+            "op_bc_choices": {
+                **base_kwargs["op_bc_choices"],
+                "spin_support_and_normalization": base_kwargs["op_bc_choices"][
+                    "spin_support_and_normalization"
+                ].replace("T_up + T_dn", "T_up - T_dn"),
+            }
+        },
+        # (R3-2) transiesta.py:327: I_up + I_dn -> I_up - I_dn in compute_junction_current.
+        {
+            "op_jc_choices": {
+                **base_kwargs["op_jc_choices"],
+                "spin_support_and_normalization": base_kwargs["op_jc_choices"][
+                    "spin_support_and_normalization"
+                ].replace("I_up + I_dn", "I_up - I_dn"),
+            }
+        },
+        # (R3-3) transiesta.py:325: "weight k once" -> "weight k twice" in units_and_storage.
+        {
+            "op_jc_choices": {
+                **base_kwargs["op_jc_choices"],
+                "units_and_storage": base_kwargs["op_jc_choices"]["units_and_storage"].replace(
+                    "weight k once", "weight k twice"
+                ),
+            }
+        },
+        # (R3-4) transiesta.py:58: module docstring NetCDF unit="Ry" -> unit="eV".
+        {
+            "module_doc": base_kwargs["module_doc"].replace('unit="Ry"', 'unit="eV"'),
+        },
+        # (R3-5) transiesta.py:151: TRANSIESTA_CONVENTIONS voltage_unit "volt" -> "millivolt".
+        {
+            "conventions": {**TRANSIESTA_CONVENTIONS, "voltage_unit": "millivolt"},
+        },
+        # (R3-6) transiesta.py:153: TRANSIESTA_CONVENTIONS conservation_rel_tol 1e-3 -> 0.1.
+        {
+            "conventions": {**TRANSIESTA_CONVENTIONS, "conservation_rel_tol": 0.1},
+        },
+        # (R3-7) transiesta.py:154: TRANSIESTA_CONVENTIONS conservation_floor_ampere 1e-12 -> 1e-6 (1 uA).
+        {
+            "conventions": {**TRANSIESTA_CONVENTIONS, "conservation_floor_ampere": 1e-6},
+        },
+        # (R3-8) transiesta.py:156: TRANSIESTA_CONVENTIONS require_tbt_t_all True -> False.
+        {
+            "conventions": {**TRANSIESTA_CONVENTIONS, "require_tbt_t_all": False},
+        },
+        # Bonus guards: "match identically" precision overclaim & double k-weighting in bc operator.
+        {
+            "jc_notes": base_kwargs["jc_notes"].replace(
+                "full-precision NetCDF and AVTRANS integrations agree tightly and match printed "
+                "stdout within TBtrans g12.6 output precision plus a small absolute allowance near zero",
+                "NetCDF, AVTRANS, and stdout currents match identically",
+            )
+        },
+        {
+            "op_bc_choices": {
+                **base_kwargs["op_bc_choices"],
+                "contours_and_kmesh": base_kwargs["op_bc_choices"]["contours_and_kmesh"].replace(
+                    "once by wkpt", "twice by wkpt"
+                ),
+            }
+        },
+        {
+            "op_jc_notes": base_kwargs["op_jc_notes"].replace("NetCDF .TBT.nc in Ry", "NetCDF .TBT.nc in eV"),
         },
     ]
     for patch in mutations:
@@ -1163,15 +1440,28 @@ def _landauer_current_ampere(
     raise ValueError(f"unknown integration domain {domain!r}")
 
 
-def _check_current_conservation_opposed(i_l_to_r: float, i_r_to_l: float, tol: float = 1e-3) -> bool:
+def _check_current_conservation_opposed(
+    i_l_to_r: float,
+    i_r_to_l: float,
+    tol: float | None = None,
+    floor_ampere: float | None = None,
+    conventions: dict | None = None,
+) -> bool:
     """Check steady-state conservation for independently evaluated opposed directed fluxes
-    after spin normalization (equivalently inward terminal fluxes I_L^(in) + I_R^(in) = 0)."""
-    denom = max(abs(i_l_to_r), abs(i_r_to_l), 1e-12)
-    return abs(i_l_to_r + i_r_to_l) / denom < tol
+    after spin normalization (bound directly to TRANSIESTA_CONVENTIONS)."""
+    from omai.electronic_transport.representation.transiesta import TRANSIESTA_CONVENTIONS
+
+    conv = TRANSIESTA_CONVENTIONS if conventions is None else conventions
+    assert conv["conservation_opposed_flux_op"] == "add"
+    eff_tol = float(conv["conservation_rel_tol"] if tol is None else tol)
+    eff_floor = float(conv["conservation_floor_ampere"] if floor_ampere is None else floor_ampere)
+    denom = max(abs(i_l_to_r), abs(i_r_to_l), eff_floor)
+    return abs(i_l_to_r + i_r_to_l) / denom < eff_tol
 
 
 def _parse_tbtrans_stdout_currents(stdout_text: str) -> dict[tuple[str, str], list[tuple[float, float]]]:
-    """Parse native SIESTA/TBtrans 5.4.2 directed per-spin stdout current lines,
+    """Parse native SIESTA/TBtrans 5.4.2 directed per-spin stdout current lines
+    (handling both '0.140503E-08' and Fortran g12.6 negative '-.140503E-08'),
     preserving per-pair spin multiplicity (never overwriting UP with DN!)."""
     pat = re.compile(
         r"(\S+)\s*->\s*(\S+),\s*V \[V\] / I \[A\]:\s*([0-9.Ee+-]+)\s*V\s*/\s*([0-9.Ee+-]+)\s*A"
@@ -1182,11 +1472,14 @@ def _parse_tbtrans_stdout_currents(stdout_text: str) -> dict[tuple[str, str], li
     return out
 
 
-def _energy_unit_to_ev(unit: str | None) -> float:
-    """Validate an explicit energy unit attribute and return its eV conversion factor."""
-    if unit == "Ry":
-        return _RYDBERG_EV
-    if unit == "eV":
+def _energy_unit_to_ev(unit: str | None, conventions: dict | None = None) -> float:
+    """Validate an explicit energy unit attribute against TRANSIESTA_CONVENTIONS."""
+    from omai.electronic_transport.representation.transiesta import TRANSIESTA_CONVENTIONS
+
+    conv = TRANSIESTA_CONVENTIONS if conventions is None else conventions
+    if unit == conv["netcdf_energy_unit"] and unit == "Ry":
+        return float(conv["rydberg_ev"])
+    if unit == conv["avtrans_energy_unit"] and unit == "eV":
         return 1.0
     raise ValueError(f"missing or unsupported energy unit attribute: {unit!r}")
 
@@ -1243,8 +1536,10 @@ def _tbtrans_avtrans_channel_current_ampere(
 ) -> float:
     """Integrate one per-spin TBtrans 5.4.2 ASCII AVTRANS (.AVTRANS_<El1>-<El2>)
     channel (E in eV, transmission already k_||-averaged)."""
+    from omai.electronic_transport.representation.transiesta import TRANSIESTA_CONVENTIONS
+
+    assert avtrans_payload.get("E_unit") == TRANSIESTA_CONVENTIONS["avtrans_energy_unit"] == "eV"
     e_scale = _energy_unit_to_ev(avtrans_payload.get("E_unit"))
-    assert avtrans_payload.get("E_unit") == "eV", "AVTRANS energy column must be eV"
     e_ev = np.asarray(avtrans_payload["E"], dtype=float) * e_scale
     dE_ev = np.asarray(avtrans_payload["dE"], dtype=float) * e_scale
     t_avg_e = np.asarray(avtrans_payload["T_avg_E"], dtype=float)
@@ -1262,91 +1557,201 @@ def _tbtrans_avtrans_channel_current_ampere(
 def _transiesta_542_total_current(
     per_spin_currents_l_to_r: list[float],
     spin_mode: str,
+    conventions: dict | None = None,
 ) -> float:
-    """Apply SIESTA/TBtrans 5.4.2 spin capability and normalization rules."""
+    """Apply SIESTA/TBtrans 5.4.2 spin capability and normalization rules
+    (bound directly to TRANSIESTA_CONVENTIONS)."""
+    from omai.electronic_transport.representation.transiesta import TRANSIESTA_CONVENTIONS
+
+    conv = TRANSIESTA_CONVENTIONS if conventions is None else conventions
     if spin_mode == "non-polarized":
+        assert spin_mode in conv["supported_spin_modes"]
         if len(per_spin_currents_l_to_r) != 1:
             raise ValueError("non-polarized expects 1 per-spin TBtrans current")
-        return 2.0 * per_spin_currents_l_to_r[0]
+        return float(conv["spin_factor_nspin1"]) * per_spin_currents_l_to_r[0]
     if spin_mode == "polarized":
+        assert spin_mode in conv["supported_spin_modes"]
         if len(per_spin_currents_l_to_r) != 2:
             raise ValueError("collinear polarized expects 2 spin currents (_UP, _DN)")
-        return per_spin_currents_l_to_r[0] + per_spin_currents_l_to_r[1]
-    if spin_mode in ("non-collinear", "spin-orbit"):
+        fac = float(conv["spin_factor_nspin2_per_channel"])
+        return fac * per_spin_currents_l_to_r[0] + fac * per_spin_currents_l_to_r[1]
+    if spin_mode in conv["unsupported_spin_modes"]:
         raise NotImplementedError(
-            "TranSIESTA/TBtrans 5.4.2 does not support non-collinear or spin-orbit transport"
+            f"TranSIESTA/TBtrans {conv['siesta_release']} does not support "
+            "non-collinear or spin-orbit transport"
         )
     raise ValueError(f"unknown spin_mode {spin_mode!r}")
 
 
+def _tbtrans_stdout_agrees_with_full_precision(
+    i_full_ampere: float,
+    i_stdout_ampere: float,
+    *,
+    rel_tol: float = 1e-5,
+    abs_tol: float = 1e-15,
+) -> bool:
+    """Compare full-precision NetCDF/AVTRANS current against TBtrans Fortran g12.6
+    6-significant-digit printed stdout (with a small absolute allowance near zero)."""
+    return math.isclose(i_full_ampere, i_stdout_ampere, rel_tol=rel_tol, abs_tol=abs_tol)
+
+
+# Independently recorded native SIESTA 5.4.2 / TBtrans 5.4.2 outputs on the public
+# Tests/16.TranSiesta/ts_chain.fdf 1D carbon chain (300 K, 25 midpoint energies over
+# [-0.25, +0.25] eV, uniform quadrature width dE = 0.02 eV, Gamma k-point wkpt=[1.0],
+# TBT.T.All true, zero synthetic rescaling).
+_TS_CHAIN_E_RY = np.array([
+    -0.0176396746443148, -0.0161697017572885, -0.0146997288702623,
+    -0.0132297559832361, -0.0117597830962099, -0.0102898102091836,
+    -0.0088198373221574, -0.0073498644351312, -0.0058798915481049,
+    -0.0044099186610787, -0.0029399457740525, -0.0014699728870262,
+    0.0, 0.0014699728870262, 0.0029399457740525,
+    0.0044099186610787, 0.0058798915481049, 0.0073498644351312,
+    0.0088198373221574, 0.0102898102091836, 0.0117597830962099,
+    0.0132297559832361, 0.0146997288702623, 0.0161697017572885,
+    0.0176396746443148,
+])
+_TS_CHAIN_E_EV = np.array([
+    -0.24, -0.22, -0.20, -0.18, -0.16, -0.14, -0.12, -0.10, -0.08,
+    -0.06, -0.04, -0.02, 0.00, 0.02, 0.04, 0.06, 0.08, 0.10,
+    0.12, 0.14, 0.16, 0.18, 0.20, 0.22, 0.24,
+])
+_TS_CHAIN_DE_EV = np.full(25, 0.02)
+_TS_CHAIN_DE_RY = _TS_CHAIN_DE_EV / _RYDBERG_EV
+_TS_CHAIN_MU_POS_RY = 0.00734986443513116   # +0.1 eV in Ry (from ts_chain.TBT.nc)
+_TS_CHAIN_KT_300_RY = 0.00190008693807341   # 300 K in Ry (from ts_chain.TBT.nc)
+
+# Native unpolarized +0.1 V (ts_chain.TBT.nc float low.T vs ts_chain.TBT.AVTRANS_high-low).
+_TS_UNPOL_POS_T_NC = np.array([[
+    0.0003380677, 0.0003398877, 0.0003416899, 0.0003434745, 0.0003452416,
+    0.0003469915, 0.0003487247, 0.0003504427, 0.0003521488, 0.0003538555,
+    0.0003556394, 0.0003612880, 0.0003591948, 0.0003604064, 0.0003619450,
+    0.0003635015, 0.0003650497, 0.0003665841, 0.0003681031, 0.0003696060,
+    0.0003710927, 0.0003725631, 0.0003740173, 0.0003754553, 0.0003768773,
+]])
+_TS_UNPOL_POS_T_AV = np.array([
+    0.00033806774, 0.00033988769, 0.00034168991, 0.00034347450, 0.00034524157,
+    0.00034699147, 0.00034872474, 0.00035044269, 0.00035214881, 0.00035385546,
+    0.00035563944, 0.00036128797, 0.00035919479, 0.00036040641, 0.00036194496,
+    0.00036350146, 0.00036504969, 0.00036658414, 0.00036810309, 0.00036960602,
+    0.00037109267, 0.00037256308, 0.00037401725, 0.00037545530, 0.00037687735,
+])
+
+# Native unpolarized 0.0 V (ts_chain.TBT.nc float low.T vs ts_chain.TBT.AVTRANS_high-low).
+_TS_UNPOL_ZERO_T_NC = np.array([[
+    0.0003395109, 0.0003412862, 0.0003430441, 0.0003447844, 0.0003465076,
+    0.0003482141, 0.0003499050, 0.0003515827, 0.0003532556, 0.0003549647,
+    0.0003573725, 0.0003594534, 0.0003597576, 0.0003612387, 0.0003627643,
+    0.0003642859, 0.0003657950, 0.0003672891, 0.0003687677, 0.0003702302,
+    0.0003716768, 0.0003731074, 0.0003745221, 0.0003759210, 0.0003773042,
+]])
+_TS_UNPOL_ZERO_T_AV = np.array([
+    0.00033951085, 0.00034128624, 0.00034304406, 0.00034478444, 0.00034650762,
+    0.00034821412, 0.00034990496, 0.00035158271, 0.00035325560, 0.00035496469,
+    0.00035737248, 0.00035945341, 0.00035975757, 0.00036123866, 0.00036276426,
+    0.00036428586, 0.00036579496, 0.00036728915, 0.00036876768, 0.00037023023,
+    0.00037167681, 0.00037310738, 0.00037452206, 0.00037592096, 0.00037730424,
+])
+
+# Native collinear polarized +0.1 V (strictly unequal UP and DN spin channels!).
+_TS_POL_POS_UP_T_NC = np.array([[
+    0.0004262097, 0.0004278547, 0.0004294771, 0.0004310773, 0.0004326552,
+    0.0004342110, 0.0004357450, 0.0004372572, 0.0004387478, 0.0004402169,
+    0.0004416649, 0.0004430917, 0.0004444977, 0.0004458830, 0.0004472478,
+    0.0004485924, 0.0004499168, 0.0004512213, 0.0004525061, 0.0004537715,
+    0.0004550176, 0.0004562446, 0.0004574528, 0.0004586424, 0.0004598136,
+]])
+_TS_POL_POS_UP_T_AV = np.array([
+    0.00042620968, 0.00042785465, 0.00042947714, 0.00043107729, 0.00043265519,
+    0.00043421105, 0.00043574499, 0.00043725717, 0.00043874775, 0.00044021694,
+    0.00044166486, 0.00044309173, 0.00044449774, 0.00044588302, 0.00044724785,
+    0.00044859236, 0.00044991676, 0.00045122128, 0.00045250612, 0.00045377147,
+    0.00045501755, 0.00045624460, 0.00045745278, 0.00045864237, 0.00045981360,
+])
+_TS_POL_POS_DN_T_NC = np.array([[
+    0.0003185265, 0.0003203299, 0.0003221209, 0.0003238994, 0.0003256654,
+    0.0003274190, 0.0003291603, 0.0003308896, 0.0003326072, 0.0003343140,
+    0.0003360123, 0.0003377083, 0.0003394310, 0.0003414970, 0.0003475514,
+    0.0003444239, 0.0003459158, 0.0003474915, 0.0003490725, 0.0003506470,
+    0.0003522118, 0.0003537657, 0.0003553085, 0.0003568400, 0.0003583601,
+]])
+_TS_POL_POS_DN_T_AV = np.array([
+    0.00031852652, 0.00032032994, 0.00032212090, 0.00032389938, 0.00032566540,
+    0.00032741902, 0.00032916034, 0.00033088960, 0.00033260722, 0.00033431404,
+    0.00033601225, 0.00033770828, 0.00033943099, 0.00034149704, 0.00034755139,
+    0.00034442393, 0.00034591576, 0.00034749147, 0.00034907254, 0.00035064699,
+    0.00035221176, 0.00035376573, 0.00035530853, 0.00035684000, 0.00035836009,
+])
+
+# Native collinear polarized -0.1 V (negative-bias Fortran g12.6 output!).
+_TS_POL_NEG_UP_T_NC = np.array([[
+    0.0004193710, 0.0004209531, 0.0004225138, 0.0004240532, 0.0004255716,
+    0.0004270690, 0.0004285457, 0.0004300017, 0.0004314373, 0.0004328527,
+    0.0004342480, 0.0004356234, 0.0004369791, 0.0004383152, 0.0004396321,
+    0.0004409299, 0.0004422088, 0.0004434689, 0.0004447106, 0.0004459340,
+    0.0004471393, 0.0004483268, 0.0004494966, 0.0004506491, 0.0004517843,
+]])
+_TS_POL_NEG_UP_T_AV = np.array([
+    0.00041937098, 0.00042095306, 0.00042251378, 0.00042405323, 0.00042557160,
+    0.00042706903, 0.00042854570, 0.00043000173, 0.00043143734, 0.00043285268,
+    0.00043424798, 0.00043562337, 0.00043697905, 0.00043831524, 0.00043963213,
+    0.00044092990, 0.00044220875, 0.00044346892, 0.00044471057, 0.00044593398,
+    0.00044713932, 0.00044832678, 0.00044949664, 0.00045064907, 0.00045178432,
+])
+_TS_POL_NEG_DN_T_NC = np.array([[
+    0.0003230397, 0.0003247561, 0.0003264596, 0.0003281502, 0.0003298280,
+    0.0003314932, 0.0003331462, 0.0003347874, 0.0003364182, 0.0003380416,
+    0.0003396685, 0.0003413580, 0.0003445928, 0.0003451460, 0.0003459895,
+    0.0003474578, 0.0003489631, 0.0003504676, 0.0003519641, 0.0003534504,
+    0.0003549257, 0.0003563897, 0.0003578424, 0.0003592837, 0.0003607138,
+]])
+_TS_POL_NEG_DN_T_AV = np.array([
+    0.00032303971, 0.00032475611, 0.00032645959, 0.00032815017, 0.00032982801,
+    0.00033149324, 0.00033314616, 0.00033478742, 0.00033641816, 0.00033804163,
+    0.00033966848, 0.00034135795, 0.00034459276, 0.00034514599, 0.00034598951,
+    0.00034745780, 0.00034896308, 0.00035046763, 0.00035196412, 0.00035345036,
+    0.00035492567, 0.00035638968, 0.00035784236, 0.00035928373, 0.00036071381,
+])
+
+
+def _make_native_ts_chain_channel(mu_high_ev: float, t_nc: np.ndarray, t_av: np.ndarray):
+    mu_high_ry = mu_high_ev / _RYDBERG_EV
+    kt_ev = _TS_CHAIN_KT_300_RY * _RYDBERG_EV
+    nc_hl = {
+        "E": _TS_CHAIN_E_RY, "dE": _TS_CHAIN_DE_RY, "E_unit": "Ry",
+        "mu_L": mu_high_ry, "mu_L_unit": "Ry",
+        "mu_R": 0.0, "mu_R_unit": "Ry",
+        "kT_L": _TS_CHAIN_KT_300_RY, "kT_L_unit": "Ry",
+        "kT_R": _TS_CHAIN_KT_300_RY, "kT_R_unit": "Ry",
+        "wkpt": np.array([1.0]), "T_k_E": t_nc,
+    }
+    nc_lh = {**nc_hl, "mu_L": 0.0, "mu_R": mu_high_ry}
+    av_hl = {
+        "E": _TS_CHAIN_E_EV, "dE": _TS_CHAIN_DE_EV, "E_unit": "eV",
+        "mu_L": mu_high_ev, "mu_L_unit": "eV",
+        "mu_R": 0.0, "mu_R_unit": "eV",
+        "kT_L": kt_ev, "kT_L_unit": "eV",
+        "kT_R": kt_ev, "kT_R_unit": "eV",
+        "T_avg_E": t_av,
+    }
+    return nc_hl, nc_lh, av_hl
+
+
 def test_tbtrans_542_native_netcdf_ry_vs_avtrans_ev_vs_stdout_and_spin_preservation():
-    """Verify P1-03 + P1-09a on native SIESTA/TBtrans 5.4.2 Rydberg NetCDF,
-    eV ASCII AVTRANS, and spin-preserving stdout fixtures for BOTH unpolarized
-    and unequal-channel collinear spin-polarized runs."""
-    # 1. Exact native unit relations from SIESTA 5.4.2 m_tbt_save.F90 (300 K, 2 meV
-    #    midpoint grid over [-0.5, +0.5] eV, high/low chemical shifts +0.1/0 eV).
-    n_e = 500
-    de_ev = np.full(n_e, 0.002)
-    e_ev = -0.499 + 0.002 * np.arange(n_e)
-    e_ry = e_ev / _RYDBERG_EV
-    de_ry = de_ev / _RYDBERG_EV
-    mu_high_ev, mu_low_ev = 0.1, 0.0
-    mu_high_ry, mu_low_ry = mu_high_ev / _RYDBERG_EV, mu_low_ev / _RYDBERG_EV
-    kt_300_ev = _KB_EV_PER_K * 300.0
-    kt_300_ry = kt_300_ev / _RYDBERG_EV
+    """Verify P1-03 + P1-09a on independently recorded native SIESTA 5.4.2 /
+    TBtrans 5.4.2 channel data (Rydberg NetCDF, eV ASCII AVTRANS, and realistic
+    Fortran g12.6 6-significant-digit stdout) across unpolarized (+0.1 V, 0 V)
+    and unequal-channel collinear polarized (+0.1 V, -0.1 V) runs."""
+    from omai.electronic_transport.representation.transiesta import TRANSIESTA_CONVENTIONS
 
-    # Match exact SIESTA 5.4.2 NetCDF first-point / electrode values.
-    assert math.isclose(e_ry[0], -0.03667582353, rel_tol=1e-8)
-    assert math.isclose(mu_high_ry, 0.007349864435, rel_tol=1e-8)
-    assert math.isclose(kt_300_ry, 0.001900086938, rel_tol=1e-5)
+    # Exact native NetCDF Rydberg metadata values from SIESTA 5.4.2 m_tbt_save.F90.
+    assert math.isclose(_TS_CHAIN_MU_POS_RY, 0.1 / _RYDBERG_EV, rel_tol=1e-12)
+    assert math.isclose(_TS_CHAIN_KT_300_RY, (_KB_EV_PER_K * 300.0) / _RYDBERG_EV, rel_tol=1e-5)
 
-    # k-resolved transmission arrays with non-uniform transverse k weights (sum wkpt == 1).
-    wkpt = np.array([0.25, 0.75])
-    # Construct smooth k-resolved transmission spectra yielding the exact reference
-    # unpolarized (+1.415735 nA per spin -> +2.831470 nA total) and unequal collinear
-    # polarized (+1.73488 nA UP, +1.38258 nA DN -> +3.11746 nA total) currents at +0.1 V!
-    shape_k = np.vstack([1.0 + 0.15 * e_ev, 1.0 - 0.05 * e_ev])  # k-avg is 1.0 exactly!
-    f_win = (
-        1.0 / (np.exp(np.clip((e_ev - mu_high_ev) / kt_300_ev, -500.0, 500.0)) + 1.0)
-        - 1.0 / (np.exp(np.clip((e_ev - mu_low_ev) / kt_300_ev, -500.0, 500.0)) + 1.0)
-    )
-    unit_i_per_spin = float(_G0_QUANTUM * np.sum(f_win * de_ev))
-
-    scale_unpol = 1.415735e-9 / unit_i_per_spin
-    scale_up = 1.73488e-9 / unit_i_per_spin
-    scale_dn = 1.38258e-9 / unit_i_per_spin
-    assert not math.isclose(scale_up, scale_dn, rel_tol=1e-2)  # Two strictly unequal spin channels!
-
-    def _make_pair(scale: float):
-        t_k_e = scale * shape_k
-        t_avg = np.tensordot(wkpt, t_k_e, axes=(0, 0))
-        nc_hl = {
-            "E": e_ry, "dE": de_ry, "E_unit": "Ry",
-            "mu_L": mu_high_ry, "mu_L_unit": "Ry",
-            "mu_R": mu_low_ry, "mu_R_unit": "Ry",
-            "kT_L": kt_300_ry, "kT_L_unit": "Ry",
-            "kT_R": kt_300_ry, "kT_R_unit": "Ry",
-            "wkpt": wkpt, "T_k_E": t_k_e,
-        }
-        nc_lh = {
-            **nc_hl,
-            "mu_L": mu_low_ry, "mu_R": mu_high_ry,
-        }
-        av_hl = {
-            "E": e_ev, "dE": de_ev, "E_unit": "eV",
-            "mu_L": mu_high_ev, "mu_L_unit": "eV",
-            "mu_R": mu_low_ev, "mu_R_unit": "eV",
-            "kT_L": kt_300_ev, "kT_L_unit": "eV",
-            "kT_R": kt_300_ev, "kT_R_unit": "eV",
-            "T_avg_E": t_avg,
-        }
-        return nc_hl, nc_lh, av_hl
-
-    # --- Case A: Unpolarized (nspin=1, +0.1 V) ---
-    nc_u_hl, nc_u_lh, av_u_hl = _make_pair(scale_unpol)
+    # --- Case A: Native unpolarized (nspin=1, +0.1 V) with genuine g12.6 stdout ---
+    nc_u_hl, nc_u_lh, av_u_hl = _make_native_ts_chain_channel(+0.1, _TS_UNPOL_POS_T_NC, _TS_UNPOL_POS_T_AV)
     tbt_stdout_unpol = """
-    high -> low, V [V] / I [A]:    0.100000     V /  0.1415735E-08 A
-    low -> high, V [V] / I [A]:   -0.100000     V / -0.1415735E-08 A
+    high -> low, V [V] / I [A]: 0.100000     V / 0.140503E-08 A
+    low -> high, V [V] / I [A]: -.100000     V / -.140503E-08 A
     """
     parsed_u = _parse_tbtrans_stdout_currents(tbt_stdout_unpol)
     assert len(parsed_u[("high", "low")]) == 1
@@ -1359,11 +1764,42 @@ def test_tbtrans_542_native_netcdf_ry_vs_avtrans_ev_vs_stdout_and_spin_preservat
     i_u_av = _transiesta_542_total_current([_tbtrans_avtrans_channel_current_ampere(av_u_hl)], "non-polarized")
     i_u_std = _transiesta_542_total_current([i_u_stdout_hl], "non-polarized")
     i_u_nc_rev = _transiesta_542_total_current([_tbtrans_netcdf_channel_current_ampere(nc_u_lh)], "non-polarized")
-    assert math.isclose(i_u_nc * 1e9, 2.831470, rel_tol=1e-6)
-    assert math.isclose(i_u_nc, i_u_av, rel_tol=1e-12)
-    assert math.isclose(i_u_nc, i_u_std, rel_tol=1e-6)
+    # Tight comparison between full-precision NetCDF (float32 T) and AVTRANS (< 1e-6).
+    assert math.isclose(i_u_nc, i_u_av, rel_tol=1e-6)
+    assert math.isclose(i_u_nc * 1e9, 2.81006904, rel_tol=1e-6)
+    # Realistic g12.6 stdout comparison (~3.22 ppm rounding from 6-digit Fortran format!).
+    rel_diff_u = abs(i_u_nc - i_u_std) / abs(i_u_nc)
+    assert 1e-6 < rel_diff_u < 1e-5
+    assert _tbtrans_stdout_agrees_with_full_precision(i_u_nc, i_u_std) is True
     assert _check_current_conservation_opposed(i_u_nc, i_u_nc_rev) is True
     assert _check_current_conservation_opposed(i_u_std, 2.0 * i_u_stdout_lh) is True
+
+    # Also verify realistic 6-digit g12.6 500-point live stdout precision (0.141573E-08 A ->
+    # 2.83146 nA vs 2.83146978 nA full-precision NetCDF, ~3.45 ppm rounding).
+    tbt_stdout_500pt_unpol = """
+    high -> low, V [V] / I [A]: 0.100000     V / 0.141573E-08 A
+    low -> high, V [V] / I [A]: -.100000     V / -.141573E-08 A
+    """
+    parsed_500 = _parse_tbtrans_stdout_currents(tbt_stdout_500pt_unpol)
+    i_500_std = _transiesta_542_total_current([parsed_500[("high", "low")][0][1]], "non-polarized")
+    assert _tbtrans_stdout_agrees_with_full_precision(2.83146978e-9, i_500_std) is True
+    assert not math.isclose(2.83146978e-9, i_500_std, rel_tol=1e-6)  # Proves g12.6 > 1 ppm!
+
+    # --- Case B: Native zero-bias (0.0 V) testing absolute allowance near zero ---
+    nc_z_hl, nc_z_lh, av_z_hl = _make_native_ts_chain_channel(0.0, _TS_UNPOL_ZERO_T_NC, _TS_UNPOL_ZERO_T_AV)
+    tbt_stdout_zero = """
+    high -> low, V [V] / I [A]:  0.00000     V /  0.00000     A
+    low -> high, V [V] / I [A]:  0.00000     V /  0.00000     A
+    """
+    parsed_z = _parse_tbtrans_stdout_currents(tbt_stdout_zero)
+    i_z_nc = _transiesta_542_total_current([_tbtrans_netcdf_channel_current_ampere(nc_z_hl)], "non-polarized")
+    i_z_av = _transiesta_542_total_current([_tbtrans_avtrans_channel_current_ampere(av_z_hl)], "non-polarized")
+    i_z_std = _transiesta_542_total_current([parsed_z[("high", "low")][0][1]], "non-polarized")
+    assert i_z_nc == 0.0 and i_z_av == 0.0 and i_z_std == 0.0
+    assert _tbtrans_stdout_agrees_with_full_precision(i_z_nc, i_z_std) is True
+    assert _tbtrans_stdout_agrees_with_full_precision(1e-16, i_z_std) is True   # Within near-zero abs_tol
+    assert _tbtrans_stdout_agrees_with_full_precision(1e-12, i_z_std) is False  # Above near-zero abs_tol
+    assert _check_current_conservation_opposed(i_z_nc, _tbtrans_netcdf_channel_current_ampere(nc_z_lh)) is True
 
     # Mutant proof (P1-03): treating raw NetCDF Ry as eV underestimates BOTH opposed
     # currents by 13.605693x AND STILL PASSES directional conservation!
@@ -1372,7 +1808,7 @@ def test_tbtrans_542_native_netcdf_ry_vs_avtrans_ev_vs_stdout_and_spin_preservat
     i_buggy_hl = _transiesta_542_total_current([_tbtrans_netcdf_channel_current_ampere(buggy_nc_hl)], "non-polarized")
     i_buggy_lh = _transiesta_542_total_current([_tbtrans_netcdf_channel_current_ampere(buggy_nc_lh)], "non-polarized")
     assert math.isclose(i_u_nc / i_buggy_hl, _RYDBERG_EV, rel_tol=1e-11)
-    assert math.isclose(i_buggy_hl * 1e9, 0.208109, rel_tol=1e-4)
+    assert not _tbtrans_stdout_agrees_with_full_precision(i_buggy_hl, i_u_std)
     assert _check_current_conservation_opposed(i_buggy_hl, i_buggy_lh) is True  # Conservation alone cannot catch Ry-as-eV!
 
     # Unit attribute validation & isothermal override rejection:
@@ -1381,60 +1817,156 @@ def test_tbtrans_542_native_netcdf_ry_vs_avtrans_ev_vs_stdout_and_spin_preservat
     with pytest.raises(ValueError, match="unit"):
         _tbtrans_netcdf_channel_current_ampere({**nc_u_hl, "mu_L_unit": "Ha"})
     with pytest.raises(ValueError, match="non-isothermal"):
-        _tbtrans_netcdf_channel_current_ampere({**nc_u_hl, "kT_R": kt_300_ry * 1.5})
+        _tbtrans_netcdf_channel_current_ampere({**nc_u_hl, "kT_R": _TS_CHAIN_KT_300_RY * 1.5})
 
-    # --- Case B: Collinear spin-polarized (nspin=2, +0.1 V, two unequal spin channels!) ---
-    nc_up_hl, nc_up_lh, av_up_hl = _make_pair(scale_up)
-    nc_dn_hl, nc_dn_lh, av_dn_hl = _make_pair(scale_dn)
-    tbt_stdout_pol = """
-    * Spin UP
-    high -> low, V [V] / I [A]:    0.100000     V /  0.173488E-08 A
-    low -> high, V [V] / I [A]:   -0.100000     V / -0.173488E-08 A
-    * Spin DOWN
-    high -> low, V [V] / I [A]:    0.100000     V /  0.138258E-08 A
-    low -> high, V [V] / I [A]:   -0.100000     V / -0.138258E-08 A
+    # --- Case C: Native collinear spin-polarized (nspin=2, +0.1 V and -0.1 V, unequal spins!) ---
+    nc_up_pos, nc_up_pos_rev, av_up_pos = _make_native_ts_chain_channel(+0.1, _TS_POL_POS_UP_T_NC, _TS_POL_POS_UP_T_AV)
+    nc_dn_pos, nc_dn_pos_rev, av_dn_pos = _make_native_ts_chain_channel(+0.1, _TS_POL_POS_DN_T_NC, _TS_POL_POS_DN_T_AV)
+    tbt_stdout_pol_pos = """
+    high -> low, V [V] / I [A]: 0.100000     V / 0.173362E-08 A
+    low -> high, V [V] / I [A]: -.100000     V / -.173362E-08 A
+    high -> low, V [V] / I [A]: 0.100000     V / 0.133251E-08 A
+    low -> high, V [V] / I [A]: -.100000     V / -.133251E-08 A
     """
-    parsed_pol = _parse_tbtrans_stdout_currents(tbt_stdout_pol)
+    parsed_pol = _parse_tbtrans_stdout_currents(tbt_stdout_pol_pos)
     # Parser MUST preserve BOTH spin channels for ("high", "low") — never overwrite UP with DN!
     assert len(parsed_pol[("high", "low")]) == 2
     assert len(parsed_pol[("low", "high")]) == 2
     pol_hl_currents = [i_val for _, i_val in parsed_pol[("high", "low")]]
     pol_lh_currents = [i_val for _, i_val in parsed_pol[("low", "high")]]
-    assert math.isclose(pol_hl_currents[0] * 1e9, 1.73488, rel_tol=1e-6)
-    assert math.isclose(pol_hl_currents[1] * 1e9, 1.38258, rel_tol=1e-6)
+    assert math.isclose(pol_hl_currents[0] * 1e9, 1.73362, rel_tol=1e-6)
+    assert math.isclose(pol_hl_currents[1] * 1e9, 1.33251, rel_tol=1e-6)
+    assert not math.isclose(pol_hl_currents[0], pol_hl_currents[1], rel_tol=1e-2)  # Strictly unequal!
 
     i_pol_std = _transiesta_542_total_current(pol_hl_currents, "polarized")
     i_pol_std_rev = _transiesta_542_total_current(pol_lh_currents, "polarized")
     i_pol_nc = _transiesta_542_total_current(
         [
-            _tbtrans_netcdf_channel_current_ampere(nc_up_hl),
-            _tbtrans_netcdf_channel_current_ampere(nc_dn_hl),
+            _tbtrans_netcdf_channel_current_ampere(nc_up_pos),
+            _tbtrans_netcdf_channel_current_ampere(nc_dn_pos),
+        ],
+        "polarized",
+    )
+    i_pol_nc_rev = _transiesta_542_total_current(
+        [
+            _tbtrans_netcdf_channel_current_ampere(nc_up_pos_rev),
+            _tbtrans_netcdf_channel_current_ampere(nc_dn_pos_rev),
         ],
         "polarized",
     )
     i_pol_av = _transiesta_542_total_current(
         [
-            _tbtrans_avtrans_channel_current_ampere(av_up_hl),
-            _tbtrans_avtrans_channel_current_ampere(av_dn_hl),
+            _tbtrans_avtrans_channel_current_ampere(av_up_pos),
+            _tbtrans_avtrans_channel_current_ampere(av_dn_pos),
         ],
         "polarized",
     )
-    assert math.isclose(i_pol_std * 1e9, 3.11746, rel_tol=1e-5)
-    assert math.isclose(i_pol_nc, i_pol_av, rel_tol=1e-12)
-    assert math.isclose(i_pol_nc, i_pol_std, rel_tol=1e-6)
+    assert math.isclose(i_pol_nc, i_pol_av, rel_tol=1e-6)
+    assert math.isclose(i_pol_nc * 1e9, 3.06612308, rel_tol=1e-6)
+    assert _tbtrans_stdout_agrees_with_full_precision(i_pol_nc, i_pol_std) is True
+    assert _check_current_conservation_opposed(i_pol_nc, i_pol_nc_rev) is True
     assert _check_current_conservation_opposed(i_pol_std, i_pol_std_rev) is True
+    # Subtracting spins (I_up - I_dn) fails decisively against full-precision total!
+    assert not _tbtrans_stdout_agrees_with_full_precision(i_pol_nc, pol_hl_currents[0] - pol_hl_currents[1])
+
+    # Negative-bias collinear polarized (-0.1 V) with genuine Fortran '-.xxxxxxE-08' formatting.
+    nc_up_neg, _, av_up_neg = _make_native_ts_chain_channel(-0.1, _TS_POL_NEG_UP_T_NC, _TS_POL_NEG_UP_T_AV)
+    nc_dn_neg, _, av_dn_neg = _make_native_ts_chain_channel(-0.1, _TS_POL_NEG_DN_T_NC, _TS_POL_NEG_DN_T_AV)
+    tbt_stdout_pol_neg = """
+    high -> low, V [V] / I [A]: -.100000     V / -.167808E-08 A
+    low -> high, V [V] / I [A]: 0.100000     V / 0.167808E-08 A
+    high -> low, V [V] / I [A]: -.100000     V / -.131248E-08 A
+    low -> high, V [V] / I [A]: 0.100000     V / 0.131248E-08 A
+    """
+    parsed_pol_neg = _parse_tbtrans_stdout_currents(tbt_stdout_pol_neg)
+    i_pol_neg_std = _transiesta_542_total_current(
+        [i_val for _, i_val in parsed_pol_neg[("high", "low")]], "polarized"
+    )
+    i_pol_neg_nc = _transiesta_542_total_current(
+        [
+            _tbtrans_netcdf_channel_current_ampere(nc_up_neg),
+            _tbtrans_netcdf_channel_current_ampere(nc_dn_neg),
+        ],
+        "polarized",
+    )
+    i_pol_neg_av = _transiesta_542_total_current(
+        [
+            _tbtrans_avtrans_channel_current_ampere(av_up_neg),
+            _tbtrans_avtrans_channel_current_ampere(av_dn_neg),
+        ],
+        "polarized",
+    )
+    assert i_pol_neg_nc < 0.0 and math.isclose(i_pol_neg_nc, i_pol_neg_av, rel_tol=1e-6)
+    assert _tbtrans_stdout_agrees_with_full_precision(i_pol_neg_nc, i_pol_neg_std) is True
 
     # Unsupported non-collinear / spin-orbit modes MUST be rejected for SIESTA 5.4.2 (P1-02).
-    for unsupported in ("non-collinear", "spin-orbit"):
+    for unsupported in TRANSIESTA_CONVENTIONS["unsupported_spin_modes"]:
         with pytest.raises(NotImplementedError, match="5.4.2"):
             _transiesta_542_total_current([i_u_stdout_hl], unsupported)
 
-    # Conservation floor & failure gates (1 pA floor applied after spin normalization).
+    # Conservation floor & failure gates (bound to TRANSIESTA_CONVENTIONS tol=1e-3, floor=1e-12 A!).
     assert _check_current_conservation_opposed(0.0, 1.0e-16) is True
     assert _check_current_conservation_opposed(1.0e-15, 0.0) is False  # 1 fA / 1 pA = 1e-3, not < 1e-3
     assert _check_current_conservation_opposed(+1.0e-6, -1.005e-6) is False
+    # Prove mutated conventions (tol=0.1 or floor=1 uA) would falsely accept failing residuals:
+    assert _check_current_conservation_opposed(
+        +1.0e-6, -1.005e-6, conventions={**TRANSIESTA_CONVENTIONS, "conservation_rel_tol": 0.1}
+    ) is True
+    assert _check_current_conservation_opposed(
+        1.0e-15, 0.0, conventions={**TRANSIESTA_CONVENTIONS, "conservation_floor_ampere": 1e-6}
+    ) is True
     naive_diff_rel = abs(i_u_std - (2.0 * i_u_stdout_lh)) / max(abs(i_u_std), abs(2.0 * i_u_stdout_lh), 1e-12)
     assert math.isclose(naive_diff_rel, 2.0, rel_tol=1e-12)
+
+
+def test_tbtrans_542_synthetic_unequal_k_weight_discrimination():
+    """Explicitly separated synthetic unequal-k-weight test (1x3x1 TBtrans weights
+    wkpt = [1/3, 2/3] with strongly dispersive k-resolved spectra) proving that
+    NetCDF must be weighted ONCE by wkpt while pre-averaged AVTRANS is NOT re-weighted."""
+    wkpt = np.array([1.0 / 3.0, 2.0 / 3.0])
+    e_ev = _TS_CHAIN_E_EV
+    de_ev = _TS_CHAIN_DE_EV
+    e_ry = _TS_CHAIN_E_RY
+    de_ry = _TS_CHAIN_DE_RY
+    kt_ev = _TS_CHAIN_KT_300_RY * _RYDBERG_EV
+
+    # Strongly dispersive synthetic k-resolved channels so arithmetic mean != wkpt average!
+    t_k_e = np.vstack([
+        0.20 + 0.10 * e_ev,
+        0.80 - 0.10 * e_ev,
+    ])
+    t_avg_exact = np.tensordot(wkpt, t_k_e, axes=(0, 0))
+
+    nc_payload = {
+        "E": e_ry, "dE": de_ry, "E_unit": "Ry",
+        "mu_L": _TS_CHAIN_MU_POS_RY, "mu_L_unit": "Ry",
+        "mu_R": 0.0, "mu_R_unit": "Ry",
+        "kT_L": _TS_CHAIN_KT_300_RY, "kT_L_unit": "Ry",
+        "kT_R": _TS_CHAIN_KT_300_RY, "kT_R_unit": "Ry",
+        "wkpt": wkpt, "T_k_E": t_k_e,
+    }
+    av_payload = {
+        "E": e_ev, "dE": de_ev, "E_unit": "eV",
+        "mu_L": 0.1, "mu_L_unit": "eV",
+        "mu_R": 0.0, "mu_R_unit": "eV",
+        "kT_L": kt_ev, "kT_L_unit": "eV",
+        "kT_R": kt_ev, "kT_R_unit": "eV",
+        "T_avg_E": t_avg_exact,
+    }
+
+    i_nc_once = _tbtrans_netcdf_channel_current_ampere(nc_payload)
+    i_av = _tbtrans_avtrans_channel_current_ampere(av_payload)
+    # Full-precision synthetic NetCDF (weighted once by wkpt) matches AVTRANS to machine precision.
+    assert math.isclose(i_nc_once, i_av, rel_tol=1e-12)
+
+    # Mutant 1: unweighted arithmetic mean over k-points diverges decisively (>15% error).
+    i_unweighted = _tbtrans_avtrans_channel_current_ampere({**av_payload, "T_avg_E": np.mean(t_k_e, axis=0)})
+    assert abs(i_unweighted - i_av) / abs(i_av) > 0.15
+
+    # Mutant 2: weighting k twice (applying wkpt a second time) diverges decisively (>35% error).
+    t_weighted_twice = np.tensordot(wkpt, wkpt[:, None] * t_k_e, axes=(0, 0))
+    i_twice = _tbtrans_avtrans_channel_current_ampere({**av_payload, "T_avg_E": t_weighted_twice})
+    assert abs(i_twice - i_av) / abs(i_av) > 0.35
 
 
 def test_negf_landauer_current_contract_units_isothermal_and_thermoelectric():
