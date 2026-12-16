@@ -2508,6 +2508,9 @@
         "Quot.sound",
         "propext"
       ],
+      "OMAI.PhyslibBridge.ISQ.dimension_BallisticConductance_field_G_bal._proof_1": [
+        "propext"
+      ],
       "OMAI.PhyslibBridge.ISQ.dimension_BandGap_field_E_gap": [
         "Classical.choice",
         "Quot.sound",
@@ -2541,9 +2544,6 @@
       "OMAI.PhyslibBridge.ISQ.dimension_CarrierDensity_field_n_c": [
         "Classical.choice",
         "Quot.sound",
-        "propext"
-      ],
-      "OMAI.PhyslibBridge.ISQ.dimension_CarrierDensity_field_n_c._proof_1": [
         "propext"
       ],
       "OMAI.PhyslibBridge.ISQ.dimension_CarrierMobility_field_mu_carrier": [

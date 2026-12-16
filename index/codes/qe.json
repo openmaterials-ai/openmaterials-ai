@@ -1,12 +1,12 @@
 {
  "representation": "qe",
- "lineage_version": "5a983076cbad565f07925ff6edba52f179a4c781677f83a70b94ee49048e5649",
- "map_version": "c66db91e8a653770f1fc345e3332c49abf3d7ea9175c907291d6db4ae3af133a",
+ "lineage_version": "83e5ec888be6f659748b6354ab966cca39253ce83bb4469a44259120cf1ac753",
+ "map_version": "5cf288f46193254539922f5e3f05783b321d1091004ad3901bd0a71b40f5e206",
  "covers": [
   {
    "node": "BallisticConductance",
    "uid": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb",
-   "api": "pwcond.x coherent scattering-matrix transmission at E_F: G_bal = (e^2 / h) * sum_{k_||} w_{k_||} Tr[t^dagger(k_||, E_F) t(k_||, E_F)], siemens (per transverse supercell)",
+   "api": "pwcond.x native scattering-matrix transmission at E_F multiplied by e^2 / h (siemens per transverse supercell): consume already k-weighted T_tot / tran_file directly (1 * T_tot for nspin=1 'T(x2 spins)' and for noncolin/SOC spinors; T_tot_up + T_tot_dn once for collinear nspin=2)",
    "unit": "siemens"
   },
   {
@@ -48,7 +48,7 @@
   {
    "node": "ElectronicDOS",
    "uid": "a32e08f3d5a147643986f961b701aea560791721df573f09188a557da369fb4f",
-   "api": "projwfc.x <filpdos>.pdos_tot (columns E(eV), dos(E), pdos(E) in states/eV per cell; dosup(E)+dosdw(E) for collinear nspin=2)",
+   "api": "projwfc.x <filpdos>.pdos_tot total DOS column in states/eV per cell: DOS(E) for nspin=1, noncollinear-non-SOC, and noncollinear-SOC; DOSup(E)+DOSdw(E) for collinear nspin=2 (orbital PDOS breakdowns live in separate .pdos_atm#..._wfc#... files)",
    "unit": "per_ev"
   },
   {

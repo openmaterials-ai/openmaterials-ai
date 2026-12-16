@@ -442,11 +442,7 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
         <p>Each quantity with the interface the representation records.</p>
         <ul class="serves">{served}</ul>
       </section>
-
-      {runs_html}
-
-      {rel_html}
-
+{f"\n      {runs_html}\n" if runs_html else ""}{f"\n      {rel_html}\n" if rel_html else ""}
       <section class="gsec" id="references">
         <h2>References</h2>
         {ref_sections}

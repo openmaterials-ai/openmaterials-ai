@@ -1,18 +1,18 @@
 {
  "representation": "transiesta",
- "lineage_version": "5a983076cbad565f07925ff6edba52f179a4c781677f83a70b94ee49048e5649",
- "map_version": "c66db91e8a653770f1fc345e3332c49abf3d7ea9175c907291d6db4ae3af133a",
+ "lineage_version": "83e5ec888be6f659748b6354ab966cca39253ce83bb4469a44259120cf1ac753",
+ "map_version": "5cf288f46193254539922f5e3f05783b321d1091004ad3901bd0a71b40f5e206",
  "covers": [
   {
    "node": "BallisticConductance",
    "uid": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb",
-   "api": "tbtrans zero-bias (TS.Voltage 0 eV) k_||-averaged transmission at E_F from <SystemLabel>.TBT.AVTRANS / <SystemLabel>.TBT.nc multiplied by G_0 = e^2 / h (siemens per transverse supercell)",
+   "api": "tbtrans 5.4.2 zero-bias (TS.Voltage 0 eV) k_||-averaged per-spin transmission at E_F from <SystemLabel>.TBT.AVTRANS_<El1>-<El2> / <SystemLabel>.TBT.nc (2 * (e^2/h) * T_1 for nspin=1) or <SystemLabel>.TBT_{UP,DN}.AVTRANS_<El1>-<El2> / <SystemLabel>.TBT_{UP,DN}.nc ((e^2/h) * (T_up + T_dn) for collinear nspin=2), siemens per transverse supercell",
    "unit": "siemens"
   },
   {
    "node": "JunctionCurrent",
    "uid": "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a",
-   "api": "transiesta (SolutionMethod transiesta, TS.Voltage) + tbtrans integrated finite-bias Landauer-Buttiker current TBT.Current / <SystemLabel>.TBT.nc in ampere per transverse supercell",
+   "api": "transiesta 5.4.2 (TS.Voltage, TS.ChemPots, zero-bias .TSDE restart) + tbtrans 5.4.2 stdout directed per-spin current '<El1> -> <El2>, V [V] / I [A]: ...' (2 * I_1 for nspin=1; I_up + I_dn for collinear nspin=2), or eV-grid Landauer integral of directional T from <SystemLabel>.TBT[_UP|_DN].AVTRANS_<El1>-<El2> / <SystemLabel>.TBT[_UP|_DN].nc (ampere per transverse supercell; .TBT.nc stores no scalar integrated TBT.Current)",
    "unit": "ampere"
   }
  ]

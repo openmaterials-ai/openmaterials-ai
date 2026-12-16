@@ -14,7 +14,7 @@ The facts below are read from the ngspice-47 user's manual and sources.
                           reduced against the ideal products
   ProgrammingPulseEnergy  .tran: time integral of I_cell(t) * V_cell(t) dt     joule
                           (dissipative core energy and crossing-aware
-                          compliance overshoot, separated from 0.5 C V^2)
+                          compliance overshoot, separated from Delta(0.5 C V^2))
 
 Conventions this module pins down:
 
@@ -112,9 +112,13 @@ NGSPICE_PROGRAMMING_PULSE_ENERGY = SpaceRepresentationSpec(
         "E_pulse": (
             ".tran with bounded TMAX and numdgt=15: E_diss = integral_{t0}^{t1} "
             "I_cell(t) * V_cell(t) dt via wrdata or meas tran integ on the "
-            "resistive core branch (I_cell = -i(vsense)), with crossing-aware "
-            "compliance overshoot E_excess separated from reversible capacitive "
-            "charging energy 0.5 C V^2 (joule)"
+            "resistive core branch obeying passive sign convention "
+            "(for Vsense drive core 0 with core between core and 0, "
+            "V_cell = V(core, 0) and I_cell = +i(vsense); for reversed "
+            "Vsense core drive 0, I_cell = -i(vsense); shunt C on drive "
+            "outside probe), with crossing-aware compliance overshoot "
+            "E_excess separated from stored capacitive energy Delta(0.5 C V^2) "
+            "(joule)"
         ),
     },
     notes=(
@@ -122,21 +126,37 @@ NGSPICE_PROGRAMMING_PULSE_ENERGY = SpaceRepresentationSpec(
         "an ngspice transient simulation (.tran with TMAX small enough to "
         "resolve pulse edges and state-switching transitions, wrdata at "
         "numdgt=15 or meas tran integ): E_diss = integral_{t0}^{t1} "
-        "I_cell(t) * V_cell(t) dt. Measure I_cell(t) = -i(vsense) through a "
-        "zero-volt sense source placed strictly in series with the resistive "
-        "device core so that reversible reactive charging energy stored on "
-        "shunt or parasitic capacitance (E_cap = 0.5 * C * V^2 on charge; "
-        "C * V^2 dissipated in external drive resistance over a full charge-"
-        "discharge cycle) is separated from the core dissipation E_diss and "
-        "reported separately in conditions rather than conflated with it. "
+        "I_cell(t) * V_cell(t) dt. PASSIVE SIGN CONVENTION AND PROBE NODE "
+        "ORDER (ngspice-47 manual): ngspice defines positive source current "
+        "from the first node through the source to the second node. With the "
+        "resistive device core connected between node core and ground (0) so "
+        "V_cell(t) = V(core, 0), and any shunt or parasitic capacitance "
+        "C_shunt attached at node drive strictly OUTSIDE the sense probe, a "
+        "zero-volt series probe wired as 'Vsense drive core 0' carries core-"
+        "entering current I_cell(t) = +i(vsense) (giving positive power "
+        "V(core, 0) * i(vsense) >= 0 for a passive core); only when the sense "
+        "terminals are reversed ('Vsense core drive 0', first node on the "
+        "core side) is core-entering current I_cell(t) = -i(vsense). Never "
+        "apply a sign to i(vsense) without fixing the exact sense-source "
+        "terminal order and voltage reference. Keeping C_shunt outside the "
+        "probe separates core dissipation E_diss from reversible capacitive "
+        "stored-energy change Delta E_cap = 0.5 * C * (V(t1)^2 - V(t0)^2) "
+        "(stored energy 0.5 * C * V^2 at voltage V, returning to zero net "
+        "reactive energy over a closed cycle V(t1) = V(t0); external driver "
+        "loss depends on driver impedance and ramp/recovery waveform, "
+        "reaching C * V^2 only in the resistive step-charge/discharge limit "
+        "and not in general for finite ramps or energy-recovery circuits). "
         "Under compliance-limited switching (current clamp I_comp), report "
         "compliance-overshoot excess energy E_excess = integral_{|I_cell(t)| > "
-        "I_comp} (|I_cell(t)| - I_comp) * |V_cell(t)| dt using exact linear "
-        "interpolation of the threshold-crossing instants t_cross where "
-        "|I_cell(t_cross)| = I_comp, ensuring bipolar SET/RESET consistency "
-        "and 0 <= E_excess <= E_diss without coarse-step smearing. "
-        "Pulse amplitude, width, rise/fall times, compliance current, "
-        "parasitic capacitance, pre/post device states, temperature, and "
-        "compact-model identity ride in instance conditions."
+        "I_comp} (|I_cell(t)| - I_comp) * |V_cell(t)| dt by splitting each "
+        "signed linear time step at both compliance thresholds I = +/- I_comp "
+        "and all relevant zero crossings (I = 0, V = 0) and integrating both "
+        "E_diss and E_excess consistently with exact polynomial / Simpson "
+        "quadrature on each subinterval; for a passive core (I_cell * V_cell "
+        ">= 0), this guarantees bipolar SET/RESET consistency and "
+        "0 <= E_excess <= E_diss without coarse-step smearing. Pulse "
+        "amplitude, width, rise/fall times, compliance current, parasitic "
+        "capacitance, pre/post device states, temperature, and compact-model "
+        "identity ride in instance conditions."
     ),
 )

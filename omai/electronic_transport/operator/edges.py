@@ -1,13 +1,16 @@
 r"""Operators (edges) of the electronic-transport domain.
 
-Five edges, all implicit (is_executable_in_sympy_override=False): the static
-dielectric assembly and the four ab-initio scattering transport tensors, each an
-opaque applied function of its inputs with the method / scattering / interpolation
-selection recorded as schemes, exactly like the thermochemistry Gibbs edges and
-the materials Nernst-Einstein edge.
+Eight edges, all implicit (is_executable_in_sympy_override=False): the static
+dielectric assembly, the Kohn-Sham electronic DOS, the four ab-initio
+scattering transport tensors, coherent zero-bias ballistic conductance, and
+isothermal finite-bias open-boundary NEGF junction current, each an opaque
+applied function of its inputs with the method / scattering / regime selection
+recorded as schemes, exactly like the thermochemistry Gibbs edges and the
+materials Nernst-Einstein edge.
 
-  compute_static_dielectric            : (DielectricTensor, BornCharges, Frequency)
+  compute_static_dielectric            : (DielectricTensor, BornCharges, Frequency, Eigenvectors)
                                              -> StaticDielectricTensor
+  compute_electronic_dos               : (Structure, Potential) -> ElectronicDOS
   compute_electronic_conductivity      : (Structure, StaticDielectricTensor,
                                           ElasticConstants, Frequency)
                                              -> ElectricalConductivity[carrier=electronic]
@@ -20,6 +23,10 @@ the materials Nernst-Einstein edge.
   compute_carrier_mobility             : (Structure, StaticDielectricTensor,
                                           ElasticConstants, Frequency)
                                              -> CarrierMobility
+  compute_ballistic_conductance        : (Structure, Potential)
+                                             -> BallisticConductance
+  compute_junction_current             : (Structure, Potential, Temperature) + V_{bias}
+                                             -> JunctionCurrent
 
 Connectivity. The four transport edges share the same four inputs; three of them
 (Structure, ElasticConstants, Frequency) are pre-existing store nodes and the
@@ -55,8 +62,6 @@ from __future__ import annotations
 
 import sympy as sp
 
-from omai.operator.dimensions import VOLTAGE
-from omai.operator.operator import Operator, Parameter
 from omai.electronic_transport.operator.nodes import (
     BALLISTIC_CONDUCTANCE,
     CARRIER_MOBILITY,
@@ -67,8 +72,10 @@ from omai.electronic_transport.operator.nodes import (
     SEEBECK_COEFFICIENT,
     STATIC_DIELECTRIC_TENSOR,
 )
-from omai.mechanics.operator.nodes import ELASTIC_CONSTANTS
 from omai.materials.operator.shared_primitives import STRUCTURE
+from omai.mechanics.operator.nodes import ELASTIC_CONSTANTS
+from omai.operator.dimensions import VOLTAGE
+from omai.operator.operator import Operator, Parameter
 from omai.thermal_transport.operator.nodes import (
     BORN_CHARGES,
     DIELECTRIC_TENSOR,
@@ -77,7 +84,6 @@ from omai.thermal_transport.operator.nodes import (
     POTENTIAL,
     TEMPERATURE_STATE,
 )
-
 
 # ---------------------------------------------------------------------------
 # Symbols used by the formulas below.
@@ -303,17 +309,26 @@ compute_junction_current = Operator(
     ),
     is_executable_in_sympy_override=False,
     description=(
-        "Steady-state finite-bias open-boundary NEGF Landauer-Buttiker current "
-        "across a two-terminal junction per repeated transverse supercell, "
+        "Isothermal steady-state finite-bias open-boundary NEGF "
+        "Landauer-Buttiker current across a two-terminal junction per "
+        "repeated transverse supercell, "
         "I_{junc} = I_{junc}^{NEGF}[Structure, Potential, T, V_{bias}]: "
-        "I_{junc}(V_{bias}) = (e / h) integral T(E, V_{bias}) [f_L(E) - f_R(E)] dE "
-        "with self-consistent Hartree and Kohn-Sham potential under electrode "
-        "chemical potentials mu_L - mu_R = e V_{bias} and Fermi-Dirac electrode "
-        "temperature T. T(E, V_{bias}) uses the spin-unambiguous full spin-space "
-        "trace sum_{k_||} w_{k_||} Tr[Gamma_L G^r Gamma_R G^a] with "
-        "sum_{k_||} w_{k_||} = 1. Admissible outputs require terminal current "
-        "conservation |I_L - I_R| / max(|I_L|, |I_R|, 1 pA) < 1e-3. Implicit "
-        "(self-consistent open-boundary NEGF solve), so not sympy-executable."
+        "I_{junc}(V_{bias}) = (e / h) integral T(E, V_{bias}) "
+        "[f_L(E) - f_R(E)] dE for energy E in joules (equivalently "
+        "(e^2 / h) integral T(E, V_{bias}) [f_L(E) - f_R(E)] dE_{eV} for "
+        "energy in eV) with self-consistent Hartree and Kohn-Sham potential "
+        "under chemical-potential bias V_{bias} = (mu_L - mu_R) / e (in "
+        "volts, with positive I_{junc} denoting net electron flow L -> R) "
+        "and a single common electrode temperature T_L = T_R = T (excluding "
+        "thermoelectric T_L != T_R gradients, which can reverse sign at "
+        "positive chemical bias). T(E, V_{bias}) uses the spin-unambiguous "
+        "full spin-space trace sum_{k_||} w_{k_||} Tr[Gamma_L G^r Gamma_R G^a] "
+        "with sum_{k_||} w_{k_||} = 1. Admissible outputs require "
+        "independently evaluated terminal current conservation "
+        "|I_L^(in) + I_R^(in)| / max(|I_L^(in)|, |I_R^(in)|, 1 pA) < 1e-3 "
+        "(equivalently |I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, "
+        "1 pA) < 1e-3 for opposed directed fluxes). Implicit (self-consistent "
+        "open-boundary NEGF solve), so not sympy-executable."
     ),
 )
 

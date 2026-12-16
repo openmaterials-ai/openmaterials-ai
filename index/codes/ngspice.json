@@ -1,7 +1,7 @@
 {
  "representation": "ngspice",
- "lineage_version": "5a983076cbad565f07925ff6edba52f179a4c781677f83a70b94ee49048e5649",
- "map_version": "c66db91e8a653770f1fc345e3332c49abf3d7ea9175c907291d6db4ae3af133a",
+ "lineage_version": "83e5ec888be6f659748b6354ab966cca39253ce83bb4469a44259120cf1ac753",
+ "map_version": "5cf288f46193254539922f5e3f05783b321d1091004ad3901bd0a71b40f5e206",
  "covers": [
   {
    "node": "ConductanceState",
@@ -18,7 +18,7 @@
   {
    "node": "ProgrammingPulseEnergy",
    "uid": "4dc358661b8a847db69d30a786b2b1475f1a291809bb34f55612d3203975be34",
-   "api": ".tran with bounded TMAX and numdgt=15: E_diss = integral_{t0}^{t1} I_cell(t) * V_cell(t) dt via wrdata or meas tran integ on the resistive core branch (I_cell = -i(vsense)), with crossing-aware compliance overshoot E_excess separated from reversible capacitive charging energy 0.5 C V^2 (joule)",
+   "api": ".tran with bounded TMAX and numdgt=15: E_diss = integral_{t0}^{t1} I_cell(t) * V_cell(t) dt via wrdata or meas tran integ on the resistive core branch obeying passive sign convention (for Vsense drive core 0 with core between core and 0, V_cell = V(core, 0) and I_cell = +i(vsense); for reversed Vsense core drive 0, I_cell = -i(vsense); shunt C on drive outside probe), with crossing-aware compliance overshoot E_excess separated from stored capacitive energy Delta(0.5 C V^2) (joule)",
    "unit": "joule"
   }
  ],

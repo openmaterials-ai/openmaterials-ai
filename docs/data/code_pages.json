@@ -169,7 +169,7 @@
  },
  "transiesta": {
   "tagline": "Open-boundary DFT-NEGF quantum transport in SIESTA.",
-  "summary": "TranSIESTA and TBtrans (inside SIESTA 5.4.2, GPL-3.0-only) solve open-boundary non-equilibrium Green's function Kohn-Sham DFT with semi-infinite periodic electrodes to compute zero-bias coherent ballistic conductance and self-consistent finite-bias junction currents.",
+  "summary": "TranSIESTA and TBtrans (inside SIESTA 5.4.2, GPL-3.0-only) solve open-boundary non-equilibrium Green's function Kohn-Sham DFT with semi-infinite periodic electrodes for unpolarized and collinear spin-polarized junctions to compute zero-bias coherent ballistic conductance and isothermal finite-bias junction currents.",
   "website": "https://siesta-project.org"
  }
 }

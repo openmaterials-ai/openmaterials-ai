@@ -174,7 +174,7 @@ def test_new_nodes_validate_against_the_registries():
 # Task 3: the QE representation (pw.x energy, forces, stress, structure).
 # --------------------------------------------------------------------------
 
-def test_build_codes_qe_covers_14_including_the_ground_state():
+def test_build_codes_qe_covers_18_including_the_ground_state():
     from omai.map_data import build_codes
 
     qe = build_codes(DOMAINS)["qe"]

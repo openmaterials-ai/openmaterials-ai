@@ -11,11 +11,14 @@ Node table:
   Node                                  quantity tag                     dimension                indices
   ------------------------------------  -------------------------------  -----------------------  ---------------
   StaticDielectricTensor                static_dielectric_tensor         DIMENSIONLESS            (alpha, beta)
+  ElectronicDOS                         electronic_dos                   INVERSE_ENERGY           (E_dos,)
   ElectricalConductivity[carrier=       electrical_conductivity          ELECTRICAL_CONDUCTIVITY  ()
     electronic]
   SeebeckCoefficient                    seebeck_coefficient              SEEBECK                  ()
   ElectronicThermalConductivity         electronic_thermal_conductivity  THERMAL_CONDUCTIVITY     ()
   CarrierMobility                       carrier_mobility                 MOBILITY                 ()
+  BallisticConductance                  ballistic_conductance            CONDUCTANCE              ()
+  JunctionCurrent                       junction_current                 CURRENT                  ()
 
 The carrier family (load-bearing). The electronic electrical conductivity has
 the EXACT ELECTRICAL_CONDUCTIVITY exponent vector (M=-1,L=-3,T=3,I=2) = S/m of
@@ -263,23 +266,29 @@ BALLISTIC_CONDUCTANCE = ObservableSpace(
     fields=(Field("G_bal", CONDUCTANCE, indices=()),),
     tier="Electronic transport",
     description=(
-        "Zero-bias (equilibrium) coherent Landauer-Buttiker ballistic electrical "
-        "conductance per repeated transverse supercell: "
+        "Zero-bias (equilibrium, zero-temperature Fermi-level) coherent "
+        "Landauer-Buttiker ballistic electrical conductance per repeated "
+        "transverse supercell: "
         "G_{bal} = (e^2 / h) * sum_{k_||} w_{k_||} Tr[t^dagger(k_||, E_F) t(k_||, E_F)], "
         "where t(k_||, E_F) is the transmission amplitude matrix at the Fermi "
         "level E_F summed over the full spin space and sum_{k_||} w_{k_||} = 1 "
         "over the 2D transverse Brillouin zone with transport axis orthogonal "
         "to the transverse cell vectors. Uses the spin-unambiguous trace "
-        "convention with conductance quantum G_0 = e^2 / h (NOT 2 e^2 / h "
-        "outside a spin-summed trace, which would double-count under spin-orbit "
-        "coupling or collinear spin polarization): one spin-degenerate mode "
-        "contributes Tr[t^dagger t] = 2 and G = 2 e^2 / h, while one "
-        "non-degenerate spinor channel contributes Tr[t^dagger t] = 1 and "
-        "G = e^2 / h. Dimension CONDUCTANCE (M^-1 L^-2 T^3 I^2, canonical unit "
-        "siemens). Distinct from bulk per-length ElectricalConductivity"
-        "[carrier=electronic] (S/m), from device-level ConductanceState, and "
-        "from phonon ThermalConductance[transport_model=landauer] (W/K). Lead "
-        "geometry, transverse supercell area, k_|| mesh, spin treatment, and "
+        "convention with single-channel conductance quantum G_0 = e^2 / h "
+        "(NOT 2 e^2 / h outside a spin-summed trace, which would double-count "
+        "under spin-orbit coupling or collinear spin polarization): an ideal "
+        "perfectly transmitting spin-degenerate mode contributes "
+        "Tr[t^dagger t] = 2 (G = 2 e^2 / h), an ideal perfectly transmitting "
+        "non-degenerate spinor channel contributes Tr[t^dagger t] = 1 "
+        "(G = e^2 / h), and a general eigenchannel with transmission eigenvalue "
+        "tau_n in [0, 1] contributes tau_n * e^2 / h. At finite temperature "
+        "linear conductance involves the thermal derivative (-df/dE) of the "
+        "Fermi-Dirac distribution rather than E_F alone. Dimension CONDUCTANCE "
+        "(M^-1 L^-2 T^3 I^2, canonical unit siemens). Distinct from bulk "
+        "per-length ElectricalConductivity[carrier=electronic] (S/m), from "
+        "device-level ConductanceState, and from phonon "
+        "ThermalConductance[transport_model=landauer] (W/K). Lead geometry, "
+        "transverse supercell area, k_|| mesh, spin treatment, and "
         "scattering-region structure ride in instance conditions."
     ),
 )
@@ -292,21 +301,42 @@ JUNCTION_CURRENT = ObservableSpace(
         "Steady-state finite-bias open-boundary NEGF Landauer-Buttiker "
         "electrical current across a two-terminal junction per repeated "
         "transverse supercell: "
-        "I_{junc}(V) = (e / h) * integral T(E, V) [f_L(E) - f_R(E)] dE, "
-        "where T(E, V) = sum_{k_||} w_{k_||} Tr[Gamma_L G^r Gamma_R G^a] uses "
-        "the spin-unambiguous full spin-space trace (no factor-of-2 SOC "
-        "double-counting), sum_{k_||} w_{k_||} = 1, and f_{L,R}(E) are the "
-        "Fermi-Dirac distributions of the left and right semi-infinite "
-        "electrodes at chemical potentials mu_L - mu_R = e V and temperatures "
-        "T_L, T_R. Positive current flows from left to right when mu_L > mu_R. "
-        "Requires steady-state terminal current conservation "
-        "|I_L - I_R| / max(|I_L|, |I_R|, 1 pA) < 1e-3, and reduces in the "
-        "zero-bias, zero-temperature linear-response limit to "
-        "dI_{junc}/dV|_{V=0} = G_{bal} (BallisticConductance). Dimension "
-        "CURRENT (I^1, canonical unit ampere). Bias voltage V, electrode "
-        "chemical potentials and temperatures, transverse k-mesh, contour "
-        "quadrature, leads, basis, and spin treatment ride in instance "
-        "conditions."
+        "I_{junc}(V_{bias}) = (e / h) * integral T(E, V_{bias}) "
+        "[f_L(E) - f_R(E)] dE for energy E in joules, equivalently "
+        "(e^2 / h) * integral T(E, V_{bias}) [f_L(E) - f_R(E)] dE_{eV} for "
+        "energy in eV (e^2 / h = 3.8740458649318244e-5 S), where "
+        "T(E, V_{bias}) = sum_{k_||} w_{k_||} Tr[Gamma_L G^r Gamma_R G^a] "
+        "uses the spin-unambiguous full spin-space trace with "
+        "sum_{k_||} w_{k_||} = 1 and f_{L,R}(E) are the Fermi-Dirac "
+        "distributions of the left and right semi-infinite electrodes. "
+        "Bias and orientation convention: with positive elementary charge "
+        "e > 0, the chemical-potential bias is V_{bias} = (mu_L - mu_R) / e "
+        "in volts (for an electrostatic potential shift of identical leads, "
+        "Delta mu = -e (phi_L - phi_R)), and I_{junc} > 0 denotes net "
+        "electron flow from left to right (L -> R, opposite in sign to "
+        "conventional positive charge current L -> R), matching the SIESTA / "
+        "TBtrans L -> R sign convention. Thermal contract: at equal electrode "
+        "temperatures T_L = T_R = T (the isothermal contract of "
+        "compute_junction_current), V_{bias} > 0 implies I_{junc} >= 0 for "
+        "T(E, V) >= 0, I_{junc}(0) = 0, reservoir interchange "
+        "(L <-> R, V_{bias} -> -V_{bias}) flips I_{junc} -> -I_{junc} "
+        "(giving odd I(-V) = -I(V) only for inversion-symmetric junctions), "
+        "and the zero-bias, zero-temperature linear-response slope is "
+        "dI_{junc}/dV_{bias}|_{V_{bias}=0, T->0} = G_{bal} >= 0. Under "
+        "unequal electrode temperatures (T_L != T_R, thermoelectric regime, "
+        "outside the isothermal single-T edge), thermoelectric drive can "
+        "reverse the sign of I_{junc} even at V_{bias} >= 0, and reservoir "
+        "interchange must also swap T_L <-> T_R. Conservation: steady-state "
+        "terminal current conservation requires independently evaluated "
+        "terminal fluxes satisfying |I_L^(in) + I_R^(in)| / "
+        "max(|I_L^(in)|, |I_R^(in)|, 1 pA) < 1e-3 (equivalently "
+        "|I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3 "
+        "for opposed directed fluxes, or reorienting the second flux as "
+        "-I_{R->L} before taking the difference; a copied reciprocal value "
+        "cannot independently verify conservation). Dimension CURRENT (I^1, "
+        "canonical unit ampere). Bias voltage V_{bias}, electrode chemical "
+        "potentials and temperatures, transverse k-mesh, contour quadrature, "
+        "leads, basis, and spin treatment ride in instance conditions."
     ),
 )
 
