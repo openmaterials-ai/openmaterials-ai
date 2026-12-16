@@ -39,12 +39,26 @@ programming dynamics of its own beyond what the device model integrates.
 
 from __future__ import annotations
 
+from types import MappingProxyType
+
 from omai.analog_device_metrology.operator.nodes import (
     CONDUCTANCE_STATE,
     DOT_PRODUCT_ERROR,
     PROGRAMMING_PULSE_ENERGY,
 )
 from omai.representation.adapter import SpaceRepresentationSpec
+
+# Structured source of truth for ngspice-47 transient pulse-energy conventions.
+NGSPICE_PULSE_CONVENTIONS = MappingProxyType({
+    "ngspice_release": "47",
+    "core_voltage_expr": "V(core, 0)",
+    "forward_probe": "Vsense drive core 0",
+    "forward_probe_current_sign": +1,
+    "reversed_probe": "Vsense core drive 0",
+    "reversed_probe_current_sign": -1,
+    "overshoot_excess_expr": "(|I_cell(t)| - I_comp) * |V_cell(t)|",
+    "capacitive_energy_expr": "Delta E_cap = 0.5 * C * (V(t1)^2 - V(t0)^2)",
+})
 
 NGSPICE_CONDUCTANCE_STATE = SpaceRepresentationSpec(
     space=CONDUCTANCE_STATE,

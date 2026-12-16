@@ -74,6 +74,8 @@ Conventions and mandatory constraints pinned down by this module:
 
 from __future__ import annotations
 
+from types import MappingProxyType
+
 from omai.electronic_transport.operator.edges import (
     compute_ballistic_conductance,
     compute_electronic_dos,
@@ -87,6 +89,21 @@ from omai.representation.adapter import (
     OperatorRepresentationSpec,
     SpaceRepresentationSpec,
 )
+
+# Structured source of truth for QE 7.5 pwcond.x transport conventions.
+QE_PWCOND_CONVENTIONS = MappingProxyType({
+    "qe_release": "7.5",
+    "allowed_pseudopotentials": ("NC", "USPP"),
+    "excluded_pseudopotentials": ("PAW",),
+    "native_nspin1_t_tot_factor": 1.0,
+    "raw_nspin1_single_spin_factor": 2.0,
+    "collinear_nspin2_per_spin_factor": 1.0,
+    "noncolin_soc_spinor_factor": 1.0,
+    "bulk_mode_count_tol": 1e-3,
+    "transport_axis": "z",
+    "first_layer_anchor": "z=0",
+    "mpi_pools": 1,
+})
 
 QE_ELECTRONIC_DOS = SpaceRepresentationSpec(
     space=ELECTRONIC_DOS,

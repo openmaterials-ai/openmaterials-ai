@@ -98,11 +98,11 @@
   "detail": [
     {
       "heading": "Open-boundary NEGF transport",
-      "text": "TranSIESTA (SolutionMethod transiesta inside SIESTA 5.4.2, GPL-3.0-only per SIESTA COPYING) solves the open-boundary Kohn-Sham equations with semi-infinite periodic electrodes under finite bias (initialized from a converged zero-bias .TSDE density matrix), and TBtrans computes directional k-resolved transmission spectra and per-spin Landauer-Buttiker currents (Papior 2017; Garcia 2020). Equilibrium charge uses electrode-specific complex-plane contours while non-equilibrium bias-window charge uses real-axis quadrature (Papior 2017)."
+      "text": "TranSIESTA (SolutionMethod transiesta inside SIESTA 5.4.2, GPL-3.0-only per SIESTA COPYING) solves the open-boundary Kohn-Sham equations with semi-infinite periodic electrodes from a converged zero-bias .TSDE restart, using contour.eq inside TS.ChemPot.<name> and named TS.Contour.<segment> blocks plus real-axis TS.Contours.nEq quadrature (Papior 2017; Garcia 2020). TBtrans writes k-averaged ASCII .AVTRANS_<El1>-<El2> spectra in eV and k-resolved NetCDF .TBT[_UP|_DN].nc files with E, mu, and kT in Ry (13.605693122994 eV/Ry), requiring unit-attribute validation and consistent conversion (SIESTA 5.4.2)."
     },
     {
       "heading": "Served quantities and 5.4.2 spin conventions",
-      "text": "TranSIESTA serves zero-bias BallisticConductance (S) and isothermal finite-bias JunctionCurrent (A, V_bias = (mu_L - mu_R)/e, T_L = T_R = T, positive I = electron flow L -> R) per transverse supercell. SIESTA 5.4.2 supports unpolarized (nspin=1, 2x per-spin TBtrans output) and collinear polarized (nspin=2, _UP + _DN) transport only; non-collinear and spin-orbit transport are unsupported in 5.4.2. Runs verify DZP-vs-TZP PAO convergence, eta, k_|| mesh, Hartree matching, isothermal electrode reversal, and |I_{L->R} + I_{R->L}| within 1e-3 via TBT.T.All true (Papior 2017; SIESTA 5.4.2)."
+      "text": "TranSIESTA serves zero-bias BallisticConductance (S) and isothermal finite-bias JunctionCurrent (A, V_bias = (mu_L - mu_R)/e, T_L = T_R = T, positive I = electron flow L -> R) per transverse supercell. SIESTA 5.4.2 supports unpolarized (nspin=1, 2x per-spin TBtrans output) and collinear polarized (nspin=2, _UP + _DN once) only; non-collinear and spin-orbit transport are unsupported in 5.4.2. Runs verify DZP-vs-TZP PAO convergence, eta, k_|| mesh, Hartree matching, isothermal reversal, and |I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3 (1 pA floor after spin normalization) via TBT.T.All true (Papior 2017; SIESTA 5.4.2)."
     }
   ]
 }

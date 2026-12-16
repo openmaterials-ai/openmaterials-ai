@@ -482,9 +482,12 @@ CODE_CREDITS: dict[str, dict] = {
         "license_source": "gitlab.com/siesta-project/siesta tag 5.4.2 (commit "
         "e486d12067b96ff688179f0496d0ec21b6fae0ab, 2025-12-16, "
         "https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab): "
-        "COPYING lines 1-2 hold the GNU GPL version 3 text without an or-later "
-        "clause; TranSIESTA and TBtrans ship inside SIESTA 5.4.2 under "
-        "GPL-3.0-only (bundled components keep their own terms per NOTICE.txt)",
+        "SIESTA 5.4.2 release and distribution metadata (GitLab project "
+        "license, conda-forge/package metadata) explicitly declare "
+        "GPL-3.0-only; COPYING lines 1-2 hold the GNU GPL version 3 text and "
+        "source headers refer to COPYING without an or-later clause. "
+        "TranSIESTA and TBtrans ship inside SIESTA 5.4.2 under GPL-3.0-only "
+        "(bundled components keep their own terms per NOTICE.txt)",
         "url": "https://siesta-project.org",
     },
     # --- materials / structure & configuration -------------------------------

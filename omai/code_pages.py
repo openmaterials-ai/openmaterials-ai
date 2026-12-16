@@ -377,6 +377,7 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
         toc.append(("releases", "Releases"))
     toc += [("references", "References"), ("cite", "How to cite")]
     toc_html = "".join(f'<a href="#{a}">{esc(t)}</a>' for a, t in toc)
+    extra_sections = "".join(f"\n      {part}\n" for part in (runs_html, rel_html) if part)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -442,7 +443,7 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
         <p>Each quantity with the interface the representation records.</p>
         <ul class="serves">{served}</ul>
       </section>
-{f"\n      {runs_html}\n" if runs_html else ""}{f"\n      {rel_html}\n" if rel_html else ""}
+{extra_sections}
       <section class="gsec" id="references">
         <h2>References</h2>
         {ref_sections}

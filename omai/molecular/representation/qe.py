@@ -43,12 +43,26 @@ Conventions and traps this module pins down:
 
 from __future__ import annotations
 
+from types import MappingProxyType
+
 from omai.molecular.operator.edges import compute_reaction_barrier
 from omai.molecular.operator.nodes import REACTION_BARRIER
 from omai.representation.adapter import (
     OperatorRepresentationSpec,
     SpaceRepresentationSpec,
 )
+
+# Structured source of truth for QE 7.5 applied electric-field conventions.
+QE_EFIELD_CONVENTIONS = MappingProxyType({
+    "qe_release": "7.5",
+    "sawtooth_unit_v_per_a": 51.4220674763,
+    "esm_bc2_unit_v_per_a": 25.7110337382,
+    "uniform_esm_bc_allowed": ("bc2",),
+    "uniform_esm_bc_excluded": ("bc3",),
+    "sawtooth_bare_ionic_force_sign_plus_z": +1,
+    "esm_bc2_bare_ionic_force_sign_plus_z": -1,
+    "equivalent_esm_efield_over_eamp": -2.0,
+})
 
 QE_REACTION_BARRIER = SpaceRepresentationSpec(
     space=REACTION_BARRIER,

@@ -6,13 +6,13 @@
   {
    "node": "BallisticConductance",
    "uid": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb",
-   "api": "tbtrans 5.4.2 zero-bias (TS.Voltage 0 eV) k_||-averaged per-spin transmission at E_F from <SystemLabel>.TBT.AVTRANS_<El1>-<El2> / <SystemLabel>.TBT.nc (2 * (e^2/h) * T_1 for nspin=1) or <SystemLabel>.TBT_{UP,DN}.AVTRANS_<El1>-<El2> / <SystemLabel>.TBT_{UP,DN}.nc ((e^2/h) * (T_up + T_dn) for collinear nspin=2), siemens per transverse supercell",
+   "api": "tbtrans 5.4.2 zero-bias (TS.Voltage 0 eV) per-spin transmission at E_F from k_||-averaged ASCII <SystemLabel>.TBT.AVTRANS_<El1>-<El2> (E in eV) or k-resolved NetCDF <SystemLabel>.TBT.nc (E/mu/kT in Ry, weighted once by wkpt; 2 * (e^2/h) * T_1 for nspin=1), or from <SystemLabel>.TBT_{UP,DN}.AVTRANS_<El1>-<El2> / <SystemLabel>.TBT_{UP,DN}.nc ((e^2/h) * (T_up + T_dn) for collinear nspin=2), siemens per transverse supercell",
    "unit": "siemens"
   },
   {
    "node": "JunctionCurrent",
    "uid": "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a",
-   "api": "transiesta 5.4.2 (TS.Voltage, TS.ChemPots, zero-bias .TSDE restart) + tbtrans 5.4.2 stdout directed per-spin current '<El1> -> <El2>, V [V] / I [A]: ...' (2 * I_1 for nspin=1; I_up + I_dn for collinear nspin=2), or eV-grid Landauer integral of directional T from <SystemLabel>.TBT[_UP|_DN].AVTRANS_<El1>-<El2> / <SystemLabel>.TBT[_UP|_DN].nc (ampere per transverse supercell; .TBT.nc stores no scalar integrated TBT.Current)",
+   "api": "transiesta 5.4.2 (TS.Voltage, TS.ChemPots, zero-bias .TSDE restart) + tbtrans 5.4.2 stdout directed per-spin current '<El1> -> <El2>, V [V] / I [A]: ...' (2 * I_1 for nspin=1; I_up + I_dn for collinear nspin=2), or Landauer integral of directional T from ASCII <SystemLabel>.TBT[_UP|_DN].AVTRANS_<El1>-<El2> (E in eV, already k-averaged) or NetCDF <SystemLabel>.TBT[_UP|_DN].nc (E, mu, kT in Ry with unit='Ry': validate unit attributes, convert E/mu/kT/dE from Ry to eV via 13.605693122994 eV/Ry, weight k-resolved T by wkpt once; .TBT.nc stores no scalar integrated TBT.Current), ampere per transverse supercell",
    "unit": "ampere"
   }
  ]
