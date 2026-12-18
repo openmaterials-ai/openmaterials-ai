@@ -157,6 +157,11 @@ ELECTRICAL_CONDUCTIVITY = Dimension("electrical_conductivity", (-1, -3, 3, 0, 0,
 # The conductance a resistive-switching device programs and reads; the analog
 # device-metrology ConductanceState node carries it. Canonical unit the siemens.
 CONDUCTANCE = Dimension("conductance", (-1, -2, 3, 0, 0, 2, 0))
+# Electric current: the SI base dimension I (0,0,0,0,0,1,0), the ampere.
+# Distinct from CONDUCTANCE (-1,-2,3,0,0,2,0), VOLTAGE (1,2,-3,0,0,-1,0), and
+# ELECTRIC_CHARGE (0,0,1,0,0,1,0), satisfying CURRENT = CONDUCTANCE * VOLTAGE =
+# ELECTRIC_CHARGE / TIME. The electronic-transport JunctionCurrent node carries it.
+CURRENT = Dimension("current", (0, 0, 0, 0, 0, 1, 0))
 # Electric charge, the coulomb (current times time): the elementary charge q_e
 # that turns k_B T into a thermal voltage in the thermionic-emission law.
 ELECTRIC_CHARGE = Dimension("electric_charge", (0, 0, 1, 0, 0, 1, 0))
@@ -260,6 +265,7 @@ DIMENSIONS: dict[str, Dimension] = {
         MAGNETIC_MOMENT,
         ELECTRICAL_CONDUCTIVITY,
         CONDUCTANCE,
+        CURRENT,
         ELECTRIC_CHARGE,
         CURRENT_PER_TEMPERATURE_SQUARED,
         SEEBECK,

@@ -1,0 +1,108 @@
+{
+  "key": "transiesta",
+  "headline": "TranSIESTA: open-boundary DFT-NEGF quantum transport in SIESTA",
+  "claim": "A GPL-3.0-only non-equilibrium Green's function transport solver inside SIESTA 5.4.2 paired with TBtrans for zero-bias conductance and finite-bias current.",
+  "hero": {
+    "glyph": "wave",
+    "title": "Self-consistent open-boundary NEGF",
+    "text": "TranSIESTA solves the open-boundary Kohn-Sham density matrix under finite bias with complex-contour and real-axis quadrature, and TBtrans evaluates Landauer transmission and current (Papior 2017)."
+  },
+  "features": [
+    {
+      "glyph": "orbital",
+      "title": "Localized PAO basis and MeshCutoff",
+      "text": "Uses SIESTA's finite-support numerical atomic orbitals and norm-conserving pseudopotentials. Converging DZP against TZP is essential across tunnel gaps (Papior 2017)."
+    },
+    {
+      "glyph": "grid",
+      "title": "Complex-contour and bias quadrature",
+      "text": "Equilibrium charge uses a complex-plane contour while finite bias integrates the real-axis window with converged broadening eta and transverse k-mesh (Papior 2017)."
+    },
+    {
+      "glyph": "interface",
+      "title": "Semi-infinite electrode self-energies",
+      "text": "Periodic electrode Hamiltonians (.TSHS) supply left and right self-energies and bulk Hartree boundaries for open-boundary transport (Papior 2017)."
+    },
+    {
+      "glyph": "layers",
+      "title": "GPL-3.0-only inside SIESTA 5.4.2",
+      "text": "TranSIESTA and TBtrans ship inside SIESTA 5.4.2 under GPL-3.0-only (SIESTA COPYING). Bundled components keep their own licenses per NOTICE.txt (SIESTA NOTICE.txt)."
+    }
+  ],
+  "facts": [
+    {
+      "value": "GPLv3",
+      "label": "GPL-3.0-only, SIESTA 5.4.2 COPYING",
+      "source": "SIESTA COPYING"
+    },
+    {
+      "value": "5.4.2",
+      "label": "SIESTA release pinning TranSIESTA and TBtrans",
+      "source": "SIESTA 5.4.2"
+    }
+  ],
+  "workflow": [
+    {
+      "title": "Run periodic electrodes",
+      "text": "Compute bulk periodic electrode Hamiltonians (.TSHS) with matched transverse k-mesh."
+    },
+    {
+      "title": "Solve TranSIESTA SCF",
+      "text": "Converge zero-bias .TSDE, then run transiesta at TS.Voltage with Eq and nEq contours."
+    },
+    {
+      "title": "Run TBtrans",
+      "text": "Evaluate directional T (TBT.T.All true) and per-spin current on a dense k_|| mesh."
+    },
+    {
+      "title": "Verify conservation",
+      "text": "Apply 2x (nspin=1) or UP+DN (nspin=2); check |I_{L->R} + I_{R->L}| and PAO basis."
+    }
+  ],
+  "applications": [
+    {
+      "glyph": "wave",
+      "title": "Multi-terminal NEGF transport",
+      "source": "Papior 2017",
+      "text": "Papior et al. (2017) generalize TranSIESTA and TBtrans to N electrodes with arbitrary chemical potentials and temperatures, block-tridiagonal inversion, and real-space self-energies."
+    },
+    {
+      "glyph": "orbital",
+      "title": "SIESTA 5 ecosystem integration",
+      "source": "Garcia 2020",
+      "text": "Garcia et al. (2020) document TranSIESTA and TBtrans within the modular SIESTA ecosystem alongside norm-conserving PSML pseudopotentials, localized PAO bases, and MPI parallelism."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Papior 2017",
+      "doi": "10.1016/j.cpc.2016.09.022"
+    },
+    {
+      "label": "Garcia 2020",
+      "doi": "10.1063/5.0005077"
+    },
+    {
+      "label": "SIESTA 5.4.2",
+      "url": "https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab"
+    },
+    {
+      "label": "SIESTA COPYING",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/COPYING"
+    },
+    {
+      "label": "SIESTA NOTICE.txt",
+      "url": "https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/NOTICE.txt"
+    }
+  ],
+  "detail": [
+    {
+      "heading": "Open-boundary NEGF transport",
+      "text": "TranSIESTA (SolutionMethod transiesta inside SIESTA 5.4.2, GPL-3.0-only per SIESTA COPYING) solves the open-boundary Kohn-Sham equations with semi-infinite periodic electrodes from a converged zero-bias .TSDE restart, using contour.eq inside TS.ChemPot.<name> and named TS.Contour.<segment> blocks plus real-axis TS.Contours.nEq quadrature (Papior 2017; Garcia 2020). TBtrans writes k-averaged ASCII .AVTRANS_<El1>-<El2> spectra in eV and k-resolved NetCDF .TBT[_UP|_DN].nc files with E, mu, and kT in Ry (13.605693122994 eV/Ry), requiring unit-attribute validation and consistent conversion (SIESTA 5.4.2)."
+    },
+    {
+      "heading": "Served quantities and 5.4.2 spin conventions",
+      "text": "TranSIESTA serves zero-bias BallisticConductance (S) and isothermal finite-bias JunctionCurrent (A, V_bias = (mu_L - mu_R)/e, T_L = T_R = T, positive I = electron flow L -> R) per transverse supercell. SIESTA 5.4.2 supports unpolarized (nspin=1, 2x per-spin TBtrans output) and collinear polarized (nspin=2, _UP + _DN once) only; non-collinear and spin-orbit transport are unsupported in 5.4.2. Runs verify DZP-vs-TZP PAO convergence, eta, k_|| mesh, Hartree matching, isothermal reversal, and |I_{L->R} + I_{R->L}| / max(|I_{L->R}|, |I_{R->L}|, 1 pA) < 1e-3 (1 pA floor after spin normalization) via TBT.T.All true (Papior 2017; SIESTA 5.4.2)."
+    }
+  ]
+}

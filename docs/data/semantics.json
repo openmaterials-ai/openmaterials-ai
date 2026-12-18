@@ -1213,6 +1213,39 @@
 },
 {
 "curated": [
+"ballistic-conductance",
+"ballistic-transport",
+"landauer-conductance",
+"negf-transport",
+"quantum-conductance"
+],
+"id": "BallisticConductance",
+"kind": "node",
+"labels": [
+"BallisticConductance",
+"G_{bal}",
+"ballistic conductance"
+],
+"uid": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb"
+},
+{
+"curated": [
+"ballistic-transport",
+"junction-current",
+"negf-current",
+"negf-transport"
+],
+"id": "JunctionCurrent",
+"kind": "node",
+"labels": [
+"I_{junc}",
+"JunctionCurrent",
+"junction current"
+],
+"uid": "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a"
+},
+{
+"curated": [
 "md-transport-coefficient-estimation"
 ],
 "id": "Diffusivity",
@@ -2752,6 +2785,36 @@
 "compute_carrier_mobility"
 ],
 "uid": "8de71440c5216dc390d9e5595d6e7dcc50a672fbc2c7c36400c04602cd1d2048"
+},
+{
+"curated": [
+"ballistic-conductance",
+"ballistic-transport",
+"landauer-conductance",
+"negf-transport"
+],
+"id": "compute_ballistic_conductance",
+"kind": "edge",
+"labels": [
+"compute ballistic conductance",
+"compute_ballistic_conductance"
+],
+"uid": "42bf85b7c7a561dc1b4427b1cdb844fde8f844e50fd1205e942d257211e1a5a1"
+},
+{
+"curated": [
+"ballistic-transport",
+"junction-current",
+"negf-current",
+"negf-transport"
+],
+"id": "compute_junction_current",
+"kind": "edge",
+"labels": [
+"compute junction current",
+"compute_junction_current"
+],
+"uid": "94acf69a3609d39ced405e3645f002861173ca6594bea23f727f012aa5e76dd0"
 },
 {
 "curated": [

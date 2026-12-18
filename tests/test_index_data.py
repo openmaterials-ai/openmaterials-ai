@@ -71,7 +71,7 @@ def test_write_index_emits_one_file_per_representation(tmp_path):
     # suffixing, because '-' < '.').
     assert set(files) == {f"{r}.json" for r in reps}
     assert len(files) == len(reps)
-    assert len(files) == 50  # 48 with almabte (2026-12-11), 49 with siesta (2026-12-11), 50 with boltztrap2 (2026-12-11)
+    assert len(files) == 51  # 48 with almabte, 49 with siesta, 50 with boltztrap2, 51 with transiesta
 
 
 def test_each_index_entry_uid_matches_live_node_id(tmp_path):
@@ -109,7 +109,7 @@ def test_qe_and_lammps_coverage_counts(tmp_path):
         assert doc["representation"] == rep
         assert len(doc["covers"]) == len(codes[rep]), \
             f"{rep} covers {len(doc['covers'])}, live build_codes says {len(codes[rep])}"
-    assert len(codes["qe"]) == 14
+    assert len(codes["qe"]) == 18
     assert len(codes["lammps"]) == 12
 
 

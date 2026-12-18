@@ -1876,13 +1876,13 @@
  "counts": {
   "formulas": {
    "local": 56,
-   "none": 55,
+   "none": 57,
    "physlib": 29,
    "stated": 0
   },
   "quantities": {
    "local": 47,
-   "none": 71,
+   "none": 73,
    "physlib": 25,
    "stated": 0
   }
@@ -1955,6 +1955,18 @@
    ],
    "rung": "local",
    "tier": "Stability"
+  },
+  "compute_ballistic_conductance": {
+   "bindings": [],
+   "inputs": [
+    "Structure",
+    "Potential"
+   ],
+   "outputs": [
+    "BallisticConductance"
+   ],
+   "rung": "none",
+   "tier": "Electronic transport"
   },
   "compute_band_gap": {
    "bindings": [],
@@ -2475,6 +2487,19 @@
    ],
    "rung": "local",
    "tier": "Scattering"
+  },
+  "compute_junction_current": {
+   "bindings": [],
+   "inputs": [
+    "Structure",
+    "Potential",
+    "Temperature"
+   ],
+   "outputs": [
+    "JunctionCurrent"
+   ],
+   "rung": "none",
+   "tier": "Electronic transport"
   },
   "compute_kappa[transport_model=qhgk]": {
    "bindings": [],
@@ -3774,6 +3799,12 @@
    "rung": "none",
    "via": null
   },
+  "BallisticConductance": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "BandGap": {
    "bindings": [],
    "related": [],
@@ -4184,6 +4215,12 @@
    "via": "formulas"
   },
   "IsotopeAbundances": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "JunctionCurrent": {
    "bindings": [],
    "related": [],
    "rung": "none",
@@ -4959,7 +4996,7 @@
    "theorems": 1
   },
   {
-   "formulas": 5,
+   "formulas": 7,
    "name": "Electronic transport",
    "theorems": 5
   },

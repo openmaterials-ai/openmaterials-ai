@@ -12,7 +12,7 @@
  "AssessedDatabase": [
   9,
   0,
-  3
+  4
  ],
  "AtomCount": [
   0,
@@ -23,6 +23,11 @@
   0,
   0,
   3
+ ],
+ "BallisticConductance": [
+  12,
+  0,
+  1
  ],
  "BandGap": [
   6,
@@ -61,8 +66,8 @@
  ],
  "CarrierMobility": [
   12,
-  1,
-  1
+  2,
+  3
  ],
  "CellVolume": [
   0,
@@ -72,7 +77,7 @@
  "ChemicalPotential": [
   9,
   3,
-  2
+  3
  ],
  "ClassificationAccuracy": [
   16,
@@ -92,7 +97,7 @@
  "ConductanceState": [
   16,
   2,
-  8
+  9
  ],
  "ConductanceWindow": [
   16,
@@ -161,8 +166,8 @@
  ],
  "ElectricalConductivity[carrier=electronic]": [
   12,
-  1,
-  2
+  2,
+  4
  ],
  "ElectricalConductivity[carrier=ionic]": [
   13,
@@ -181,8 +186,8 @@
  ],
  "ElectronicThermalConductivity": [
   12,
-  1,
-  3
+  2,
+  5
  ],
  "EnergyAboveHull": [
   8,
@@ -319,6 +324,11 @@
   3,
   7
  ],
+ "JunctionCurrent": [
+  12,
+  1,
+  2
+ ],
  "Linewidth[channel=anharmonic_3ph]": [
   3,
   0,
@@ -332,12 +342,12 @@
  "Linewidth[channel=isotope]": [
   3,
   0,
-  4
+  3
  ],
  "Linewidth[channel=total]": [
   3,
   2,
-  3
+  4
  ],
  "MagneticMoment": [
   6,
@@ -382,7 +392,7 @@
  "MolarEnthalpy": [
   9,
   1,
-  4
+  2
  ],
  "MolarEntropy": [
   2,
@@ -531,8 +541,8 @@
  ],
  "SeebeckCoefficient": [
   12,
-  1,
-  4
+  2,
+  6
  ],
  "SetVoltage": [
   16,
@@ -607,7 +617,7 @@
  "ThermalConductivity[effective_medium=nan,orientation=random]": [
   15,
   1,
-  5
+  6
  ],
  "ThermalConductivity[role=filler]": [
   15,
@@ -617,7 +627,7 @@
  "ThermalConductivity[role=matrix]": [
   15,
   0,
-  6
+  5
  ],
  "ThermalConductivity[transport_model=green_kubo]": [
   5,
@@ -702,7 +712,7 @@
  "WorkFunction": [
   16,
   0,
-  9
+  8
  ],
  "YoungsModulus": [
   7,

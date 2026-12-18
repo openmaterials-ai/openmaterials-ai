@@ -4599,6 +4599,13 @@
         "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
+        "id": "BallisticConductance",
+        "uid": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "Physlib has no electronic scattering, density-of-states or dielectric model; the Boltzmann coefficients are anchored to Physlib's ThermoelectricMaterial for the coefficient axioms and the figure of merit, and the mobility, electronic DOS and static dielectric tensor carry local proofs."
+      },
+      {
         "id": "BandGap",
         "uid": "7164425d1695208e46171b5030c938c3545c180b57018d51748d0507f9f08135",
         "binding_ids": [],
@@ -5073,6 +5080,13 @@
         "binding_ids": [],
         "status": "gap",
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas."
+      },
+      {
+        "id": "JunctionCurrent",
+        "uid": "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "Physlib has no electronic scattering, density-of-states or dielectric model; the Boltzmann coefficients are anchored to Physlib's ThermoelectricMaterial for the coefficient axioms and the figure of merit, and the mobility, electronic DOS and static dielectric tensor carry local proofs."
       },
       {
         "id": "Linewidth[channel=anharmonic_3ph]",
@@ -5839,6 +5853,23 @@
         "reason": "No current Physlib matching reference-state, convex-hull, surface, adsorption, reaction, or grain-boundary formula model identified. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
       },
       {
+        "id": "compute_ballistic_conductance",
+        "uid": "42bf85b7c7a561dc1b4427b1cdb844fde8f844e50fd1205e942d257211e1a5a1",
+        "domain": "electronic_transport",
+        "formula_sha256": "fdb9f08be82e44b15617efe3592201cffb91c259ea9d0967987bfd019b97a4ca",
+        "formula_latex": "G_{bal} = G_{bal}^{LB}{\\left(\\mathcal{S},V \\right)}",
+        "inputs": [
+          "Structure",
+          "Potential"
+        ],
+        "outputs": [
+          "BallisticConductance"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "Physlib has no electronic scattering, density-of-states or dielectric model; the Boltzmann coefficients are anchored to Physlib's ThermoelectricMaterial for the coefficient axioms and the figure of merit, and the mobility, electronic DOS and static dielectric tensor carry local proofs."
+      },
+      {
         "id": "compute_band_gap",
         "uid": "25e07a60a3f641abc12987675165b1195ea8ed9d7adff7217736c7bdfd824b1a",
         "domain": "dft_ground_state",
@@ -6547,6 +6578,24 @@
         ],
         "status": "local",
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "compute_junction_current",
+        "uid": "94acf69a3609d39ced405e3645f002861173ca6594bea23f727f012aa5e76dd0",
+        "domain": "electronic_transport",
+        "formula_sha256": "830a4d70febeec462c079e4e8fa1f619cfaeb159b1dd361b9df0d7af5872aee9",
+        "formula_latex": "I_{junc} = I_{junc}^{NEGF}{\\left(\\mathcal{S},V,T,V_{bias} \\right)}",
+        "inputs": [
+          "Structure",
+          "Potential",
+          "Temperature"
+        ],
+        "outputs": [
+          "JunctionCurrent"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "Physlib has no electronic scattering, density-of-states or dielectric model; the Boltzmann coefficients are anchored to Physlib's ThermoelectricMaterial for the coefficient axioms and the figure of merit, and the mobility, electronic DOS and static dielectric tensor carry local proofs."
       },
       {
         "id": "compute_kappa[transport_model=qhgk]",
@@ -8298,9 +8347,9 @@
     ]
   },
   "coverage": {
-    "nodes_total": 143,
+    "nodes_total": 145,
     "nodes_mapped": 35,
-    "operators_total": 140,
+    "operators_total": 142,
     "operators_mapped": 29,
     "nodes_local": 44,
     "operators_local": 56,

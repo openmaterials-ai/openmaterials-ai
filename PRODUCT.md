@@ -1,8 +1,8 @@
 # OpenMaterials: product overview
 
-OpenMaterials is an open, versioned map of materials physics. It links **143 physical quantities** through **140 executable symbolic operators** across **19 tiers**, records which of **50 simulation codes and workflows** compute each quantity with their interfaces, citations, and licenses, and attaches **90 sourced values** (84 simulations, 6 measurements) with full provenance and SHA-256 content hashes.
+OpenMaterials is an open, versioned map of materials physics. It links **145 physical quantities** through **142 symbolic operators** (closed-form executable edges and opaque solver edges) across **19 tiers**, records which of **51 simulation codes and workflows** compute each quantity with their interfaces, citations, and licenses, and attaches **90 sourced values** (84 simulations, 6 measurements) with full provenance and SHA-256 content hashes.
 
-Look up any quantity to inspect its formula, its Lean 4 dimension and compiled theorems (138 node dimensions and 85 proven operators on Lean 4.35.0), the codes that produce it, and every committed value side by side. The data is plain JSON under **CC BY 4.0** and the `omai` Python kernel (`pip install openmaterials-ai`) is **Apache 2.0**.
+Look up any quantity to inspect its formula, its Lean 4 dimension and compiled theorems (140 node dimensions and 85 proven operators on Lean 4.35.0), the codes that produce it, and every committed value side by side. The data is plain JSON under **CC BY 4.0** and the `omai` Python kernel (`pip install openmaterials-ai`) is **Apache 2.0**.
 
 - Interactive map: [openmaterials.ai/map/](https://openmaterials.ai/map/)
 - Codes bibliography: [openmaterials.ai/codes/](https://openmaterials.ai/codes/)

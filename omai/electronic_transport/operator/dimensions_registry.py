@@ -23,6 +23,8 @@ from __future__ import annotations
 
 from omai.operator.dimcheck import register_symbol_dimensions
 from omai.operator.dimensions import (
+    CONDUCTANCE,
+    CURRENT,
     DIMENSIONLESS,
     ELECTRICAL_CONDUCTIVITY,
     MOBILITY,
@@ -36,4 +38,6 @@ register_symbol_dimensions({
     "S": SEEBECK,
     r"\kappa_e": THERMAL_CONDUCTIVITY,
     r"\mu_e": MOBILITY,
+    r"G_{bal}": CONDUCTANCE,
+    r"I_{junc}": CURRENT,
 })

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TranSIESTA | OpenMaterials</title>
+<meta name="description" content="Open-boundary DFT-NEGF quantum transport in SIESTA. TranSIESTA on the OpenMaterials map: the quantities it computes, the papers that describe it, and studies that cite it.">
+<link rel="canonical" href="https://openmaterials.ai/codes/transiesta/">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="openmaterials.ai">
+<meta property="og:title" content="TranSIESTA | OpenMaterials">
+<meta property="og:description" content="Open-boundary DFT-NEGF quantum transport in SIESTA.">
+<meta property="og:url" content="https://openmaterials.ai/codes/transiesta/">
+<meta property="og:image" content="https://openmaterials.ai/assets/og/codes/transiesta.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TranSIESTA: Open-boundary DFT-NEGF quantum transport in SIESTA. 2 quantities on the OpenMaterials map.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/code-page.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div data-site-header></div>
+
+<main class="frame" id="main">
+  <header class="page-head">
+    <p class="eyebrow">Code</p>
+    <h1>TranSIESTA</h1>
+    <p class="lede">Open-boundary DFT-NEGF quantum transport in SIESTA.</p>
+  </header>
+
+  <div class="page-body">
+    <nav class="toc gtoc" aria-label="Contents"><a href="#about">What TranSIESTA is</a><a href="#detail">In more detail</a><a href="#serves">On the map</a><a href="#references">References</a><a href="#cite">How to cite</a></nav>
+
+    <article class="prose gwrap">
+      <section class="gsec" id="about">
+        <h2>What TranSIESTA is</h2>
+        <p>TranSIESTA and TBtrans (inside SIESTA 5.4.2, GPL-3.0-only) solve open-boundary non-equilibrium Green&#x27;s function Kohn-Sham DFT with semi-infinite periodic electrodes for unpolarized and collinear spin-polarized junctions to compute zero-bias coherent ballistic conductance and isothermal finite-bias junction currents.</p>
+        <p class="code-links"><a href="https://siesta-project.org" rel="noopener">Website</a><a href="../../map/#code=transiesta">On the map</a><a href="../">All codes</a></p>
+        <p class="code-meta"><span class="code-license">License: GPL-3.0-only</span><a href="infographic/">Poster page</a><a href="../../assets/infographics/transiesta.png" download>Download the poster (PNG, 1920 × 1080)</a></p>
+      </section>
+
+      <section class="gsec" id="detail"><h2>In more detail</h2><h3>Open-boundary NEGF transport</h3><p>TranSIESTA (SolutionMethod transiesta inside <a class="info-cite" href="https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab" rel="noopener">SIESTA 5.4.2</a>, GPL-3.0-only per <a class="info-cite" href="https://gitlab.com/siesta-project/siesta/-/blob/e486d12067b96ff688179f0496d0ec21b6fae0ab/COPYING" rel="noopener">SIESTA COPYING</a>) solves the open-boundary Kohn-Sham equations with semi-infinite periodic electrodes from a converged zero-bias .TSDE restart, using contour.eq inside TS.ChemPot.&lt;name&gt; and named TS.Contour.&lt;segment&gt; blocks plus real-axis TS.Contours.nEq quadrature (<a class="info-cite" href="https://doi.org/10.1016/j.cpc.2016.09.022" rel="noopener">Papior 2017</a>; <a class="info-cite" href="https://doi.org/10.1063/5.0005077" rel="noopener">Garcia 2020</a>). TBtrans writes k-averaged ASCII .AVTRANS_&lt;El1&gt;-&lt;El2&gt; spectra in eV and k-resolved NetCDF .TBT[_UP|_DN].nc files with E, mu, and kT in Ry (13.605693122994 eV/Ry), requiring unit-attribute validation and consistent conversion (<a class="info-cite" href="https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab" rel="noopener">SIESTA 5.4.2</a>).</p><h3>Served quantities and 5.4.2 spin conventions</h3><p>TranSIESTA serves zero-bias BallisticConductance (S) and isothermal finite-bias JunctionCurrent (A, V_bias = (mu_L - mu_R)/e, T_L = T_R = T, positive I = electron flow L -&gt; R) per transverse supercell. <a class="info-cite" href="https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab" rel="noopener">SIESTA 5.4.2</a> supports unpolarized (nspin=1, 2x per-spin TBtrans output) and collinear polarized (nspin=2, _UP + _DN once) only; non-collinear and spin-orbit transport are unsupported in 5.4.2. Runs verify DZP-vs-TZP PAO convergence, eta, k_|| mesh, Hartree matching, isothermal reversal, and |I_{L-&gt;R} + I_{R-&gt;L}| / max(|I_{L-&gt;R}|, |I_{R-&gt;L}|, 1 pA) &lt; 1 × 10⁻³ (1 pA floor after spin normalization) via TBT.T.All true (<a class="info-cite" href="https://doi.org/10.1016/j.cpc.2016.09.022" rel="noopener">Papior 2017</a>; <a class="info-cite" href="https://gitlab.com/siesta-project/siesta/-/commit/e486d12067b96ff688179f0496d0ec21b6fae0ab" rel="noopener">SIESTA 5.4.2</a>).</p></section>
+
+      <section class="gsec" id="serves">
+        <h2>What it computes on the map</h2>
+        <p>2 quantities, drawn by tier with the data flow between them. Dashed boxes are intermediate quantities. Select one for its formula and the other codes that compute it.</p>
+        <figure class="submap-figure">
+          <div class="submap"><svg class="submap-svg fit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 226" width="500" height="226" role="group" aria-label="The quantities on the map, by tier, with the data flow between them"><defs><marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="sm-head"/></marker></defs><rect class="sm-col" x="12" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="24" y="31">Sources</text><rect class="sm-col" x="280" y="12" width="208" height="202" rx="4"/><text class="sm-tier" x="292" y="31">Electronic transport</text><path class="sm-edge" d="M208 128 C250 128 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 66 292 66" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 128 C250 128 250 128 292 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 66 C250 66 250 128 292 128" marker-end="url(#sm-arrow)"/><path class="sm-edge" d="M208 190 C250 190 250 128 292 128" marker-end="url(#sm-arrow)"/><a href="../../map/#node=Potential" class="sm-node sm-ctx"><title>Potential: Potential</title><rect x="24" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="62">Potential</text><text class="sm-sym" x="36" y="80">V</text></a><a href="../../map/#node=Structure" class="sm-node sm-ctx"><title>Atomic structure: Structure</title><rect x="24" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="124">Atomic structure</text><text class="sm-sym" x="36" y="142">𝒮</text></a><a href="../../map/#node=Temperature" class="sm-node sm-ctx"><title>Temperature: Temperature</title><rect x="24" y="166" width="184" height="48" rx="6"/><text class="sm-name" x="36" y="186">Temperature</text><text class="sm-sym" x="36" y="204">T</text></a><a href="../../map/#node=BallisticConductance" class="sm-node"><title>Ballistic conductance: BallisticConductance</title><rect x="292" y="42" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="62">Ballistic conductance</text><text class="sm-sym" x="304" y="80">G<tspan baseline-shift="sub" font-size="75%">bal</tspan></text></a><a href="../../map/#node=JunctionCurrent" class="sm-node"><title>Junction current: JunctionCurrent</title><rect x="292" y="104" width="184" height="48" rx="6"/><text class="sm-name" x="304" y="124">Junction current</text><text class="sm-sym" x="304" y="142">I<tspan baseline-shift="sub" font-size="75%">junc</tspan></text></a></svg></div>
+          <figcaption>
+            <a href="../../map/#code=transiesta">Open the full map</a><a href="https://openmaterials.ai/m/b408eca7e559/00000000000000000000000000c0">Share this submap</a>
+            <details><summary>Embed this submap</summary><pre>&lt;iframe src=&quot;https://openmaterials.ai/m/b408eca7e559/00000000000000000000000000c0?embed=1&quot; title=&quot;TranSIESTA on the OpenMaterials map&quot; width=&quot;100%&quot; height=&quot;480&quot; loading=&quot;lazy&quot; style=&quot;border:1px solid #EBEBEB;border-radius:6px&quot;&gt;&lt;/iframe&gt;</pre></details>
+          </figcaption>
+        </figure>
+        <p>Each quantity with the interface the representation records.</p>
+        <ul class="serves"><li><div class="serves-head"><a href="../../map/#node=BallisticConductance"><span class="bib-node">BallisticConductance</span></a><span class="bib-unit">S</span></div><span class="bib-api">tbtrans 5.4.2 zero-bias (TS.Voltage 0 eV) per-spin transmission at E_F from k_||-averaged ASCII &lt;SystemLabel&gt;.TBT.AVTRANS_&lt;El1&gt;-&lt;El2&gt; (E in eV) or k-resolved NetCDF &lt;SystemLabel&gt;.TBT.nc (E/mu/kT in Ry, weighted once by wkpt; 2 * (e^2/h) * T_1 for nspin=1), or from &lt;SystemLabel&gt;.TBT_{UP,DN}.AVTRANS_&lt;El1&gt;-&lt;El2&gt; / &lt;SystemLabel&gt;.TBT_{UP,DN}.nc ((e^2/h) * (T_up + T_dn) for collinear nspin=2), siemens per transverse supercell</span></li><li><div class="serves-head"><a href="../../map/#node=JunctionCurrent"><span class="bib-node">JunctionCurrent</span></a><span class="bib-unit">A</span></div><span class="bib-api">transiesta 5.4.2 (TS.Voltage, TS.ChemPots, zero-bias .TSDE restart) + tbtrans 5.4.2 stdout directed per-spin current &#x27;&lt;El1&gt; -&gt; &lt;El2&gt;, V [V] / I [A]: ...&#x27; (2 * I_1 for nspin=1; I_up + I_dn for collinear nspin=2), or Landauer integral of directional T from ASCII &lt;SystemLabel&gt;.TBT[_UP|_DN].AVTRANS_&lt;El1&gt;-&lt;El2&gt; (E in eV, already k-averaged) or NetCDF &lt;SystemLabel&gt;.TBT[_UP|_DN].nc (E, mu, kT in Ry with unit=&#x27;Ry&#x27;: validate unit attributes, convert E/mu/kT/dE from Ry to eV via 13.605693122994 eV/Ry, weight k-resolved T by wkpt once; .TBT.nc stores no scalar integrated TBT.Current), ampere per transverse supercell</span></li></ul>
+      </section>
+
+      <section class="gsec" id="references">
+        <h2>References</h2>
+        <p>No curated reference list yet. The citations recorded on the map representation are listed under How to cite.</p>
+      </section>
+
+      <section class="gsec" id="cite">
+        <h2>How to cite</h2>
+        <p class="bib-cite">N. Papior, N. Lorente, T. Frederiksen, A. Garcia, and M. Brandbyge, Improvements on non-equilibrium and transport Green function techniques: The next-generation TranSIESTA, Comput. Phys. Commun. 212, 8-24 (2017)</p><p><a href="https://doi.org/10.1016/j.cpc.2016.09.022" rel="noopener">doi.org/10.1016/j.cpc.2016.09.022</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+<div data-site-footer></div>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

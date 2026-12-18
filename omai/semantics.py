@@ -62,6 +62,19 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "crystal-polarization-calculation": ("BornCharges",),
     "force-field-parameterization": ("Potential",),
     "electronic-density-of-states": ("ElectronicDOS", "compute_electronic_dos"),
+    "ballistic-conductance": ("BallisticConductance", "compute_ballistic_conductance"),
+    "landauer-conductance": ("BallisticConductance", "compute_ballistic_conductance"),
+    "quantum-conductance": ("BallisticConductance",),
+    "junction-current": ("JunctionCurrent", "compute_junction_current"),
+    "negf-current": ("JunctionCurrent", "compute_junction_current"),
+    "ballistic-transport": (
+        "BallisticConductance", "JunctionCurrent",
+        "compute_ballistic_conductance", "compute_junction_current",
+    ),
+    "negf-transport": (
+        "BallisticConductance", "JunctionCurrent",
+        "compute_ballistic_conductance", "compute_junction_current",
+    ),
     "phonon-density-of-states": ("PhononDOS", "compute_dos"),
     "free-energy-surface": ("PotentialOfMeanForce", "sample_pmf"),
     "path-integral-molecular-dynamics": (

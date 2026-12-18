@@ -171,8 +171,9 @@ def test_no_node_uid_collisions_at_105_nodes():
     # parameter nodes.
     # 143 with VolumetricHeatSource (Sources tier) and
     # DevicePeakTemperatureRise[transport_model=fourier] (Device thermal tier).
+    # 145 with BallisticConductance and JunctionCurrent (Electronic transport tier).
     g = build_graph_dict(DOMAINS)
-    assert len(g["nodes"]) == 143
+    assert len(g["nodes"]) == 145
     uids = [n["uid"] for n in g["nodes"]]
     assert len(set(uids)) == len(uids), "node uid collision"
 

@@ -76,6 +76,7 @@ UNIT_DISPLAY: dict[str, str] = {
     "Ry_per_bohr2": "Ry/bohr²",
     "Ry_per_bohr3": "Ry/bohr³",
     "W_per_m_per_K": "W/(m K)",
+    "ampere": "A",
     "angstrom": "Å",
     "angstrom_cubed": "Å³",
     "angstrom_linear_THz": "Å THz",
@@ -94,6 +95,7 @@ UNIT_DISPLAY: dict[str, str] = {
     "ev_per_atom": "eV/atom",
     "gram_per_cm3": "g/cm³",
     "inverse_cm": "cm⁻¹",
+    "joule": "J",
     "kJ_per_mol": "kJ/mol",
     "kbar": "kbar",
     "kelvin": "K",
@@ -375,6 +377,7 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
         toc.append(("releases", "Releases"))
     toc += [("references", "References"), ("cite", "How to cite")]
     toc_html = "".join(f'<a href="#{a}">{esc(t)}</a>' for a, t in toc)
+    extra_sections = "".join(f"\n      {part}\n" for part in (runs_html, rel_html) if part)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -440,11 +443,7 @@ def page(key: str, rep: dict, reg: dict, refs: dict | None, text: dict, has_card
         <p>Each quantity with the interface the representation records.</p>
         <ul class="serves">{served}</ul>
       </section>
-
-      {runs_html}
-
-      {rel_html}
-
+{extra_sections}
       <section class="gsec" id="references">
         <h2>References</h2>
         {ref_sections}

@@ -1,9 +1,9 @@
 {
   "physlib_rev": "9b583cb6ef6e9cc537c4d4b786b508de1abbcf42",
   "lean_toolchain": "leanprover/lean4:v4.35.0",
-  "catalog_nodes": 143,
-  "fields": 145,
-  "encoded_fields": 140,
+  "catalog_nodes": 145,
+  "fields": 147,
+  "encoded_fields": 142,
   "opaque_fields": 5,
   "records": [
     {
@@ -86,6 +86,24 @@
         0
       ],
       "declaration": "OMAI.PhyslibBridge.ISQ.dimension_AtomicMass_field_parameter",
+      "status": "encoded"
+    },
+    {
+      "node": "BallisticConductance",
+      "node_uid": "ae4fdcf135a16c49ccc05f827efce343786c7847c84cbef5a48806c3663409eb",
+      "field": "G_bal",
+      "dimension": "conductance",
+      "indices": [],
+      "exponents": [
+        -1,
+        -2,
+        3,
+        0,
+        0,
+        2,
+        0
+      ],
+      "declaration": "OMAI.PhyslibBridge.ISQ.dimension_BallisticConductance_field_G_bal",
       "status": "encoded"
     },
     {
@@ -1240,6 +1258,24 @@
         0
       ],
       "declaration": "OMAI.PhyslibBridge.ISQ.dimension_IsotopeAbundances_field_g",
+      "status": "encoded"
+    },
+    {
+      "node": "JunctionCurrent",
+      "node_uid": "092680a86c28a62b42c30217b3da662fa754992339131ba4d402032eddf8a75a",
+      "field": "I_junc",
+      "dimension": "current",
+      "indices": [],
+      "exponents": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "declaration": "OMAI.PhyslibBridge.ISQ.dimension_JunctionCurrent_field_I_junc",
       "status": "encoded"
     },
     {

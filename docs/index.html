@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenMaterials | An open map of materials physics: quantities, formulas, codes and values</title>
-<meta name="description" content="OpenMaterials links 143 physical quantities through the formulas that connect them, and records which of 50 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.">
+<meta name="description" content="OpenMaterials links 145 physical quantities through the formulas that connect them, and records which of 51 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.">
 <link rel="canonical" href="https://openmaterials.ai/">
 <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="openmaterials.ai">
 <meta property="og:title" content="OpenMaterials | An open map of materials physics: quantities, formulas, codes and values">
-<meta property="og:description" content="OpenMaterials links 143 physical quantities through the formulas that connect them, and records which of 50 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.">
+<meta property="og:description" content="OpenMaterials links 145 physical quantities through the formulas that connect them, and records which of 51 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.">
 <meta property="og:url" content="https://openmaterials.ai/">
 <meta property="og:image" content="https://openmaterials.ai/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -26,8 +26,8 @@
 <script type="application/ld+json" id="om-jsonld">
 {"@context": "https://schema.org", "@graph": [
  {"@type": "Dataset", "@id": "https://openmaterials.ai/#map", "name": "OpenMaterials",
-  "description": "OpenMaterials links 143 physical quantities through the formulas that connect them, and records which of 50 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.",
-  "url": "https://openmaterials.ai/", "version": "c64f946a9e6f17284d7fbae75c4e7182e9e3d7038be96a0e07badcffe349d8a2",
+  "description": "OpenMaterials links 145 physical quantities through the formulas that connect them, and records which of 51 codes compute each one, with every published or simulated value and its source. Data CC BY 4.0, code Apache 2.0.",
+  "url": "https://openmaterials.ai/", "version": "83e5ec888be6f659748b6354ab966cca39253ce83bb4469a44259120cf1ac753",
   "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true,
   "creator": {"@id": "https://openmaterials.ai/#maintainer"}, "maintainer": {"@id": "https://openmaterials.ai/#maintainer"},
   "distribution": [
@@ -55,15 +55,15 @@
   <section class="hero">
     <div class="hero-text">
       <h1>An open map of materials physics</h1>
-      <p class="lede">OpenMaterials links <span data-bind="n-nodes">143</span> physical quantities through the formulas that connect them, and records which of <span data-bind="codes">50</span> codes compute each one. Look up a quantity to get its formula, the codes that produce it with their citations, and every published or simulated value with its source. Data CC BY 4.0, code Apache 2.0.</p>
+      <p class="lede">OpenMaterials links <span data-bind="n-nodes">145</span> physical quantities through the formulas that connect them, and records which of <span data-bind="codes">51</span> codes compute each one. Look up a quantity to get its formula, the codes that produce it with their citations, and every published or simulated value with its source. Data CC BY 4.0, code Apache 2.0.</p>
       <div class="cta-row">
         <a class="btn btn--primary" href="map/">Open the map</a>
         <a class="btn btn--secondary" href="#contribute">Contribute a value</a>
       </div>
       <dl class="ledger stamp">
-        <div><dt>Map version</dt><dd class="mono"><span data-bind="version12">c64f946a9e6f</span></dd></div>
-        <div><dt>Quantities</dt><dd class="mono"><span data-bind="n-nodes">143</span></dd></div>
-        <div><dt>Codes</dt><dd class="mono"><span data-bind="codes">50</span></dd></div>
+        <div><dt>Map version</dt><dd class="mono"><span data-bind="version12">83e5ec888be6</span></dd></div>
+        <div><dt>Quantities</dt><dd class="mono"><span data-bind="n-nodes">145</span></dd></div>
+        <div><dt>Codes</dt><dd class="mono"><span data-bind="codes">51</span></dd></div>
         <div><dt>Values</dt><dd class="mono"><span data-bind="n-values">90</span>, <span data-bind="n-meas">6</span> of them measured</dd></div>
       </dl>
     </div>
@@ -76,7 +76,7 @@
         <div><dt>Recorded runs</dt><dd>16.7 to 380</dd></div>
       </dl>
       <figcaption id="fig-1-cap">Thermal conductivity of crystalline silicon between 270 and 310 K, in W/(m K), on a log axis: one measurement (Glassbrenner and Slack 1964), five published calculations and eight recorded Tersoff runs. Each value keeps its conditions. The <a href="agreement/#silicon">agreement page</a> explains the spread.
-        <span class="src">Source: <a href="data/instances.json">instances.json</a>, map version <span data-bind="version12">c64f946a9e6f</span>.</span></figcaption>
+        <span class="src">Source: <a href="data/instances.json">instances.json</a>, map version <span data-bind="version12">83e5ec888be6</span>.</span></figcaption>
     </figure>
   </section>
 
@@ -88,9 +88,9 @@
       <section id="map">
         <h3>The map</h3>
         <dl class="ledger">
-          <div><dt>Quantities</dt><dd><span id="s-nodes">143 (129 observable, 11 hidden, 3 parameter)</span></dd></div>
-          <div><dt>Links</dt><dd><span id="s-links">325 (283 formula, 42 parameter)</span></dd></div>
-          <div><dt>Operators</dt><dd><span id="s-ops">140</span>, in <span id="s-tiers">19</span> tiers</dd></div>
+          <div><dt>Quantities</dt><dd><span id="s-nodes">145 (131 observable, 11 hidden, 3 parameter)</span></dd></div>
+          <div><dt>Links</dt><dd><span id="s-links">330 (288 formula, 42 parameter)</span></dd></div>
+          <div><dt>Operators</dt><dd><span id="s-ops">142</span>, in <span id="s-tiers">19</span> tiers</dd></div>
         </dl>
         <p>Each quantity is a typed node. An observable carries no gauge freedom, so codes given the same inputs should agree on it. A hidden quantity depends on a gauge choice, so codes can differ on it. An operator computes a quantity from its inputs, and its formula links carry the formula. A <a href="codes/">code representation</a> maps one code's outputs onto these nodes, with units and conventions.</p>
       </section>
@@ -139,7 +139,7 @@
     <dl class="ledger links-ledger">
       <div><dt><a href="agreement/">Cross-code agreement</a></dt><dd>Values of one quantity from different methods or codes, with the spread of each group.</dd></div>
       <div><dt><a href="lineage/">Lineage tour</a></dt><dd>One QHGK result for amorphous silicon, from its derivation to its lineage record.</dd></div>
-      <div><dt><a href="lean/">Lean</a></dt><dd><span data-bind="lean-ops">85</span> operators carry a compiled Lean theorem under stated conditions, and <span data-bind="lean-nodes">138</span> node dimensions are declared, at one pinned Physlib revision. The <a href="lean/roadmap/">roadmap</a> rates the rest.</dd></div>
+      <div><dt><a href="lean/">Lean</a></dt><dd><span data-bind="lean-ops">85</span> operators carry a compiled Lean theorem under stated conditions, and <span data-bind="lean-nodes">140</span> node dimensions are declared, at one pinned Physlib revision. The <a href="lean/roadmap/">roadmap</a> rates the rest.</dd></div>
       <div><dt><a href="guide/">Guide</a> and <a href="document/">Document</a></dt><dd>Install the omai kernel, load the graph and parse a paper. The full specification is in HTML and PDF, and the <a href="guide/#data">data files</a> are listed with their shapes.</dd></div>
       <div><dt><a href="codes/">Codes</a></dt><dd>A page for each code the map cites, with its interface, citation, DOI, license and submap.</dd></div>
     </dl>
@@ -182,16 +182,16 @@
   </section>
 
   <section class="close" id="cite">
-    <h2>Cite the map version you use: <span class="hash" data-bind="version12">c64f946a9e6f</span>.</h2>
-    <p class="cite-text">Da Vinci Labs. openmaterials.ai: an open map of materials physics. Map version <span data-bind="version12">c64f946a9e6f</span>. https://doi.org/10.5281/zenodo.25167524, accessed <span data-bind="today">2026-12-15</span>.</p>
+    <h2>Cite the map version you use: <span class="hash" data-bind="version12">83e5ec888be6</span>.</h2>
+    <p class="cite-text">Da Vinci Labs. openmaterials.ai: an open map of materials physics. Map version <span data-bind="version12">83e5ec888be6</span>. https://doi.org/10.5281/zenodo.25167524, accessed <span data-bind="today">2026-12-16</span>.</p>
     <figure class="code">
       <figcaption>BibTeX</figcaption>
-<pre>@misc{openmaterials-<span data-bind="version12">c64f946a9e6f</span>,
+<pre>@misc{openmaterials-<span data-bind="version12">83e5ec888be6</span>,
   author = {{Da Vinci Labs}},
   title  = {{openmaterials.ai}: an open map of materials physics},
   doi    = {10.5281/zenodo.25167524},
   url    = {https://openmaterials.ai},
-  note   = {Map version <span data-bind="version12">c64f946a9e6f</span>, accessed <span data-bind="today">2026-12-15</span>}
+  note   = {Map version <span data-bind="version12">83e5ec888be6</span>, accessed <span data-bind="today">2026-12-16</span>}
 }</pre>
     </figure>
     <div class="cta-row">
@@ -206,7 +206,7 @@
 <script>
 /* The counts, the map version and Fig. 1 refresh at load from data/summary.json (about 2 KB), which
    the map build writes from the files it summarizes. The static text is the value at map version
-   c64f946a9e6f and stays in place if the file cannot be read. */
+   83e5ec888be6 and stays in place if the file cannot be read. */
 (function () {
   function put(sel, text) {
     if (text == null) return;
