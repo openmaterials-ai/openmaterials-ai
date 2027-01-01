@@ -39,7 +39,7 @@ SPECIFIC_CURE_ENTHALPY = ObservableSpace(
 SPECIFIC_HEAT_CAPACITY_CONSTANT_P = ObservableSpace(
     name="SpecificHeatCapacityConstantP",
     fields=(Field("c_p_mass", SPECIFIC_HEAT_CAPACITY),),
-    tier="Composites",
+    tier="Composite",
     description=(
         "Constant-pressure mass-specific heat capacity c_p (J/(kg K)) measured by "
         "DSC (ASTM E1269) on a declared cure state, temperature, and mass basis. "
@@ -103,7 +103,7 @@ LINEAR_THERMAL_EXPANSION = ObservableSpace(
 LAMINA_THERMAL_STRESS = ObservableSpace(
     name="LaminaThermalStress",
     fields=(Field("sigma_22_lam", ENERGY_PER_LENGTH_CUBED),),
-    tier="Composites",
+    tier="Composite",
     description=(
         "Local tensile-positive transverse ply thermal stress sigma_22 (Pa) "
         "from 6-DOF reversible Classical Laminate Theory at declared ply, face "
@@ -223,7 +223,7 @@ LOSS_FACTOR_SHEAR = ObservableSpace(
 THERMAL_DIFFUSIVITY = ObservableSpace(
     name="ThermalDiffusivity",
     fields=(Field("a_th", DIFFUSIVITY),),
-    tier="Composites",
+    tier="Composite",
     description=(
         "Macroscopic directional thermal diffusivity a_th (m^2/s) measured by "
         "laser flash analysis (ASTM E1461). Distinct from Einstein mass self-diffusion "

@@ -724,7 +724,7 @@
    "description": "Constant-pressure mass-specific heat capacity c_p (J/(kg K)) measured by DSC (ASTM E1269) on a declared cure state, temperature, and mass basis. Distinct from per-cell molar QHA and ideal-gas molecular heat capacities.",
    "name": "SpecificHeatCapacityConstantP",
    "symbol": "c_{p,\\mathrm{mass}}",
-   "tier": "Composites"
+   "tier": "Composite"
   },
   "uid": "2eb96633c743186bc14ac0ed052cb701769a06635d155973862e1940bfeb43c4"
  },
@@ -1708,7 +1708,7 @@
    "description": "Local tensile-positive transverse ply thermal stress sigma_22 (Pa) from 6-DOF reversible Classical Laminate Theory at declared ply, face coordinate z, temperature, stress-free temperature, and restraint state.",
    "name": "LaminaThermalStress",
    "symbol": "\\sigma_{22}",
-   "tier": "Composites"
+   "tier": "Composite"
   },
   "uid": "7c1feb2d98345ee775dde99bb46af5c0cae388bcc4f6bf9d66360ddc7a1afb56"
  },
@@ -2402,7 +2402,7 @@
    "description": "Macroscopic directional thermal diffusivity a_th (m^2/s) measured by laser flash analysis (ASTM E1461). Distinct from Einstein mass self-diffusion (Diffusivity) and phonon ModalDiffusivity.",
    "name": "ThermalDiffusivity",
    "symbol": "a_{\\mathrm{th}}",
-   "tier": "Composites"
+   "tier": "Composite"
   },
   "uid": "a9719654c18c5a556d8ef01f378baa4fa1331b98b5a7fffe3c1a44594cab6b1e"
  },

@@ -2013,7 +2013,7 @@
     "LaminaThermalStress"
    ],
    "rung": "none",
-   "tier": "Composites"
+   "tier": "Composite"
   },
   "combine_kappa_wigner": {
    "bindings": [],
@@ -5342,7 +5342,7 @@
    "theorems": 3
   },
   {
-   "formulas": 4,
+   "formulas": 5,
    "name": "Composite",
    "theorems": 4
   },
@@ -5359,11 +5359,6 @@
   {
    "formulas": 1,
    "name": "Device thermal",
-   "theorems": 0
-  },
-  {
-   "formulas": 1,
-   "name": "Composites",
    "theorems": 0
   }
  ],
