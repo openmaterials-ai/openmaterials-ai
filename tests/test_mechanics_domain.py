@@ -43,7 +43,7 @@ def test_mechanics_domain_in_domains_between_ground_state_and_stability():
         "thermochemistry", "quasiharmonic", "molecular",
         "electronic_transport", "materials", "thermodynamic_identities",
         "composites", "analog_device_metrology", "cure_kinetics",
-        "device_thermal"]
+        "device_thermal", "thermoset_continuum"]
 
 
 def test_mechanics_domain_declares_mechanics_tier():
@@ -172,8 +172,9 @@ def test_no_node_uid_collisions_at_105_nodes():
     # 143 with VolumetricHeatSource (Sources tier) and
     # DevicePeakTemperatureRise[transport_model=fourier] (Device thermal tier).
     # 145 with BallisticConductance and JunctionCurrent (Electronic transport tier).
+    # 165 with 20 thermoset-continuum quantities (chemo-rheology, DMA, CLT, LFA metrology).
     g = build_graph_dict(DOMAINS)
-    assert len(g["nodes"]) == 145
+    assert len(g["nodes"]) == 165
     uids = [n["uid"] for n in g["nodes"]]
     assert len(set(uids)) == len(uids), "node uid collision"
 

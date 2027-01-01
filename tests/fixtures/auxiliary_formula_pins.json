@@ -15,6 +15,14 @@
   "name": "evaluate_reservoir_classification",
   "auxiliary_sha256": "1dea24cf1aa1dc6a30d5fee3b525fb333faa29380f709e9aab5d4cb7e875186d"
  },
+ "67646732e4fb81fd2a1f324d583a3c0d6b1c9a088d6411ec4394cd689e8fe385": {
+  "name": "clt_lamina_thermal_stress",
+  "auxiliary_sha256": "7ffaf895cd55dfd38c218eb5da938a19c2a9e96b71b83a0503adfddab1b1442b"
+ },
+ "8b62827906a10a2d3ac918de371a551a9d73abb1e69dbcb54715a7ea1d78b419": {
+  "name": "astm_d7264_flexural_modulus",
+  "auxiliary_sha256": "d6008cd62f1fcd2326f621a5f5b9aeb4694937437a54179a2b4746dd5248a184"
+ },
  "93c6afe349f877656a16d18074e195ac4257226ce9d863d7f5d10ce96b679715": {
   "name": "compute_participation_ratio",
   "auxiliary_sha256": "b10d97b494bd2128fddaa730a929ea881962935573ca34ad7d682b66c060afaf"

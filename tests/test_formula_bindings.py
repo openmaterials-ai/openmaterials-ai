@@ -84,8 +84,8 @@ def test_complete_inventory_uses_actual_domains_not_graph_links(payload):
     assert {name: row["uid"] for name, row in nodes.items()} == {
         row["id"]: row["uid"] for row in graph["nodes"]}
     actual = {op.name: op for domain in DOMAINS for op in domain.edges}
-    assert len(nodes) == 145
-    assert len(operators) == 142
+    assert len(nodes) == 165
+    assert len(operators) == 160
     assert set(operators) == set(actual)
     for name, op in actual.items():
         assert operators[name]["uid"] == edge_id(op, node_id)
@@ -462,7 +462,10 @@ def test_an_identity_shows_output_equals_input():
         assert ops[name].formula is sp.true and formula_fingerprint(ops[name].formula) == "true"
         assert operator_latex(ops[name], symbols) == latex
     graph = {n["id"]: n for n in build_graph_dict(DOMAINS)["nodes"]}
-    assert graph["ThermalConductivity"]["formulas"] == [{"op": k, "latex": v} for k, v in want.items()]
+    tc_formulas = {row["op"]: row["latex"] for row in graph["ThermalConductivity"]["formulas"]}
+    for k, v in want.items():
+        assert tc_formulas[k] == v
+    assert "astm_e1461_thermal_conductivity" in tc_formulas
     rows = {op["id"]: op for op in catalog_inventory()["operators"]}
     assert {k: rows[k]["formula_latex"] for k in want} == want
     # any other formula prints as sympy prints it

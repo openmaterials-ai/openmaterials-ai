@@ -46,7 +46,7 @@ def test_stability_domain_in_domains_between_mechanics_and_materials():
         "thermochemistry", "quasiharmonic", "molecular",
         "electronic_transport", "materials", "thermodynamic_identities",
         "composites", "analog_device_metrology", "cure_kinetics",
-        "device_thermal"]
+        "device_thermal", "thermoset_continuum"]
 
 
 def test_stability_domain_declares_stability_tier():

@@ -1876,19 +1876,31 @@
  "counts": {
   "formulas": {
    "local": 56,
-   "none": 57,
+   "none": 75,
    "physlib": 29,
    "stated": 0
   },
   "quantities": {
-   "local": 47,
-   "none": 73,
-   "physlib": 25,
+   "local": 46,
+   "none": 95,
+   "physlib": 24,
    "stated": 0
   }
  },
  "format": 1,
  "formulas": {
+  "ambient_process_outlife": {
+   "bindings": [],
+   "inputs": [
+    "Temperature",
+    "CureConversion"
+   ],
+   "outputs": [
+    "ProcessOutlife"
+   ],
+   "rung": "none",
+   "tier": "Cure kinetics"
+  },
   "apply_conductance_drift": {
    "bindings": [
     "analog-device-metrology"
@@ -1917,6 +1929,30 @@
    "rung": "local",
    "tier": "Harmonic"
   },
+  "astm_d7264_flexural_modulus": {
+   "bindings": [],
+   "inputs": [
+    "YoungsModulus"
+   ],
+   "outputs": [
+    "FlexuralModulus"
+   ],
+   "rung": "none",
+   "tier": "Mechanics"
+  },
+  "astm_e1461_thermal_conductivity": {
+   "bindings": [],
+   "inputs": [
+    "ThermalDiffusivity",
+    "MassDensity",
+    "SpecificHeatCapacityConstantP"
+   ],
+   "outputs": [
+    "ThermalConductivity"
+   ],
+   "rung": "none",
+   "tier": "Transport"
+  },
   "autocorrelate_heat_current": {
    "bindings": [
     "md-correlation-estimators"
@@ -1929,6 +1965,55 @@
    ],
    "rung": "local",
    "tier": "Molecular dynamics"
+  },
+  "castro_macosko_arrhenius_viscosity": {
+   "bindings": [],
+   "inputs": [
+    "Temperature",
+    "CureConversion"
+   ],
+   "outputs": [
+    "DynamicViscosity"
+   ],
+   "rung": "none",
+   "tier": "Cure kinetics"
+  },
+  "castro_macosko_wlf_fixed_ref": {
+   "bindings": [],
+   "inputs": [
+    "Temperature",
+    "CureConversion"
+   ],
+   "outputs": [
+    "DynamicViscosity"
+   ],
+   "rung": "none",
+   "tier": "Cure kinetics"
+  },
+  "castro_macosko_wlf_moving_tg": {
+   "bindings": [],
+   "inputs": [
+    "Temperature",
+    "CureConversion",
+    "GlassTransitionTemperature"
+   ],
+   "outputs": [
+    "DynamicViscosity"
+   ],
+   "rung": "none",
+   "tier": "Cure kinetics"
+  },
+  "clt_lamina_thermal_stress": {
+   "bindings": [],
+   "inputs": [
+    "LinearThermalExpansion",
+    "Temperature"
+   ],
+   "outputs": [
+    "LaminaThermalStress"
+   ],
+   "rung": "none",
+   "tier": "Composite"
   },
   "combine_kappa_wigner": {
    "bindings": [],
@@ -3262,6 +3347,17 @@
    "rung": "physlib",
    "tier": "Thermoelectric"
   },
+  "cox_merz_steady_oscillatory_limit": {
+   "bindings": [],
+   "inputs": [
+    "DynamicViscosity"
+   ],
+   "outputs": [
+    "ComplexViscosityMagnitude"
+   ],
+   "rung": "none",
+   "tier": "Cure kinetics"
+  },
   "depolarization_factors": {
    "bindings": [
     "composite-effective-medium"
@@ -3298,6 +3394,64 @@
    ],
    "rung": "local",
    "tier": "Analog device metrology"
+  },
+  "dma_loss_factor_flexural": {
+   "bindings": [],
+   "inputs": [
+    "StorageModulus[dma_mode=flexural]",
+    "LossModulus[dma_mode=flexural]"
+   ],
+   "outputs": [
+    "LossFactor[dma_mode=flexural]"
+   ],
+   "rung": "none",
+   "tier": "Mechanics"
+  },
+  "dma_loss_factor_shear": {
+   "bindings": [],
+   "inputs": [
+    "StorageModulus[dma_mode=shear]",
+    "LossModulus[dma_mode=shear]"
+   ],
+   "outputs": [
+    "LossFactor[dma_mode=shear]"
+   ],
+   "rung": "none",
+   "tier": "Mechanics"
+  },
+  "dma_loss_factor_tensile": {
+   "bindings": [],
+   "inputs": [
+    "StorageModulus[dma_mode=tensile]",
+    "LossModulus[dma_mode=tensile]"
+   ],
+   "outputs": [
+    "LossFactor[dma_mode=tensile]"
+   ],
+   "rung": "none",
+   "tier": "Mechanics"
+  },
+  "dsc_conversion_from_residual_enthalpy": {
+   "bindings": [],
+   "inputs": [
+    "SpecificCureEnthalpy"
+   ],
+   "outputs": [
+    "CureConversion"
+   ],
+   "rung": "none",
+   "tier": "Cure kinetics"
+  },
+  "elastic_storage_modulus_quasi_static_limit": {
+   "bindings": [],
+   "inputs": [
+    "YoungsModulus"
+   ],
+   "outputs": [
+    "StorageModulus[dma_mode=tensile]"
+   ],
+   "rung": "none",
+   "tier": "Mechanics"
   },
   "emit_thermionic_conductance": {
    "bindings": [
@@ -3337,6 +3491,17 @@
    ],
    "rung": "local",
    "tier": "Diffusion"
+  },
+  "flexural_storage_modulus_quasi_static_limit": {
+   "bindings": [],
+   "inputs": [
+    "FlexuralModulus"
+   ],
+   "outputs": [
+    "StorageModulus[dma_mode=flexural]"
+   ],
+   "rung": "none",
+   "tier": "Mechanics"
   },
   "fourier_to_dos": {
    "bindings": [
@@ -3378,6 +3543,29 @@
    "rung": "none",
    "tier": "Harmonic"
   },
+  "isothermal_gelation_time": {
+   "bindings": [],
+   "inputs": [
+    "Temperature",
+    "CureConversion"
+   ],
+   "outputs": [
+    "GelationTime"
+   ],
+   "rung": "none",
+   "tier": "Cure kinetics"
+  },
+  "isotropic_volumetric_from_linear_cte": {
+   "bindings": [],
+   "inputs": [
+    "LinearThermalExpansion"
+   ],
+   "outputs": [
+    "ThermalExpansion"
+   ],
+   "rung": "none",
+   "tier": "Quasi-harmonic"
+  },
   "kamal_cure_conversion": {
    "bindings": [
     "thermoset-cure-kinetics"
@@ -3389,6 +3577,18 @@
     "CureConversion"
    ],
    "rung": "local",
+   "tier": "Cure kinetics"
+  },
+  "kamal_sourour_rabinowitch_cure_rate": {
+   "bindings": [],
+   "inputs": [
+    "Temperature",
+    "CureConversion"
+   ],
+   "outputs": [
+    "CureRate"
+   ],
+   "rung": "none",
    "tier": "Cure kinetics"
   },
   "nan_effective_kappa": {
@@ -3633,6 +3833,17 @@
    ],
    "rung": "none",
    "tier": "Analog device metrology"
+  },
+  "shear_storage_modulus_quasi_static_limit": {
+   "bindings": [],
+   "inputs": [
+    "ShearModulus"
+   ],
+   "outputs": [
+    "StorageModulus[dma_mode=shear]"
+   ],
+   "rung": "none",
+   "tier": "Mechanics"
   },
   "solve_bte[bte_solver=direct_inverse]": {
    "bindings": [
@@ -3881,6 +4092,12 @@
    "rung": "none",
    "via": null
   },
+  "ComplexViscosityMagnitude": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "ConductanceDriftExponent": {
    "bindings": [],
    "related": [],
@@ -3930,8 +4147,14 @@
     "thermoset-cure-kinetics"
    ],
    "related": [],
-   "rung": "local",
-   "via": "formulas"
+   "rung": "none",
+   "via": null
+  },
+  "CureRate": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
   },
   "DepolarizationFactor": {
    "bindings": [
@@ -3966,6 +4189,12 @@
    "related": [],
    "rung": "local",
    "via": "formulas"
+  },
+  "DynamicViscosity": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
   },
   "DynamicalMatrix": {
    "bindings": [],
@@ -4049,6 +4278,12 @@
    "rung": "none",
    "via": null
   },
+  "FlexuralModulus": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "ForceConstants[order=2]": {
    "bindings": [
     "force-constant-sum-rules"
@@ -4086,6 +4321,12 @@
    "related": [
     "classical-harmonic-frequency"
    ],
+   "rung": "none",
+   "via": null
+  },
+  "GelationTime": {
+   "bindings": [],
+   "related": [],
    "rung": "none",
    "via": null
   },
@@ -4226,6 +4467,18 @@
    "rung": "none",
    "via": null
   },
+  "LaminaThermalStress": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "LinearThermalExpansion": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "Linewidth[channel=anharmonic_3ph]": {
    "bindings": [
     "phonon-scattering-channels"
@@ -4257,6 +4510,42 @@
    "related": [],
    "rung": "local",
    "via": "formulas"
+  },
+  "LossFactor[dma_mode=flexural]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "LossFactor[dma_mode=shear]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "LossFactor[dma_mode=tensile]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "LossModulus[dma_mode=flexural]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "LossModulus[dma_mode=shear]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "LossModulus[dma_mode=tensile]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
   },
   "MagneticMoment": {
    "bindings": [],
@@ -4487,6 +4776,12 @@
    "rung": "physlib",
    "via": "formulas"
   },
+  "ProcessOutlife": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "ProgrammingPulseEnergy": {
    "bindings": [
     "analog-device-metrology"
@@ -4562,6 +4857,18 @@
    "rung": "local",
    "via": "formulas"
   },
+  "SpecificCureEnthalpy": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "SpecificHeatCapacityConstantP": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "StateCoefficientOfVariation": {
    "bindings": [],
    "related": [],
@@ -4575,6 +4882,24 @@
    "related": [],
    "rung": "local",
    "via": "formulas"
+  },
+  "StorageModulus[dma_mode=flexural]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "StorageModulus[dma_mode=shear]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
+  "StorageModulus[dma_mode=tensile]": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
   },
   "Stress": {
    "bindings": [
@@ -4718,13 +5043,19 @@
    "rung": "none",
    "via": null
   },
+  "ThermalDiffusivity": {
+   "bindings": [],
+   "related": [],
+   "rung": "none",
+   "via": null
+  },
   "ThermalExpansion": {
    "bindings": [
     "harmonic-qha-thermal-expansion"
    ],
    "related": [],
-   "rung": "physlib",
-   "via": "formulas"
+   "rung": "none",
+   "via": null
   },
   "ThermalGruneisen": {
    "bindings": [
@@ -4956,7 +5287,7 @@
    "theorems": 4
   },
   {
-   "formulas": 15,
+   "formulas": 16,
    "name": "Transport",
    "theorems": 5
   },
@@ -4971,7 +5302,7 @@
    "theorems": 2
   },
   {
-   "formulas": 9,
+   "formulas": 16,
    "name": "Mechanics",
    "theorems": 8
   },
@@ -4986,7 +5317,7 @@
    "theorems": 6
   },
   {
-   "formulas": 6,
+   "formulas": 7,
    "name": "Quasi-harmonic",
    "theorems": 6
   },
@@ -5011,7 +5342,7 @@
    "theorems": 3
   },
   {
-   "formulas": 4,
+   "formulas": 5,
    "name": "Composite",
    "theorems": 4
   },
@@ -5021,7 +5352,7 @@
    "theorems": 7
   },
   {
-   "formulas": 2,
+   "formulas": 10,
    "name": "Cure kinetics",
    "theorems": 2
   },

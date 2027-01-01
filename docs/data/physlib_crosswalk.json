@@ -25,7 +25,7 @@
     "confidence": "exact"
    },
    {
-    "name": "Temperature.β",
+    "name": "Temperature.\u03b2",
     "module": "Physlib.Thermodynamics.Temperature.Basic",
     "kind": "def",
     "informal": "Inverse temperature beta = 1/(kB T) derived from a Temperature.",
@@ -84,7 +84,7 @@
   ],
   "Frequency": [
    {
-    "name": "ClassicalMechanics.HarmonicOscillator.ω",
+    "name": "ClassicalMechanics.HarmonicOscillator.\u03c9",
     "module": "Physlib.ClassicalMechanics.HarmonicOscillator.Basic",
     "kind": "def",
     "informal": "Angular frequency of the classical harmonic oscillator, the model behind phonon modes.",
@@ -323,7 +323,7 @@
   ],
   "ThermalConductivity[bte_solver=direct_inverse]": [
    {
-    "name": "CondensedMatter.ThermoelectricMaterial.κl",
+    "name": "CondensedMatter.ThermoelectricMaterial.\u03bal",
     "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
     "kind": "def",
     "informal": "The lattice summand kl > 0 of the thermoelectric record, the slot a linearized-BTE lattice conductivity fills.",
@@ -429,7 +429,7 @@
   ],
   "PotentialOfMeanForce": [
    {
-    "name": "CanonicalEnsemble.μProd",
+    "name": "CanonicalEnsemble.\u03bcProd",
     "module": "Physlib.StatisticalMechanics.CanonicalEnsemble.Basic",
     "kind": "def",
     "informal": "The normalized Boltzmann probability measure of a canonical ensemble, whose marginal along a collective variable gives the P(s) that the potential of mean force is -kB T log of.",
@@ -618,7 +618,7 @@
     "confidence": "related"
    },
    {
-    "name": "ClassicalMechanics.HarmonicOscillator.ω",
+    "name": "ClassicalMechanics.HarmonicOscillator.\u03c9",
     "module": "Physlib.ClassicalMechanics.HarmonicOscillator.Basic",
     "kind": "def",
     "informal": "The classical oscillator frequency sqrt(k/m), the one-mode case of the mass-weighted Hessian eigenfrequencies.",
@@ -630,7 +630,7 @@
   "ElectronicDOS": [],
   "ElectricalConductivity[carrier=electronic]": [
    {
-    "name": "CondensedMatter.ThermoelectricMaterial.σ",
+    "name": "CondensedMatter.ThermoelectricMaterial.\u03c3",
     "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
     "kind": "def",
     "informal": "The electrical conductivity sigma > 0 of the thermoelectric record, the sigma of PF = sigma S^2 and zT.",
@@ -666,7 +666,7 @@
   ],
   "ElectronicThermalConductivity": [
    {
-    "name": "CondensedMatter.ThermoelectricMaterial.κe",
+    "name": "CondensedMatter.ThermoelectricMaterial.\u03bae",
     "module": "Physlib.CondensedMatter.Thermoelectric.Basic",
     "kind": "def",
     "informal": "The electronic contribution kappa_e to the thermal conductivity, a nonnegative field of the thermoelectric-material record.",
@@ -871,10 +871,30 @@
   "VolumetricHeatSource": [],
   "DevicePeakTemperatureRise[transport_model=fourier]": [],
   "BallisticConductance": [],
-  "JunctionCurrent": []
+  "JunctionCurrent": [],
+  "CureRate": [],
+  "SpecificCureEnthalpy": [],
+  "SpecificHeatCapacityConstantP": [],
+  "DynamicViscosity": [],
+  "ComplexViscosityMagnitude": [],
+  "GelationTime": [],
+  "ProcessOutlife": [],
+  "LinearThermalExpansion": [],
+  "LaminaThermalStress": [],
+  "FlexuralModulus": [],
+  "StorageModulus[dma_mode=tensile]": [],
+  "LossModulus[dma_mode=tensile]": [],
+  "LossFactor[dma_mode=tensile]": [],
+  "StorageModulus[dma_mode=flexural]": [],
+  "LossModulus[dma_mode=flexural]": [],
+  "LossFactor[dma_mode=flexural]": [],
+  "StorageModulus[dma_mode=shear]": [],
+  "LossModulus[dma_mode=shear]": [],
+  "LossFactor[dma_mode=shear]": [],
+  "ThermalDiffusivity": []
  },
  "needs_upstream": {
-  "ActivationEnergy": "An Arrhenius rate law with the activation energy E_a in the Boltzmann factor exp(-E_a / (kB T)), in Thermodynamics next to Temperature.β. The Lean bridge formalizes it locally in OMAIMaterialsTransport, the upstreaming candidate.",
+  "ActivationEnergy": "An Arrhenius rate law with the activation energy E_a in the Boltzmann factor exp(-E_a / (kB T)), in Thermodynamics next to Temperature.\u03b2. The Lean bridge formalizes it locally in OMAIMaterialsTransport, the upstreaming candidate.",
   "AdsorptionEnergy": "A total-energy function on relaxed atomic configurations (slab, adsorbate, adsorbate-on-slab) whose differences define binding energies, a surface-energetics extension of Physlib.CondensedMatter.Crystal. The Lean bridge formalizes it locally in OMAIStabilityEnergies, the upstreaming candidate.",
   "AssessedDatabase": "A CALPHAD Gibbs-energy model family (per-phase molar Gibbs energy G_m(T, composition) with SER lattice stabilities and Redlich-Kister excess terms), a new Thermodynamics area.",
   "BandGap": "A band structure of a periodic Hamiltonian with the gap as the conduction-band minimum minus the valence-band maximum, in the CondensedMatter.BandTheory stub. The Physlib library has only a single-band tight-binding chain, which has no gap.",
@@ -898,10 +918,10 @@
   "DotProductError": "An RMS error of an analog weighted sum computed by programmed device conductances, needing the device conductance-state concept first, outside the current Physlib library. The Lean bridge formalizes it locally in OMAIDeviceMetrology, the upstreaming candidate.",
   "ElasticConstants": "A rank-4 elastic stiffness tensor as the second strain derivative of an energy density on a crystal embedding, CondensedMatter.Response. The Lean bridge formalizes it locally in OMAICellElasticity, the upstreaming candidate.",
   "ElectricalConductivity[carrier=ionic]": "A Nernst-Einstein ionic conductivity sigma = n (z e)^2 D / (kB T) from a tracer diffusivity, in StatisticalMechanics or CondensedMatter. The Physlib library's only conductivity is the sigma field of the thermoelectric record. The Lean bridge formalizes it locally in OMAIMaterialsTransport, the upstreaming candidate.",
-  "ElectronAffinity": "Needs a CondensedMatter.BandTheory definition of a single-particle spectrum with a vacuum reference level, with chi : ℝ defined as the vacuum energy minus the lowest unoccupied eigenvalue.",
+  "ElectronAffinity": "Needs a CondensedMatter.BandTheory definition of a single-particle spectrum with a vacuum reference level, with chi : \u211d defined as the vacuum energy minus the lowest unoccupied eigenvalue.",
   "ElectronicDOS": "Needs a CondensedMatter.BandTheory density of states: the pushforward measure of the band energies E_nk over the Brillouin zone, whose density with respect to Lebesgue measure on energy is g(E). PhyslibAlpha's BrillouinZone (CondensedMatter/Crystal/Brillouin.lean) is the natural Brillouin-zone base. The Lean bridge formalizes it locally in OMAIElectronicStatistics, the upstreaming candidate.",
   "EnergyAboveHull": "Needs a Thermodynamics phase-stability module: formation energy per atom as a function on composition space together with its lower convex envelope, E_hull being the pointwise difference. The Lean bridge formalizes it locally in OMAIStabilityEnergies, the upstreaming candidate.",
-  "FillerVolumeFraction": "Needs a CondensedMatter effective-medium composite structure for a two-phase mixture carrying a volume fraction f : ℝ with 0 ≤ f ≤ 1 as a defining field.",
+  "FillerVolumeFraction": "Needs a CondensedMatter effective-medium composite structure for a two-phase mixture carrying a volume fraction f : \u211d with 0 \u2264 f \u2264 1 as a defining field.",
   "ForceConstants[order=3]": "Needs a lattice-dynamics module with the crystal potential energy as a function of atomic displacements and its third derivative tensor at equilibrium. The Lean bridge formalizes it locally in OMAIAtomisticDerivatives, the upstreaming candidate.",
   "FormationEnergy": "Needs a Thermodynamics definition of the energy of a compound minus the composition-weighted energies of its elemental reference phases, divided by the atom count.",
   "GlassTransitionTemperature": "A glass-transition temperature as the location of the heat-capacity step of a vitrifying network, in Thermodynamics. Only the Physlib Temperature type exists for it. The Lean bridge formalizes it locally in OMAICureKinetics, the upstreaming candidate.",
@@ -968,6 +988,26 @@
   "VolumetricHeatSource": "Needs a heat source density on a spatial domain, the power per unit volume entering the energy balance of a heat-conducting body. The Physlib library has no heat equation.",
   "DevicePeakTemperatureRise[transport_model=fourier]": "Needs the steady heat equation div(kappa grad T) + q_V = 0 on a piecewise domain with a Dirichlet face, adiabatic faces and interface jump conditions of conductance G, and the maximum of its solution over the domain. The Physlib library has no heat equation.",
   "BallisticConductance": "Needs an open-boundary electronic scattering matrix t(k_||, E_F) between semi-infinite periodic leads and the Landauer-Buttiker conductance G = (e^2 / h) sum_{k_||} w_{k_||} Tr[t^dagger t] under the spin-unambiguous trace convention. Physlib has no electronic Landauer scattering formalism.",
-  "JunctionCurrent": "Needs a finite-bias non-equilibrium Green's function (NEGF) transmission function T(E, V) with left and right electrode Fermi-Dirac distributions and the steady-state Landauer-Buttiker current integral I(V) = (e / h) integral T(E, V) [f_L(E) - f_R(E)] dE. Physlib has no NEGF electronic transport formalism."
+  "JunctionCurrent": "Needs a finite-bias non-equilibrium Green's function (NEGF) transmission function T(E, V) with left and right electrode Fermi-Dirac distributions and the steady-state Landauer-Buttiker current integral I(V) = (e / h) integral T(E, V) [f_L(E) - f_R(E)] dE. Physlib has no NEGF electronic transport formalism.",
+  "CureRate": "Needs a phenomenological thermoset polymerization rate law dalpha/dt(alpha, T) such as Kamal-Sourour with optional Chern-Poehlein diffusion control. Physlib has no thermoset cure-kinetics formalism.",
+  "SpecificCureEnthalpy": "Needs mass-specific reaction enthalpy of crosslinking from differential scanning calorimetry (DSC) tying residual enthalpy to degree of cure. Physlib has no polymer reaction calorimetry module.",
+  "SpecificHeatCapacityConstantP": "Needs mass-specific constant-pressure heat capacity c_p = (1/m)(dH/dT)_p (J/(kg K)) distinct from per-cell molar heat capacity. Physlib does not separate mass-specific DSC c_p.",
+  "DynamicViscosity": "Needs continuum Newtonian/chemo-rheological shear viscosity eta(alpha, T) (Pa s) diverging at the gel point under Castro-Macosko scaling. Physlib has no continuum rheology module.",
+  "ComplexViscosityMagnitude": "Needs oscillatory shear complex viscosity magnitude |eta*(omega)| = sqrt((G'/omega)^2 + (G''/omega)^2) linked to steady viscosity via Cox-Merz. Physlib has no linear viscoelasticity module.",
+  "GelationTime": "Needs isothermal time to reach the critical gelation conversion alpha_gel at which the thermoset network percolates and viscosity diverges. Physlib has no polymer gelation theory.",
+  "ProcessOutlife": "Needs isothermal time to reach a viscosity processing threshold eta_max before gelation. Physlib has no thermoset processing-window formalism.",
+  "LinearThermalExpansion": "Needs continuum linear thermal expansion coefficient alpha_L = (1/L)(dL/dT) (1/K) linked to volumetric expansion by alpha_V = 3 alpha_L in isotropic solids. Physlib has no thermoelasticity module.",
+  "LaminaThermalStress": "Needs transverse ply residual thermal stress sigma_22 from reversible Classical Laminate Theory (CLT) across ply layups and cure cool-down. Physlib has no composite laminate mechanics module.",
+  "FlexuralModulus": "Needs effective laminate flexural modulus E_flex derived from the CLT bending stiffness matrix D under three-point or four-point bending. Physlib has no laminate plate bending module.",
+  "StorageModulus[dma_mode=tensile]": "Needs tensile dynamic mechanical analysis (DMA) elastic storage modulus E'(T, omega) (Pa) for linear viscoelastic solids. Physlib has no viscoelastic modulus formalism.",
+  "LossModulus[dma_mode=tensile]": "Needs tensile DMA viscous loss modulus E''(T, omega) (Pa) quantifying energy dissipation per cycle. Physlib has no viscoelastic modulus formalism.",
+  "LossFactor[dma_mode=tensile]": "Needs tensile DMA mechanical damping ratio tan(delta_t) = E'' / E' (dimensionless). Physlib has no viscoelastic damping formalism.",
+  "StorageModulus[dma_mode=flexural]": "Needs flexural DMA elastic storage modulus E'_flex(T, omega) (Pa) in bending mode. Physlib has no viscoelastic modulus formalism.",
+  "LossModulus[dma_mode=flexural]": "Needs flexural DMA viscous loss modulus E''_flex(T, omega) (Pa) in bending mode. Physlib has no viscoelastic modulus formalism.",
+  "LossFactor[dma_mode=flexural]": "Needs flexural DMA damping ratio tan(delta_f) = E''_flex / E'_flex (dimensionless). Physlib has no viscoelastic damping formalism.",
+  "StorageModulus[dma_mode=shear]": "Needs shear DMA elastic storage modulus G'(T, omega) (Pa) in oscillatory shear. Physlib has no viscoelastic modulus formalism.",
+  "LossModulus[dma_mode=shear]": "Needs shear DMA viscous loss modulus G''(T, omega) (Pa) in oscillatory shear. Physlib has no viscoelastic modulus formalism.",
+  "LossFactor[dma_mode=shear]": "Needs shear DMA damping ratio tan(delta_s) = G'' / G' (dimensionless). Physlib has no viscoelastic damping formalism.",
+  "ThermalDiffusivity": "Needs macroscopic directional thermal diffusivity a_th = kappa / (rho c_p) (m^2/s) measured by ASTM E1461 laser flash analysis. Physlib has no continuum heat-diffusion metrology module."
  }
 }

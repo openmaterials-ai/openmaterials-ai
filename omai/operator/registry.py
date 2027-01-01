@@ -217,6 +217,20 @@ QUANTITY_TAGS: dict[str, str] = {
     "molecular_reaction_enthalpy": "Standard reaction enthalpy Delta_r H(T) of a balanced gas-phase reaction of molecules, per mole of reaction as written: the stoichiometric sum of the product enthalpies minus the reactant enthalpies, each the electronic energy plus the zero-point and thermal enthalpy of its normal modes and the ideal-gas external terms; kJ/mol. Distinct from the solid-state reaction_energy, which combines per-atom formation energies of crystals, and from the CALPHAD molar_enthalpy of a phase.",
     "device_peak_temperature_rise": "Steady-state peak temperature rise of a device over its heat sink: the maximum of T over the device minus the sink temperature, with every heat source on and one face held at the sink temperature; TEMPERATURE (K). A property of one device design (its geometry, materials, interfaces and heat sources), not of a material. A transient rise is a function of time and a different quantity.",
     "volumetric_heat_source": "Heat generated per unit volume in a region of a device or body, the source term q_V of the heat equation; POWER_DENSITY (W/m^3). Given as an input here. A Joule-heating or absorption edge may produce it.",
+    "cure_rate": "Instantaneous degree-of-cure rate d alpha / dt of a thermosetting resin; FREQUENCY (s^-1).",
+    "specific_cure_enthalpy": "Mass-specific reaction heat released during thermoset curing (residual or total on a declared mass basis); SPECIFIC_ENERGY (J/kg).",
+    "specific_heat_capacity_constant_p": "Constant-pressure mass-specific heat capacity c_p of a condensed-phase material on a declared mass basis; SPECIFIC_HEAT_CAPACITY (J/(kg K)).",
+    "dynamic_viscosity": "Steady apparent rotational dynamic viscosity eta at a stated shear rate, temperature, and cure state; DYNAMIC_VISCOSITY (Pa s).",
+    "complex_viscosity_magnitude": "Magnitude |eta*| of oscillatory complex viscosity at stated angular frequency, strain amplitude, temperature, and cure state; DYNAMIC_VISCOSITY (Pa s).",
+    "storage_modulus": "Dynamic mechanical storage modulus (elastic in-phase component) in a declared deformation mode (tensile E', shear G', flexural E'_flex); ENERGY_PER_LENGTH_CUBED (Pa).",
+    "loss_modulus": "Dynamic mechanical loss modulus (viscous out-of-phase component) in a declared deformation mode (tensile E'', shear G'', flexural E''_flex); ENERGY_PER_LENGTH_CUBED (Pa).",
+    "loss_factor": "Dynamic mechanical loss tangent tan(delta) = M'' / M' in a declared deformation mode for paired compatible storage and loss moduli; DIMENSIONLESS.",
+    "gelation_time": "Elapsed isothermal time to reach gelation at a stated temperature and criterion (critical frequency-independent tan(delta) or operational G'=G''); TIME (s).",
+    "process_outlife": "Cumulative ambient-exposure time a neat resin, resin film, prepreg, or towpreg remains processable within declared tack, flow, and cure limits; TIME (s).",
+    "linear_thermal_expansion": "Directional linear coefficient of thermal expansion alpha_L along a declared axis and temperature interval; THERMAL_EXPANSIVITY (K^-1).",
+    "flexural_modulus": "Chord or tangent flexural modulus in bending (ASTM D7264 / ISO 14125); ENERGY_PER_LENGTH_CUBED (Pa).",
+    "lamina_thermal_stress": "Local transverse ply thermal stress sigma_22 (tensile-positive) in a laminated composite at declared ply, face coordinate, temperature, and restraint state; ENERGY_PER_LENGTH_CUBED (Pa).",
+    "thermal_diffusivity": "Macroscopic directional thermal diffusivity a_th = k / (rho c_p) measured by laser flash (ASTM E1461); DIFFUSIVITY (m^2/s).",
 }
 
 
@@ -393,4 +407,6 @@ LABEL_KEYS: dict[str, frozenset[str]] = {
     # by bte_solver. The harmonic node carries no label. A fresh key, so no
     # value collides with another key's.
     "approximation": frozenset({"qrrho"}),
+    # Deformation mode of dynamic mechanical analysis (DMA) moduli and loss tangent.
+    "dma_mode": frozenset({"tensile", "shear", "flexural"}),
 }

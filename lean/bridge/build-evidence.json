@@ -5,7 +5,7 @@
       "Quot.sound",
       "propext"
     ],
-    "declaration_count": 2143,
+    "declaration_count": 2163,
     "declarations": {
       "CanonicalEnsemble.heatCapacity.eq_1": [
         "Classical.choice",
@@ -2566,6 +2566,11 @@
         "Quot.sound",
         "propext"
       ],
+      "OMAI.PhyslibBridge.ISQ.dimension_ComplexViscosityMagnitude_field_eta_star_mag": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "OMAI.PhyslibBridge.ISQ.dimension_ConductanceDriftExponent_field_nu_drift": [
         "Classical.choice",
         "Quot.sound",
@@ -2606,6 +2611,11 @@
         "Quot.sound",
         "propext"
       ],
+      "OMAI.PhyslibBridge.ISQ.dimension_CureRate_field_r_cure": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "OMAI.PhyslibBridge.ISQ.dimension_DepolarizationFactor_field_L11": [
         "Classical.choice",
         "Quot.sound",
@@ -2632,6 +2642,11 @@
         "propext"
       ],
       "OMAI.PhyslibBridge.ISQ.dimension_DotProductError_field_eps_dot": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_DynamicViscosity_field_eta_dyn": [
         "Classical.choice",
         "Quot.sound",
         "propext"
@@ -2691,6 +2706,11 @@
         "Quot.sound",
         "propext"
       ],
+      "OMAI.PhyslibBridge.ISQ.dimension_FlexuralModulus_field_E_flex": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "OMAI.PhyslibBridge.ISQ.dimension_ForceConstants_order_2_field_phi": [
         "Classical.choice",
         "Quot.sound",
@@ -2712,6 +2732,11 @@
         "propext"
       ],
       "OMAI.PhyslibBridge.ISQ.dimension_Frequency_field_omega": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_GelationTime_field_t_gel": [
         "Classical.choice",
         "Quot.sound",
         "propext"
@@ -2811,6 +2836,16 @@
         "Quot.sound",
         "propext"
       ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LaminaThermalStress_field_sigma_22_lam": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LinearThermalExpansion_field_alpha_L_cte": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "OMAI.PhyslibBridge.ISQ.dimension_Linewidth_channel_anharmonic_3ph_field_Gamma": [
         "Classical.choice",
         "Quot.sound",
@@ -2827,6 +2862,36 @@
         "propext"
       ],
       "OMAI.PhyslibBridge.ISQ.dimension_Linewidth_channel_total_field_Gamma": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LossFactor_dma_mode_flexural_field_tan_delta_flexural": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LossFactor_dma_mode_shear_field_tan_delta_shear": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LossFactor_dma_mode_tensile_field_tan_delta_tensile": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LossModulus_dma_mode_flexural_field_E_dprime_flex": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LossModulus_dma_mode_shear_field_G_dprime_dma": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_LossModulus_dma_mode_tensile_field_E_dprime_dma": [
         "Classical.choice",
         "Quot.sound",
         "propext"
@@ -2981,6 +3046,11 @@
         "Quot.sound",
         "propext"
       ],
+      "OMAI.PhyslibBridge.ISQ.dimension_ProcessOutlife_field_t_outlife": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "OMAI.PhyslibBridge.ISQ.dimension_ProgrammingPulseEnergy_field_E_pulse": [
         "Classical.choice",
         "Quot.sound",
@@ -3031,12 +3101,37 @@
         "Quot.sound",
         "propext"
       ],
+      "OMAI.PhyslibBridge.ISQ.dimension_SpecificCureEnthalpy_field_delta_H_res": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_SpecificHeatCapacityConstantP_field_c_p_mass": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "OMAI.PhyslibBridge.ISQ.dimension_StateCoefficientOfVariation_field_c_G": [
         "Classical.choice",
         "Quot.sound",
         "propext"
       ],
       "OMAI.PhyslibBridge.ISQ.dimension_StaticDielectricTensor_field_epsilon_0": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_StorageModulus_dma_mode_flexural_field_E_prime_flex": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_StorageModulus_dma_mode_shear_field_G_prime_dma": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_StorageModulus_dma_mode_tensile_field_E_prime_dma": [
         "Classical.choice",
         "Quot.sound",
         "propext"
@@ -3132,6 +3227,11 @@
         "propext"
       ],
       "OMAI.PhyslibBridge.ISQ.dimension_ThermalConductivity_transport_model_wigner_populations_field_kappa": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OMAI.PhyslibBridge.ISQ.dimension_ThermalDiffusivity_field_a_th": [
         "Classical.choice",
         "Quot.sound",
         "propext"
@@ -10126,7 +10226,7 @@
     "lean/bridge/OMAIPhononScattering.lean": "a3fe99ec9df1ae2432a92534361bca2989b6ea8341b3d3f81648d41b28ec6860",
     "lean/bridge/OMAIPhyslibBridge.lean": "f5fbe0d37179462bb151beb2b479f76f0de3faf607ee7ad5eabcb94166d5d516",
     "lean/bridge/OMAIPhyslibContinuum.lean": "e8bff3cb5d44cd78885d8c5f200d8761e8c568cd0d101fc0c2110f521bdca7ff",
-    "lean/bridge/OMAIPhyslibDimensions.lean": "8b12e1242fc0bc1218a7cfd7e115360552178070e55e99ab329ed9a1005b4f28",
+    "lean/bridge/OMAIPhyslibDimensions.lean": "420b4c948835ef555518710c4e1d52007ef3f5a2fb8a627c1141a5bd810c6071",
     "lean/bridge/OMAIPhyslibElectronicTransport.lean": "2609b6b410cb84b120f782adf88b7204e13bcef14ddee5adbce92f5c89805f45",
     "lean/bridge/OMAIPhyslibGibbsBranch.lean": "187fcc3093e54b76aa40fb12d866cffadc01adef119f31d3bd48eaadfc1367be",
     "lean/bridge/OMAIPhyslibGroupVelocity.lean": "d9d14bdfc6c429bd5ee07f85e659bdb2a56fc208b7fc6356cbf4ac76df495dca",

@@ -232,6 +232,12 @@ LENGTH_PER_MOLE = Dimension("length_per_mole", (0, 1, 0, 0, -1, 0, 0))
 # Distinct from ENERGY_PER_LENGTH_CUBED (1,-1,-2), an energy density. Canonical
 # unit W_per_m3.
 POWER_DENSITY = Dimension("power_density", (1, -1, -3, 0, 0, 0, 0))
+# Dynamic viscosity: Pa s = M L^-1 T^-1 (1,-1,-1,0,0,0,0), equal to stress times time.
+DYNAMIC_VISCOSITY = Dimension("dynamic_viscosity", (1, -1, -1, 0, 0, 0, 0))
+# Mass-specific energy (e.g. DSC cure enthalpy): J/kg = L^2 T^-2 (0,2,-2,0,0,0,0).
+SPECIFIC_ENERGY = Dimension("specific_energy", (0, 2, -2, 0, 0, 0, 0))
+# Mass-specific heat capacity: J/(kg K) = L^2 T^-2 Th^-1 (0,2,-2,-1,0,0,0).
+SPECIFIC_HEAT_CAPACITY = Dimension("specific_heat_capacity", (0, 2, -2, -1, 0, 0, 0))
 
 
 DIMENSIONS: dict[str, Dimension] = {
@@ -278,5 +284,8 @@ DIMENSIONS: dict[str, Dimension] = {
         INTERFACE_CONDUCTANCE,
         LENGTH_PER_MOLE,
         POWER_DENSITY,
+        DYNAMIC_VISCOSITY,
+        SPECIFIC_ENERGY,
+        SPECIFIC_HEAT_CAPACITY,
     ]
 }
