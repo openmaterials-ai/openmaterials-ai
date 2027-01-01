@@ -276,9 +276,11 @@ closes the map's formulas together, a composites domain (composite effective
 thermal conductivity with interfacial resistance), and an analog-device-metrology
 domain (the conductance family of memristors and memtransistors and the Schottky
 contact that sets it), a cure-kinetics domain (the degree of cure and glass
-transition of a thermoset), and a device-thermal domain (the peak steady
-temperature rise of a device under Fourier conduction); the unified map of
-145 quantities and 142 operators is content-addressed in the log-first store
+transition of a thermoset), a device-thermal domain (the peak steady
+temperature rise of a device under Fourier conduction), and a thermoset-continuum
+domain (chemo-rheology, dynamic mechanical analysis, laminate stiffness, and laser
+flash diffusivity); the unified map of
+165 quantities and 160 operators is content-addressed in the log-first store
 (Part~\ref{part:kernel}), grown past its frozen genesis version through the
 contribution gates. Its node dimensions and its compiled formula proofs live in one Lean~4 package
 pinned to one Physlib revision and rebuilt in CI on every change to the package or its generators, its evidence carries pinned conformance
@@ -412,8 +414,8 @@ A content hash                  & \textbf{uid} & sha256; a 12-hex prefix is disp
 
 \section{The map}
 
-The map is a curated reference graph. Today it holds 145 nodes (142 observable
-and hidden quantities plus 3 promoted parameters) and 330 edges. Nodes are
+The map is a curated reference graph. Today it holds 165 nodes (162 observable
+and hidden quantities plus 3 promoted parameters) and 361 edges. Nodes are
 typed physical quantities. An edge produces one node from a list of input
 nodes, carrying the symbolic formula that relates them (parameter inputs are
 marked as inputs rather than derived through a formula).
@@ -835,8 +837,8 @@ the reviewers decide what enters the commons.
 
 \section{Status and build order}
 
-Today's map is 324 change records past v1, its frozen genesis version:
-142 typed quantities plus 3 promoted
+Today's map is 362 change records past v1, its frozen genesis version:
+162 typed quantities plus 3 promoted
 parameters, the symbolic formula on every relational edge, 51 representations
 mapped (phono3py 31 variables, kaldo 28, phonopy 22, pymatgen 22, ShengBTE 20,
 QE 18, GPUMD 15, mp-api 13, LAMMPS 12, VASP 10, GROMACS 8, pycalphad 7, PySCF 7,
@@ -2512,7 +2514,7 @@ Four longer-term directions follow naturally from the design:
         corresponds to a Lean lemma whose statement is the operation's error formula.
         The map's Lean layer is one lake package, \texttt{lean/bridge/}, pinned to
         one Physlib revision and one toolchain. It declares the dimension of each of
-        the 140 map nodes with dimensional content as a Physlib seven-base
+        the 160 map nodes with dimensional content as a Physlib seven-base
         \texttt{Dimension}; the five opaque nodes (\texttt{Structure},
         \texttt{Potential}, \texttt{AssessedDatabase} and the two autocorrelation
         kinds) have none. Its formula theorems are described below. Closed-form
@@ -2520,13 +2522,13 @@ Four longer-term directions follow naturally from the design:
         hypothesis $Y = N/D$ certifies nothing about the physics. An earlier package
         on a separate Physlib pin, which held 18 such restatements and 13 dimension
         coincidences, was retired on 2026-10-28. A public formalization roadmap rates
-        all 142 operators by what a theorem about the formula would take (37
-        closed-form definitions, 56 needing analysis, 49 external code outputs with
+        all 160 operators by what a theorem about the formula would take (49
+        closed-form definitions, 62 needing analysis, 49 external code outputs with
         nothing algebraic to prove) and marks those with a compiled proof. A
         hand-reviewed crosswalk links map nodes to Physlib source declarations
         at the bridge's pinned revision, graded against the declarations the
-        compiled bindings use: 50 of 145 nodes cite at least one (11 with an
-        exact concept match), and each of the other 95 carries a proposal for
+        compiled bindings use: 50 of 165 nodes cite at least one (11 with an
+        exact concept match), and each of the other 115 carries a proposal for
         the upstream definition that would cover it. An ``exact'' label names a
         concept match, not a proof of model equivalence. The
         approximation-error theorems remain future work.
@@ -3281,7 +3283,7 @@ trusted). What remains, in order:
 
 The map is at store head version
 \begin{quote}
-\texttt{5cf288f46193254539922f5e3f05783b321d1091004ad3901bd0a71b40f5e206}
+\texttt{c376bd4c3947f61afe6d01787dfaaee47769050ad8ed3d0ff7c2f5f1ec5c7861}
 \end{quote}
 (2026-12-16, 424 records), 324 change records past the frozen genesis hash
 \begin{quote}
@@ -3289,7 +3291,7 @@ The map is at store head version
 \end{quote}
 (2026-07-07, the untouched 100-record prefix). Since the lineage became the one
 named artifact, the published stamp also carries the unified \emph{lineage
-version} (\texttt{83e5ec888be6\ldots}): one rolling content hash over the
+version} (\texttt{db978b501ace\ldots}): one rolling content hash over the
 derivation graph and the instance-format rules together, appended to a chain
 whose root is the genesis, so a change to either the physics or the record
 format moves the one version the published stamp and every page cite (records
@@ -3299,8 +3301,8 @@ per-record frozen pin is designed, not yet carried on the records). The live
 numbers:
 
 \begin{itemize}[leftmargin=2em, itemsep=0.25em]
-  \item \textbf{Structure.} 145 nodes (142 observable and hidden quantities plus 3
-        promoted parameters), 330 rendered links, 142 deduplicated operators,
+  \item \textbf{Structure.} 165 nodes (162 observable and hidden quantities plus 3
+        promoted parameters), 361 rendered links, 160 deduplicated operators,
         rendered in nineteen physics tiers (Sources, Harmonic, Thermodynamics,
         Scattering, Transport, Molecular dynamics, Ground state, Mechanics,
         Stability, Thermochemistry, Quasi-harmonic, Molecular, Electronic
@@ -3352,7 +3354,7 @@ numbers:
         vendored Tersoff potential, each paired with a committed conformance
         target (eight targets total) that a re-run must reproduce within its
         stated tolerance.
-  \item \textbf{Dimensional gate.} Of the 142 operator edges the gate walks, 65
+  \item \textbf{Dimensional gate.} Of the 160 operator edges the gate walks, 83
         are ok, none is a violation (the schematic Gr\"uneisen contraction that
         was one is now the Maradudin-Fein form, which the gate skips: the eigenvector
         symbol carries no dimension and the mass square root $(m_i m_j)^{-1/2}$ is a
@@ -3376,8 +3378,8 @@ numbers:
         edges and the two ideal-gas heat capacity edges (harmonic and
         quasi-RRHO).
   \item \textbf{Lean layer.} One package at one Physlib pin (Lean~4.35.0)
-        declares the dimension of 140 of the 145 nodes (the other five are
-        opaque by design) and proves conditional theorems about 85 of the 142
+        declares the dimension of 160 of the 165 nodes (the other five are
+        opaque by design) and proves conditional theorems about 85 of the 160
         operator formulas (for an opaque code output, about an interpreted
         definition of it), 29 citing Physlib declarations and 56 as local proofs over
         Mathlib; a CI gate rebuilds it on every relevant pull request

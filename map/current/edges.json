@@ -506,6 +506,33 @@
   },
   "uid": "1b6ab3dbb0648151cd191a9a98d25d103e1a8461958a2f04c14dfa4627c248cf"
  },
+ "1fb24e4f818d39493064a39934f446e61ef3d20fc2b6ad7e4d28f20fb794dde9": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\eta_{dyn}', positive=True), Mul(Symbol('\\\\eta_{ref}', positive=True), Symbol('b_{T,wlf}', positive=True), Pow(Mul(Symbol('\\\\alpha_{gel}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True)), Symbol('\\\\alpha_{gel}', positive=True)), Integer(-1))), Add(Symbol('A_{cm}'), Mul(Symbol('B_{cm}'), Symbol('\\\\alpha_{cure}', nonnegative=True)))), exp(Mul(Integer(-1), Symbol('C_{1,wlf}', positive=True), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_g', positive=True))), Pow(Add(Symbol('C_{2,wlf}', positive=True), Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_g', positive=True))), Integer(-1)), log(Integer(10))))))",
+   "inputs": [
+    "5789aa6f8439e8b71b48197dd92c6f608f2bf3ca9900bc631d2321f5eded13cb",
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a"
+   ],
+   "output": "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95",
+   "outputs": [
+    "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95"
+   ],
+   "schemes": {
+    "method": "castro_macosko_wlf_moving_tg"
+   }
+  },
+  "meta": {
+   "description": "Pre-gel Castro-Macosko chemo-rheology with WLF baseline referenced to evolving Tg(alpha).",
+   "formula_latex": "\\eta_{dyn} = \\eta_{ref} b_{T,wlf} \\left(\\frac{\\alpha_{gel}}{- \\alpha_{cure} + \\alpha_{gel}}\\right)^{A_{cm} + B_{cm} \\alpha_{cure}} e^{- \\frac{C_{1,wlf} \\left(T - T_{g}\\right) \\log{\\left(10 \\right)}}{C_{2,wlf} + T - T_{g}}}",
+   "formula_srepr": "Equality(Symbol('\\\\eta_{dyn}', positive=True), Mul(Symbol('\\\\eta_{ref}', positive=True), Symbol('b_{T,wlf}', positive=True), Pow(Mul(Symbol('\\\\alpha_{gel}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True)), Symbol('\\\\alpha_{gel}', positive=True)), Integer(-1))), Add(Symbol('A_{cm}'), Mul(Symbol('B_{cm}'), Symbol('\\\\alpha_{cure}', nonnegative=True)))), exp(Mul(Integer(-1), Symbol('C_{1,wlf}', positive=True), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_g', positive=True))), Pow(Add(Symbol('C_{2,wlf}', positive=True), Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_g', positive=True))), Integer(-1)), log(Integer(10))))))",
+   "name": "castro_macosko_wlf_moving_tg",
+   "schemes": {
+    "method": "castro_macosko_wlf_moving_tg"
+   }
+  },
+  "uid": "1fb24e4f818d39493064a39934f446e61ef3d20fc2b6ad7e4d28f20fb794dde9"
+ },
  "2204ada808d0fae7706fe31723755bcc9614f2901bff9230e163f47a7e95cdf7": {
   "identity": {
    "formula": "Equality(Symbol('\\\\Delta E_{rxn}'), Sum(Mul(Indexed(IndexedBase(Symbol('N^{fu}')), Symbol('i')), Indexed(IndexedBase(Symbol('\\\\Delta H_f')), Symbol('i')), Indexed(IndexedBase(Symbol('c_{rxn}')), Symbol('i'))), Tuple(Symbol('i'), Integer(1), Symbol('N_{rxn}', positive=True))))",
@@ -677,6 +704,110 @@
   },
   "uid": "28b7ede719aa19690afe0e07efd6fa73c49451f84edb7d126a8b78d07ce48894"
  },
+ "2a0c5df2c3c6d9fe3d4bceef644ba3e2acf59b67cd2505b13590fc38d9d54bd5": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\tan\\\\delta_{tensile}', nonnegative=True), Mul(Symbol(\"E''_{dma}\", nonnegative=True), Pow(Symbol(\"E'_{dma}\", positive=True), Integer(-1))))",
+   "inputs": [
+    "c7fafab95658948f5cf7907578ff163934ea6e7fc526c1925fb57c270aac39a9",
+    "fad5d420a379d8fece08636861d924c8acc35e21602d1662224a3b4f91b3c725"
+   ],
+   "output": "814ebad258c4879d42a309a48978fc6624f32b92af4ca25d3399b94b6ece876a",
+   "outputs": [
+    "814ebad258c4879d42a309a48978fc6624f32b92af4ca25d3399b94b6ece876a"
+   ],
+   "schemes": {
+    "dma_mode": "tensile"
+   }
+  },
+  "meta": {
+   "description": "Tensile DMA loss tangent tan(delta) = E'' / E' for paired finite measurements with E' > 0 and E'' >= 0.",
+   "formula_latex": "\\tan\\delta_{tensile} = \\frac{E''_{dma}}{E'_{dma}}",
+   "formula_srepr": "Equality(Symbol('\\\\tan\\\\delta_{tensile}', nonnegative=True), Mul(Symbol(\"E''_{dma}\", nonnegative=True), Pow(Symbol(\"E'_{dma}\", positive=True), Integer(-1))))",
+   "name": "dma_loss_factor_tensile",
+   "schemes": {
+    "dma_mode": "tensile"
+   }
+  },
+  "uid": "2a0c5df2c3c6d9fe3d4bceef644ba3e2acf59b67cd2505b13590fc38d9d54bd5"
+ },
+ "2a1d2da193ef2fc69950e611a7b95c8c94d24bd0a0dd1aa45952a18360f9cf0a": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\tan\\\\delta_{flexural}', nonnegative=True), Mul(Symbol(\"E''_{flex}\", nonnegative=True), Pow(Symbol(\"E'_{flex}\", positive=True), Integer(-1))))",
+   "inputs": [
+    "3d61e670a4de6337cf23e0df0cb83ac2f8fef61e2a1e35f44b48cdddd805ab48",
+    "538fd91a0a42789e4b66531a75fe9afd04789f0e6baa7d7add2baf917d230b9d"
+   ],
+   "output": "e3e131ccbf201eb2d242db833fde147b0dba346c21901ce24eff806827483b37",
+   "outputs": [
+    "e3e131ccbf201eb2d242db833fde147b0dba346c21901ce24eff806827483b37"
+   ],
+   "schemes": {
+    "dma_mode": "flexural"
+   }
+  },
+  "meta": {
+   "description": "Flexural DMA loss tangent tan(delta) = E''_flex / E'_flex for paired finite measurements with E'_flex > 0 and E''_flex >= 0.",
+   "formula_latex": "\\tan\\delta_{flexural} = \\frac{E''_{flex}}{E'_{flex}}",
+   "formula_srepr": "Equality(Symbol('\\\\tan\\\\delta_{flexural}', nonnegative=True), Mul(Symbol(\"E''_{flex}\", nonnegative=True), Pow(Symbol(\"E'_{flex}\", positive=True), Integer(-1))))",
+   "name": "dma_loss_factor_flexural",
+   "schemes": {
+    "dma_mode": "flexural"
+   }
+  },
+  "uid": "2a1d2da193ef2fc69950e611a7b95c8c94d24bd0a0dd1aa45952a18360f9cf0a"
+ },
+ "2ac878620a13a9983965dd410c567d488f0524c807b8659f0c4b2cf9ad451da2": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\eta_{dyn}', positive=True), Mul(Symbol('\\\\eta_{ref}', positive=True), Symbol('b_{T,wlf}', positive=True), Pow(Mul(Symbol('\\\\alpha_{gel}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True)), Symbol('\\\\alpha_{gel}', positive=True)), Integer(-1))), Add(Symbol('A_{cm}'), Mul(Symbol('B_{cm}'), Symbol('\\\\alpha_{cure}', nonnegative=True)))), exp(Mul(Integer(-1), Symbol('C_{1,wlf}', positive=True), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{ref}', positive=True))), Pow(Add(Symbol('C_{2,wlf}', positive=True), Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{ref}', positive=True))), Integer(-1)), log(Integer(10))))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a"
+   ],
+   "output": "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95",
+   "outputs": [
+    "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95"
+   ],
+   "schemes": {
+    "method": "castro_macosko_wlf_fixed_ref"
+   }
+  },
+  "meta": {
+   "description": "Pre-gel Castro-Macosko chemo-rheology with fixed-T_ref WLF baseline (away from pole T_ref - C_2).",
+   "formula_latex": "\\eta_{dyn} = \\eta_{ref} b_{T,wlf} \\left(\\frac{\\alpha_{gel}}{- \\alpha_{cure} + \\alpha_{gel}}\\right)^{A_{cm} + B_{cm} \\alpha_{cure}} e^{- \\frac{C_{1,wlf} \\left(T - T_{ref}\\right) \\log{\\left(10 \\right)}}{C_{2,wlf} + T - T_{ref}}}",
+   "formula_srepr": "Equality(Symbol('\\\\eta_{dyn}', positive=True), Mul(Symbol('\\\\eta_{ref}', positive=True), Symbol('b_{T,wlf}', positive=True), Pow(Mul(Symbol('\\\\alpha_{gel}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True)), Symbol('\\\\alpha_{gel}', positive=True)), Integer(-1))), Add(Symbol('A_{cm}'), Mul(Symbol('B_{cm}'), Symbol('\\\\alpha_{cure}', nonnegative=True)))), exp(Mul(Integer(-1), Symbol('C_{1,wlf}', positive=True), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{ref}', positive=True))), Pow(Add(Symbol('C_{2,wlf}', positive=True), Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{ref}', positive=True))), Integer(-1)), log(Integer(10))))))",
+   "name": "castro_macosko_wlf_fixed_ref",
+   "schemes": {
+    "method": "castro_macosko_wlf_fixed_ref"
+   }
+  },
+  "uid": "2ac878620a13a9983965dd410c567d488f0524c807b8659f0c4b2cf9ad451da2"
+ },
+ "2c9d2967e44ff5a0036011bba425685c983d9032affc82b4be6c41ea6859a04f": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\eta_{dyn}', positive=True), Mul(Symbol('\\\\eta_{ref}', positive=True), Pow(Mul(Symbol('\\\\alpha_{gel}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True)), Symbol('\\\\alpha_{gel}', positive=True)), Integer(-1))), Add(Symbol('A_{cm}'), Mul(Symbol('B_{cm}'), Symbol('\\\\alpha_{cure}', nonnegative=True)))), exp(Mul(Symbol('E_{\\\\eta}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)), Add(Mul(Integer(-1), Pow(Symbol('T_{ref}', positive=True), Integer(-1))), Pow(Symbol('T', positive=True), Integer(-1)))))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a"
+   ],
+   "output": "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95",
+   "outputs": [
+    "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95"
+   ],
+   "schemes": {
+    "method": "castro_macosko_arrhenius"
+   }
+  },
+  "meta": {
+   "description": "Pre-gel Castro-Macosko chemo-rheology with Arrhenius temperature baseline on 0 <= alpha < alpha_gel <= 1.",
+   "formula_latex": "\\eta_{dyn} = \\eta_{ref} \\left(\\frac{\\alpha_{gel}}{- \\alpha_{cure} + \\alpha_{gel}}\\right)^{A_{cm} + B_{cm} \\alpha_{cure}} e^{\\frac{E_{\\eta} \\left(- \\frac{1}{T_{ref}} + \\frac{1}{T}\\right)}{N_{A} k_{B}}}",
+   "formula_srepr": "Equality(Symbol('\\\\eta_{dyn}', positive=True), Mul(Symbol('\\\\eta_{ref}', positive=True), Pow(Mul(Symbol('\\\\alpha_{gel}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True)), Symbol('\\\\alpha_{gel}', positive=True)), Integer(-1))), Add(Symbol('A_{cm}'), Mul(Symbol('B_{cm}'), Symbol('\\\\alpha_{cure}', nonnegative=True)))), exp(Mul(Symbol('E_{\\\\eta}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)), Add(Mul(Integer(-1), Pow(Symbol('T_{ref}', positive=True), Integer(-1))), Pow(Symbol('T', positive=True), Integer(-1)))))))",
+   "name": "castro_macosko_arrhenius_viscosity",
+   "schemes": {
+    "method": "castro_macosko_arrhenius"
+   }
+  },
+  "uid": "2c9d2967e44ff5a0036011bba425685c983d9032affc82b4be6c41ea6859a04f"
+ },
  "2dfd344c598d659dbc5e4c8def4cefcb69b1a0bd215a9202f981618b18611b89": {
   "identity": {
    "formula": "Equality(Symbol('G_{qha}'), Function('G^{qha}')(Symbol('E_{tot}'), Symbol('\\\\mathcal{S}'), Symbol('\\\\omega')))",
@@ -759,6 +890,31 @@
    "d6b71066f0cef4182e1d522d30c31326ecc2504428f3c8e6b42f5189b410a6f3"
   ],
   "uid": "325b66602b582ded28ce13760e5718257c3624d5eccfec041949157ce6a0dbc2"
+ },
+ "332c44632beffbc6bc9aafdf8edc6067574bfa4d6e5a037dae205517d973be05": {
+  "identity": {
+   "formula": "Equality(Symbol(\"E'_{dma}\", positive=True), Symbol('E_Y'))",
+   "inputs": [
+    "022d18213f7d63713ef4fddb484e1ae6d898873ce20377176013f620225637d8"
+   ],
+   "output": "c7fafab95658948f5cf7907578ff163934ea6e7fc526c1925fb57c270aac39a9",
+   "outputs": [
+    "c7fafab95658948f5cf7907578ff163934ea6e7fc526c1925fb57c270aac39a9"
+   ],
+   "schemes": {
+    "validity": "low_loss_glassy_elastic_plateau_limit"
+   }
+  },
+  "meta": {
+   "description": "Glassy elastic-plateau limit equating tensile DMA storage modulus E' to quasi-static Young's modulus E_Y.",
+   "formula_latex": "E'_{dma} = E_{Y}",
+   "formula_srepr": "Equality(Symbol(\"E'_{dma}\", positive=True), Symbol('E_Y'))",
+   "name": "elastic_storage_modulus_quasi_static_limit",
+   "schemes": {
+    "validity": "low_loss_glassy_elastic_plateau_limit"
+   }
+  },
+  "uid": "332c44632beffbc6bc9aafdf8edc6067574bfa4d6e5a037dae205517d973be05"
  },
  "33e0be2a3db8fa86dce200159c6c0a273161ee6d1a49c75a369b1621197e0a1a": {
   "identity": {
@@ -1214,6 +1370,32 @@
   },
   "uid": "46112f04a2831058c99b74c42a6daa0484ff1bcd14fce01c08deec4b05ffe73b"
  },
+ "48d04ab43c957076414dd45f6c4d3ee468c713ca1473a03c558827293008b1f5": {
+  "identity": {
+   "formula": "Equality(Symbol('t_{outlife}', nonnegative=True), Integral(Mul(Pow(Add(Integer(1), Mul(Integer(-1), Symbol(\"\\\\alpha'\", nonnegative=True))), Mul(Integer(-1), Symbol('n_{cure}', nonnegative=True))), Pow(Add(Mul(Symbol('A_{1,cure}', nonnegative=True), exp(Mul(Integer(-1), Symbol('E_{1,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1))))), Mul(Symbol('A_{2,cure}', nonnegative=True), Pow(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('m_{cure}', nonnegative=True)), exp(Mul(Integer(-1), Symbol('E_{2,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)))))), Integer(-1)), Add(exp(Mul(Symbol('C_{diff}', positive=True), Add(Symbol(\"\\\\alpha'\", nonnegative=True), Mul(Integer(-1), Symbol('\\\\alpha_{c,cure}', nonnegative=True))))), Integer(1))), Tuple(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('\\\\alpha_{0,cure}', nonnegative=True), Symbol('\\\\alpha_{out}', positive=True))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a"
+   ],
+   "output": "ca29f34a62f8c13c5428b8ce75083bed6fe044c413ebfb4750809b214a3fc66f",
+   "outputs": [
+    "ca29f34a62f8c13c5428b8ce75083bed6fe044c413ebfb4750809b214a3fc66f"
+   ],
+   "schemes": {
+    "method": "ambient_staging_conversion_proxy"
+   }
+  },
+  "meta": {
+   "description": "Kinetic staging proxy estimating ambient outlife as isothermal time from alpha_0 to alpha_out.",
+   "formula_latex": "t_{outlife} = \\int\\limits_{\\alpha_{0,cure}}^{\\alpha_{out}} \\frac{\\left(1 - \\alpha'\\right)^{- n_{cure}} \\left(e^{C_{diff} \\left(\\alpha' - \\alpha_{c,cure}\\right)} + 1\\right)}{A_{1,cure} e^{- \\frac{E_{1,cure}}{N_{A} T k_{B}}} + A_{2,cure} \\alpha'^{m_{cure}} e^{- \\frac{E_{2,cure}}{N_{A} T k_{B}}}}\\, d\\alpha'",
+   "formula_srepr": "Equality(Symbol('t_{outlife}', nonnegative=True), Integral(Mul(Pow(Add(Integer(1), Mul(Integer(-1), Symbol(\"\\\\alpha'\", nonnegative=True))), Mul(Integer(-1), Symbol('n_{cure}', nonnegative=True))), Pow(Add(Mul(Symbol('A_{1,cure}', nonnegative=True), exp(Mul(Integer(-1), Symbol('E_{1,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1))))), Mul(Symbol('A_{2,cure}', nonnegative=True), Pow(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('m_{cure}', nonnegative=True)), exp(Mul(Integer(-1), Symbol('E_{2,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)))))), Integer(-1)), Add(exp(Mul(Symbol('C_{diff}', positive=True), Add(Symbol(\"\\\\alpha'\", nonnegative=True), Mul(Integer(-1), Symbol('\\\\alpha_{c,cure}', nonnegative=True))))), Integer(1))), Tuple(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('\\\\alpha_{0,cure}', nonnegative=True), Symbol('\\\\alpha_{out}', positive=True))))",
+   "name": "ambient_process_outlife",
+   "schemes": {
+    "method": "ambient_staging_conversion_proxy"
+   }
+  },
+  "uid": "48d04ab43c957076414dd45f6c4d3ee468c713ca1473a03c558827293008b1f5"
+ },
  "4e11a6ef1474661ab6ea320a5c99e8774edbe32b5a4dcdb13d97fda4b108995e": {
   "identity": {
    "formula": "Equality(Symbol('\\\\alpha_V'), Function('\\\\alpha^{qha}')(Symbol('G_{qha}')))",
@@ -1456,6 +1638,31 @@
   },
   "uid": "59ae54527b2e735e5408e66eadb81c9f1fa29720ea39207564e388a44cd1b04c"
  },
+ "611be68822c4037f2ec8d7216fce01b785aeab949a018c7d330e4afd2a09f634": {
+  "identity": {
+   "formula": "Equality(Symbol(\"G'_{dma}\", positive=True), Symbol('G'))",
+   "inputs": [
+    "1ab85488c90143e38b94e27f93ab96571f381e7b09d507fa7a38216ffd34c5ec"
+   ],
+   "output": "927255d4194bcc1eecaf1ffdba58cf33e99e0a29aeef4103b21ffe669c8dd7d4",
+   "outputs": [
+    "927255d4194bcc1eecaf1ffdba58cf33e99e0a29aeef4103b21ffe669c8dd7d4"
+   ],
+   "schemes": {
+    "validity": "low_loss_glassy_elastic_plateau_limit"
+   }
+  },
+  "meta": {
+   "description": "Glassy elastic-plateau limit equating shear DMA storage modulus G' to static shear modulus G.",
+   "formula_latex": "G'_{dma} = G",
+   "formula_srepr": "Equality(Symbol(\"G'_{dma}\", positive=True), Symbol('G'))",
+   "name": "shear_storage_modulus_quasi_static_limit",
+   "schemes": {
+    "validity": "low_loss_glassy_elastic_plateau_limit"
+   }
+  },
+  "uid": "611be68822c4037f2ec8d7216fce01b785aeab949a018c7d330e4afd2a09f634"
+ },
  "617fa87d7443a62e99db43b88cbad44bb7179b37481c2711969dacbf744cf712": {
   "identity": {
    "formula": "Equality(Symbol('\\\\epsilon_F'), Function('\\\\epsilon^{rmse}')(Symbol('V'), Indexed(IndexedBase(Symbol('F^{at}')), Symbol('i', integer=True), Symbol('\\\\alpha', integer=True))))",
@@ -1477,6 +1684,32 @@
    "schemes": {}
   },
   "uid": "617fa87d7443a62e99db43b88cbad44bb7179b37481c2711969dacbf744cf712"
+ },
+ "636b85a6c61a21b879f0ed060cb842e3d10ac4f520c7b77f97fbaf53eb3de216": {
+  "identity": {
+   "formula": "Equality(Symbol('t_{gel}', nonnegative=True), Integral(Mul(Pow(Add(Integer(1), Mul(Integer(-1), Symbol(\"\\\\alpha'\", nonnegative=True))), Mul(Integer(-1), Symbol('n_{cure}', nonnegative=True))), Pow(Add(Mul(Symbol('A_{1,cure}', nonnegative=True), exp(Mul(Integer(-1), Symbol('E_{1,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1))))), Mul(Symbol('A_{2,cure}', nonnegative=True), Pow(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('m_{cure}', nonnegative=True)), exp(Mul(Integer(-1), Symbol('E_{2,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)))))), Integer(-1)), Add(exp(Mul(Symbol('C_{diff}', positive=True), Add(Symbol(\"\\\\alpha'\", nonnegative=True), Mul(Integer(-1), Symbol('\\\\alpha_{c,cure}', nonnegative=True))))), Integer(1))), Tuple(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('\\\\alpha_{0,cure}', nonnegative=True), Symbol('\\\\alpha_{gel}', positive=True))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a"
+   ],
+   "output": "96c522fff448ef1515580ec66d113995fd3327f6257b7311ee9daab96ef36230",
+   "outputs": [
+    "96c522fff448ef1515580ec66d113995fd3327f6257b7311ee9daab96ef36230"
+   ],
+   "schemes": {
+    "method": "isothermal_cure_integral_to_gel"
+   }
+  },
+  "meta": {
+   "description": "Isothermal gelation time integrating 1 / r_cure(alpha', T) from alpha_0 to alpha_gel.",
+   "formula_latex": "t_{gel} = \\int\\limits_{\\alpha_{0,cure}}^{\\alpha_{gel}} \\frac{\\left(1 - \\alpha'\\right)^{- n_{cure}} \\left(e^{C_{diff} \\left(\\alpha' - \\alpha_{c,cure}\\right)} + 1\\right)}{A_{1,cure} e^{- \\frac{E_{1,cure}}{N_{A} T k_{B}}} + A_{2,cure} \\alpha'^{m_{cure}} e^{- \\frac{E_{2,cure}}{N_{A} T k_{B}}}}\\, d\\alpha'",
+   "formula_srepr": "Equality(Symbol('t_{gel}', nonnegative=True), Integral(Mul(Pow(Add(Integer(1), Mul(Integer(-1), Symbol(\"\\\\alpha'\", nonnegative=True))), Mul(Integer(-1), Symbol('n_{cure}', nonnegative=True))), Pow(Add(Mul(Symbol('A_{1,cure}', nonnegative=True), exp(Mul(Integer(-1), Symbol('E_{1,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1))))), Mul(Symbol('A_{2,cure}', nonnegative=True), Pow(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('m_{cure}', nonnegative=True)), exp(Mul(Integer(-1), Symbol('E_{2,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)))))), Integer(-1)), Add(exp(Mul(Symbol('C_{diff}', positive=True), Add(Symbol(\"\\\\alpha'\", nonnegative=True), Mul(Integer(-1), Symbol('\\\\alpha_{c,cure}', nonnegative=True))))), Integer(1))), Tuple(Symbol(\"\\\\alpha'\", nonnegative=True), Symbol('\\\\alpha_{0,cure}', nonnegative=True), Symbol('\\\\alpha_{gel}', positive=True))))",
+   "name": "isothermal_gelation_time",
+   "schemes": {
+    "method": "isothermal_cure_integral_to_gel"
+   }
+  },
+  "uid": "636b85a6c61a21b879f0ed060cb842e3d10ac4f520c7b77f97fbaf53eb3de216"
  },
  "646fa795ffeed1fc8935994dd17159062c596fc0952ebb2a3159b3a1a74946fa": {
   "identity": {
@@ -1578,6 +1811,60 @@
    }
   },
   "uid": "651c2374a726dda508bee50396ad83e8c635f98f73012f18397b319710d22846"
+ },
+ "67387a9184612e65fdd5cfe0413bb71e81a72b9ade5dd874aa9ef321313dff99": {
+  "identity": {
+   "formula": "Equality(Symbol('r_{cure}', nonnegative=True), Mul(Pow(Add(Integer(1), Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True))), Symbol('n_{cure}', nonnegative=True)), Add(Mul(Symbol('A_{1,cure}', nonnegative=True), exp(Mul(Integer(-1), Symbol('E_{1,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1))))), Mul(Symbol('A_{2,cure}', nonnegative=True), Pow(Symbol('\\\\alpha_{cure}', nonnegative=True), Symbol('m_{cure}', nonnegative=True)), exp(Mul(Integer(-1), Symbol('E_{2,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)))))), Pow(Add(exp(Mul(Symbol('C_{diff}', positive=True), Add(Mul(Integer(-1), Symbol('\\\\alpha_{c,cure}', nonnegative=True)), Symbol('\\\\alpha_{cure}', nonnegative=True)))), Integer(1)), Integer(-1))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a"
+   ],
+   "output": "27d6aa1994964bf24cc8c42ad9121f844b423c2aa4cf5cab492c11aae954463b",
+   "outputs": [
+    "27d6aa1994964bf24cc8c42ad9121f844b423c2aa4cf5cab492c11aae954463b"
+   ],
+   "schemes": {
+    "method": "kamal_sourour_chern_poehlein"
+   }
+  },
+  "meta": {
+   "description": "Diffusion-controlled autocatalytic cure rate combining Kamal-Sourour kinetics (admitting A_2 = 0 for n-th order laws) with Rabinowitch / Chern-Poehlein mobility slowdown f_d = 1 / (1 + exp(C_diff (alpha - alpha_c))).",
+   "formula_latex": "r_{cure} = \\frac{\\left(1 - \\alpha_{cure}\\right)^{n_{cure}} \\left(A_{1,cure} e^{- \\frac{E_{1,cure}}{N_{A} T k_{B}}} + A_{2,cure} \\alpha_{cure}^{m_{cure}} e^{- \\frac{E_{2,cure}}{N_{A} T k_{B}}}\\right)}{e^{C_{diff} \\left(- \\alpha_{c,cure} + \\alpha_{cure}\\right)} + 1}",
+   "formula_srepr": "Equality(Symbol('r_{cure}', nonnegative=True), Mul(Pow(Add(Integer(1), Mul(Integer(-1), Symbol('\\\\alpha_{cure}', nonnegative=True))), Symbol('n_{cure}', nonnegative=True)), Add(Mul(Symbol('A_{1,cure}', nonnegative=True), exp(Mul(Integer(-1), Symbol('E_{1,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1))))), Mul(Symbol('A_{2,cure}', nonnegative=True), Pow(Symbol('\\\\alpha_{cure}', nonnegative=True), Symbol('m_{cure}', nonnegative=True)), exp(Mul(Integer(-1), Symbol('E_{2,cure}', nonnegative=True), Pow(Symbol('N_A', positive=True), Integer(-1)), Pow(Symbol('T', positive=True), Integer(-1)), Pow(Symbol('k_B', positive=True), Integer(-1)))))), Pow(Add(exp(Mul(Symbol('C_{diff}', positive=True), Add(Mul(Integer(-1), Symbol('\\\\alpha_{c,cure}', nonnegative=True)), Symbol('\\\\alpha_{cure}', nonnegative=True)))), Integer(1)), Integer(-1))))",
+   "name": "kamal_sourour_rabinowitch_cure_rate",
+   "schemes": {
+    "method": "kamal_sourour_chern_poehlein"
+   }
+  },
+  "uid": "67387a9184612e65fdd5cfe0413bb71e81a72b9ade5dd874aa9ef321313dff99"
+ },
+ "67646732e4fb81fd2a1f324d583a3c0d6b1c9a088d6411ec4394cd689e8fe385": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\sigma_{22,lam}'), Mul(Symbol('E_{2,ply}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\nu_{12,ply}'), Symbol('\\\\nu_{21,ply}')), Integer(1)), Integer(-1)), Add(Mul(Integer(-1), Symbol('\\\\alpha_{L,cte}'), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{sf}', positive=True)))), Mul(Symbol('\\\\nu_{12,ply}'), Add(Mul(Integer(-1), Symbol('\\\\alpha_{1,ply}'), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{sf}', positive=True)))), Symbol('\\\\varepsilon_{1,lam}'))), Symbol('\\\\varepsilon_{2,lam}'))))",
+   "inputs": [
+    "63f9bd32d94d77e12afbb96f5b1b7a870de6b1f5805213b7f3c3ff227da301f0",
+    "b48b31973f22da3684d71904b1bef0c968a71ff10a2e2da4d2998659ed1cd780"
+   ],
+   "output": "7c1feb2d98345ee775dde99bb46af5c0cae388bcc4f6bf9d66360ddc7a1afb56",
+   "outputs": [
+    "7c1feb2d98345ee775dde99bb46af5c0cae388bcc4f6bf9d66360ddc7a1afb56"
+   ],
+   "schemes": {
+    "cte_input_role": "transverse_ply_alpha2",
+    "method": "reversible_6dof_clt_thermal_only"
+   }
+  },
+  "meta": {
+   "description": "Local transverse ply thermal stress sigma_22 from 6-DOF reversible Classical Laminate Theory (thermal-only load case), with auxiliary Voigt contraction and A/B/D/N_th/M_th laminate sums.",
+   "formula_latex": "\\sigma_{22,lam} = \\frac{E_{2,ply} \\left(- \\alpha_{L,cte} \\left(T - T_{sf}\\right) + \\nu_{12,ply} \\left(- \\alpha_{1,ply} \\left(T - T_{sf}\\right) + \\varepsilon_{1,lam}\\right) + \\varepsilon_{2,lam}\\right)}{- \\nu_{12,ply} \\nu_{21,ply} + 1}",
+   "formula_srepr": "Equality(Symbol('\\\\sigma_{22,lam}'), Mul(Symbol('E_{2,ply}', positive=True), Pow(Add(Mul(Integer(-1), Symbol('\\\\nu_{12,ply}'), Symbol('\\\\nu_{21,ply}')), Integer(1)), Integer(-1)), Add(Mul(Integer(-1), Symbol('\\\\alpha_{L,cte}'), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{sf}', positive=True)))), Mul(Symbol('\\\\nu_{12,ply}'), Add(Mul(Integer(-1), Symbol('\\\\alpha_{1,ply}'), Add(Symbol('T', positive=True), Mul(Integer(-1), Symbol('T_{sf}', positive=True)))), Symbol('\\\\varepsilon_{1,lam}'))), Symbol('\\\\varepsilon_{2,lam}'))))",
+   "name": "clt_lamina_thermal_stress",
+   "schemes": {
+    "cte_input_role": "transverse_ply_alpha2",
+    "method": "reversible_6dof_clt_thermal_only"
+   }
+  },
+  "uid": "67646732e4fb81fd2a1f324d583a3c0d6b1c9a088d6411ec4394cd689e8fe385"
  },
  "67d4d9c1ad01e2aa1705e54ed9edb2d1a0ce601aa0e7c9929a7ba7cbd7259f28": {
   "identity": {
@@ -1696,6 +1983,35 @@
    }
   },
   "uid": "6e99a335cfb6b775c858856c9f81be42bf54bb931975aa16e4b13eedfa874b61"
+ },
+ "6f901773cc42028b91abd43e4640fdb586cca613967701074df974327af7252e": {
+  "identity": {
+   "formula": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Symbol('\\\\rho', positive=True), Symbol('a_{th}', positive=True), Symbol('c_{p,mass}', positive=True), KroneckerDelta(Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True))))",
+   "inputs": [
+    "24749d8ecb8f22bd0931e83ebdc540a6cb0753bd4f3a611f142b31050353d42d",
+    "2eb96633c743186bc14ac0ed052cb701769a06635d155973862e1940bfeb43c4",
+    "a9719654c18c5a556d8ef01f378baa4fa1331b98b5a7fffe3c1a44594cab6b1e"
+   ],
+   "output": "a03324d4def54619f16ee80ccf176b95a59808141651debabbf1611b7e3a12d5",
+   "outputs": [
+    "a03324d4def54619f16ee80ccf176b95a59808141651debabbf1611b7e3a12d5"
+   ],
+   "schemes": {
+    "method": "laser_flash_astm_e1461",
+    "symmetry": "isotropic_only"
+   }
+  },
+  "meta": {
+   "description": "Isotropic macroscopic thermal conductivity tensor from ASTM E1461 laser flash diffusivity, bulk mass density, and matched mass-specific heat capacity.",
+   "formula_latex": "{\\kappa}_{\\alpha,\\beta} = \\rho a_{th} c_{p,mass} \\delta_{\\alpha \\beta}",
+   "formula_srepr": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Symbol('\\\\rho', positive=True), Symbol('a_{th}', positive=True), Symbol('c_{p,mass}', positive=True), KroneckerDelta(Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True))))",
+   "name": "astm_e1461_thermal_conductivity",
+   "schemes": {
+    "method": "laser_flash_astm_e1461",
+    "symmetry": "isotropic_only"
+   }
+  },
+  "uid": "6f901773cc42028b91abd43e4640fdb586cca613967701074df974327af7252e"
  },
  "6f9aee9e741ba70cb9ee59098485a719edfaa20a864e0a5122ae7a225a875363": {
   "identity": {
@@ -2174,6 +2490,31 @@
    }
   },
   "uid": "8b0442bc348b8bb2e337fa19c06e6ab2e1c3568515b4322c834cbf197207469c"
+ },
+ "8b62827906a10a2d3ac918de371a551a9d73abb1e69dbcb54715a7ea1d78b419": {
+  "identity": {
+   "formula": "Equality(Symbol('E_{flex}', positive=True), Symbol('E_Y'))",
+   "inputs": [
+    "022d18213f7d63713ef4fddb484e1ae6d898873ce20377176013f620225637d8"
+   ],
+   "output": "1bda8635c93b723052ad119901e8e9435a02638cd43e75e1a81d9508050b739d",
+   "outputs": [
+    "1bda8635c93b723052ad119901e8e9435a02638cd43e75e1a81d9508050b739d"
+   ],
+   "schemes": {
+    "method": "astm_d7264_homogeneous_slender_beam_limit"
+   }
+  },
+  "meta": {
+   "description": "Homogeneous slender-beam Euler-Bernoulli limit E_flex = E_Y with auxiliary ASTM D7264 three-point bending reduction.",
+   "formula_latex": "E_{flex} = E_{Y}",
+   "formula_srepr": "Equality(Symbol('E_{flex}', positive=True), Symbol('E_Y'))",
+   "name": "astm_d7264_flexural_modulus",
+   "schemes": {
+    "method": "astm_d7264_homogeneous_slender_beam_limit"
+   }
+  },
+  "uid": "8b62827906a10a2d3ac918de371a551a9d73abb1e69dbcb54715a7ea1d78b419"
  },
  "8bd0005f31f01cd5d358f7cc58b21f7c7bb12abda8f11140d1b18c2b9b2e1e70": {
   "identity": {
@@ -3620,6 +3961,56 @@
   ],
   "uid": "d6b71066f0cef4182e1d522d30c31326ecc2504428f3c8e6b42f5189b410a6f3"
  },
+ "d7b475b0b861946df401e53c1aa71ce413af07a14c7575c643d7950dc81460d9": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\alpha_{cure}', nonnegative=True), Mul(Pow(Symbol('\\\\Delta H_{tot}', positive=True), Integer(-1)), Add(Mul(Integer(-1), Symbol('\\\\Delta H_{res}', nonnegative=True)), Symbol('\\\\Delta H_{tot}', positive=True))))",
+   "inputs": [
+    "0bf0c0baffb1421a357e9de363ed70d73fbf60d88d3f16fced2aa81f353c3e40"
+   ],
+   "output": "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a",
+   "outputs": [
+    "a0fea831928d4ff6617a0d102f74966d0ea4ce0a2e4cc160cbd362dd0fb8fc0a"
+   ],
+   "schemes": {
+    "method": "dsc_residual_enthalpy"
+   }
+  },
+  "meta": {
+   "description": "Degree of cure from residual specific cure enthalpy delta_H_res and total specific cure enthalpy parameter delta_H_tot > 0 on identical mass basis for 0 <= dH_res <= dH_tot.",
+   "formula_latex": "\\alpha_{cure} = \\frac{- \\Delta H_{res} + \\Delta H_{tot}}{\\Delta H_{tot}}",
+   "formula_srepr": "Equality(Symbol('\\\\alpha_{cure}', nonnegative=True), Mul(Pow(Symbol('\\\\Delta H_{tot}', positive=True), Integer(-1)), Add(Mul(Integer(-1), Symbol('\\\\Delta H_{res}', nonnegative=True)), Symbol('\\\\Delta H_{tot}', positive=True))))",
+   "name": "dsc_conversion_from_residual_enthalpy",
+   "schemes": {
+    "method": "dsc_residual_enthalpy"
+   }
+  },
+  "uid": "d7b475b0b861946df401e53c1aa71ce413af07a14c7575c643d7950dc81460d9"
+ },
+ "ddaea74d1467cd8d87462ff01e9924d7d9d7624cdbbcc873e9c609383595363d": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\eta^*_{mag}', positive=True), Symbol('\\\\eta_{dyn}', positive=True))",
+   "inputs": [
+    "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95"
+   ],
+   "output": "e662d062c108e098dbb6b5b4c722cae46dceed9ce0e5c97c07c9772b3c7b49c8",
+   "outputs": [
+    "e662d062c108e098dbb6b5b4c722cae46dceed9ce0e5c97c07c9772b3c7b49c8"
+   ],
+   "schemes": {
+    "validity": "unfilled_homogeneous_melt_limit_only"
+   }
+  },
+  "meta": {
+   "description": "Empirical Cox-Merz limit |eta*(omega)| = eta(gamma_dot = omega) for unfilled homogeneous polymer melts only.",
+   "formula_latex": "\\eta^*_{mag} = \\eta_{dyn}",
+   "formula_srepr": "Equality(Symbol('\\\\eta^*_{mag}', positive=True), Symbol('\\\\eta_{dyn}', positive=True))",
+   "name": "cox_merz_steady_oscillatory_limit",
+   "schemes": {
+    "validity": "unfilled_homogeneous_melt_limit_only"
+   }
+  },
+  "uid": "ddaea74d1467cd8d87462ff01e9924d7d9d7624cdbbcc873e9c609383595363d"
+ },
  "de67212047d6c2bb08a94d9394adffe1b1cc183b7a1811d838de2dcfb9323235": {
   "identity": {
    "formula": "Equality(Symbol('K'), Function('K^{qha}')(Symbol('E_{tot}'), Symbol('\\\\mathcal{S}'), Symbol('\\\\omega')))",
@@ -3711,6 +4102,31 @@
    "3e5e0cdbda5333384f4df3d6b4e517854038fea4377f64e7fed212b9d995d2ea"
   ],
   "uid": "dee3e5f2230cae44c646c62985260fc103745cc44d0b1c2a87fe0a72ca675a97"
+ },
+ "e52a370c08229cc2fabd51dc3a78f7136646651c5ed717cd96d4aade2669c38f": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\alpha_V'), Mul(Integer(3), Symbol('\\\\alpha_{L,cte}')))",
+   "inputs": [
+    "b48b31973f22da3684d71904b1bef0c968a71ff10a2e2da4d2998659ed1cd780"
+   ],
+   "output": "9b42f8aebb6099cdcd910a272a92208881b598688bac7830c3ae0a412152473e",
+   "outputs": [
+    "9b42f8aebb6099cdcd910a272a92208881b598688bac7830c3ae0a412152473e"
+   ],
+   "schemes": {
+    "validity": "stress_free_isotropic_differential_limit"
+   }
+  },
+  "meta": {
+   "description": "Exact small-strain differential isotropic relation alpha_V = 3 alpha_L for stress-free isotropic media.",
+   "formula_latex": "\\alpha_{V} = 3 \\alpha_{L,cte}",
+   "formula_srepr": "Equality(Symbol('\\\\alpha_V'), Mul(Integer(3), Symbol('\\\\alpha_{L,cte}')))",
+   "name": "isotropic_volumetric_from_linear_cte",
+   "schemes": {
+    "validity": "stress_free_isotropic_differential_limit"
+   }
+  },
+  "uid": "e52a370c08229cc2fabd51dc3a78f7136646651c5ed717cd96d4aade2669c38f"
  },
  "e5d0388c6c18b3fb6cb08647ddaf431bfb39e60f33e0abd1ecdd2cb0c05575ee": {
   "identity": {
@@ -4037,6 +4453,32 @@
   },
   "uid": "f98ab6a713f029111d0c63c1017b87934ee2d50296f1e0a49289217cb20495eb"
  },
+ "fb8834a70502e31c271d054a5bcb79e2fd8c6fd0f9f815d1c692ec1824082e23": {
+  "identity": {
+   "formula": "Equality(Symbol('\\\\tan\\\\delta_{shear}', nonnegative=True), Mul(Symbol(\"G''_{dma}\", nonnegative=True), Pow(Symbol(\"G'_{dma}\", positive=True), Integer(-1))))",
+   "inputs": [
+    "927255d4194bcc1eecaf1ffdba58cf33e99e0a29aeef4103b21ffe669c8dd7d4",
+    "f05659ce1bb85135557a16423d0e4f50d5aae769fcd6c0787b06473ac7c4885d"
+   ],
+   "output": "3a1d051446fbe7b5a625efabafc64212af758d6f1c19caea716e3d7180d7c5ea",
+   "outputs": [
+    "3a1d051446fbe7b5a625efabafc64212af758d6f1c19caea716e3d7180d7c5ea"
+   ],
+   "schemes": {
+    "dma_mode": "shear"
+   }
+  },
+  "meta": {
+   "description": "Shear DMA / oscillatory rheometer loss tangent tan(delta) = G'' / G' for paired finite measurements with G' > 0 and G'' >= 0.",
+   "formula_latex": "\\tan\\delta_{shear} = \\frac{G''_{dma}}{G'_{dma}}",
+   "formula_srepr": "Equality(Symbol('\\\\tan\\\\delta_{shear}', nonnegative=True), Mul(Symbol(\"G''_{dma}\", nonnegative=True), Pow(Symbol(\"G'_{dma}\", positive=True), Integer(-1))))",
+   "name": "dma_loss_factor_shear",
+   "schemes": {
+    "dma_mode": "shear"
+   }
+  },
+  "uid": "fb8834a70502e31c271d054a5bcb79e2fd8c6fd0f9f815d1c692ec1824082e23"
+ },
  "fd0c5bbfc433db7ed55562ae46c06b3880389135fa84225a10c0687269251352": {
   "identity": {
    "formula": "Equality(Indexed(IndexedBase(Symbol('\\\\kappa^{W,coh}')), Symbol('\\\\alpha', integer=True), Symbol('\\\\beta', integer=True)), Mul(Pow(Symbol('N_q', positive=True, integer=True), Integer(-1)), Pow(Symbol('V_{cell}', positive=True), Integer(-1)), Sum(Mul(Add(Mul(Pow(Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True)), Integer(-1)), Indexed(IndexedBase(Symbol('c')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True))), Mul(Pow(Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol(\"\\\\nu'\", integer=True)), Integer(-1)), Indexed(IndexedBase(Symbol('c')), Symbol('\\\\mathbf{q}'), Symbol(\"\\\\nu'\", integer=True)))), Pow(Add(Pow(Add(Indexed(IndexedBase(Symbol('\\\\Gamma^{anh}')), Symbol('\\\\mathbf{q}'), Symbol(\"\\\\nu'\", integer=True)), Indexed(IndexedBase(Symbol('\\\\Gamma^{anh}')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True))), Integer(2)), Pow(Add(Mul(Integer(-1), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol(\"\\\\nu'\", integer=True))), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True))), Integer(2))), Integer(-1)), Add(Indexed(IndexedBase(Symbol('\\\\Gamma^{anh}')), Symbol('\\\\mathbf{q}'), Symbol(\"\\\\nu'\", integer=True)), Indexed(IndexedBase(Symbol('\\\\Gamma^{anh}')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True))), Add(Mul(Rational(1, 2), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol(\"\\\\nu'\", integer=True))), Mul(Rational(1, 2), Indexed(IndexedBase(Symbol('\\\\omega')), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True)))), Indexed(IndexedBase(Symbol('v')), Symbol('\\\\alpha', integer=True), Symbol('\\\\mathbf{q}'), Symbol('\\\\nu', integer=True)), Indexed(IndexedBase(Symbol('v')), Symbol('\\\\beta', integer=True), Symbol('\\\\mathbf{q}'), Symbol(\"\\\\nu'\", integer=True))), Tuple(Symbol('\\\\mathbf{q}'), Integer(1), Symbol('N_q', positive=True, integer=True)), Tuple(Symbol('\\\\nu', integer=True), Integer(1), Mul(Integer(3), Symbol('N', positive=True, integer=True))), Tuple(Symbol(\"\\\\nu'\", integer=True), Integer(1), Mul(Integer(3), Symbol('N', positive=True, integer=True))))))",
@@ -4092,6 +4534,31 @@
    "2f0b118bbe3ef2e43e0d70c9b5d5316cc28dc4d0019ad8e7d0fc463cc6938a9c"
   ],
   "uid": "fd5d0e69fde548b23498f3ef5908ae15c2b32e7140cbdd9f0773175fa0cc82e8"
+ },
+ "fe0f874583d6984e4b2bf578852fb00b16d99e4ed2d163ba2f56e80b6b4fb04f": {
+  "identity": {
+   "formula": "Equality(Symbol(\"E'_{flex}\", positive=True), Symbol('E_{flex}', positive=True))",
+   "inputs": [
+    "1bda8635c93b723052ad119901e8e9435a02638cd43e75e1a81d9508050b739d"
+   ],
+   "output": "3d61e670a4de6337cf23e0df0cb83ac2f8fef61e2a1e35f44b48cdddd805ab48",
+   "outputs": [
+    "3d61e670a4de6337cf23e0df0cb83ac2f8fef61e2a1e35f44b48cdddd805ab48"
+   ],
+   "schemes": {
+    "validity": "low_loss_glassy_elastic_plateau_limit"
+   }
+  },
+  "meta": {
+   "description": "Glassy elastic-plateau limit equating flexural DMA storage modulus E'_flex to static flexural modulus E_flex.",
+   "formula_latex": "E'_{flex} = E_{flex}",
+   "formula_srepr": "Equality(Symbol(\"E'_{flex}\", positive=True), Symbol('E_{flex}', positive=True))",
+   "name": "flexural_storage_modulus_quasi_static_limit",
+   "schemes": {
+    "validity": "low_loss_glassy_elastic_plateau_limit"
+   }
+  },
+  "uid": "fe0f874583d6984e4b2bf578852fb00b16d99e4ed2d163ba2f56e80b6b4fb04f"
  },
  "fe7f863a4325b44bf1f15e1b1f2521d7ec03c5c3bd0efa796998b12b6975f1e3": {
   "identity": {

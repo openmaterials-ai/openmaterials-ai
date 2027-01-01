@@ -173,6 +173,24 @@ ALIASES: dict[str, tuple[str, ...]] = {
         "VolumetricHeatSource", "DevicePeakTemperatureRise[transport_model=fourier]",
         "solve_steady_heat_conduction[transport_model=fourier]",
     ),
+    # Thermoset chemo-rheology, DMA, CLT, and LFA metrology.
+    "chemo-rheology": (
+        "CureRate", "SpecificCureEnthalpy", "DynamicViscosity",
+        "ComplexViscosityMagnitude", "GelationTime", "ProcessOutlife",
+    ),
+    "dma": (
+        "StorageModulus[dma_mode=tensile]", "LossModulus[dma_mode=tensile]",
+        "LossFactor[dma_mode=tensile]", "StorageModulus[dma_mode=flexural]",
+        "LossModulus[dma_mode=flexural]", "LossFactor[dma_mode=flexural]",
+        "StorageModulus[dma_mode=shear]", "LossModulus[dma_mode=shear]",
+        "LossFactor[dma_mode=shear]",
+    ),
+    "laminate-stiffness": (
+        "LinearThermalExpansion", "LaminaThermalStress", "FlexuralModulus",
+    ),
+    "laser-flash-analysis": (
+        "ThermalDiffusivity", "SpecificHeatCapacityConstantP",
+    ),
     # NO-HOME markers live in the alignment files, not here: an alias
     # must point at something that exists (the gate below enforces it).
 }

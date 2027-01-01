@@ -132,6 +132,9 @@ def symbol_runs(latex: str, level: str = "") -> list[tuple[str, str]] | None:
                 runs.append(("".join(SCRIPT.get(ch, ch) for ch in arg), level))
             elif name in ("left", "right"):
                 continue
+            elif name in ("sin", "cos", "tan", "log", "ln", "exp"):
+                runs.append((f"{name} ", level))
+                i += len(s[i:]) - len(s[i:].lstrip(" "))
             elif name in GREEK:
                 runs.append((GREEK[name], level))
                 i += len(s[i:]) - len(s[i:].lstrip(" "))

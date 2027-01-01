@@ -727,12 +727,13 @@ def _domains() -> tuple[Domain, ...]:
         from omai.analog_device_metrology.domain import ANALOG_DEVICE_METROLOGY
         from omai.cure_kinetics.domain import CURE_KINETICS
         from omai.device_thermal.domain import DEVICE_THERMAL
+        from omai.thermoset_continuum.domain import THERMOSET_CONTINUUM
         _DOMAINS_CACHE = (THERMAL_TRANSPORT, DFT_GROUND_STATE, MECHANICS,
                           STABILITY, THERMOCHEMISTRY, QUASIHARMONIC,
                           MOLECULAR, ELECTRONIC_TRANSPORT, MATERIALS,
                           THERMODYNAMIC_IDENTITIES, COMPOSITES,
                           ANALOG_DEVICE_METROLOGY, CURE_KINETICS,
-                          DEVICE_THERMAL)
+                          DEVICE_THERMAL, THERMOSET_CONTINUUM)
     return _DOMAINS_CACHE
 
 

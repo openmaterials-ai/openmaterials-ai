@@ -173,6 +173,16 @@ def dimension_ClassificationAccuracy_field_A_cls : Dimension ISQDimensionBase :=
   | .current => 0
   | .luminousIntensity => 0
 
+-- ComplexViscosityMagnitude / eta_star_mag; uid e662d062c108e098dbb6b5b4c722cae46dceed9ce0e5c97c07c9772b3c7b49c8
+def dimension_ComplexViscosityMagnitude_field_eta_star_mag : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -1
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
 -- ConductanceDriftExponent / nu_drift; uid d9c306ec2d77f10a80335d58a2f12a09124ef4a0061ddf1ae18c90c3ef597aef
 def dimension_ConductanceDriftExponent_field_nu_drift : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 0
@@ -253,6 +263,16 @@ def dimension_CureConversion_field_alpha : Dimension ISQDimensionBase := ofFunct
   | .current => 0
   | .luminousIntensity => 0
 
+-- CureRate / r_cure; uid 27d6aa1994964bf24cc8c42ad9121f844b423c2aa4cf5cab492c11aae954463b
+def dimension_CureRate_field_r_cure : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => -1
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
 -- DepolarizationFactor / L11; uid 297b3254a09037f017769b771e19ad849443911048f77078a804cbc334c38309
 def dimension_DepolarizationFactor_field_L11 : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 0
@@ -308,6 +328,16 @@ def dimension_DotProductError_field_eps_dot : Dimension ISQDimensionBase := ofFu
   | .mass => 0
   | .length => 0
   | .time => 0
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- DynamicViscosity / eta_dyn; uid c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95
+def dimension_DynamicViscosity_field_eta_dyn : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -1
   | .temperature => 0
   | .amount => 0
   | .current => 0
@@ -423,6 +453,16 @@ def dimension_FillerVolumeFraction_field_f_vol : Dimension ISQDimensionBase := o
   | .current => 0
   | .luminousIntensity => 0
 
+-- FlexuralModulus / E_flex; uid 1bda8635c93b723052ad119901e8e9435a02638cd43e75e1a81d9508050b739d
+def dimension_FlexuralModulus_field_E_flex : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
 -- ForceConstants[order=2] / phi; uid 78d005a949ff56a526a1911f0b24e766daecad0a7f5ce9c1cc15222f2ed73551
 def dimension_ForceConstants_order_2_field_phi : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 1
@@ -468,6 +508,16 @@ def dimension_Frequency_field_omega : Dimension ISQDimensionBase := ofFunction f
   | .mass => 0
   | .length => 0
   | .time => -1
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- GelationTime / t_gel; uid 96c522fff448ef1515580ec66d113995fd3327f6257b7311ee9daab96ef36230
+def dimension_GelationTime_field_t_gel : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 1
   | .temperature => 0
   | .amount => 0
   | .current => 0
@@ -664,6 +714,26 @@ def dimension_JunctionCurrent_field_I_junc : Dimension ISQDimensionBase := ofFun
   | .current => 1
   | .luminousIntensity => 0
 
+-- LaminaThermalStress / sigma_22_lam; uid 7c1feb2d98345ee775dde99bb46af5c0cae388bcc4f6bf9d66360ddc7a1afb56
+def dimension_LaminaThermalStress_field_sigma_22_lam : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- LinearThermalExpansion / alpha_L_cte; uid b48b31973f22da3684d71904b1bef0c968a71ff10a2e2da4d2998659ed1cd780
+def dimension_LinearThermalExpansion_field_alpha_L_cte : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 0
+  | .temperature => -1
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
 -- Linewidth[channel=anharmonic_3ph] / Gamma; uid f52d161ad0be284c121c6fd10fe403c922aaa59646746c12719622004da5fa3a
 def dimension_Linewidth_channel_anharmonic_3ph_field_Gamma : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 0
@@ -699,6 +769,66 @@ def dimension_Linewidth_channel_total_field_Gamma : Dimension ISQDimensionBase :
   | .mass => 0
   | .length => 0
   | .time => -1
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- LossFactor[dma_mode=flexural] / tan_delta_flexural; uid e3e131ccbf201eb2d242db833fde147b0dba346c21901ce24eff806827483b37
+def dimension_LossFactor_dma_mode_flexural_field_tan_delta_flexural : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 0
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- LossFactor[dma_mode=shear] / tan_delta_shear; uid 3a1d051446fbe7b5a625efabafc64212af758d6f1c19caea716e3d7180d7c5ea
+def dimension_LossFactor_dma_mode_shear_field_tan_delta_shear : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 0
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- LossFactor[dma_mode=tensile] / tan_delta_tensile; uid 814ebad258c4879d42a309a48978fc6624f32b92af4ca25d3399b94b6ece876a
+def dimension_LossFactor_dma_mode_tensile_field_tan_delta_tensile : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 0
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- LossModulus[dma_mode=flexural] / E_dprime_flex; uid 538fd91a0a42789e4b66531a75fe9afd04789f0e6baa7d7add2baf917d230b9d
+def dimension_LossModulus_dma_mode_flexural_field_E_dprime_flex : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- LossModulus[dma_mode=shear] / G_dprime_dma; uid f05659ce1bb85135557a16423d0e4f50d5aae769fcd6c0787b06473ac7c4885d
+def dimension_LossModulus_dma_mode_shear_field_G_dprime_dma : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- LossModulus[dma_mode=tensile] / E_dprime_dma; uid fad5d420a379d8fece08636861d924c8acc35e21602d1662224a3b4f91b3c725
+def dimension_LossModulus_dma_mode_tensile_field_E_dprime_dma : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
   | .temperature => 0
   | .amount => 0
   | .current => 0
@@ -1005,6 +1135,16 @@ def dimension_Pressure_field_P : Dimension ISQDimensionBase := ofFunction fun
   | .current => 0
   | .luminousIntensity => 0
 
+-- ProcessOutlife / t_outlife; uid ca29f34a62f8c13c5428b8ce75083bed6fe044c413ebfb4750809b214a3fc66f
+def dimension_ProcessOutlife_field_t_outlife : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 0
+  | .time => 1
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
 -- ProgrammingPulseEnergy / E_pulse; uid 4dc358661b8a847db69d30a786b2b1475f1a291809bb34f55612d3203975be34
 def dimension_ProgrammingPulseEnergy_field_E_pulse : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 1
@@ -1105,6 +1245,26 @@ def dimension_ShearModulus_field_G : Dimension ISQDimensionBase := ofFunction fu
   | .current => 0
   | .luminousIntensity => 0
 
+-- SpecificCureEnthalpy / delta_H_res; uid 0bf0c0baffb1421a357e9de363ed70d73fbf60d88d3f16fced2aa81f353c3e40
+def dimension_SpecificCureEnthalpy_field_delta_H_res : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 2
+  | .time => -2
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- SpecificHeatCapacityConstantP / c_p_mass; uid 2eb96633c743186bc14ac0ed052cb701769a06635d155973862e1940bfeb43c4
+def dimension_SpecificHeatCapacityConstantP_field_c_p_mass : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 2
+  | .time => -2
+  | .temperature => -1
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
 -- StateCoefficientOfVariation / c_G; uid 165019489c9bfee532b8ff4c164d71f2a16516a933f3f40950554bdc8a0f84a5
 def dimension_StateCoefficientOfVariation_field_c_G : Dimension ISQDimensionBase := ofFunction fun
   | .mass => 0
@@ -1120,6 +1280,36 @@ def dimension_StaticDielectricTensor_field_epsilon_0 : Dimension ISQDimensionBas
   | .mass => 0
   | .length => 0
   | .time => 0
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- StorageModulus[dma_mode=flexural] / E_prime_flex; uid 3d61e670a4de6337cf23e0df0cb83ac2f8fef61e2a1e35f44b48cdddd805ab48
+def dimension_StorageModulus_dma_mode_flexural_field_E_prime_flex : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- StorageModulus[dma_mode=shear] / G_prime_dma; uid 927255d4194bcc1eecaf1ffdba58cf33e99e0a29aeef4103b21ffe669c8dd7d4
+def dimension_StorageModulus_dma_mode_shear_field_G_prime_dma : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
+  | .temperature => 0
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- StorageModulus[dma_mode=tensile] / E_prime_dma; uid c7fafab95658948f5cf7907578ff163934ea6e7fc526c1925fb57c270aac39a9
+def dimension_StorageModulus_dma_mode_tensile_field_E_prime_dma : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 1
+  | .length => -1
+  | .time => -2
   | .temperature => 0
   | .amount => 0
   | .current => 0
@@ -1312,6 +1502,16 @@ def dimension_ThermalConductivity_transport_model_wigner_populations_field_kappa
   | .length => 1
   | .time => -3
   | .temperature => -1
+  | .amount => 0
+  | .current => 0
+  | .luminousIntensity => 0
+
+-- ThermalDiffusivity / a_th; uid a9719654c18c5a556d8ef01f378baa4fa1331b98b5a7fffe3c1a44594cab6b1e
+def dimension_ThermalDiffusivity_field_a_th : Dimension ISQDimensionBase := ofFunction fun
+  | .mass => 0
+  | .length => 2
+  | .time => -1
+  | .temperature => 0
   | .amount => 0
   | .current => 0
   | .luminousIntensity => 0

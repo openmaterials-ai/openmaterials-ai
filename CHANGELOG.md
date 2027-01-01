@@ -7,6 +7,7 @@ id.
 
 ## Unreleased
 
+- A new domain `omai.thermoset_continuum` adds 20 typed continuum quantities and 18 operators (5 native SymPy closed forms and 13 external-solve edges) covering thermoset chemo-rheology, DMA viscoelasticity (`dma_mode` in `tensile`, `flexural`, `shear`), classical laminate stiffness and CTE, and laser flash thermal diffusivity metrology, plus 3 core dimensions (`DYNAMIC_VISCOSITY`, `SPECIFIC_ENERGY`, `SPECIFIC_HEAT_CAPACITY`), 8 units, and 14 quantity tags. No existing node or edge uid moves.
 - `docs/data/releases/openmaterials-ai.json` registers 0.11.0 (tag v0.11.0, commit 304b82d9), so `release_check` resolves an `execution.registry` row naming `openmaterials-ai` 0.11.0. The openmaterials-ai brief and code page install `openmaterials-ai==0.11.0`. No id changes.
 
 ## 0.11.0

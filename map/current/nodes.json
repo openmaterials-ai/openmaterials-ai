@@ -147,6 +147,26 @@
   },
   "uid": "0bc59239b7ed9882c822aae5818ec2c5449e656ab9897c32d45103b9d51a7b56"
  },
+ "0bf0c0baffb1421a357e9de363ed70d73fbf60d88d3f16fced2aa81f353c3e40": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "L^2 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "specific_cure_enthalpy"
+  },
+  "meta": {
+   "description": "Mass-specific reaction heat released during thermoset curing (J/kg; DSC reports J/g = 1000 J/kg). Requires explicit total vs. residual role, positive released-heat sign convention, baseline, and specimen mass basis.",
+   "name": "SpecificCureEnthalpy",
+   "symbol": "\\Delta H_{\\mathrm{res}}",
+   "tier": "Cure kinetics"
+  },
+  "uid": "0bf0c0baffb1421a357e9de363ed70d73fbf60d88d3f16fced2aa81f353c3e40"
+ },
  "0e10474b38987a0d5d3c77580649f461281a6a587093401a60781aab4bdf219d": {
   "identity": {
    "fields": [
@@ -369,6 +389,26 @@
   },
   "uid": "1ab85488c90143e38b94e27f93ab96571f381e7b09d507fa7a38216ffd34c5ec"
  },
+ "1bda8635c93b723052ad119901e8e9435a02638cd43e75e1a81d9508050b739d": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "flexural_modulus"
+  },
+  "meta": {
+   "description": "Chord or tangent flexural modulus (Pa) measured in three- or four-point bending per ASTM D7264 / ISO 14125 with declared span, thickness, and slope interval.",
+   "name": "FlexuralModulus",
+   "symbol": "E_{\\mathrm{flex}}",
+   "tier": "Mechanics"
+  },
+  "uid": "1bda8635c93b723052ad119901e8e9435a02638cd43e75e1a81d9508050b739d"
+ },
  "1e6467a5b03397510e0d7f33403fd1cb42de5ea579e1f36b074d8dbbc620da20": {
   "identity": {
    "fields": [
@@ -540,6 +580,26 @@
   },
   "uid": "26831a0aabc3508a944405ec2fd763a0637abeeac1ed3d87df64c27392d638f4"
  },
+ "27d6aa1994964bf24cc8c42ad9121f844b423c2aa4cf5cab492c11aae954463b": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "T^-1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "cure_rate"
+  },
+  "meta": {
+   "description": "Instantaneous thermoset cure rate d alpha / dt (s^-1). Produced by diffusion-controlled Kamal-Sourour kinetics and measured by baseline-corrected DSC heat flow normalized by total specific cure enthalpy on the same mass basis.",
+   "name": "CureRate",
+   "symbol": "r_{\\mathrm{cure}}",
+   "tier": "Cure kinetics"
+  },
+  "uid": "27d6aa1994964bf24cc8c42ad9121f844b423c2aa4cf5cab492c11aae954463b"
+ },
  "28ebe96bc049a92e4318fd5242778f30e5647531d0a2b39c5891546329c8bca0": {
   "identity": {
    "fields": [
@@ -647,6 +707,26 @@
    "tier": "Thermodynamics"
   },
   "uid": "29e324b97f31cdb7d3cd8ef6aec5668fff111fd7ee96bd19dd0426b8728c1d47"
+ },
+ "2eb96633c743186bc14ac0ed052cb701769a06635d155973862e1940bfeb43c4": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "L^2 T^-2 Th^-1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "specific_heat_capacity_constant_p"
+  },
+  "meta": {
+   "description": "Constant-pressure mass-specific heat capacity c_p (J/(kg K)) measured by DSC (ASTM E1269) on a declared cure state, temperature, and mass basis. Distinct from per-cell molar QHA and ideal-gas molecular heat capacities.",
+   "name": "SpecificHeatCapacityConstantP",
+   "symbol": "c_{p,\\mathrm{mass}}",
+   "tier": "Composites"
+  },
+  "uid": "2eb96633c743186bc14ac0ed052cb701769a06635d155973862e1940bfeb43c4"
  },
  "306384aed4a1204fb7ca2347729de8d1816fa5fc32f4855a5d5f56a4d0fc1ddf": {
   "identity": {
@@ -860,6 +940,50 @@
    "tier": "Thermodynamics"
   },
   "uid": "38b082d42f5136a903752e5425c65c112c90bc564693ddb929ef3f175d9d96d8"
+ },
+ "3a1d051446fbe7b5a625efabafc64212af758d6f1c19caea716e3d7180d7c5ea": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "shear"
+   },
+   "quantity": "loss_factor"
+  },
+  "meta": {
+   "description": "Shear DMA / oscillatory rheometer loss tangent tan(delta) = G'' / G' (dimensionless) for paired shear storage and loss moduli at identical conditions.",
+   "name": "LossFactor[dma_mode=shear]",
+   "symbol": "\\tan\\delta_s",
+   "tier": "Mechanics"
+  },
+  "uid": "3a1d051446fbe7b5a625efabafc64212af758d6f1c19caea716e3d7180d7c5ea"
+ },
+ "3d61e670a4de6337cf23e0df0cb83ac2f8fef61e2a1e35f44b48cdddd805ab48": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "flexural"
+   },
+   "quantity": "storage_modulus"
+  },
+  "meta": {
+   "description": "Flexural dynamic storage modulus E'_flex (Pa) measured in bending DMA at stated frequency, strain amplitude, temperature, conditioning, and fixture.",
+   "name": "StorageModulus[dma_mode=flexural]",
+   "symbol": "E'_{\\mathrm{flex}}",
+   "tier": "Mechanics"
+  },
+  "uid": "3d61e670a4de6337cf23e0df0cb83ac2f8fef61e2a1e35f44b48cdddd805ab48"
  },
  "3f5753096d30cc6741fe9c6fd5e247e9afbb87b94f5844ec233f9243345d3712": {
   "identity": {
@@ -1192,6 +1316,28 @@
    "tier": "Molecular"
   },
   "uid": "5201fe13af396ae618272126deb5d50f199d4b98f579d0f83c5a10cefeec7842"
+ },
+ "538fd91a0a42789e4b66531a75fe9afd04789f0e6baa7d7add2baf917d230b9d": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "flexural"
+   },
+   "quantity": "loss_modulus"
+  },
+  "meta": {
+   "description": "Flexural dynamic loss modulus E''_flex (Pa) measured in bending DMA at stated frequency, strain amplitude, temperature, conditioning, and fixture.",
+   "name": "LossModulus[dma_mode=flexural]",
+   "symbol": "E''_{\\mathrm{flex}}",
+   "tier": "Mechanics"
+  },
+  "uid": "538fd91a0a42789e4b66531a75fe9afd04789f0e6baa7d7add2baf917d230b9d"
  },
  "55eaa32f15db94d55448456fb26f1c3ecaafcc9a3da2947f1615258c492542ef": {
   "identity": {
@@ -1546,6 +1692,26 @@
   },
   "uid": "7b55b11531084dcb2d5fd95100d62b2d68b787596e7c9712e06c011817ab5b8c"
  },
+ "7c1feb2d98345ee775dde99bb46af5c0cae388bcc4f6bf9d66360ddc7a1afb56": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "lamina_thermal_stress"
+  },
+  "meta": {
+   "description": "Local tensile-positive transverse ply thermal stress sigma_22 (Pa) from 6-DOF reversible Classical Laminate Theory at declared ply, face coordinate z, temperature, stress-free temperature, and restraint state.",
+   "name": "LaminaThermalStress",
+   "symbol": "\\sigma_{22}",
+   "tier": "Composites"
+  },
+  "uid": "7c1feb2d98345ee775dde99bb46af5c0cae388bcc4f6bf9d66360ddc7a1afb56"
+ },
  "7f8d407ef3f36290c7f8e385cddb4a06a3c1bf34563f1df35ded2bb532e69fa4": {
   "identity": {
    "fields": [
@@ -1635,6 +1801,28 @@
    "tier": "Scattering"
   },
   "uid": "81288248a2b40f0abfe78b058ffa4025a0312324e8af26b801017b9a0971961e"
+ },
+ "814ebad258c4879d42a309a48978fc6624f32b92af4ca25d3399b94b6ece876a": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "tensile"
+   },
+   "quantity": "loss_factor"
+  },
+  "meta": {
+   "description": "Tensile DMA loss tangent tan(delta) = E'' / E' (dimensionless) for paired tensile storage and loss moduli at identical frequency, amplitude, and temperature.",
+   "name": "LossFactor[dma_mode=tensile]",
+   "symbol": "\\tan\\delta_t",
+   "tier": "Mechanics"
+  },
+  "uid": "814ebad258c4879d42a309a48978fc6624f32b92af4ca25d3399b94b6ece876a"
  },
  "833c3db3fbd145b45ed051cd6eaf782d7555518a0634f524b9ceee7fe49245e0": {
   "identity": {
@@ -1804,6 +1992,28 @@
   },
   "uid": "910d47d67a7308728e2f7d211a08c1590239c7b802cd75128f00cd103a719b84"
  },
+ "927255d4194bcc1eecaf1ffdba58cf33e99e0a29aeef4103b21ffe669c8dd7d4": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "shear"
+   },
+   "quantity": "storage_modulus"
+  },
+  "meta": {
+   "description": "Shear dynamic storage modulus G' (Pa) measured by oscillatory rheometry or shear DMA at stated frequency, strain amplitude, temperature, and fixture.",
+   "name": "StorageModulus[dma_mode=shear]",
+   "symbol": "G'",
+   "tier": "Mechanics"
+  },
+  "uid": "927255d4194bcc1eecaf1ffdba58cf33e99e0a29aeef4103b21ffe669c8dd7d4"
+ },
  "949582fba59372799c672b38510bd07f2e733f8bd6e63887b9728a672b1c5b25": {
   "identity": {
    "fields": [
@@ -1843,6 +2053,26 @@
    "tier": "Electronic transport"
   },
   "uid": "960b38ae04ecc9fbaacb02d9ae832f15e84b8cac0563e7f6a62ddf32c61d725c"
+ },
+ "96c522fff448ef1515580ec66d113995fd3327f6257b7311ee9daab96ef36230": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "T^1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "gelation_time"
+  },
+  "meta": {
+   "description": "Isothermal gelation time (s) from initial conversion alpha_0 to gel conversion alpha_gel or rheological gel criterion (distinguish Winter-Chambon frequency-independent tan(delta) critical gel from single-frequency G'=G'' crossover).",
+   "name": "GelationTime",
+   "symbol": "t_{\\mathrm{gel}}",
+   "tier": "Cure kinetics"
+  },
+  "uid": "96c522fff448ef1515580ec66d113995fd3327f6257b7311ee9daab96ef36230"
  },
  "9b0af04f9828cfb02e19d5e41ab2c61fbe4759f049258b85c650baf22e43ebf1": {
   "identity": {
@@ -2156,6 +2386,26 @@
   },
   "uid": "a883ea19a62fcb80dc79d8c347fc583bef6a56d8764aef89455da764b4732031"
  },
+ "a9719654c18c5a556d8ef01f378baa4fa1331b98b5a7fffe3c1a44594cab6b1e": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "L^2 T^-1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "thermal_diffusivity"
+  },
+  "meta": {
+   "description": "Macroscopic directional thermal diffusivity a_th (m^2/s) measured by laser flash analysis (ASTM E1461). Distinct from Einstein mass self-diffusion (Diffusivity) and phonon ModalDiffusivity.",
+   "name": "ThermalDiffusivity",
+   "symbol": "a_{\\mathrm{th}}",
+   "tier": "Composites"
+  },
+  "uid": "a9719654c18c5a556d8ef01f378baa4fa1331b98b5a7fffe3c1a44594cab6b1e"
+ },
  "a9a8eae4014c21afe87f7332c4aa842b0fd9002a7ed33e0bdb1ec339402fc9c9": {
   "identity": {
    "fields": [
@@ -2333,6 +2583,26 @@
   },
   "uid": "b24a26725f5641ffb16720514a7fdb23bf03304ce0d51c9f39501d1c8c009b6c"
  },
+ "b48b31973f22da3684d71904b1bef0c968a71ff10a2e2da4d2998659ed1cd780": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "Th^-1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "linear_thermal_expansion"
+  },
+  "meta": {
+   "description": "Directional linear thermal expansion coefficient alpha_L (K^-1) measured by TMA/dilatometry along a declared axis and temperature interval (distinguish differential vs. secant/interval-averaged CTE).",
+   "name": "LinearThermalExpansion",
+   "symbol": "\\alpha_L",
+   "tier": "Mechanics"
+  },
+  "uid": "b48b31973f22da3684d71904b1bef0c968a71ff10a2e2da4d2998659ed1cd780"
+ },
  "b5cf0ca0f9b648341000b76e8839e45557973bb82a6e99460b05c066a448adf3": {
   "identity": {
    "fields": [
@@ -2441,6 +2711,26 @@
   },
   "uid": "bf0f65e5f725c4d82321504f06db3610ce8e9d4d2041bf01dbcc9a1a02cfd191"
  },
+ "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "dynamic_viscosity"
+  },
+  "meta": {
+   "description": "Steady apparent rotational dynamic viscosity (Pa s) at declared shear rate, temperature, and cure state. Distinct from oscillatory ComplexViscosityMagnitude.",
+   "name": "DynamicViscosity",
+   "symbol": "\\eta_{\\mathrm{dyn}}",
+   "tier": "Cure kinetics"
+  },
+  "uid": "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95"
+ },
  "c0a13e64c02811f49b951271c894373267937676e0c657fc9ef09fac72558ced": {
   "identity": {
    "fields": [
@@ -2503,6 +2793,28 @@
   },
   "uid": "c59c8d2bc372392cff55803e7b8b742878dac82f3ab7623bd267acd006d23d07"
  },
+ "c7fafab95658948f5cf7907578ff163934ea6e7fc526c1925fb57c270aac39a9": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "tensile"
+   },
+   "quantity": "storage_modulus"
+  },
+  "meta": {
+   "description": "Tensile dynamic storage modulus E' (Pa) measured by DMA at stated frequency, strain amplitude, temperature, axis, conditioning, and fixture.",
+   "name": "StorageModulus[dma_mode=tensile]",
+   "symbol": "E'",
+   "tier": "Mechanics"
+  },
+  "uid": "c7fafab95658948f5cf7907578ff163934ea6e7fc526c1925fb57c270aac39a9"
+ },
  "c922f2cfe105ec7d7fc5afd8eabcc0cc2e7adde25e2231272a4dd34493b4bd98": {
   "identity": {
    "fields": [
@@ -2544,6 +2856,26 @@
    "tier": "Sources"
   },
   "uid": "c9c9df8fac23b91ad926b9d8403516e605b3b1092f1e23ce26943831928412ab"
+ },
+ "ca29f34a62f8c13c5428b8ce75083bed6fe044c413ebfb4750809b214a3fc66f": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "T^1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "process_outlife"
+  },
+  "meta": {
+   "description": "Cumulative ambient-exposure outlife (s) over which neat resin, resin film, prepreg, or towpreg remains within tack, flow, and staging conversion limits.",
+   "name": "ProcessOutlife",
+   "symbol": "t_{\\mathrm{outlife}}",
+   "tier": "Cure kinetics"
+  },
+  "uid": "ca29f34a62f8c13c5428b8ce75083bed6fe044c413ebfb4750809b214a3fc66f"
  },
  "cd81fd8a1d62a1484f3057647d23aa780500de44175ae4e686e189a3ca5b36b2": {
   "identity": {
@@ -2891,6 +3223,28 @@
   },
   "uid": "e3ba3f3522daaaa0a91c35e0302be3bc11c00c176a6090863c45b3c2664fed37"
  },
+ "e3e131ccbf201eb2d242db833fde147b0dba346c21901ce24eff806827483b37": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "flexural"
+   },
+   "quantity": "loss_factor"
+  },
+  "meta": {
+   "description": "Flexural DMA loss tangent tan(delta) = E''_flex / E'_flex (dimensionless) for paired flexural storage and loss moduli at identical test conditions.",
+   "name": "LossFactor[dma_mode=flexural]",
+   "symbol": "\\tan\\delta_f",
+   "tier": "Mechanics"
+  },
+  "uid": "e3e131ccbf201eb2d242db833fde147b0dba346c21901ce24eff806827483b37"
+ },
  "e4ae49aad73336225c26fd3cf5d8dc2f4477b02b7d8bad22c9c74fd40a2482b2": {
   "identity": {
    "fields": [
@@ -2934,6 +3288,26 @@
    "tier": "Harmonic"
   },
   "uid": "e62e58716111fdc1dff24d18e75c70904cbb07ce6e0025e24fcdac8c4ed0a53d"
+ },
+ "e662d062c108e098dbb6b5b4c722cae46dceed9ce0e5c97c07c9772b3c7b49c8": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-1",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {},
+   "quantity": "complex_viscosity_magnitude"
+  },
+  "meta": {
+   "description": "Magnitude |eta*| of oscillatory complex viscosity (Pa s) at declared angular frequency, linear-viscoelastic strain amplitude, temperature, and state. Do not assume Cox-Merz equivalence for filled or crosslinking thermosets.",
+   "name": "ComplexViscosityMagnitude",
+   "symbol": "|\\eta^*|",
+   "tier": "Cure kinetics"
+  },
+  "uid": "e662d062c108e098dbb6b5b4c722cae46dceed9ce0e5c97c07c9772b3c7b49c8"
  },
  "e707090e106994d3718f0afe5a20f2e60037f543334fa79b4a00360b7962d527": {
   "identity": {
@@ -3044,6 +3418,28 @@
    "tier": "Scattering"
   },
   "uid": "ec483cecbdbfec9e13ce3b2033b03e4581edf7bc0ff935d09ab9c24a7e481080"
+ },
+ "f05659ce1bb85135557a16423d0e4f50d5aae769fcd6c0787b06473ac7c4885d": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "shear"
+   },
+   "quantity": "loss_modulus"
+  },
+  "meta": {
+   "description": "Shear dynamic loss modulus G'' (Pa) measured by oscillatory rheometry or shear DMA at stated frequency, strain amplitude, temperature, and fixture.",
+   "name": "LossModulus[dma_mode=shear]",
+   "symbol": "G''",
+   "tier": "Mechanics"
+  },
+  "uid": "f05659ce1bb85135557a16423d0e4f50d5aae769fcd6c0787b06473ac7c4885d"
  },
  "f1261195ad64911510ec9839d2e373c5cbda670f65a8a0c4437e37ff0a7838df": {
   "identity": {
@@ -3176,6 +3572,28 @@
    "tier": "Harmonic"
   },
   "uid": "fa262448f625b62f5a8c6934518bb8ddc5d3a5a5ce69203b3e2f6b10b21cc4b8"
+ },
+ "fad5d420a379d8fece08636861d924c8acc35e21602d1662224a3b4f91b3c725": {
+  "identity": {
+   "fields": [
+    {
+     "dimension": "M^1 L^-1 T^-2",
+     "indices": []
+    }
+   ],
+   "gauge": "observable",
+   "labels": {
+    "dma_mode": "tensile"
+   },
+   "quantity": "loss_modulus"
+  },
+  "meta": {
+   "description": "Tensile dynamic loss modulus E'' (Pa) measured by DMA at stated frequency, strain amplitude, temperature, axis, conditioning, and fixture.",
+   "name": "LossModulus[dma_mode=tensile]",
+   "symbol": "E''",
+   "tier": "Mechanics"
+  },
+  "uid": "fad5d420a379d8fece08636861d924c8acc35e21602d1662224a3b4f91b3c725"
  },
  "fc292985123b709c76547dc02721e60797cf5693fbad40b874826291314d5dd3": {
   "identity": {

@@ -23,6 +23,7 @@ from omai.operator.dimensions import (
     ELECTRIC_CHARGE,
     DIFFUSIVITY,
     DIMENSIONLESS,
+    DYNAMIC_VISCOSITY,
     ENERGY,
     ENERGY_PER_LENGTH_CUBED,
     ENERGY_PER_LENGTH_SQUARED,
@@ -45,6 +46,8 @@ from omai.operator.dimensions import (
     MOBILITY,
     NUMBER_DENSITY,
     SEEBECK,
+    SPECIFIC_ENERGY,
+    SPECIFIC_HEAT_CAPACITY,
     TEMPERATURE,
     THERMAL_CONDUCTANCE,
     THERMAL_CONDUCTIVITY,
@@ -348,6 +351,16 @@ CM2_PER_S = Unit("cm2_per_s", DIFFUSIVITY, 1e-4)
 # The femtosecond is the usual molecular-dynamics timestep unit.
 PICOSECOND = Unit("picosecond", TIME, 1.0, si_scale=1e-12)
 FEMTOSECOND = Unit("femtosecond", TIME, 1e-3)
+SECOND = Unit("s", TIME, 1e12)
+PER_S = Unit("per_s", FREQUENCY, 1e-12)
+
+# Thermoset continuum & thermal-metrology SI units (canonical SI to_operator=1.0).
+PA_S = Unit("Pa_s", DYNAMIC_VISCOSITY, 1.0, si_scale=1.0)
+MPA_S = Unit("mPa_s", DYNAMIC_VISCOSITY, 1e-3)
+J_PER_KG = Unit("J_per_kg", SPECIFIC_ENERGY, 1.0, si_scale=1.0)
+J_PER_G = Unit("J_per_g", SPECIFIC_ENERGY, 1e3)
+J_PER_KG_K = Unit("J_per_kg_K", SPECIFIC_HEAT_CAPACITY, 1.0, si_scale=1.0)
+J_PER_G_K = Unit("J_per_g_K", SPECIFIC_HEAT_CAPACITY, 1e3)
 
 
 UNITS: dict[str, Unit] = {
@@ -420,6 +433,14 @@ UNITS: dict[str, Unit] = {
         CM2_PER_S,
         PICOSECOND,
         FEMTOSECOND,
+        SECOND,
+        PER_S,
+        PA_S,
+        MPA_S,
+        J_PER_KG,
+        J_PER_G,
+        J_PER_KG_K,
+        J_PER_G_K,
     ]
 }
 

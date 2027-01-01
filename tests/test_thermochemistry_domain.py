@@ -46,7 +46,7 @@ def test_thermochemistry_domain_between_stability_and_materials():
         "thermochemistry", "quasiharmonic", "molecular",
         "electronic_transport", "materials", "thermodynamic_identities",
         "composites", "analog_device_metrology", "cure_kinetics",
-        "device_thermal"]
+        "device_thermal", "thermoset_continuum"]
 
 
 def test_thermochemistry_declares_the_single_tier():
@@ -382,7 +382,8 @@ def test_map_has_one_hundred_nodes_and_fifteen_tiers():
     # DevicePeakTemperatureRise[transport_model=fourier] in the new Device thermal
     # tier, the 19th tier. +2 for ballistic/NEGF electronic transport:
     # BallisticConductance and JunctionCurrent (Electronic transport, no new tier).
-    assert len(g["nodes"]) == 145
+    # +20 for thermoset-continuum (chemo-rheology, DMA, CLT, LFA metrology, no new tier).
+    assert len(g["nodes"]) == 165
     assert len(g["tiers"]) == 19
 
 

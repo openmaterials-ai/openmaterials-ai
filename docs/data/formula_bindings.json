@@ -4696,6 +4696,13 @@
         "reason": "No matching current Physlib model was identified for the reviewed device-metrology formulas: conductance, drift, programming error, thermionic and Schottky emission, ramp, and retention."
       },
       {
+        "id": "ComplexViscosityMagnitude",
+        "uid": "e662d062c108e098dbb6b5b4c722cae46dceed9ce0e5c97c07c9772b3c7b49c8",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "ConductanceDriftExponent",
         "uid": "d9c306ec2d77f10a80335d58a2f12a09124ef4a0061ddf1ae18c90c3ef597aef",
         "binding_ids": [],
@@ -4756,6 +4763,13 @@
         "reason": "No matching current Physlib Kamal cure or DiBenedetto glass-transition model identified. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
       },
       {
+        "id": "CureRate",
+        "uid": "27d6aa1994964bf24cc8c42ad9121f844b423c2aa4cf5cab492c11aae954463b",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "DepolarizationFactor",
         "uid": "297b3254a09037f017769b771e19ad849443911048f77078a804cbc334c38309",
         "binding_ids": [
@@ -4793,6 +4807,13 @@
         ],
         "status": "local",
         "reason": "No matching current Physlib model was identified for the reviewed device-metrology formulas: conductance, drift, programming error, thermionic and Schottky emission, ramp, and retention. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "DynamicViscosity",
+        "uid": "c069615ee99d71872219c6622dfac24e257c1bd446ac60a592fdb6436a176d95",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "DynamicalMatrix",
@@ -4888,6 +4909,13 @@
         "reason": "No matching current Physlib Nan/Hasselman-Johnson/depolarization/interfacial NEMD formula model identified."
       },
       {
+        "id": "FlexuralModulus",
+        "uid": "1bda8635c93b723052ad119901e8e9435a02638cd43e75e1a81d9508050b739d",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "ForceConstants[order=2]",
         "uid": "78d005a949ff56a526a1911f0b24e766daecad0a7f5ce9c1cc15222f2ed73551",
         "binding_ids": [
@@ -4930,6 +4958,13 @@
         ],
         "status": "mapped",
         "reason": "See the conditions and evidence for each mapping."
+      },
+      {
+        "id": "GelationTime",
+        "uid": "96c522fff448ef1515580ec66d113995fd3327f6257b7311ee9daab96ef36230",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "GlassTransitionTemperature",
@@ -5089,6 +5124,20 @@
         "reason": "Physlib has no electronic scattering, density-of-states or dielectric model; the Boltzmann coefficients are anchored to Physlib's ThermoelectricMaterial for the coefficient axioms and the figure of merit, and the mobility, electronic DOS and static dielectric tensor carry local proofs."
       },
       {
+        "id": "LaminaThermalStress",
+        "uid": "7c1feb2d98345ee775dde99bb46af5c0cae388bcc4f6bf9d66360ddc7a1afb56",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "LinearThermalExpansion",
+        "uid": "b48b31973f22da3684d71904b1bef0c968a71ff10a2e2da4d2998659ed1cd780",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "Linewidth[channel=anharmonic_3ph]",
         "uid": "f52d161ad0be284c121c6fd10fe403c922aaa59646746c12719622004da5fa3a",
         "binding_ids": [
@@ -5123,6 +5172,48 @@
         ],
         "status": "local",
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "LossFactor[dma_mode=flexural]",
+        "uid": "e3e131ccbf201eb2d242db833fde147b0dba346c21901ce24eff806827483b37",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "LossFactor[dma_mode=shear]",
+        "uid": "3a1d051446fbe7b5a625efabafc64212af758d6f1c19caea716e3d7180d7c5ea",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "LossFactor[dma_mode=tensile]",
+        "uid": "814ebad258c4879d42a309a48978fc6624f32b92af4ca25d3399b94b6ece876a",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "LossModulus[dma_mode=flexural]",
+        "uid": "538fd91a0a42789e4b66531a75fe9afd04789f0e6baa7d7add2baf917d230b9d",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "LossModulus[dma_mode=shear]",
+        "uid": "f05659ce1bb85135557a16423d0e4f50d5aae769fcd6c0787b06473ac7c4885d",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "LossModulus[dma_mode=tensile]",
+        "uid": "fad5d420a379d8fece08636861d924c8acc35e21602d1662224a3b4f91b3c725",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "MagneticMoment",
@@ -5386,6 +5477,13 @@
         "reason": "See the conditions and evidence for each mapping."
       },
       {
+        "id": "ProcessOutlife",
+        "uid": "ca29f34a62f8c13c5428b8ce75083bed6fe044c413ebfb4750809b214a3fc66f",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "ProgrammingPulseEnergy",
         "uid": "4dc358661b8a847db69d30a786b2b1475f1a291809bb34f55612d3203975be34",
         "binding_ids": [
@@ -5473,6 +5571,20 @@
         "reason": "No current Physlib solid-elasticity/Voigt/EOS formula identification found. The bridge proves the signed inviscid stress/pressure contraction under its sign and unit conditions; identification with thermodynamic free-energy pressure remains unproved. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
       },
       {
+        "id": "SpecificCureEnthalpy",
+        "uid": "0bf0c0baffb1421a357e9de363ed70d73fbf60d88d3f16fced2aa81f353c3e40",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "SpecificHeatCapacityConstantP",
+        "uid": "2eb96633c743186bc14ac0ed052cb701769a06635d155973862e1940bfeb43c4",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "StateCoefficientOfVariation",
         "uid": "165019489c9bfee532b8ff4c164d71f2a16516a933f3f40950554bdc8a0f84a5",
         "binding_ids": [],
@@ -5487,6 +5599,27 @@
         ],
         "status": "local",
         "reason": "Physlib has no electronic scattering, density-of-states or dielectric model; the Boltzmann coefficients are anchored to Physlib's ThermoelectricMaterial for the coefficient axioms and the figure of merit, and the mobility, electronic DOS and static dielectric tensor carry local proofs. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "StorageModulus[dma_mode=flexural]",
+        "uid": "3d61e670a4de6337cf23e0df0cb83ac2f8fef61e2a1e35f44b48cdddd805ab48",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "StorageModulus[dma_mode=shear]",
+        "uid": "927255d4194bcc1eecaf1ffdba58cf33e99e0a29aeef4103b21ffe669c8dd7d4",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "StorageModulus[dma_mode=tensile]",
+        "uid": "c7fafab95658948f5cf7907578ff163934ea6e7fc526c1925fb57c270aac39a9",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "Stress",
@@ -5654,6 +5787,13 @@
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas."
       },
       {
+        "id": "ThermalDiffusivity",
+        "uid": "a9719654c18c5a556d8ef01f378baa4fa1331b98b5a7fffe3c1a44594cab6b1e",
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "ThermalExpansion",
         "uid": "9b42f8aebb6099cdcd910a272a92208881b598688bac7830c3ae0a412152473e",
         "binding_ids": [
@@ -5761,6 +5901,23 @@
     ],
     "operators": [
       {
+        "id": "ambient_process_outlife",
+        "uid": "48d04ab43c957076414dd45f6c4d3ee468c713ca1473a03c558827293008b1f5",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "057d93d48d4fa4bd692d5ecc1d1df99cb8e02ef11f17eb70465d1ef479e3906f",
+        "formula_latex": "t_{outlife} = \\int\\limits_{\\alpha_{0,cure}}^{\\alpha_{out}} \\frac{\\left(1 - \\alpha'\\right)^{- n_{cure}} \\left(e^{C_{diff} \\left(\\alpha' - \\alpha_{c,cure}\\right)} + 1\\right)}{A_{1,cure} e^{- \\frac{E_{1,cure}}{N_{A} T k_{B}}} + A_{2,cure} \\alpha'^{m_{cure}} e^{- \\frac{E_{2,cure}}{N_{A} T k_{B}}}}\\, d\\alpha'",
+        "inputs": [
+          "Temperature",
+          "CureConversion"
+        ],
+        "outputs": [
+          "ProcessOutlife"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "apply_conductance_drift",
         "uid": "f1e70e363faaf1f396092f32ad11a3807bdc9e0a4a11c95e8479a9d069e4f2ec",
         "domain": "analog_device_metrology",
@@ -5799,6 +5956,40 @@
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
       },
       {
+        "id": "astm_d7264_flexural_modulus",
+        "uid": "8b62827906a10a2d3ac918de371a551a9d73abb1e69dbcb54715a7ea1d78b419",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "64267976f0ac4600acc4b1e7b5105e6377262c4fa34692075326566b7bd5a5fb",
+        "formula_latex": "E_{flex} = E_{Y}",
+        "inputs": [
+          "YoungsModulus"
+        ],
+        "outputs": [
+          "FlexuralModulus"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "astm_e1461_thermal_conductivity",
+        "uid": "6f901773cc42028b91abd43e4640fdb586cca613967701074df974327af7252e",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "cb93a8fef2b0408b1910a46c19dcfd7e9f3d442cf0f3d5ac9a5a23f6646f8b4b",
+        "formula_latex": "{\\kappa}_{\\alpha,\\beta} = \\rho a_{th} c_{p,mass} \\delta_{\\alpha \\beta}",
+        "inputs": [
+          "ThermalDiffusivity",
+          "MassDensity",
+          "SpecificHeatCapacityConstantP"
+        ],
+        "outputs": [
+          "ThermalConductivity"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "autocorrelate_heat_current",
         "uid": "70b3a24785d80cd8cd1e3940c64032d39cad772ff92e73cd458f8b617ef40b1e",
         "domain": "thermal_transport",
@@ -5815,6 +6006,75 @@
         ],
         "status": "local",
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "castro_macosko_arrhenius_viscosity",
+        "uid": "2c9d2967e44ff5a0036011bba425685c983d9032affc82b4be6c41ea6859a04f",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "db662a7b9f3bab56183c283b7702dc79250687b25b2377e51ed05bcf6d0010c4",
+        "formula_latex": "\\eta_{dyn} = \\eta_{ref} \\left(\\frac{\\alpha_{gel}}{- \\alpha_{cure} + \\alpha_{gel}}\\right)^{A_{cm} + B_{cm} \\alpha_{cure}} e^{\\frac{E_{\\eta} \\left(- \\frac{1}{T_{ref}} + \\frac{1}{T}\\right)}{N_{A} k_{B}}}",
+        "inputs": [
+          "Temperature",
+          "CureConversion"
+        ],
+        "outputs": [
+          "DynamicViscosity"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "castro_macosko_wlf_fixed_ref",
+        "uid": "2ac878620a13a9983965dd410c567d488f0524c807b8659f0c4b2cf9ad451da2",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "79fcb6cb1c026fd7a6e23a24ae4f540644a3e2f41eedb2e70b9c0c1454b7805c",
+        "formula_latex": "\\eta_{dyn} = \\eta_{ref} b_{T,wlf} \\left(\\frac{\\alpha_{gel}}{- \\alpha_{cure} + \\alpha_{gel}}\\right)^{A_{cm} + B_{cm} \\alpha_{cure}} e^{- \\frac{C_{1,wlf} \\left(T - T_{ref}\\right) \\log{\\left(10 \\right)}}{C_{2,wlf} + T - T_{ref}}}",
+        "inputs": [
+          "Temperature",
+          "CureConversion"
+        ],
+        "outputs": [
+          "DynamicViscosity"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "castro_macosko_wlf_moving_tg",
+        "uid": "1fb24e4f818d39493064a39934f446e61ef3d20fc2b6ad7e4d28f20fb794dde9",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "2173ac232b5be7aa85b39336907739e8169a92f9bff251f27bd53e1625cf6068",
+        "formula_latex": "\\eta_{dyn} = \\eta_{ref} b_{T,wlf} \\left(\\frac{\\alpha_{gel}}{- \\alpha_{cure} + \\alpha_{gel}}\\right)^{A_{cm} + B_{cm} \\alpha_{cure}} e^{- \\frac{C_{1,wlf} \\left(T - T_{g}\\right) \\log{\\left(10 \\right)}}{C_{2,wlf} + T - T_{g}}}",
+        "inputs": [
+          "Temperature",
+          "CureConversion",
+          "GlassTransitionTemperature"
+        ],
+        "outputs": [
+          "DynamicViscosity"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "clt_lamina_thermal_stress",
+        "uid": "67646732e4fb81fd2a1f324d583a3c0d6b1c9a088d6411ec4394cd689e8fe385",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "b719f47793c4114bb3d0be006c4f73476ba5101771d9ad8fd08bc7f56829503e",
+        "formula_latex": "\\sigma_{22,lam} = \\frac{E_{2,ply} \\left(- \\alpha_{L,cte} \\left(T - T_{sf}\\right) + \\nu_{12,ply} \\left(- \\alpha_{1,ply} \\left(T - T_{sf}\\right) + \\varepsilon_{1,lam}\\right) + \\varepsilon_{2,lam}\\right)}{- \\nu_{12,ply} \\nu_{21,ply} + 1}",
+        "inputs": [
+          "LinearThermalExpansion",
+          "Temperature"
+        ],
+        "outputs": [
+          "LaminaThermalStress"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "combine_kappa_wigner",
@@ -7644,6 +7904,22 @@
         "reason": "See the conditions and evidence for each mapping."
       },
       {
+        "id": "cox_merz_steady_oscillatory_limit",
+        "uid": "ddaea74d1467cd8d87462ff01e9924d7d9d7624cdbbcc873e9c609383595363d",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "516b767813cb07af32eca57df26fa328f1501da489083aa8015528039fae2dca",
+        "formula_latex": "\\eta^*_{mag} = \\eta_{dyn}",
+        "inputs": [
+          "DynamicViscosity"
+        ],
+        "outputs": [
+          "ComplexViscosityMagnitude"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "depolarization_factors",
         "uid": "e8bd01e04d39ccad6f7046883bfa8e955e67c23fcc2f8868be045f327b18482f",
         "domain": "composites",
@@ -7694,6 +7970,89 @@
         ],
         "status": "local",
         "reason": "No matching current Physlib model was identified for the reviewed device-metrology formulas: conductance, drift, programming error, thermionic and Schottky emission, ramp, and retention. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "dma_loss_factor_flexural",
+        "uid": "2a1d2da193ef2fc69950e611a7b95c8c94d24bd0a0dd1aa45952a18360f9cf0a",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "bdd186903bb79615caadb69889ffa022444b1b3294639d477577b4b6047d5672",
+        "formula_latex": "\\tan\\delta_{flexural} = \\frac{E''_{flex}}{E'_{flex}}",
+        "inputs": [
+          "StorageModulus[dma_mode=flexural]",
+          "LossModulus[dma_mode=flexural]"
+        ],
+        "outputs": [
+          "LossFactor[dma_mode=flexural]"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "dma_loss_factor_shear",
+        "uid": "fb8834a70502e31c271d054a5bcb79e2fd8c6fd0f9f815d1c692ec1824082e23",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "f97cbefc7af9dbbb80c57b545efe1f1f4733e34643536cd4947ca2a19acae97d",
+        "formula_latex": "\\tan\\delta_{shear} = \\frac{G''_{dma}}{G'_{dma}}",
+        "inputs": [
+          "StorageModulus[dma_mode=shear]",
+          "LossModulus[dma_mode=shear]"
+        ],
+        "outputs": [
+          "LossFactor[dma_mode=shear]"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "dma_loss_factor_tensile",
+        "uid": "2a0c5df2c3c6d9fe3d4bceef644ba3e2acf59b67cd2505b13590fc38d9d54bd5",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "b6ef5dab486ffb66735f2a4a9a43607837593e2c267ec2770d9334bbc34fc5ad",
+        "formula_latex": "\\tan\\delta_{tensile} = \\frac{E''_{dma}}{E'_{dma}}",
+        "inputs": [
+          "StorageModulus[dma_mode=tensile]",
+          "LossModulus[dma_mode=tensile]"
+        ],
+        "outputs": [
+          "LossFactor[dma_mode=tensile]"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "dsc_conversion_from_residual_enthalpy",
+        "uid": "d7b475b0b861946df401e53c1aa71ce413af07a14c7575c643d7950dc81460d9",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "50fd10f32d6105c6a7a182fe7f74d7ff9202a39a0120a1e552fb992bc1451b57",
+        "formula_latex": "\\alpha_{cure} = \\frac{- \\Delta H_{res} + \\Delta H_{tot}}{\\Delta H_{tot}}",
+        "inputs": [
+          "SpecificCureEnthalpy"
+        ],
+        "outputs": [
+          "CureConversion"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "elastic_storage_modulus_quasi_static_limit",
+        "uid": "332c44632beffbc6bc9aafdf8edc6067574bfa4d6e5a037dae205517d973be05",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "6e8f5dcc6d39e00e3b0be47728077683c5e3a26748ce76c28a5679cf350aae70",
+        "formula_latex": "E'_{dma} = E_{Y}",
+        "inputs": [
+          "YoungsModulus"
+        ],
+        "outputs": [
+          "StorageModulus[dma_mode=tensile]"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "emit_thermionic_conductance",
@@ -7748,6 +8107,22 @@
         ],
         "status": "local",
         "reason": "No matching current Physlib Einstein-MSD, Arrhenius, Nernst-Einstein, or cluster-expansion formula theorem identified. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "flexural_storage_modulus_quasi_static_limit",
+        "uid": "fe0f874583d6984e4b2bf578852fb00b16d99e4ed2d163ba2f56e80b6b4fb04f",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "535751776597c86a6f41a652f89f5b4ad100be0963eef44754efd5f0db818251",
+        "formula_latex": "E'_{flex} = E_{flex}",
+        "inputs": [
+          "FlexuralModulus"
+        ],
+        "outputs": [
+          "StorageModulus[dma_mode=flexural]"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "fourier_to_dos",
@@ -7805,6 +8180,39 @@
         "reason": "The compiled lattice-dynamics bridges cover the crystal dynamical matrix, the dispersion relation at commensurate wavevectors, the group velocity on differentiable eigenvector paths and the relaxation-time contraction under explicit model conditions. No current Physlib phonon scattering, anharmonic, numerical estimator, molecular-dynamics or Green-Kubo theorem was identified for the remaining formulas."
       },
       {
+        "id": "isothermal_gelation_time",
+        "uid": "636b85a6c61a21b879f0ed060cb842e3d10ac4f520c7b77f97fbaf53eb3de216",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "82e584eb44012bcfaa2be8727e19b58b0a132372c11895ca51b75fe3f139d58f",
+        "formula_latex": "t_{gel} = \\int\\limits_{\\alpha_{0,cure}}^{\\alpha_{gel}} \\frac{\\left(1 - \\alpha'\\right)^{- n_{cure}} \\left(e^{C_{diff} \\left(\\alpha' - \\alpha_{c,cure}\\right)} + 1\\right)}{A_{1,cure} e^{- \\frac{E_{1,cure}}{N_{A} T k_{B}}} + A_{2,cure} \\alpha'^{m_{cure}} e^{- \\frac{E_{2,cure}}{N_{A} T k_{B}}}}\\, d\\alpha'",
+        "inputs": [
+          "Temperature",
+          "CureConversion"
+        ],
+        "outputs": [
+          "GelationTime"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
+        "id": "isotropic_volumetric_from_linear_cte",
+        "uid": "e52a370c08229cc2fabd51dc3a78f7136646651c5ed717cd96d4aade2669c38f",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "e6c737bf30ee32641c3d26c4bb2b3df2935cda0a02b1f34bc6f686294c133278",
+        "formula_latex": "\\alpha_{V} = 3 \\alpha_{L,cte}",
+        "inputs": [
+          "LinearThermalExpansion"
+        ],
+        "outputs": [
+          "ThermalExpansion"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "kamal_cure_conversion",
         "uid": "0b2784cfd1c1758e66988322d83589700be6f7b1184c6f36a8d073eda43b57e1",
         "domain": "cure_kinetics",
@@ -7821,6 +8229,23 @@
         ],
         "status": "local",
         "reason": "No matching current Physlib Kamal cure or DiBenedetto glass-transition model identified. A local Lean proof over Mathlib covers it under that binding's conditions; see its conditions and evidence."
+      },
+      {
+        "id": "kamal_sourour_rabinowitch_cure_rate",
+        "uid": "67387a9184612e65fdd5cfe0413bb71e81a72b9ade5dd874aa9ef321313dff99",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "e3672e4342ba6d5d83d8ad1e2ab09df95fdaefa49bf5b8442b264c2418360d76",
+        "formula_latex": "r_{cure} = \\frac{\\left(1 - \\alpha_{cure}\\right)^{n_{cure}} \\left(A_{1,cure} e^{- \\frac{E_{1,cure}}{N_{A} T k_{B}}} + A_{2,cure} \\alpha_{cure}^{m_{cure}} e^{- \\frac{E_{2,cure}}{N_{A} T k_{B}}}\\right)}{e^{C_{diff} \\left(- \\alpha_{c,cure} + \\alpha_{cure}\\right)} + 1}",
+        "inputs": [
+          "Temperature",
+          "CureConversion"
+        ],
+        "outputs": [
+          "CureRate"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
       },
       {
         "id": "nan_effective_kappa",
@@ -8171,6 +8596,22 @@
         "reason": "Phi_Bn = Phi_W - chi is a difference with nothing to prove algebraically; its validity (no Fermi-level pinning and no interface dipole, while measured pinning factors are about 0.1 for Si, GaAs and MoS2) cannot be established algebraically. Catalog defect: WorkFunction does not distinguish a metal from a semiconductor, so a semiconductor's own work function can compose into a SchottkyBarrierHeight."
       },
       {
+        "id": "shear_storage_modulus_quasi_static_limit",
+        "uid": "611be68822c4037f2ec8d7216fce01b785aeab949a018c7d330e4afd2a09f634",
+        "domain": "thermoset_continuum",
+        "formula_sha256": "df9e2ae4676bb251965c0a98832f71d26f66050bc5f17a943948cce9b80a1b8c",
+        "formula_latex": "G'_{dma} = G",
+        "inputs": [
+          "ShearModulus"
+        ],
+        "outputs": [
+          "StorageModulus[dma_mode=shear]"
+        ],
+        "binding_ids": [],
+        "status": "gap",
+        "reason": "No reviewed formula-level Physlib correspondence at this revision. The quantity may still occur elsewhere in Physlib."
+      },
+      {
         "id": "solve_bte[bte_solver=direct_inverse]",
         "uid": "3e5e0cdbda5333384f4df3d6b4e517854038fea4377f64e7fed212b9d995d2ea",
         "domain": "thermal_transport",
@@ -8347,9 +8788,9 @@
     ]
   },
   "coverage": {
-    "nodes_total": 145,
+    "nodes_total": 165,
     "nodes_mapped": 35,
-    "operators_total": 142,
+    "operators_total": 160,
     "operators_mapped": 29,
     "nodes_local": 44,
     "operators_local": 56,
