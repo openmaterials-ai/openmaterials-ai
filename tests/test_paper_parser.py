@@ -1157,24 +1157,25 @@ def test_raise_pdf_limits_leaves_the_legacy_constant_so_pdfreader_opens(tmp_path
 # --------------------------------------------------------------------------
 def test_collapse_same_finding_preserves_paired_evidence_without_cartesian_leak():
     """Three identical surviving findings across three sections (support 1, 1, 3)
-    must retain paired (pages, quote) evidence so unrelated sections sharing a
-    page or another material never inherit the claim or its code attribution."""
+    must retain paired (pages, quote) evidence, and a claim citing pages [1, 2]
+    must never leak into a germanium section spanning pages [2, 3]."""
     from omai.paper_parser import propose
     from omai.paper_parser.sections import build_sections_offline
 
     pages = [
-        "1. Abstract\nWe compute a silicon conductivity of 145 W/(m K) with GPUMD.\n",
+        "1. Abstract\nSilicon conductivity of 145 W/(m K) was computed using GPUMD.\n",
         (
             "2. Silicon Methods\nThe silicon benchmark value of 145 W/(m K) is evaluated at 300 K.\n\n"
-            "3. Germanium Control\nGermanium lattice dynamics were simulated using GPUMD at 300 K.\n"
+            "3. Germanium Control\nGermanium lattice dynamics setup.\n"
         ),
+        "Silicon conductivity of 145 W/(m K) was computed using GPUMD in germanium control check.\n"
         "4. Results\nFinal silicon conductivity reaches 145 W/(m K) simulated using GPUMD.\n",
     ]
     raw_claims = [
         {
             "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
             "material": "Si", "value_text": "145", "kind": "value", "support": 1,
-            "pages": [1], "quote": "silicon conductivity of 145 W/(m K)",
+            "pages": [1, 2], "quote": "Silicon conductivity of 145 W/(m K) was computed using GPUMD",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
         {
@@ -1186,7 +1187,7 @@ def test_collapse_same_finding_preserves_paired_evidence_without_cartesian_leak(
         {
             "index": 2, "node_id": "ThermalConductivity[transport_model=hnemd]",
             "material": "Si", "value_text": "145", "kind": "value", "support": 3,
-            "pages": [3], "quote": "Final silicon conductivity reaches 145 W/(m K)",
+            "pages": [3], "quote": "Final silicon conductivity reaches 145 W/(m K) simulated using GPUMD",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
     ]
@@ -1198,54 +1199,91 @@ def test_collapse_same_finding_preserves_paired_evidence_without_cartesian_leak(
     assert survivor["merged_from"] == [0, 1]
     assert "merged_pages" not in survivor and "merged_quotes" not in survivor
     assert survivor["merged_evidence"] == [
-        {"pages": [1], "quote": "silicon conductivity of 145 W/(m K)"},
+        {"pages": [1, 2], "quote": "Silicon conductivity of 145 W/(m K) was computed using GPUMD"},
         {"pages": [2], "quote": "silicon benchmark value of 145 W/(m K)"},
     ]
 
     sections = build_sections_offline(pages, collapsed)
     by_title = {s["title"]: s for s in sections}
     assert by_title["1. Abstract"]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+    assert by_title["1. Abstract"]["recommended_code"] == "gpumd"
     assert by_title["2. Silicon Methods"]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
     assert by_title["4. Results"]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
-    # Unrelated Germanium section on page 2 must NEVER inherit the collapsed Si claim or gpumd.
+    assert by_title["4. Results"]["recommended_code"] == "gpumd"
+    # Germanium section starts on page 2 and repeats the quote on uncited page 3:
+    # must NEVER inherit the collapsed Si claim or gpumd.
     assert by_title["3. Germanium Control"]["target_nodes"] == []
     assert by_title["3. Germanium Control"]["recommended_code"] is None
 
 
-def test_single_section_page_requires_local_quote_verification():
-    """Even on a single-section page, a claim whose quote does not verify in
-    that section is rejected rather than blindly assigned."""
+def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
+    """Cited pages [1, 3] never manufacture adjacency across uncited page 2,
+    single-section pages require local quote verification, and ambiguous
+    repeated quotes across sections or sentences are rejected."""
     from omai.paper_parser.sections import build_sections_offline
 
-    pages = [
-        "1. Germanium Results\nGermanium conductivity was simulated using GPUMD.\n",
+    # 1. Non-contiguous [1, 3] must not concatenate page 1 and page 3.
+    pages_noncontig = [
+        "1. Results\nThermal conductivity reaches\n",
+        "Intermediate table on page 2.\n",
+        "145 W/(m K) simulated using GPUMD.\n",
     ]
-    unmatched = [{
+    claim_noncontig = [{
         "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
-        "kind": "value", "pages": [1], "quote": "silicon conductivity of 145 W/(m K)",
+        "kind": "value", "pages": [1, 3],
+        "quote": "Thermal conductivity reaches 145 W/(m K) simulated using GPUMD",
         "validation": {"survives": True}, "review": {"verdict": "confirmed"},
     }]
-    secs = build_sections_offline(pages, unmatched)
-    assert secs[0]["target_nodes"] == []
-    assert secs[0]["recommended_code"] is None
+    secs_nc = build_sections_offline(pages_noncontig, claim_noncontig)
+    assert secs_nc[0]["target_nodes"] == []
+    assert secs_nc[0]["recommended_code"] is None
+
+    # 2. Single-section page rejects unmatched quote.
+    secs_unmatched = build_sections_offline(
+        ["1. Germanium Results\nGermanium conductivity was simulated using GPUMD.\n"],
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "kind": "value", "pages": [1], "quote": "silicon conductivity of 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs_unmatched[0]["target_nodes"] == []
+    assert secs_unmatched[0]["recommended_code"] is None
+
+    # 3. Repeated quote matching two sentences in the same section fails closed on attribution.
+    pages_repeat = [
+        "1. Results\n"
+        "Silicon conductivity is 145 W/(m K) at 300 K.\n"
+        "Another sample reaches 145 W/(m K) simulated using GPUMD.\n"
+    ]
+    secs_rep = build_sections_offline(
+        pages_repeat,
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "kind": "value", "pages": [1], "quote": "145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs_rep[0]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+    assert secs_rep[0]["recommended_code"] is None
 
 
-def test_quote_matching_reuses_validate_quote_verified_space_free_semantics():
-    """A quote with a space before the unit ('19.46 W/(m K)') matches PDF text
-    where extraction dropped the space ('19.46W/(m K)'), mirroring validate.quote_verified."""
+def test_quote_matching_preserves_dehyphenation_and_space_free_parity():
+    """Both line-break dehyphenation ('conduc-\\ntivity') and dropped unit spaces
+    ('19.46W/(m K)') verify and attribute identically to validate.quote_verified."""
     from omai.paper_parser.sections import build_sections_offline
 
     pages = [
         (
             "1. Phonon Transport\n"
-            "Silicon RTA conductivity is 19.46W/(m K) computed using kALDo.\n\n"
+            "Silicon RTA thermal conduc-\ntivity is 19.46W/(m K) computed using kALDo.\n\n"
             "2. Discussion\n"
             "Further commentary without conductivity values.\n"
         ),
     ]
     claims = [{
         "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
-        "pages": [1], "quote": "19.46 W/(m K)",
+        "pages": [1], "quote": "thermal conductivity is 19.46 W/(m K)",
         "validation": {"survives": True}, "review": {"verdict": "confirmed"},
     }]
     secs = build_sections_offline(pages, claims)
@@ -1254,40 +1292,80 @@ def test_quote_matching_reuses_validate_quote_verified_space_free_semantics():
     assert secs[1]["target_nodes"] == []
 
 
-def test_affirmative_attribution_rejects_negation_citations_and_bare_prepositions():
-    """Negated statements, literature citations, bare prepositions, and
-    multi-code production sentences must never falsely attribute a single code."""
+def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
+    """Only direct past-participle production phrases immediately bound to a
+    single public code attribute; negation, hypotheticals, indirect clauses,
+    citations (et al., Ref. 7), neighboring sentences, and multi-code clauses
+    (including incompatible codes) fail closed to None."""
     from omai.paper_parser.sections import build_sections_offline
 
     cases = [
+        # Neighbor sentence with Smith et al. must not bleed into measured claim.
         (
             "1. Results\n"
-            "Silicon conductivity is 145 W/(m K). We did not use GPUMD in this study.\n",
-            "Silicon conductivity is 145 W/(m K)",
+            "Smith et al. calculated the reference data using GPUMD. "
+            "Measured silicon conductivity is 145 W/(m K).\n",
+            "Measured silicon conductivity is 145 W/(m K)",
             None,
             "unattributed",
         ),
+        # Same-sentence et al. citation rejected (not split at et al.).
         (
             "1. Results\n"
-            "Silicon conductivity is 145 W/(m K). Smith et al. calculated a different value with GPUMD.\n",
-            "Silicon conductivity is 145 W/(m K)",
+            "Smith et al. calculated 145 W/(m K) using GPUMD.\n",
+            "Smith et al. calculated 145 W/(m K) using GPUMD",
             None,
             "unattributed",
         ),
+        # Ref. 7 citation rejected (no broken trailing \b after period).
         (
             "1. Results\n"
-            "Silicon conductivity is 145 W/(m K). GPUMD is a GPU package in C++.\n",
-            "Silicon conductivity is 145 W/(m K)",
+            "Conductivity of 145 W/(m K) was computed using GPUMD (Ref. 7).\n",
+            "Conductivity of 145 W/(m K) was computed using GPUMD (Ref. 7)",
             None,
             "unattributed",
         ),
+        # Indirect clause and code inputs rejected.
         (
             "1. Results\n"
-            "Direct BTE values of 26.91 W/(m K) and 24.30 W/(m K) were obtained using kALDo and phono3py.\n",
-            "26.91 W/(m K) and 24.30 W/(m K) were obtained using kALDo and phono3py",
+            "Conductivity of 145 W/(m K) was computed with our solver using GPUMD inputs.\n",
+            "Conductivity of 145 W/(m K) was computed with our solver using GPUMD inputs",
+            None,
+            "unattributed",
+        ),
+        # Hypothetical / modal rejected.
+        (
+            "1. Results\n"
+            "Conductivity of 145 W/(m K) could be computed using GPUMD.\n",
+            "Conductivity of 145 W/(m K) could be computed using GPUMD",
+            None,
+            "unattributed",
+        ),
+        # Negation rejected.
+        (
+            "1. Results\n"
+            "Silicon conductivity is 145 W/(m K), not computed using GPUMD.\n",
+            "Silicon conductivity is 145 W/(m K), not computed using GPUMD",
+            None,
+            "unattributed",
+        ),
+        # Multi-code conjunction with repeated preposition -> ambiguous.
+        (
+            "1. Results\n"
+            "Conductivity of 19.46 W/(m K) was computed using GPUMD and with kALDo.\n",
+            "Conductivity of 19.46 W/(m K) was computed using GPUMD and with kALDo",
             None,
             "ambiguous",
         ),
+        # Multi-code ambiguity resolved BEFORE compatibility filtering (vasp not compatible with RTA).
+        (
+            "1. Results\n"
+            "Conductivity of 19.46 W/(m K) was computed using VASP and kALDo.\n",
+            "Conductivity of 19.46 W/(m K) was computed using VASP and kALDo",
+            None,
+            "ambiguous",
+        ),
+        # Direct affirmative single-code attribution passes cleanly.
         (
             "1. Results\n"
             "Room-temperature conductivity of 19.46 W/(m K) was computed using kALDo.\n"
@@ -1308,43 +1386,105 @@ def test_affirmative_attribution_rejects_negation_citations_and_bare_preposition
         assert secs[0]["attribution_status"] == expected_status, text
 
 
-def test_caption_stays_within_owning_section_and_stops_at_lowercase_sentence():
-    """An unterminated caption followed by a new heading cannot bleed into the
-    preceding section, and lowercase sentence continuations are truncated."""
+def test_captions_require_verified_claim_anchor_and_clip_to_opening():
+    """Unanchored captions (including on uncited pages) never attribute a code;
+    caption-anchored claims clip strictly to the opening sentence."""
     from omai.paper_parser.sections import build_sections_offline
 
-    pages = [
-        (
-            "1. Results\n"
-            "Silicon conductivity reaches 145 W/(m K) at 300 K.\n"
-            "Fig. 1. Measured thermal conductivity curve. simulated with GPUMD in appendix\n"
-            "2. Methods\n"
-            "Reference checks were calculated using GPUMD.\n"
-        ),
+    # 1. Unrelated germanium GPUMD caption on uncited page 2 never attributes page 1 Si claim.
+    pages_uncited_cap = [
+        "1. Results\nMeasured silicon conductivity is 156 W/(m K) at 300 K.\n",
+        "Fig. 2. Germanium thermal conductivity computed using GPUMD.\n",
     ]
-    claims = [{
-        "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
-        "pages": [1], "quote": "Silicon conductivity reaches 145 W/(m K) at 300 K",
-        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
-    }]
-    secs = build_sections_offline(pages, claims)
-    assert len(secs) == 2
-    assert secs[0]["title"] == "1. Results"
-    assert secs[0]["figures"][0]["opening"] == "Measured thermal conductivity curve."
-    assert secs[0]["recommended_code"] is None
-    assert secs[1]["title"] == "2. Methods"
-    assert secs[1]["figures"] == []
+    secs1 = build_sections_offline(
+        pages_uncited_cap,
+        [{
+            "index": 0, "node_id": "ThermalConductivity", "kind": "value",
+            "pages": [1], "quote": "Measured silicon conductivity is 156 W/(m K) at 300 K",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs1[0]["recommended_code"] is None
+
+    # 2. Claim anchored inside caption opening discards trailing lowercase sentence.
+    pages_cap_tail = [
+        "1. Results\n"
+        "Fig. 1. Measured thermal conductivity curve (145 W/(m K)). "
+        "germanium was simulated with GPUMD in the appendix.\n"
+        "2. Methods\n"
+        "Reference checks were calculated using GPUMD.\n"
+    ]
+    secs2 = build_sections_offline(
+        pages_cap_tail,
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
+            "pages": [1], "quote": "Measured thermal conductivity curve (145 W/(m K))",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert len(secs2) == 2
+    assert secs2[0]["figures"][0]["opening"] == "Measured thermal conductivity curve (145 W/(m K))."
+    assert secs2[0]["recommended_code"] is None
+    assert secs2[1]["figures"] == []
+
+    # 3. Claim anchored inside caption opening WITH affirmative phrase attributes cleanly.
+    pages_cap_pos = [
+        "1. Results\n"
+        "Fig. 1. Silicon thermal conductivity of 145 W/(m K) computed using GPUMD. "
+        "Compared with kALDo.\n"
+    ]
+    secs3 = build_sections_offline(
+        pages_cap_pos,
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
+            "pages": [1], "quote": "Silicon thermal conductivity of 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs3[0]["recommended_code"] == "gpumd"
+    assert secs3[0]["attribution_status"] == "attributed"
+
+    # 4. Quote appearing in both prose and a caption on the same page is ambiguous -> None;
+    # body paragraph separated by a blank line after a caption remains attributable.
+    pages_dup_cap = [
+        "1. Results\n"
+        "Measured silicon conductivity is 145 W/(m K).\n"
+        "Fig. 1. Measured silicon conductivity is 145 W/(m K) computed using GPUMD.\n\n"
+        "Independent germanium conductivity of 60 W/(m K) was computed using kALDo.\n"
+    ]
+    secs4 = build_sections_offline(
+        pages_dup_cap,
+        [{
+            "index": 0, "node_id": "ThermalConductivity", "kind": "value",
+            "pages": [1], "quote": "Measured silicon conductivity is 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs4[0]["recommended_code"] is None
+    secs5 = build_sections_offline(
+        pages_dup_cap,
+        [{
+            "index": 0, "node_id": "ThermalConductivity", "kind": "value",
+            "pages": [1], "quote": "germanium conductivity of 60 W/(m K) was computed using kALDo",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs5[0]["recommended_code"] == "kaldo"
 
 
-def test_sections_exclude_toc_entries_and_ineligible_claims():
-    """Table-of-contents lines (dot leaders or trailing page numbers) never
-    become sections; conditions, validation kills, review kills, and unmapped
-    claims never enter section targets."""
-    from omai.paper_parser.sections import build_sections_offline
+def test_sections_exclude_numbered_toc_references_only_and_ineligible_claims():
+    """Numbered TOC/References headings are excluded by captured name,
+    references-only documents return [] (no whole-document fallback), and
+    ineligible claims never enter section targets."""
+    from omai.paper_parser.sections import build_sections_offline, split_sections
+
+    # References-only and numbered-TOC-only documents return [].
+    assert split_sections(["1. Table of Contents\n1 Intro 2\n"]) == []
+    assert split_sections(["6. References\n[1] Someone, 2024.\n"]) == []
 
     pages = [
         (
-            "Contents\n"
+            "1. Table of Contents\n"
             "1 Thermal Properties 2\n"
             "1.1 Lattice conductivity . . . . . . . . . 2\n"
             "2 Electronic Properties 2\n"
@@ -1352,7 +1492,6 @@ def test_sections_exclude_toc_entries_and_ineligible_claims():
         (
             "1. Thermal Properties\n"
             "Lattice conductivity of 19.46 W/(m K) was computed using kALDo at 300 K.\n"
-            "Fig. 1. Conductivity computed with kALDo.\n"
             "Compared with phono3py in a separate benchmark.\n\n"
             "2. Electronic Properties\n"
             "No eligible value survived here; compared with ShengBTE (Ref. 4).\n"

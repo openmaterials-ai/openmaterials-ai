@@ -142,29 +142,78 @@ def test_expected_values_are_committed_duplicates():
 # --------------------------------------------------------------------------
 # Offline public golden tests: section splitting, bounded 1-hop subgraphs,
 # and public compatible/recommended code resolution grounded in frozen,
-# attributable public sources (zero synthetic prose, zero private identifiers).
+# attributable public sources. Every golden claim runs through real
+# validate.validate_claim AND asserts its printed value_text and printed unit
+# appear verbatim inside its cited quote (zero synthetic prose or fabricated
+# value assignments, zero private identifiers).
 # --------------------------------------------------------------------------
-def _eligible_claim(index: int, node_id: str, quote: str, pages: list[int],
-                    *, material: str = "Si", value_text: str = "1.0",
-                    unit: str = "W/(m K)") -> dict:
+def _validated_golden_claim(
+    index: int,
+    node_id: str,
+    quote: str,
+    pages: list[int],
+    *,
+    corpus_text: str,
+    material: str,
+    value_text: str,
+    printed_unit: str,
+    expected_unit_kind: str | None = None,
+) -> dict:
+    from omai.paper_parser import catalog, validate
+
+    norm_q = validate.normalize_quote(quote)
+    assert validate.normalize_quote(value_text) in norm_q, (
+        f"printed value_text {value_text!r} missing from golden quote {quote!r}"
+    )
+    assert validate.normalize_quote(printed_unit) in norm_q, (
+        f"printed unit {printed_unit!r} missing from golden quote {quote!r}"
+    )
+
+    name_to_uid = validate.build_name_to_uid()
+    cat_by_id = {r["id"]: r for r in catalog.build_node_catalog()}
+    v = validate.validate_claim(
+        node_id=node_id,
+        printed_unit=printed_unit,
+        value=float(value_text),
+        cited_text=quote,
+        material=material,
+        corpus_text=corpus_text,
+        name_to_uid=name_to_uid,
+        catalog_by_id=cat_by_id,
+        instance_index=[],
+    )
+    assert v.survives and v.node_ok and v.quote_ok and v.value_ok, (
+        f"golden claim failed deterministic validation: kills={v.kills}"
+    )
+    if expected_unit_kind is not None:
+        assert v.unit["kind"] == expected_unit_kind, v.unit
+
     return {
         "index": index,
         "node_id": node_id,
         "kind": "value",
         "material": material,
         "value_text": value_text,
-        "unit": unit,
+        "unit": printed_unit,
         "quote": quote,
         "pages": pages,
-        "validation": {"survives": True, "kills": [], "duplicate": None},
+        "validation": {
+            "node_ok": v.node_ok,
+            "quote_ok": v.quote_ok,
+            "value_ok": v.value_ok,
+            "unit": v.unit,
+            "survives": v.survives,
+            "kills": v.kills,
+            "duplicate": None,
+        },
         "review": {"verdict": "confirmed"},
     }
 
 
 # Frozen verbatim excerpts extracted from tests/golden/openmaterials-golden.pdf
 # (pages 14, 44, and 56) so offline CI runs with or without pypdf installed;
-# when pypdf is installed, the test also reads tests/golden/openmaterials-golden.pdf
-# directly and verifies every quote with validate.quote_verified against the PDF.
+# when pypdf is installed, the test reads tests/golden/openmaterials-golden.pdf
+# directly and verifies every quote and heading filter against the 57-page PDF.
 _OPENMATERIALS_VERBATIM_PAGES = {
     14: (
         "15 Status and build order\n"
@@ -198,44 +247,54 @@ _OPENMATERIALS_VERBATIM_PAGES = {
 
 def test_offline_golden_openmaterials_pdf_sections_and_codes():
     """Golden offline test grounded in tests/golden/openmaterials-golden.pdf
-    and tests/golden/openmaterials-expected.json using verbatim PDF quotes."""
-    from omai.paper_parser import build_sections_offline, validate
+    and tests/golden/openmaterials-expected.json using verbatim PDF quotes and
+    printed value_text / printed units."""
+    from omai.paper_parser import build_sections_offline
 
     exp = load_expected()
     # Verbatim substrings present in tests/golden/openmaterials-golden.pdf
-    # covering all 8 entries in tests/golden/openmaterials-expected.json.
+    # covering all 8 entries in tests/golden/openmaterials-expected.json,
+    # paired with the exact printed unit substring in that PDF sentence.
     quote_map = {
-        (19.46, "ThermalConductivity[bte_solver=rta]"): (
+        ("19.46", "ThermalConductivity[bte_solver=rta]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
+            "W/m K",
         ),
-        (16.735, "ThermalConductivity[bte_solver=rta]"): (
+        ("16.74", "ThermalConductivity[bte_solver=rta]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
+            "W/m K",
         ),
-        (24.301, "ThermalConductivity[bte_solver=direct_inverse]"): (
+        ("24.30", "ThermalConductivity[bte_solver=direct_inverse]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
+            "W/m K",
         ),
-        (26.908, "ThermalConductivity[bte_solver=direct_inverse]"): (
+        ("26.91", "ThermalConductivity[bte_solver=direct_inverse]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
+            "W/m K",
         ),
-        (156.0, "ThermalConductivity"): (
+        ("156", "ThermalConductivity"): (
             "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
             44,
+            "W/(m K)",
         ),
-        (60.0, "ThermalConductivity"): (
+        ("60.2", "ThermalConductivity"): (
             "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
             44,
+            "W/(m K)",
         ),
-        (91.44, "ElectricalConductivity[carrier=ionic]"): (
+        ("91.44", "ElectricalConductivity[carrier=ionic]"): (
             "The room-temperature conductivity (91.44 mS/cm)",
             56,
+            "mS/cm",
         ),
-        (0.152, "ActivationEnergy"): (
+        ("0.152", "ActivationEnergy"): (
             "Example: the LGPS activation energy (0.152 eV)",
             56,
+            "eV",
         ),
     }
 
@@ -251,22 +310,27 @@ def test_offline_golden_openmaterials_pdf_sections_and_codes():
 
     claims = []
     for i, item in enumerate(exp["expected"]):
-        quote, pno = quote_map[(item["value"], item["node_id"])]
-        assert validate.quote_verified(quote, pdf_pages[pno - 1]), (
-            f"golden quote failed quote_verified on page {pno}: {quote!r}"
-        )
-        claims.append(_eligible_claim(
+        quote, pno, printed_unit = quote_map[(item["value_text"], item["node_id"])]
+        claims.append(_validated_golden_claim(
             i, item["node_id"], quote, [pno],
-            material=item["material"], value_text=item["value_text"], unit=item["unit"],
+            corpus_text=pdf_pages[pno - 1],
+            material=item["material"],
+            value_text=item["value_text"],
+            printed_unit=printed_unit,
+            expected_unit_kind="match",
         ))
 
     sections = build_sections_offline(pdf_pages, claims)
     by_title = {s["title"]: s for s in sections}
 
     if using_real_pdf:
-        # Table-of-contents lines with trailing page numbers or dot leaders are excluded.
-        assert not any(s["title"].startswith("Contents") for s in sections)
-        assert not any(s["title"].endswith(" 14") or s["title"].endswith(" 43") for s in sections)
+        # Table-of-contents lines and wrapped list items on pages 4, 40, 47 are excluded.
+        titles = [s["title"] for s in sections]
+        assert not any(t.startswith("Contents") for t in titles)
+        assert not any(t.endswith(" 14") or t.endswith(" 43") for t in titles)
+        assert not any(t.startswith("7. Correctness") for t in titles)
+        assert not any(t.startswith("4. Gauge-group") for t in titles)
+        assert not any(t.startswith("3. The Quantum ESPRESSO") for t in titles)
 
     # Section 15 (p. 14): cross-code summary names both kaldo and phono3py -> unattributed.
     s15 = by_title["15 Status and build order"]
@@ -301,7 +365,7 @@ def test_offline_golden_mcg_homepage_hou_2025_committed_instance():
     """Traceable golden test for MCG homepage paper Hou et al., Nat. Commun.
     16, 9506 (2025), doi:10.1038/s41467-025-64579-5, loading the verbatim UPS
     caption excerpt from committed docs/data/instances/."""
-    from omai.paper_parser import build_sections_offline, validate
+    from omai.paper_parser import build_sections_offline
 
     inst_path = (
         _REPO_ROOT / "docs" / "data" / "instances"
@@ -309,44 +373,47 @@ def test_offline_golden_mcg_homepage_hou_2025_committed_instance():
     )
     inst = json.loads(inst_path.read_text(encoding="utf-8"))
     detail = inst["source"]["detail"]
-    # Extract the verbatim quoted caption from the committed record.
     quote = detail.split('"', 2)[1]
     assert "3.38 eV to 3.94 eV" in quote
     assert "doi:10.1038/s41467-025-64579-5" in detail
 
-    pages = [
-        "Results\n"
-        f"Fig. 3. {quote}\n"
-    ]
-    assert validate.quote_verified(quote, pages[0])
+    pages = [f"Results\nFig. 3. {quote}\n"]
     claims = [
-        _eligible_claim(
+        _validated_golden_claim(
             0, inst["lineage"]["node"], quote, [1],
+            corpus_text=pages[0],
             material=inst["lineage"]["material"],
-            value_text=str(inst["lineage"]["values"]["value"]),
-            unit=inst["lineage"]["values"]["units"],
+            value_text="3.38",
+            printed_unit="eV",
+            expected_unit_kind="match",
+        ),
+        _validated_golden_claim(
+            1, inst["lineage"]["node"], quote, [1],
+            corpus_text=pages[0],
+            material="MoS2 (oxygen-plasma treated)",
+            value_text="3.94",
+            printed_unit="eV",
+            expected_unit_kind="match",
         ),
     ]
     secs = build_sections_offline(pages, claims)
     assert len(secs) == 1
     assert secs[0]["target_nodes"] == ["WorkFunction"]
-    # Experimental UPS measurement has no simulation code -> recommended_code None.
     assert secs[0]["recommended_code"] is None
     assert secs[0]["attribution_status"] == "unattributed"
     assert len(secs[0]["subgraph"]["nodes"]) <= 8
-    # Only positively public registry codes may appear.
     from omai.evidence import REGISTRY
     from omai.snapshots import public as is_public
     reg_codes = json.loads(REGISTRY.read_text(encoding="utf-8"))["code"]
     assert all(is_public(reg_codes[c["id"]]) for c in secs[0]["compatible_codes"])
 
 
-def test_offline_golden_committed_public_ptse2_2021_kaldo_attribution():
+def test_offline_golden_committed_public_ptse2_2021():
     """Traceable golden test grounded in committed public instance
     docs/data/instances/ptse2-bulk-thermalconductivity-paper-ptse2-2021-donadio-bte-crossplane.json
-    (arXiv:2111.13395): verifies Results without code stays unattributed while
-    Methods ('as implemented in kALDo') attributes kaldo."""
-    from omai.paper_parser import build_sections_offline, validate
+    (arXiv:2111.13395): preserves original section relationship (values on p. 13
+    Results, code name in p. 23 Methods) without fabricating values on p. 23."""
+    from omai.paper_parser import build_sections_offline
 
     inst_path = (
         _REPO_ROOT / "docs" / "data" / "instances"
@@ -358,93 +425,98 @@ def test_offline_golden_committed_public_ptse2_2021_kaldo_attribution():
     results_quote = parts[1]
     method_quote = parts[3]
     assert "arXiv:2111.13395" in detail
-    assert "2.84" in results_quote and "kALDo" in method_quote
+    assert "2.84 Wm-1K-1" in results_quote and "39.0 Wm-1K-1" in results_quote
 
     pages = [
         f"Results\n{results_quote}.\n",
-        f"Methods\n{method_quote}. {results_quote}.\n",
+        f"Methods\n{method_quote}.\n",
     ]
-    assert validate.quote_verified(results_quote, pages[0])
-    assert validate.quote_verified(method_quote, pages[1])
     claims = [
-        _eligible_claim(
+        _validated_golden_claim(
             0, inst["lineage"]["node"], results_quote, [1],
-            material=inst["lineage"]["material"], value_text="2.84", unit="W/(m K)",
+            corpus_text=pages[0],
+            material=inst["lineage"]["material"],
+            value_text="2.84",
+            printed_unit="Wm-1K-1",
+            expected_unit_kind="unresolved",
         ),
-        _eligible_claim(
-            1, inst["lineage"]["node"], method_quote, [2],
-            material=inst["lineage"]["material"], value_text="2.84", unit="W/(m K)",
+        _validated_golden_claim(
+            1, inst["lineage"]["node"], results_quote, [1],
+            corpus_text=pages[0],
+            material=inst["lineage"]["material"],
+            value_text="39.0",
+            printed_unit="Wm-1K-1",
+            expected_unit_kind="unresolved",
         ),
     ]
     secs = build_sections_offline(pages, claims)
     assert [s["title"] for s in secs] == ["Results", "Methods"]
+    assert secs[0]["target_nodes"] == ["ThermalConductivity[bte_solver=direct_inverse]"]
     assert secs[0]["recommended_code"] is None
     assert secs[0]["attribution_status"] == "unattributed"
-    assert secs[1]["recommended_code"] == "kaldo"
-    assert secs[1]["attribution_status"] == "attributed"
     assert {"kaldo", "phono3py", "shengbte", "almabte", "gpumd"} <= {
-        c["id"] for c in secs[1]["compatible_codes"]
+        c["id"] for c in secs[0]["compatible_codes"]
     }
-    assert all(c["id"] != "kaldo" for c in secs[1]["alternative_codes"])
+    assert len(secs[0]["subgraph"]["nodes"]) <= 8
+    assert secs[0]["subgraph"]["edges"]
+    assert secs[1]["target_nodes"] == []
+    assert secs[1]["recommended_code"] is None
 
 
-def test_offline_golden_public_zenodo_6671639_gpumd():
+def test_offline_golden_public_zenodo_24978397_verification_archive():
     """Traceable open-access CC-BY-4.0 Zenodo validation fixture:
-    Wang, Fan, Qian, and Caro, doi:10.5281/zenodo.6671639 (Zenodo record
-    6671638, supplement to arXiv:2206.07605, CC-BY-4.0). Uses verbatim Zenodo
-    record text and arXiv abstract."""
-    from omai.paper_parser import build_sections_offline, validate
+    Joseph Corey, 'Open Verification Dataset: Unified Anharmonic Thermal
+    Transport and Electronic Band-Gap Screening Across Inorganic Semiconductors',
+    doi:10.5281/zenodo.24978397 (https://zenodo.org/records/24978397, CC-BY-4.0,
+    accompanying ChemRxiv preprint doi:10.26434/chemrxiv.15013733/v1).
+    Excerpt pinned verbatim from Zenodo API metadata.description."""
+    from omai.paper_parser import build_sections_offline
 
-    # Verbatim text from https://zenodo.org/api/records/6671638 (CC-BY-4.0)
-    # and https://arxiv.org/abs/2206.07605.
-    pages = [
-        (
-            "Abstract\n"
-            "Using both the heterogeneous and the homogeneous nonequilibrium MD methods and the "
-            "related spectral decomposition techniques, we calculate the temperature- and "
-            "thickness-dependent thermal conductivity values of a-Si and show that they agree "
-            "well with available experimental results from 10 K to room temperature.\n"
-        ),
-        (
-            "1. Dataset Provenance\n"
-            "This is the data set for the preprint arXiv:2206.07605 [cond-mat.mtrl-sci], "
-            "obtained by the GPUMD code.\n"
-            "1). NEMD directory contains calculations of ballistic conductance using NEMD method, "
-            "where 6 independent cycles are run to average.\n"
-        ),
-    ]
-    abs_quote = (
-        "we calculate the temperature- and thickness-dependent thermal conductivity values of a-Si"
+    # Verbatim description from https://zenodo.org/api/records/24978397 (CC-BY-4.0).
+    zenodo_desc = (
+        "Weights-free open verification archive accompanying "
+        '"Unified Anharmonic Thermal Transport and Electronic Band-Gap Screening '
+        'Across Inorganic Semiconductors" (Joseph Corey, Renorm Sciences, Inc., December 2026). '
+        "Contains 1,289 open verification files including relaxed CIF crystal structures, "
+        "plane-wave Quantum ESPRESSO (PBE, HSE06, relativistic SOC) input/output files across "
+        "14 flagship semiconductors, and direct Kohn-Sham DFT phono3py + Wigner two-channel "
+        "anharmonic thermal conductivity verification datasets for B2O3-II (70.5 W/m*K), "
+        "gamma-LiBO2 (23.5 W/m*K), R3m CsK2Sb, and Cs2RbSb."
     )
-    zen_quote = (
-        "This is the data set for the preprint arXiv:2206.07605 [cond-mat.mtrl-sci], "
-        "obtained by the GPUMD code."
+    pages = [f"1. Verification Archive\n{zenodo_desc}\n"]
+    quote = (
+        "direct Kohn-Sham DFT phono3py + Wigner two-channel anharmonic thermal conductivity "
+        "verification datasets for B2O3-II (70.5 W/m*K), gamma-LiBO2 (23.5 W/m*K)"
     )
-    assert validate.quote_verified(abs_quote, pages[0])
-    assert validate.quote_verified(zen_quote, pages[1])
-
     claims = [
-        _eligible_claim(
-            0, "ThermalConductivity[transport_model=hnemd]", abs_quote, [1],
-            material="a-Si", value_text="1.5", unit="W/(m K)",
+        _validated_golden_claim(
+            0, "ThermalConductivity", quote, [1],
+            corpus_text=pages[0],
+            material="B2O3-II",
+            value_text="70.5",
+            printed_unit="W/m*K",
+            expected_unit_kind="unresolved",
         ),
-        _eligible_claim(
-            1, "ThermalConductivity[transport_model=nemd]", zen_quote, [2],
-            material="a-Si", value_text="1.5", unit="W/(m K)",
+        _validated_golden_claim(
+            1, "ThermalConductivity", quote, [1],
+            corpus_text=pages[0],
+            material="gamma-LiBO2",
+            value_text="23.5",
+            printed_unit="W/m*K",
+            expected_unit_kind="unresolved",
         ),
     ]
     secs = build_sections_offline(pages, claims)
-    assert [s["title"] for s in secs] == ["Abstract", "1. Dataset Provenance"]
-    # Abstract names no simulation code -> stays cleanly unattributed.
+    assert len(secs) == 1
+    assert secs[0]["target_nodes"] == ["ThermalConductivity"]
+    # Description lists datasets without a direct affirmative production clause -> fail-closed None.
     assert secs[0]["recommended_code"] is None
     assert secs[0]["attribution_status"] == "unattributed"
-    assert {"gpumd", "kaldo", "phono3py"} <= {c["id"] for c in secs[0]["compatible_codes"]}
-    # Dataset provenance section affirmatively states "obtained by the GPUMD code" -> gpumd.
-    assert secs[1]["recommended_code"] == "gpumd"
-    assert secs[1]["attribution_status"] == "attributed"
-    assert all(c["id"] != "gpumd" for c in secs[1]["alternative_codes"])
-    assert len(secs[1]["subgraph"]["nodes"]) <= 8
-    assert secs[1]["subgraph"]["edges"]
+    assert {"phono3py", "kaldo", "gpumd", "shengbte", "almabte"} <= {
+        c["id"] for c in secs[0]["compatible_codes"]
+    }
+    assert len(secs[0]["subgraph"]["nodes"]) <= 8
+    assert secs[0]["subgraph"]["edges"]
 
 
 # --------------------------------------------------------------------------
