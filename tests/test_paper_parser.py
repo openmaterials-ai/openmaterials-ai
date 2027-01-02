@@ -1199,8 +1199,8 @@ def test_collapse_same_finding_preserves_paired_evidence_without_cartesian_leak(
     assert survivor["merged_from"] == [0, 1]
     assert "merged_pages" not in survivor and "merged_quotes" not in survivor
     assert survivor["merged_evidence"] == [
-        {"pages": [1, 2], "quote": "Silicon conductivity of 145 W/(m K) was computed using GPUMD"},
-        {"pages": [2], "quote": "silicon benchmark value of 145 W/(m K)"},
+        {"pages": [1, 2], "quote": "Silicon conductivity of 145 W/(m K) was computed using GPUMD", "value_text": "145"},
+        {"pages": [2], "quote": "silicon benchmark value of 145 W/(m K)", "value_text": "145"},
     ]
 
     sections = build_sections_offline(pages, collapsed)
@@ -1214,6 +1214,30 @@ def test_collapse_same_finding_preserves_paired_evidence_without_cartesian_leak(
     # must NEVER inherit the collapsed Si claim or gpumd.
     assert by_title["3. Germanium Control"]["target_nodes"] == []
     assert by_title["3. Germanium Control"]["recommended_code"] is None
+
+
+    # Order-independent value_text preservation across equal-support collapse ("145.0" vs "145").
+    pages_val_collapse = [
+        "1. Abstract\nSilicon conductivity reaches 145.0 W/(m K).\n",
+        "2. Discussion\nIntermediate discussion.\n",
+        "3. Results\nSilicon conductivity is 145 W/(m K) computed using GPUMD.\n",
+    ]
+    c_p1 = {
+        "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+        "material": "Si", "value_text": "145.0", "kind": "value", "support": 1,
+        "pages": [1], "quote": "Silicon conductivity reaches 145.0 W/(m K)",
+        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }
+    c_p3 = {
+        "index": 1, "node_id": "ThermalConductivity[transport_model=hnemd]",
+        "material": "Si", "value_text": "145", "kind": "value", "support": 1,
+        "pages": [3], "quote": "Silicon conductivity is 145 W/(m K) computed using GPUMD",
+        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }
+    for ordered in ([dict(c_p1), dict(c_p3)], [dict(c_p3), dict(c_p1)]):
+        secs_vc = build_sections_offline(pages_val_collapse, propose._collapse_same_finding(ordered))
+        by_t = {s["title"]: s for s in secs_vc}
+        assert by_t["3. Results"]["recommended_code"] == "gpumd"
 
 
 def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
@@ -1301,22 +1325,27 @@ def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
     )
     assert secs_single[0]["recommended_code"] == "gpumd"
 
-    # 5. Physical page-edge vetoes independent of section slicing, captions, and abbreviations.
+    # 5. Physical page-edge vetoes independent of section slicing, captions, and abbreviations,
+    # including page-wrapping quotes preceded by an unfinished caption on page 1.
     edge_quote = "silicon conductivity of 145 W/(m K) was computed using GPUMD"
-    for p1, p2, cited in (
+    for pages_in, cited in (
         # Unheaded page-fallback split negation ("We did not" on p.1 / quote on p.2)
-        ("We did not", f"confirm that {edge_quote}.", [2]),
+        (["We did not", f"confirm that {edge_quote}."], [2]),
         # Unfinished preceding caption ("Fig. 1. We did not")
-        ("1. Results\nFig. 1. We did not", f"confirm that {edge_quote}.", [1, 2]),
+        (["1. Results\nFig. 1. We did not", f"confirm that {edge_quote}."], [1, 2]),
         # Preceding page ending with abbreviation ("Smith et al.")
-        ("1. Results\nSmith et al.", f"reported that {edge_quote}.", [1, 2]),
+        (["1. Results\nSmith et al.", f"reported that {edge_quote}."], [1, 2]),
         # Unfinished body negation concealed behind a terminated caption on p.1
-        ("1. Results\nWe did not\nFig. 1. Silicon lattice.", f"confirm that {edge_quote}.", [2]),
+        (["1. Results\nWe did not\nFig. 1. Silicon lattice.", f"confirm that {edge_quote}."], [2]),
         # Trailing truncated sentence ("computed using GPUMD" on p.1 / "inputs." on p.2)
-        (f"1. Results\n{edge_quote}", "inputs on a 64-atom cell.", [1]),
+        ([f"1. Results\n{edge_quote}", "inputs on a 64-atom cell."], [1]),
+        # Wrapped quote across p.2-3 preceded by unfinished p.1 caption (cited [2,3], [1,2,3], or [])
+        (["1. Results\nFig. 1. We did not", "confirm that silicon conductivity of 145 W/(m K)", "was computed using GPUMD."], [2, 3]),
+        (["1. Results\nFig. 1. We did not", "confirm that silicon conductivity of 145 W/(m K)", "was computed using GPUMD."], [1, 2, 3]),
+        (["1. Results\nFig. 1. We did not", "confirm that silicon conductivity of 145 W/(m K)", "was computed using GPUMD."], []),
     ):
         secs_edge = build_sections_offline(
-            [p1, p2],
+            pages_in,
             [{
                 "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
                 "kind": "value", "value_text": "145", "pages": cited,
@@ -1324,7 +1353,7 @@ def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
                 "validation": {"survives": True}, "review": {"verdict": "confirmed"},
             }],
         )
-        assert all(s["recommended_code"] is None for s in secs_edge), (p1, p2)
+        assert all(s["recommended_code"] is None for s in secs_edge), (pages_in, cited)
 
 
 def test_quote_matching_preserves_dehyphenation_and_space_free_parity():
@@ -1552,6 +1581,44 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
             None,
             None,
             "unattributed",
+        ),
+        # Grouped numeral suffix ("1,145" must not match value_text="145") -> None.
+        (
+            "1. Results\n"
+            "Silicon conductivity was 145 W/(m K) and diamond conductivity of "
+            "1,145 W/(m K) was computed using GPUMD.\n",
+            "Silicon conductivity was 145 W/(m K) and diamond conductivity of "
+            "1,145 W/(m K) was computed using GPUMD",
+            "145",
+            None,
+            "unattributed",
+        ),
+        # Repeated numeric value (Si 145 W/(m K) vs Ge 145 K) -> ambiguous value -> None.
+        (
+            "1. Results\n"
+            "Silicon conductivity is 145 W/(m K) and germanium at 145 K was simulated using GPUMD.\n",
+            "Silicon conductivity is 145 W/(m K) and germanium at 145 K was simulated using GPUMD",
+            "145",
+            None,
+            "unattributed",
+        ),
+        # Terminal period after fallback multi-value ("111.") still counted as a second number -> None.
+        (
+            "1. Results\n"
+            "Silicon conductivity of 145 W/(m K) was computed using GPUMD; see index 111.\n",
+            "Silicon conductivity of 145 W/(m K) was computed using GPUMD; see index 111.",
+            None,
+            None,
+            "unattributed",
+        ),
+        # Sentence-final decimal ("computed using kALDo as 19.46.") attributes cleanly.
+        (
+            "1. Results\n"
+            "The thermal conductivity of silicon in W/(m K) was computed using kALDo as 19.46.\n",
+            "The thermal conductivity of silicon in W/(m K) was computed using kALDo as 19.46.",
+            "19.46",
+            "kaldo",
+            "attributed",
         ),
         # Direct affirmative single-code attribution (forward & reverse) passes cleanly.
         (

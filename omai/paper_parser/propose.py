@@ -67,29 +67,35 @@ def _collapse_same_finding(claims_out: list[dict]) -> list[dict]:
         merged_ids.discard(keep["index"])
         keep["merged_from"] = sorted(merged_ids)
 
-        def _norm_pair(pages_val, quote_val):
+        def _norm_ev(pages_val, quote_val, val_text):
             ps = tuple(sorted({p for p in (pages_val or []) if isinstance(p, int)}))
             q = quote_val.strip() if isinstance(quote_val, str) else ""
-            return ps, q
+            vt = val_text.strip() if isinstance(val_text, str) and val_text.strip() else None
+            return ps, q, vt
 
-        keep_key = _norm_pair(keep.get("pages"), keep.get("quote"))
+        keep_key = _norm_ev(keep.get("pages"), keep.get("quote"), keep.get("value_text"))
         merged_ev = list(keep.get("merged_evidence") or [])
         seen_ev = {keep_key} | {
-            _norm_pair(ev.get("pages"), ev.get("quote"))
+            _norm_ev(ev.get("pages"), ev.get("quote"), ev.get("value_text"))
             for ev in merged_ev
             if isinstance(ev, dict)
         }
-        candidates = [{"pages": lose.get("pages"), "quote": lose.get("quote")}] + list(
-            lose.get("merged_evidence") or []
-        )
+        candidates = [{
+            "pages": lose.get("pages"),
+            "quote": lose.get("quote"),
+            "value_text": lose.get("value_text"),
+        }] + list(lose.get("merged_evidence") or [])
         for ev in candidates:
             if not isinstance(ev, dict):
                 continue
-            pair = _norm_pair(ev.get("pages"), ev.get("quote"))
-            if not pair[1] or pair in seen_ev:
+            triple = _norm_ev(ev.get("pages"), ev.get("quote"), ev.get("value_text"))
+            if not triple[1] or triple in seen_ev:
                 continue
-            seen_ev.add(pair)
-            merged_ev.append({"pages": list(pair[0]), "quote": pair[1]})
+            seen_ev.add(triple)
+            rec = {"pages": list(triple[0]), "quote": triple[1]}
+            if triple[2] is not None:
+                rec["value_text"] = triple[2]
+            merged_ev.append(rec)
         if merged_ev:
             keep["merged_evidence"] = merged_ev
 

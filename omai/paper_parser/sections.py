@@ -152,7 +152,10 @@ _STRUCTURAL_UNIT = (
     rf"|(?!(?:{_NON_UNIT_SHORT_WORDS})\b)[a-z]{{1,4}}\b"
     r")"
 )
-_NUM_TOKEN_RE = re.compile(r"(?<![a-z0-9._^+-])\d+(?:\.\d+)?(?![0-9.])", re.IGNORECASE)
+_NUM_TOKEN_RE = re.compile(
+    r"(?<![a-z0-9.,_^+-])(?<!\d,\s)\d+(?:,\d{3})*(?:\.\d+)?(?!(?:\.\d|\d|,\d))",
+    re.IGNORECASE,
+)
 _SENTENCE_SPLIT_RE = re.compile(
     r"(?<=[.!?])(?<!\bet al\.)(?<!\bFig\.)(?<!\bEq\.)(?<!\bRef\.)(?<!\bRefs\.)"
     r"(?<!\bvs\.)(?<!\be\.g\.)(?<!\bi\.e\.)\s+(?=[^\s)\]}.,;:])",
@@ -455,44 +458,48 @@ def _quote_occurrences(quote: str, text: str) -> int:
     return nt.count(ns)
 
 
-def _claim_evidence_pairs(claim: dict) -> list[tuple[tuple[int, ...], str]]:
-    """Return paired (pages, quote) evidence entries for CLAIM, preserving the
-    exact page-to-quote binding across duplicate collapse."""
-    pairs: list[tuple[tuple[int, ...], str]] = []
-    seen: set[tuple[tuple[int, ...], str]] = set()
+def _claim_evidence_entries(claim: dict) -> list[tuple[tuple[int, ...], str, str | None]]:
+    """Return paired ``(pages, quote, value_text)`` evidence entries for CLAIM,
+    preserving each collapsed finding's original printed ``value_text``."""
+    entries: list[tuple[tuple[int, ...], str, str | None]] = []
+    seen: set[tuple[tuple[int, ...], str, str | None]] = set()
+    claim_val = claim.get("value_text")
+    default_vt = claim_val.strip() if isinstance(claim_val, str) and claim_val.strip() else None
 
-    def _add(pages_val, quote_val) -> None:
+    def _add(pages_val, quote_val, val_text) -> None:
         q = quote_val.strip() if isinstance(quote_val, str) else ""
         if not q:
             return
         ps = tuple(sorted({p for p in (pages_val or []) if isinstance(p, int)}))
-        key = (ps, q)
+        vt = val_text.strip() if isinstance(val_text, str) and val_text.strip() else None
+        key = (ps, q, vt)
         if key not in seen:
             seen.add(key)
-            pairs.append(key)
+            entries.append(key)
 
-    _add(claim.get("pages"), claim.get("quote"))
+    _add(claim.get("pages"), claim.get("quote"), default_vt)
     for ev in claim.get("merged_evidence") or []:
         if isinstance(ev, dict):
-            _add(ev.get("pages"), ev.get("quote"))
-    return pairs
+            ev_vt = ev.get("value_text") if "value_text" in ev else default_vt
+            _add(ev.get("pages"), ev.get("quote"), ev_vt)
+    return entries
 
 
 def _assign_claim_sections(
     sections: Sequence[SectionSpan],
     claim: dict,
-) -> dict[int, list[tuple[tuple[int, ...], str]]]:
+) -> dict[int, list[tuple[tuple[int, ...], str, str | None]]]:
     """Match a finalized eligible claim to owning section index(es), returning
-    ``{section_index: [(cited_run_pages, verified_quote), ...]}``.
+    ``{section_index: [(cited_run_pages, verified_quote, value_text), ...]}``.
 
     Evaluates complete maximal contiguous cited runs (never shortcutting on a
     single page while hiding competing cross-page occurrences, and never
     joining non-contiguous pages like [1, 3]) and rejects ambiguous
     cross-section or multi-run matches.
     """
-    matched: dict[int, list[tuple[tuple[int, ...], str]]] = {}
+    matched: dict[int, list[tuple[tuple[int, ...], str, str | None]]] = {}
 
-    for ev_pages, ev_quote in _claim_evidence_pairs(claim):
+    for ev_pages, ev_quote, ev_val in _claim_evidence_entries(claim):
         hits: list[tuple[int, tuple[int, ...]]] = []
         ambiguous = False
         if ev_pages:
@@ -518,7 +525,7 @@ def _assign_claim_sections(
         if not ambiguous and len(hits) == 1:
             sec_idx, run_pages = hits[0]
             entries = matched.setdefault(sec_idx, [])
-            item = (run_pages, ev_quote)
+            item = (run_pages, ev_quote, ev_val)
             if item not in entries:
                 entries.append(item)
     return matched
@@ -745,21 +752,6 @@ def _locate_complete_enclosing_sentence(
 
     if len(body_hits) == 1:
         return body_hits[0]
-    if len(body_hits) > 1:
-        return None
-
-    if len(run_pages) >= 2:
-        joined_body = "\n".join(page_bodies[p] for p in run_pages if page_bodies[p])
-        if _quote_occurrences(quote, joined_body) != 1:
-            return None
-        sents = _SENTENCE_SPLIT_RE.split(_prepare_for_sentence_split(joined_body))
-        matched = [(i, s) for i, s in enumerate(sents) if _quote_occurrences(quote, s) == 1]
-        if len(matched) != 1:
-            return None
-        idx, sent = matched[0]
-        if not _edge_complete(idx, len(sents), sent, run_pages[0], run_pages[-1]):
-            return None
-        return sent
     return None
 
 
@@ -806,12 +798,18 @@ def _direct_value_code_matches(
 
     if isinstance(value_text, str) and value_text.strip():
         norm_val = normalize_quote(value_text)
-        val_pat = rf"(?<![a-z0-9._^+-]){re.escape(norm_val)}(?![0-9.])"
+        val_pat = rf"(?<![a-z0-9.,_^+-])(?<!\d,\s){re.escape(norm_val)}(?!(?:\.\d|\d|,\d))"
+        # Require a single unambiguous complete occurrence of the claimed value
+        # inside the verified quote span (rejects repeated values such as Si
+        # conductivity 145 alongside Ge temperature 145 K, and rejects suffixes
+        # of grouped numerals such as 1,145).
+        if len(re.findall(val_pat, sub, re.IGNORECASE)) != 1:
+            return set()
     else:
         nums = _NUM_TOKEN_RE.findall(sub)
-        if len(set(nums)) != 1:
+        if len(nums) != 1:
             return set()
-        val_pat = r"(?<![a-z0-9._^+-])\d+(?:\.\d+)?(?![0-9.])"
+        val_pat = r"(?<![a-z0-9.,_^+-])(?<!\d,\s)\d+(?:,\d{3})*(?:\.\d+)?(?!(?:\.\d|\d|,\d))"
 
     fwd_re = re.compile(
         rf"{val_pat}(?:\s*{_STRUCTURAL_UNIT})?(?:\s+(?:is|was|were))?"
@@ -931,12 +929,9 @@ def build_sections_offline(
     for claim in claims:
         if not is_eligible_value_claim(claim):
             continue
-        raw_val = claim.get("value_text")
-        val_text = raw_val.strip() if isinstance(raw_val, str) and raw_val.strip() else None
-        for sec_idx, pairs in _assign_claim_sections(sections, claim).items():
+        for sec_idx, entries in _assign_claim_sections(sections, claim).items():
             claims_by_sec[sec_idx].append(claim)
-            for run_pages, quote in pairs:
-                entry = (run_pages, quote, val_text)
+            for entry in entries:
                 if entry not in evidence_by_sec[sec_idx]:
                     evidence_by_sec[sec_idx].append(entry)
 

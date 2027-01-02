@@ -194,6 +194,9 @@ def _validated_golden_claim(
         assert norm_mat and norm_mat in norm_span, (
             f"material token {material_token!r} missing from paired span {expected_span!r}"
         )
+        assert _material_key(material) == _material_key(material_token), (
+            f"material {material!r} does not match expected material_token {material_token!r}"
+        )
 
     name_to_uid = validate.build_name_to_uid()
     cat_by_id = {r["id"]: r for r in catalog.build_node_catalog()}
@@ -325,6 +328,7 @@ def test_offline_golden_openmaterials_pdf_sections_and_codes():
     from omai.paper_parser import build_sections_offline
 
     exp = load_expected()
+    assert len(exp["expected"]) == len(_OPENMATERIALS_EXPECTED_BY_INSTANCE)
     assert {item["committed_instance"] for item in exp["expected"]} == set(
         _OPENMATERIALS_EXPECTED_BY_INSTANCE
     )
