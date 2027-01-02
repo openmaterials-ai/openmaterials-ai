@@ -20,9 +20,12 @@ from . import ingest as _ingest
 from . import map_nodes as _map
 from . import propose as _propose
 from . import review as _review
+from . import sections as _sections
 from . import validate as _validate
 
-__all__ = ["run_pipeline", "PipelineResult"]
+__all__ = ["run_pipeline", "PipelineResult", "build_sections_offline"]
+
+build_sections_offline = _sections.build_sections_offline
 
 
 @dataclass
@@ -209,7 +212,7 @@ def run_pipeline(pdf_path: str | Path, *, client=None, map_version: str | None =
         verdicts_by_index=verdicts_by_index, usage=usage,
         catalog_fingerprint=fingerprint, detect_stop=detect_stop,
         map_stop=map_stop, review_stop=review_stop, detect_info=detect_info,
-        catalog_by_id=catalog_by_id)
+        catalog_by_id=catalog_by_id, pages=ingested.pages)
 
     proposal_path = _propose.write_proposal(proposal, proposals_dir) if write else None
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Sequence
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,7 +58,29 @@ def _collapse_same_finding(claims_out: list[dict]) -> list[dict]:
             continue
         keep, lose = (prev, c) if (prev.get("support") or 0) >= (c.get("support") or 0) else (c, prev)
         keep["support"] = max(prev.get("support") or 0, c.get("support") or 0)
-        keep.setdefault("merged_from", []).append(lose["index"])
+        # Preserve transitive merged_from indices, pages, and quotes so section
+        # attribution keeps every section where a collapsed finding appeared.
+        merged_ids = set(keep.get("merged_from") or [])
+        merged_ids.add(lose["index"])
+        merged_ids.update(lose.get("merged_from") or [])
+        merged_ids.discard(keep["index"])
+        keep["merged_from"] = sorted(merged_ids)
+
+        merged_pages = set(keep.get("merged_pages") or [])
+        for p in list(lose.get("pages") or []) + list(lose.get("merged_pages") or []):
+            if isinstance(p, int) and p not in (keep.get("pages") or []):
+                merged_pages.add(p)
+        if merged_pages:
+            keep["merged_pages"] = sorted(merged_pages)
+
+        merged_quotes = list(keep.get("merged_quotes") or [])
+        keep_quote = keep.get("quote") or ""
+        for q in [lose.get("quote") or ""] + list(lose.get("merged_quotes") or []):
+            if isinstance(q, str) and q.strip() and q != keep_quote and q not in merged_quotes:
+                merged_quotes.append(q)
+        if merged_quotes:
+            keep["merged_quotes"] = merged_quotes
+
         drop.add(lose["index"])
         best[key] = keep
     return [c for c in claims_out if c["index"] not in drop]
@@ -67,7 +90,8 @@ def build_proposal(*, paper_slug: str, map_version: str | None, mapped, validati
                    verdicts_by_index: dict, usage, catalog_fingerprint: str,
                    detect_stop: str, map_stop: str, review_stop: str,
                    detect_info: dict | None = None,
-                   catalog_by_id: dict | None = None) -> dict:
+                   catalog_by_id: dict | None = None,
+                   pages: Sequence[str] | None = None) -> dict:
     """Assemble the full proposal record.
 
     `mapped` and `validations` are index-aligned lists. Each claim's entry carries
@@ -136,6 +160,10 @@ def build_proposal(*, paper_slug: str, map_version: str | None, mapped, validati
 
     claims_out = _collapse_same_finding(claims_out)
 
+    from .sections import build_sections_offline
+
+    sections_out = build_sections_offline(pages, claims_out) if pages else []
+
     # Separated counts (spec section 6): value targets vs. input conditions.
     # A surviving, non-duplicate, non-killed VALUE claim is what apply would
     # mint; conditions are context and never minted.
@@ -169,6 +197,7 @@ def build_proposal(*, paper_slug: str, map_version: str | None, mapped, validati
         "usage": usage.as_dict(),
         "cost_estimate_usd": usage.cost_estimate_usd(),
         "claims": claims_out,
+        "sections": sections_out,
         "new_node_feed": new_node_feed,
     }
 

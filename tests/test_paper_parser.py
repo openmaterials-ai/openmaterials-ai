@@ -1149,3 +1149,167 @@ def test_raise_pdf_limits_leaves_the_legacy_constant_so_pdfreader_opens(tmp_path
 
     ctx.run(check)
     assert f.ZLIB_MAX_OUTPUT_LENGTH == before
+
+
+# --------------------------------------------------------------------------
+# Stage 6b: offline sections, bounded 1-hop subgraphs, public codes, and
+# transitive duplicate-collapse preservation.
+# --------------------------------------------------------------------------
+def test_collapse_same_finding_preserves_transitive_merged_sections():
+    """Three identical surviving findings across three sections (support 1, 1, 3)
+    must retain both merged_from indices and all three section associations."""
+    from omai.paper_parser import propose
+    from omai.paper_parser.sections import build_sections_offline
+
+    pages = [
+        "1. Abstract\nWe compute a silicon conductivity of 145 W/(m K) with GPUMD.\n",
+        "2. Methods\nThe benchmark value of 145 W/(m K) is evaluated at 300 K.\n",
+        "3. Results\nFinal conductivity reaches 145 W/(m K) simulated using GPUMD.\n",
+    ]
+    raw_claims = [
+        {
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "material": "Si", "value_text": "145", "kind": "value", "support": 1,
+            "pages": [1], "quote": "silicon conductivity of 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+        {
+            "index": 1, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "material": "Si", "value_text": "145", "kind": "value", "support": 1,
+            "pages": [2], "quote": "benchmark value of 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+        {
+            "index": 2, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "material": "Si", "value_text": "145", "kind": "value", "support": 3,
+            "pages": [3], "quote": "Final conductivity reaches 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+    ]
+    collapsed = propose._collapse_same_finding(raw_claims)
+    assert len(collapsed) == 1
+    survivor = collapsed[0]
+    assert survivor["index"] == 2
+    assert survivor["support"] == 3
+    assert survivor["merged_from"] == [0, 1]
+    assert survivor["merged_pages"] == [1, 2]
+
+    sections = build_sections_offline(pages, collapsed)
+    assert len(sections) == 3
+    for sec in sections:
+        assert sec["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+
+
+def test_sections_exclude_ineligible_claims_and_distinguish_same_page_sections():
+    """Conditions, validation kills, review kills, and unmapped claims must never
+    enter section targets; two sections on the same page stay cleanly separated."""
+    from omai.paper_parser.sections import build_sections_offline
+
+    pages = [
+        (
+            "1. Thermal Properties\n"
+            "Lattice conductivity of 19.46 W/(m K) was computed using kALDo at 300 K.\n"
+            "Fig. 1. Conductivity computed with kALDo.\n"
+            "Compared with phono3py in a separate benchmark.\n\n"
+            "2. Electronic Properties\n"
+            "No eligible value survived here; compared with ShengBTE (Ref. 4).\n"
+        ),
+    ]
+    claims = [
+        # Eligible value in Section 1
+        {
+            "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+            "pages": [1], "quote": "Lattice conductivity of 19.46 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+        # Input condition in Section 1 -> MUST be excluded
+        {
+            "index": 1, "node_id": "Temperature", "kind": "condition",
+            "pages": [1], "quote": "300 K",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+        # Review-killed value in Section 2 -> MUST be excluded
+        {
+            "index": 2, "node_id": "BandGap", "kind": "value",
+            "pages": [1], "quote": "No eligible value survived here",
+            "validation": {"survives": True}, "review": {"verdict": "killed"},
+        },
+        # Validation-killed value -> MUST be excluded
+        {
+            "index": 3, "node_id": "ActivationEnergy", "kind": "value",
+            "pages": [1], "quote": "No eligible value survived here",
+            "validation": {"survives": False}, "review": None,
+        },
+        # Unmapped claim -> MUST be excluded
+        {
+            "index": 4, "node_id": None, "kind": "value",
+            "pages": [1], "quote": "No eligible value survived here",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+    ]
+    sections = build_sections_offline(pages, claims)
+    assert len(sections) == 2
+    assert sections[0]["target_nodes"] == ["ThermalConductivity[bte_solver=rta]"]
+    assert sections[0]["recommended_code"] == "kaldo"
+    assert sections[1]["target_nodes"] == []
+    assert sections[1]["compatible_codes"] == []
+    assert sections[1]["recommended_code"] is None
+
+
+def test_sections_page_fallback_and_bounded_subgraph_cap():
+    """Unheaded multi-page text falls back deterministically to Page N sections,
+    and build_section_subgraph enforces max_nodes with actual graph edges only."""
+    from omai.paper_parser.sections import build_section_subgraph, build_sections_offline
+
+    pages = [
+        "Silicon thermal conductivity is 19.46 W/(m K) computed using kALDo.",
+        "Second page without headings mentions 0.152 eV.",
+    ]
+    claims = [
+        {
+            "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+            "pages": [1], "quote": "19.46 W/(m K) computed using kALDo",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+    ]
+    secs = build_sections_offline(pages, claims)
+    assert [s["title"] for s in secs] == ["Page 1", "Page 2"]
+    assert secs[0]["recommended_code"] == "kaldo"
+    assert secs[1]["target_nodes"] == []
+
+    # Tight cap of 3 nodes on a node with multiple 1-hop inputs truncates cleanly.
+    sub = build_section_subgraph(["ThermalConductivity[bte_solver=rta]"], max_nodes=3)
+    assert len(sub["nodes"]) == 3
+    assert sub["nodes"][0]["id"] == "ThermalConductivity[bte_solver=rta]"
+    assert sub["nodes"][0]["role"] == "target"
+    node_ids = {n["id"] for n in sub["nodes"]}
+    assert all(e["source"] in node_ids and e["target"] in node_ids for e in sub["edges"])
+
+
+def test_sections_positive_public_registry_allowlist_excludes_private_codes(monkeypatch):
+    """Codes absent from REGISTRY or marked visibility='private' never enter
+    compatible_codes or recommended_code."""
+    import json
+    from omai.evidence import REGISTRY
+    from omai.paper_parser import sections as sec_mod
+
+    raw = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    assert "kaldo" in raw["code"]
+    # Simulate marking kaldo private in the registry and clearing the cache.
+    patched = json.loads(json.dumps(raw))
+    patched["code"]["kaldo"]["visibility"] = "private"
+    fake_reg = type("FakePath", (), {"read_text": lambda self, encoding="utf-8": json.dumps(patched)})()
+    monkeypatch.setattr(sec_mod, "REGISTRY", fake_reg)
+    sec_mod._packaged_map.cache_clear()
+    try:
+        pages = ["1. Results\nConductivity 19.46 W/(m K) was computed using kALDo.\n"]
+        claims = [{
+            "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+            "pages": [1], "quote": "Conductivity 19.46 W/(m K) was computed using kALDo",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }]
+        out = sec_mod.build_sections_offline(pages, claims)
+        assert "kaldo" not in {c["id"] for c in out[0]["compatible_codes"]}
+        assert out[0]["recommended_code"] is None
+    finally:
+        sec_mod._packaged_map.cache_clear()

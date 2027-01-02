@@ -176,3 +176,20 @@ for lbte in ("solve_bte[bte_solver=direct_inverse]", "contract_kappa[bte_solver=
     rows = formula_bindings_for(lbte, kind="operator")
     assert [row["id"] for row in rows] == ["linearized-bte-conductivity"], lbte
 print("installed wheel ok: lattice dynamics on Physlib crystals, the uncovered transport producers stay unbound")
+
+# Offline paper parser section/subgraph/public-code stage runs from the wheel with no docs/data/.
+from omai.paper_parser import build_sections_offline
+
+sec_out = build_sections_offline(
+    ["1. Results\nThermal conductivity of 19.46 W/(m K) was computed using kALDo.\n"],
+    [{
+        "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+        "pages": [1], "quote": "Thermal conductivity of 19.46 W/(m K) was computed using kALDo",
+        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }],
+)
+assert len(sec_out) == 1
+assert sec_out[0]["recommended_code"] == "kaldo"
+assert len(sec_out[0]["subgraph"]["nodes"]) <= 8 and sec_out[0]["subgraph"]["edges"]
+assert "phono3py" in {c["id"] for c in sec_out[0]["alternative_codes"]}
+print("installed wheel ok: paper_parser.build_sections_offline")
