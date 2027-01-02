@@ -158,6 +158,8 @@ def _validated_golden_claim(
     value_text: str,
     printed_unit: str,
     expected_span: str,
+    unit_in_span: bool = True,
+    material_token: str | None = None,
     expected_unit_kind: str | None = None,
 ) -> dict:
     import re
@@ -178,10 +180,20 @@ def _validated_golden_claim(
     assert re.search(rf"(?<![A-Za-z0-9._^+-]){re.escape(norm_val)}(?![A-Za-z0-9._^+-])", norm_span), (
         f"complete printed value_text {value_text!r} missing from paired span {expected_span!r}"
     )
-    assert re.search(
-        rf"(?<![A-Za-z0-9*/^_-]){re.escape(norm_unit)}(?![A-Za-z0-9*/^_-])",
-        norm_q,
-    ), f"complete printed unit {printed_unit!r} missing from golden quote {quote!r}"
+    unit_target = norm_span if unit_in_span else norm_q
+    unit_pattern = (
+        rf"(?<![A-Za-z0-9*/^_-]){re.escape(norm_unit)}(?![A-Za-z0-9*/^_-])"
+        if unit_in_span
+        else rf"\bin\s+{re.escape(norm_unit)}(?![A-Za-z0-9*/^_-])"
+    )
+    assert re.search(unit_pattern, unit_target), (
+        f"complete printed unit {printed_unit!r} missing from {'paired span' if unit_in_span else 'shared-unit quote'}"
+    )
+    if material_token is not None:
+        norm_mat = validate.normalize_quote(material_token)
+        assert norm_mat and norm_mat in norm_span, (
+            f"material token {material_token!r} missing from paired span {expected_span!r}"
+        )
 
     name_to_uid = validate.build_name_to_uid()
     cat_by_id = {r["id"]: r for r in catalog.build_node_catalog()}
@@ -258,67 +270,64 @@ _OPENMATERIALS_VERBATIM_PAGES = {
     ),
 }
 
+# Fixed expectations keyed strictly by immutable committed_instance filename in
+# tests/golden/openmaterials-expected.json:
+#   committed_instance -> (node_id, material, value_text, printed_unit,
+#                          expected_span, page, quote, unit_in_span, material_token)
+_OPENMATERIALS_P14_QUOTE = (
+    "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K"
+)
+_OPENMATERIALS_P44_QUOTE = (
+    "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K"
+)
+_OPENMATERIALS_EXPECTED_BY_INSTANCE = {
+    "si-thermalconductivity-bte-solver-rta-kaldo.json": (
+        "ThermalConductivity[bte_solver=rta]", "Si", "19.46", "W/m K",
+        "kaldo 19.46 RTA", 14, _OPENMATERIALS_P14_QUOTE, False, None,
+    ),
+    "si-thermalconductivity-bte-solver-rta-phono3py.json": (
+        "ThermalConductivity[bte_solver=rta]", "Si", "16.74", "W/m K",
+        "phono3py 16.74 RTA", 14, _OPENMATERIALS_P14_QUOTE, False, None,
+    ),
+    "si-thermalconductivity-bte-solver-direct-inverse-phono3py.json": (
+        "ThermalConductivity[bte_solver=direct_inverse]", "Si", "24.30", "W/m K",
+        "and 24.30 direct, in W/m K", 14, _OPENMATERIALS_P14_QUOTE, True, None,
+    ),
+    "si-thermalconductivity-bte-solver-direct-inverse-kaldo.json": (
+        "ThermalConductivity[bte_solver=direct_inverse]", "Si", "26.91", "W/m K",
+        "and 26.91 direct, phono3py", 14, _OPENMATERIALS_P14_QUOTE, False, None,
+    ),
+    "si-thermalconductivity-bte-solver-direct-inverse-glassbrenner-slack-1964.json": (
+        "ThermalConductivity", "Si", "156", "W/(m K)",
+        "silicon (156 W/(m K))", 44, _OPENMATERIALS_P44_QUOTE, True, "silicon",
+    ),
+    "ge-thermalconductivity-bte-solver-direct-inverse-glassbrenner-slack-1964.json": (
+        "ThermalConductivity", "Ge", "60.2", "W/(m K)",
+        "germanium (60.2 W/(m K))", 44, _OPENMATERIALS_P44_QUOTE, True, "germanium",
+    ),
+    "lgps-electricalconductivity-carrier-ionic-atomisticskills-mat-diffusion-analysis-lgps.json": (
+        "ElectricalConductivity[carrier=ionic]", "LGPS", "91.44", "mS/cm",
+        "conductivity (91.44 mS/cm)", 56,
+        "The room-temperature conductivity (91.44 mS/cm)", True, None,
+    ),
+    "lgps-activationenergy-atomisticskills-mat-diffusion-analysis-lgps.json": (
+        "ActivationEnergy", "LGPS", "0.152", "eV",
+        "LGPS activation energy (0.152 eV)", 56,
+        "Example: the LGPS activation energy (0.152 eV)", True, "LGPS",
+    ),
+}
+
 
 def test_offline_golden_openmaterials_pdf_sections_and_codes():
     """Golden offline test grounded in tests/golden/openmaterials-golden.pdf
-    and tests/golden/openmaterials-expected.json using verbatim PDF quotes and
-    printed value_text / printed units."""
+    and tests/golden/openmaterials-expected.json using independent fixed
+    expectations keyed by committed_instance."""
     from omai.paper_parser import build_sections_offline
 
     exp = load_expected()
-    # Verbatim substrings present in tests/golden/openmaterials-golden.pdf
-    # covering all 8 entries in tests/golden/openmaterials-expected.json,
-    # each bound to its specific material/method + printed value + unit span.
-    quote_map = {
-        ("19.46", "ThermalConductivity[bte_solver=rta]"): (
-            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
-            14,
-            "W/m K",
-            lambda v, u: f"kaldo {v} RTA",
-        ),
-        ("16.74", "ThermalConductivity[bte_solver=rta]"): (
-            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
-            14,
-            "W/m K",
-            lambda v, u: f"phono3py {v} RTA",
-        ),
-        ("24.30", "ThermalConductivity[bte_solver=direct_inverse]"): (
-            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
-            14,
-            "W/m K",
-            lambda v, u: f"and {v} direct, in {u}",
-        ),
-        ("26.91", "ThermalConductivity[bte_solver=direct_inverse]"): (
-            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
-            14,
-            "W/m K",
-            lambda v, u: f"and {v} direct, phono3py",
-        ),
-        ("156", "ThermalConductivity"): (
-            "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
-            44,
-            "W/(m K)",
-            lambda v, u: f"silicon ({v} {u})",
-        ),
-        ("60.2", "ThermalConductivity"): (
-            "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
-            44,
-            "W/(m K)",
-            lambda v, u: f"germanium ({v} {u})",
-        ),
-        ("91.44", "ElectricalConductivity[carrier=ionic]"): (
-            "The room-temperature conductivity (91.44 mS/cm)",
-            56,
-            "mS/cm",
-            lambda v, u: f"conductivity ({v} {u})",
-        ),
-        ("0.152", "ActivationEnergy"): (
-            "Example: the LGPS activation energy (0.152 eV)",
-            56,
-            "eV",
-            lambda v, u: f"LGPS activation energy ({v} {u})",
-        ),
-    }
+    assert {item["committed_instance"] for item in exp["expected"]} == set(
+        _OPENMATERIALS_EXPECTED_BY_INSTANCE
+    )
 
     try:
         from omai.paper_parser.ingest import read_pdf
@@ -332,14 +341,22 @@ def test_offline_golden_openmaterials_pdf_sections_and_codes():
 
     claims = []
     for i, item in enumerate(exp["expected"]):
-        quote, pno, printed_unit, span_fn = quote_map[(item["value_text"], item["node_id"])]
+        (
+            exp_node, exp_mat, exp_val, printed_unit,
+            expected_span, pno, quote, unit_in_span, mat_tok,
+        ) = _OPENMATERIALS_EXPECTED_BY_INSTANCE[item["committed_instance"]]
+        assert item["node_id"] == exp_node
+        assert item["material"] == exp_mat
+        assert item["value_text"] == exp_val
         claims.append(_validated_golden_claim(
             i, item["node_id"], quote, [pno],
             corpus_text=pdf_pages[pno - 1],
             material=item["material"],
             value_text=item["value_text"],
             printed_unit=printed_unit,
-            expected_span=span_fn(item["value_text"], printed_unit),
+            expected_span=expected_span,
+            unit_in_span=unit_in_span,
+            material_token=mat_tok,
             expected_unit_kind="match",
         ))
 
@@ -347,7 +364,6 @@ def test_offline_golden_openmaterials_pdf_sections_and_codes():
     by_title = {s["title"]: s for s in sections}
 
     if using_real_pdf:
-        # Table-of-contents lines and wrapped list items on pages 4, 40, 47 are excluded.
         titles = [s["title"] for s in sections]
         assert not any(t.startswith("Contents") for t in titles)
         assert not any(t.endswith(" 14") or t.endswith(" 43") for t in titles)
@@ -499,7 +515,6 @@ def test_offline_golden_public_zenodo_24978397_verification_archive():
     Excerpt pinned verbatim from Zenodo API metadata.description."""
     from omai.paper_parser import build_sections_offline
 
-    # Verbatim description from https://zenodo.org/api/records/24978397 (CC-BY-4.0).
     zenodo_desc = (
         "Weights-free open verification archive accompanying "
         '"Unified Anharmonic Thermal Transport and Electronic Band-Gap Screening '
@@ -523,6 +538,7 @@ def test_offline_golden_public_zenodo_24978397_verification_archive():
             value_text="70.5",
             printed_unit="W/m*K",
             expected_span="B2O3-II (70.5 W/m*K)",
+            material_token="B2O3-II",
             expected_unit_kind="unresolved",
         ),
         _validated_golden_claim(
@@ -532,13 +548,13 @@ def test_offline_golden_public_zenodo_24978397_verification_archive():
             value_text="23.5",
             printed_unit="W/m*K",
             expected_span="gamma-LiBO2 (23.5 W/m*K)",
+            material_token="gamma-LiBO2",
             expected_unit_kind="unresolved",
         ),
     ]
     secs = build_sections_offline(pages, claims)
     assert len(secs) == 1
     assert secs[0]["target_nodes"] == ["ThermalConductivity"]
-    # Description lists datasets without a direct affirmative production clause -> fail-closed None.
     assert secs[0]["recommended_code"] is None
     assert secs[0]["attribution_status"] == "unattributed"
     assert {"phono3py", "kaldo", "gpumd", "shengbte", "almabte"} <= {

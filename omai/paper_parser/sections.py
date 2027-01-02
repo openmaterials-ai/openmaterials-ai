@@ -13,18 +13,19 @@ Contract:
   ``omai/data/registry.json`` with public membership (``snapshots.public``).
 - Evidence-backed attribution: preserves contiguous cited-page locality with
   consistent whitespace-free uniqueness, keeps captions strictly page-local,
-  and attributes ``recommended_code`` ONLY when:
-  1. the verified claim quote itself is a single non-coordinated,
-     non-measurement clause containing a direct affirmative past-participle
-     production phrase immediately bound to one public code,
-  2. the complete, page-local enclosing sentence (or page-local untruncated
-     caption opening) confirms the exact same production match at the source
-     position without incomplete page-edge prose,
-  3. neither the quote nor its enclosing sentence contains negation,
+  checks physical page-edge completeness (raw and caption-stripped, rejecting
+  unfinished captions and abbreviation endings), and attributes
+  ``recommended_code`` ONLY when:
+  1. a direct value-to-code affirmative past-participle production phrase
+     matches at the identical whitespace-free offset in BOTH the verified
+     claim quote and its verified span inside the complete enclosing source
+     sentence (preserving token boundaries and suffix exclusions),
+  2. neither quote nor enclosing sentence contains negation, measurement,
      hypothetical, comparison, or citation context, and
-  4. no second registered public code ID (including short IDs such as ``qe``)
-     appears anywhere in the quote or its enclosing sentence (ambiguity
-     resolved across all public codes before compatibility filtering).
+  3. no second registered public code ID (including short IDs such as ``qe``)
+     appears anywhere in the union of quote and enclosing sentence mentions
+     (ambiguity resolved across all public codes before compatibility
+     filtering).
   Otherwise returns ``recommended_code: None``.
 """
 from __future__ import annotations
@@ -129,23 +130,39 @@ _MEASUREMENT_CLAUSE_RE = re.compile(
     r"\b(?:measured|experimental(?:ly)?|observed)\b",
     re.IGNORECASE,
 )
-# Any coordinating/contrastive join or semicolon inside a quote makes the
-# link between value and code ambiguous -> fail closed to None.
-_MULTI_CLAUSE_QUOTE_RE = re.compile(
-    r"(?:;|\b(?:and|or|while|whereas|although|though|but|however|yet)\b)",
-    re.IGNORECASE,
-)
 _PROD_VERB = (
     r"(?:computed|calculated|simulated|performed|obtained|evaluated|predicted|"
     r"modeled|modelled|solved|executed|generated|implemented)"
 )
 _PREP = r"(?:using|with|via|by|in|from)"
+# Structural physical-unit grammar (never matches free prose like "and Ge"):
+# 1. Parenthesized denominator: w/(m k), mw/(m^2 k), j/(mol k)
+# 2. Slash-space kelvin unit: w/m k, j/mol k
+# 3. No-space compound unit: ms/cm, w/m*k, wm-1k-1, ev/atom, g/cm3, cm-1
+# 4. Short single-token unit (1-4 ASCII letters, excluding common English words): ev, mev, gpa, thz, k, v, mm, nm
+_NON_UNIT_SHORT_WORDS = (
+    r"and|or|the|for|with|was|were|is|are|not|but|by|in|to|of|at|as|from|via|"
+    r"that|this|its|our|all|has|had|have|also|both|each|than|then|when|into|over"
+)
+_STRUCTURAL_UNIT = (
+    r"(?:"
+    r"[a-z]{1,4}/\([a-z0-9^·*_-]{1,6}(?:\s+[a-z0-9^·*_-]{1,6})?\)"
+    r"|[a-z]{1,4}/[a-z0-9^·*_-]{1,4}\s+k\b"
+    r"|[a-z]{1,4}(?:[/*·^-][a-z0-9^()°µ_-]+)+"
+    rf"|(?!(?:{_NON_UNIT_SHORT_WORDS})\b)[a-z]{{1,4}}\b"
+    r")"
+)
+_NUM_TOKEN_RE = re.compile(r"(?<![a-z0-9._^+-])\d+(?:\.\d+)?(?![0-9.])", re.IGNORECASE)
 _SENTENCE_SPLIT_RE = re.compile(
     r"(?<=[.!?])(?<!\bet al\.)(?<!\bFig\.)(?<!\bEq\.)(?<!\bRef\.)(?<!\bRefs\.)"
     r"(?<!\bvs\.)(?<!\be\.g\.)(?<!\bi\.e\.)\s+(?=[^\s)\]}.,;:])",
     re.IGNORECASE,
 )
 _SENTENCE_TERMINAL_RE = re.compile(r"[.!?][\"'\)\]]*\s*$")
+_ABBREV_END_RE = re.compile(
+    r"(?:\bet\s+al|\bfigs?|\beqs?|\brefs?|\bvs|\be\.g|\bi\.e|\bdr|\bprof|\bsec|\btab|\bno)\.\s*$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -167,6 +184,7 @@ class _PackagedMap:
     base_var_codes: dict[str, frozenset[str]]
     token_to_codes: dict[str, frozenset[str]]
     code_mention_re: re.Pattern[str] | None
+    code_tok_pattern: str | None
     production_re: re.Pattern[str] | None
     code_names: dict[str, str]
 
@@ -239,6 +257,7 @@ def _packaged_map() -> _PackagedMap:
         )
     else:
         code_mention_re = None
+        code_tok = None
         production_re = None
 
     return _PackagedMap(
@@ -249,6 +268,7 @@ def _packaged_map() -> _PackagedMap:
         base_var_codes={k: frozenset(v) for k, v in base_map.items()},
         token_to_codes={k: frozenset(v) for k, v in token_to_codes_mut.items()},
         code_mention_re=code_mention_re,
+        code_tok_pattern=code_tok,
         production_re=production_re,
         code_names=code_names,
     )
@@ -366,6 +386,13 @@ def _prepare_for_sentence_split(text: str) -> str:
     ``validate.normalize_quote`` (preserving case for display) so wrapped words
     like ``conduc-\\ntivity`` and ``et\\nal.`` stay intact before splitting."""
     return re.sub(r"\s+", " ", re.sub(r"-\s*\n\s*", "", text)).strip()
+
+
+def _has_genuine_sentence_end(text: str) -> bool:
+    """True iff TEXT ends with sentence-terminal punctuation and NOT an
+    abbreviation period such as ``et al.`` or ``Ref.``."""
+    s = text.strip()
+    return bool(s) and bool(_SENTENCE_TERMINAL_RE.search(s)) and not bool(_ABBREV_END_RE.search(s))
 
 
 def _caption_opening_full(caption_text: str) -> str:
@@ -599,7 +626,6 @@ def _split_page_body_and_captions(page_text: str) -> tuple[str, list[str]]:
     """Separate caption paragraphs (bounded strictly within ONE page by blank
     line or next caption marker) from non-caption body prose on that page."""
     lines = page_text.splitlines()
-    # Drop a leading section heading line so body prose begins with real text.
     if lines and _match_heading(lines[0]) is not None:
         text = "\n".join(lines[1:]).strip()
     else:
@@ -624,7 +650,36 @@ def _split_page_body_and_captions(page_text: str) -> tuple[str, list[str]]:
     return "\n\n".join(p.strip() for p in body_parts if p.strip()), cap_bodies
 
 
+def _page_starts_with_heading(page_text: str) -> bool:
+    for line in (page_text or "").splitlines():
+        if line.strip():
+            return _match_heading(line) is not None
+    return False
+
+
+def _preceding_page_terminated(pages: Sequence[str], page_no: int) -> bool:
+    """Check physical page ``page_no - 1`` independently of section slicing.
+
+    Requires BOTH the raw preceding page (catching unfinished captions and
+    abbreviation endings like ``et al.``) AND the caption-stripped body prose
+    (catching unfinished body negation concealed behind a terminated caption)
+    to end with a genuine non-abbreviation sentence terminator.
+    """
+    if page_no <= 1 or page_no - 2 >= len(pages):
+        return True
+    prev_raw = (pages[page_no - 2] or "").strip()
+    if not prev_raw:
+        return True
+    if not _has_genuine_sentence_end(_prepare_for_sentence_split(prev_raw)):
+        return False
+    prev_body, _ = _split_page_body_and_captions(prev_raw)
+    if prev_body.strip() and not _has_genuine_sentence_end(_prepare_for_sentence_split(prev_body)):
+        return False
+    return True
+
+
 def _locate_complete_enclosing_sentence(
+    pages: Sequence[str],
     section: SectionSpan,
     run_pages: tuple[int, ...],
     quote: str,
@@ -632,19 +687,19 @@ def _locate_complete_enclosing_sentence(
     """Locate the unique, complete enclosing sentence (or page-local untruncated
     caption opening) containing QUOTE inside RUN_PAGES.
 
-    Returns ``None`` whenever:
+    Withholds attribution (``None``) whenever:
     - QUOTE occurs != 1 time (whitespace-free) across the full contiguous run,
-    - a caption lacks a sentence terminator at a page edge, or
-    - enclosing body prose is incomplete across a leading or trailing page edge
-      (so a split negation like ``We did not`` on the preceding page or a
-      trailing modifier like ``inputs`` on the following page cannot be missed).
+    - a caption lacks a genuine non-abbreviation sentence terminator at a page
+      edge, or
+    - enclosing body prose is incomplete across a leading or trailing physical
+      page edge (checked independently of section slicing on both raw and
+      caption-stripped preceding pages).
     Never joins captions across pages.
     """
     run_text = "\n".join(section.page_texts[p] for p in run_pages if p in section.page_texts)
     if _quote_occurrences(quote, run_text) != 1:
         return None
 
-    # Split every page in the run independently so captions stay strictly page-local.
     page_bodies: dict[int, str] = {}
     cap_candidates: list[tuple[int, str]] = []
     for p in run_pages:
@@ -654,8 +709,7 @@ def _locate_complete_enclosing_sentence(
             if _quote_occurrences(quote, cap_body):
                 opening = _caption_opening_full(cap_body)
                 if _quote_occurrences(quote, opening) == 1:
-                    # Withhold if caption opening lacks terminal punctuation at a page edge.
-                    if (p + 1) in section.page_texts and not _SENTENCE_TERMINAL_RE.search(opening):
+                    if p < len(pages) and not _has_genuine_sentence_end(opening):
                         return None
                     cap_candidates.append((p, opening))
                 else:
@@ -666,9 +720,16 @@ def _locate_complete_enclosing_sentence(
     if len(cap_candidates) == 1:
         return cap_candidates[0][1]
 
-    # Body prose match: prefer a single-page match inside the run, else check
-    # body-only concatenation across the contiguous run for a page-wrapping quote.
-    body_hits: list[tuple[int, int, str]] = []
+    def _edge_complete(idx: int, total: int, sent: str, first_p: int, last_p: int) -> bool:
+        if idx == 0 and first_p > 1 and not _page_starts_with_heading(section.page_texts.get(first_p, "")):
+            if not _preceding_page_terminated(pages, first_p):
+                return False
+        if idx == total - 1 and last_p < len(pages):
+            if not _has_genuine_sentence_end(sent):
+                return False
+        return True
+
+    body_hits: list[str] = []
     for p in run_pages:
         body = page_bodies[p]
         if not body or _quote_occurrences(quote, body) != 1:
@@ -678,21 +739,12 @@ def _locate_complete_enclosing_sentence(
         if len(matched) != 1:
             return None
         idx, sent = matched[0]
-        # Leading page-edge veto: if first sentence on page p and page p-1 in
-        # this section does not end a sentence, enclosing prose is incomplete.
-        if idx == 0 and (p - 1) in section.page_texts:
-            prev_body, _ = _split_page_body_and_captions(section.page_texts[p - 1])
-            if prev_body and not _SENTENCE_TERMINAL_RE.search(prev_body):
-                return None
-        # Trailing page-edge veto: if last sentence on page p lacks terminal
-        # punctuation and page p+1 exists in this section, prose is incomplete.
-        if idx == len(sents) - 1 and (p + 1) in section.page_texts:
-            if not _SENTENCE_TERMINAL_RE.search(sent):
-                return None
-        body_hits.append((p, p, sent))
+        if not _edge_complete(idx, len(sents), sent, p, p):
+            return None
+        body_hits.append(sent)
 
     if len(body_hits) == 1:
-        return body_hits[0][2]
+        return body_hits[0]
     if len(body_hits) > 1:
         return None
 
@@ -705,14 +757,8 @@ def _locate_complete_enclosing_sentence(
         if len(matched) != 1:
             return None
         idx, sent = matched[0]
-        first_p, last_p = run_pages[0], run_pages[-1]
-        if idx == 0 and (first_p - 1) in section.page_texts:
-            prev_body, _ = _split_page_body_and_captions(section.page_texts[first_p - 1])
-            if prev_body and not _SENTENCE_TERMINAL_RE.search(prev_body):
-                return None
-        if idx == len(sents) - 1 and (last_p + 1) in section.page_texts:
-            if not _SENTENCE_TERMINAL_RE.search(sent):
-                return None
+        if not _edge_complete(idx, len(sents), sent, run_pages[0], run_pages[-1]):
+            return None
         return sent
     return None
 
@@ -736,58 +782,127 @@ def _quote_span_in_sentence(norm_quote: str, norm_sent: str) -> tuple[int, int] 
     return char_map[s_idx], char_map[s_idx + len(ns) - 1] + 1
 
 
+def _direct_value_code_matches(
+    text: str,
+    *,
+    value_text: str | None,
+    code_tok_pattern: str,
+    token_to_codes: dict[str, frozenset[str]],
+    span: tuple[int, int] | None = None,
+) -> set[tuple[int, int, str]]:
+    """Find direct value-to-code affirmative production matches in TEXT,
+    returning ``{(ws_free_rel_start, ws_free_rel_end, code_id)}`` relative to
+    SPAN (or start of TEXT).
+
+    When ``value_text`` is provided, binds strictly to that exact numeric token.
+    When ``value_text`` is absent, allows fallback ONLY if TEXT (within SPAN)
+    contains a single unique numeric token (rejecting ambiguous multi-value
+    quotes). Only structural physical units and optional ``is|was|were`` may
+    sit between the value and the past-participle production verb.
+    """
+    sub = text[span[0]:span[1]] if span is not None else text
+    base_start = span[0] if span is not None else 0
+    base_end = span[1] if span is not None else len(text)
+
+    if isinstance(value_text, str) and value_text.strip():
+        norm_val = normalize_quote(value_text)
+        val_pat = rf"(?<![a-z0-9._^+-]){re.escape(norm_val)}(?![0-9.])"
+    else:
+        nums = _NUM_TOKEN_RE.findall(sub)
+        if len(set(nums)) != 1:
+            return set()
+        val_pat = r"(?<![a-z0-9._^+-])\d+(?:\.\d+)?(?![0-9.])"
+
+    fwd_re = re.compile(
+        rf"{val_pat}(?:\s*{_STRUCTURAL_UNIT})?(?:\s+(?:is|was|were))?"
+        rf"\s+\b{_PROD_VERB}\s+{_PREP}\s+(?:the\s+)?(?P<code>{code_tok_pattern})",
+        re.IGNORECASE,
+    )
+    rev_re = re.compile(
+        rf"\b{_PROD_VERB}\s+{_PREP}\s+(?:the\s+)?(?P<code>{code_tok_pattern})"
+        rf"\s+(?:as|of|=|:|is|was)\s+{val_pat}(?:\s*{_STRUCTURAL_UNIT})?(?=$|[\s.,;:!?)])",
+        re.IGNORECASE,
+    )
+
+    out: set[tuple[int, int, str]] = set()
+    for rx in (fwd_re, rev_re):
+        for m in rx.finditer(text):
+            if m.start() < base_start or m.end() > base_end:
+                continue
+            rel_s = len(text[base_start:m.start()].replace(" ", ""))
+            rel_e = len(text[base_start:m.end()].replace(" ", ""))
+            for cid in token_to_codes.get(m.group("code").lower(), ()):
+                out.add((rel_s, rel_e, cid))
+    return out
+
+
 def _attribute_recommended_code(
+    pages: Sequence[str],
     section: SectionSpan,
-    sec_evidence: Sequence[tuple[tuple[int, ...], str]],
+    sec_evidence: Sequence[tuple[tuple[int, ...], str, str | None]],
     compatible_ids: frozenset[str],
 ) -> tuple[str | None, str]:
-    """Attribute recommended_code ONLY when the verified claim quote itself
-    (single non-coordinated, non-measurement clause) matches a direct
-    affirmative production phrase at its exact verified source position inside
-    the complete enclosing sentence, with zero other public code IDs (including
-    short IDs like ``qe``) or exclusion cues."""
+    """Attribute recommended_code ONLY when a direct value-to-code affirmative
+    production phrase matches at the exact same whitespace-free offset in BOTH
+    the verified quote and its verified source span inside the complete
+    enclosing sentence, with zero exclusions/measurements and zero other public
+    code IDs (union of quote and sentence mentions, checked before
+    compatibility filtering)."""
     if not compatible_ids or not sec_evidence:
         return None, "unattributed"
     pmap = _packaged_map()
-    if pmap.production_re is None or pmap.code_mention_re is None:
+    if pmap.production_re is None or pmap.code_mention_re is None or pmap.code_tok_pattern is None:
         return None, "unattributed"
 
     all_attributed: set[str] = set()
     saw_ambiguous = False
-    for run_pages, quote in sec_evidence:
-        enclosing = _locate_complete_enclosing_sentence(section, run_pages, quote)
+    for run_pages, quote, value_text in sec_evidence:
+        enclosing = _locate_complete_enclosing_sentence(pages, section, run_pages, quote)
         if not enclosing:
             continue
         norm_quote = normalize_quote(quote)
         norm_sent = normalize_quote(enclosing)
         if not norm_quote or not norm_sent:
             continue
-        if _EXCLUSION_CONTEXT_RE.search(norm_quote) or _EXCLUSION_CONTEXT_RE.search(norm_sent):
+        if (
+            _EXCLUSION_CONTEXT_RE.search(norm_quote)
+            or _EXCLUSION_CONTEXT_RE.search(norm_sent)
+            or _MEASUREMENT_CLAUSE_RE.search(norm_quote)
+            or _MEASUREMENT_CLAUSE_RE.search(norm_sent)
+        ):
             continue
 
-        # Ambiguity check across ALL registered public code IDs BEFORE
-        # compatibility filtering or single-clause filtering.
+        # Union ALL registered public code ID mentions across BOTH quote and
+        # source sentence BEFORE compatibility filtering.
         mentioned: set[str] = set()
-        for m_tok in pmap.code_mention_re.finditer(norm_sent):
-            mentioned.update(pmap.token_to_codes.get(m_tok.group(0).lower(), ()))
+        for src in (norm_quote, norm_sent):
+            for m_tok in pmap.code_mention_re.finditer(src):
+                mentioned.update(pmap.token_to_codes.get(m_tok.group(0).lower(), ()))
         if len(mentioned) > 1:
-            if pmap.production_re.search(norm_sent):
+            if pmap.production_re.search(norm_quote) or pmap.production_re.search(norm_sent):
                 saw_ambiguous = True
             continue
 
-        # Positive attribution must live inside the verified quote itself,
-        # without multi-clause coordination or measurement verbs, and match at
-        # the exact verified span inside the source sentence (preserving token
-        # boundaries and suffix exclusions like "GPUMD inputs").
-        if _MULTI_CLAUSE_QUOTE_RE.search(norm_quote) or _MEASUREMENT_CLAUSE_RE.search(norm_quote):
-            continue
         span = _quote_span_in_sentence(norm_quote, norm_sent)
         if span is None:
             continue
-        q_start, q_end = span
-        for match in pmap.production_re.finditer(norm_sent):
-            if q_start <= match.start() and match.end() <= q_end:
-                all_attributed.update(pmap.token_to_codes.get(match.group("code").lower(), ()))
+        quote_matches = _direct_value_code_matches(
+            norm_quote,
+            value_text=value_text,
+            code_tok_pattern=pmap.code_tok_pattern,
+            token_to_codes=pmap.token_to_codes,
+        )
+        if not quote_matches:
+            continue
+        sent_matches = _direct_value_code_matches(
+            norm_sent,
+            value_text=value_text,
+            code_tok_pattern=pmap.code_tok_pattern,
+            token_to_codes=pmap.token_to_codes,
+            span=span,
+        )
+        for _s, _e, cid in quote_matches & sent_matches:
+            all_attributed.add(cid)
 
     if saw_ambiguous or len(all_attributed) > 1:
         return None, "ambiguous"
@@ -810,15 +925,20 @@ def build_sections_offline(
     if not sections:
         return []
     claims_by_sec: dict[int, list[dict]] = {s.index: [] for s in sections}
-    evidence_by_sec: dict[int, list[tuple[tuple[int, ...], str]]] = {s.index: [] for s in sections}
+    evidence_by_sec: dict[int, list[tuple[tuple[int, ...], str, str | None]]] = {
+        s.index: [] for s in sections
+    }
     for claim in claims:
         if not is_eligible_value_claim(claim):
             continue
+        raw_val = claim.get("value_text")
+        val_text = raw_val.strip() if isinstance(raw_val, str) and raw_val.strip() else None
         for sec_idx, pairs in _assign_claim_sections(sections, claim).items():
             claims_by_sec[sec_idx].append(claim)
-            for pair in pairs:
-                if pair not in evidence_by_sec[sec_idx]:
-                    evidence_by_sec[sec_idx].append(pair)
+            for run_pages, quote in pairs:
+                entry = (run_pages, quote, val_text)
+                if entry not in evidence_by_sec[sec_idx]:
+                    evidence_by_sec[sec_idx].append(entry)
 
     out: list[dict] = []
     for sec in sections:
@@ -833,7 +953,7 @@ def build_sections_offline(
         subgraph = build_section_subgraph(target_nodes, max_nodes=MAX_SUBGRAPH_NODES)
         compatible = _compatible_public_codes(target_nodes)
         compat_ids = frozenset(c["id"] for c in compatible)
-        rec_code, status = _attribute_recommended_code(sec, sec_evidence, compat_ids)
+        rec_code, status = _attribute_recommended_code(pages, sec, sec_evidence, compat_ids)
         alternatives = [c for c in compatible if c["id"] != rec_code]
         out.append({
             "index": sec.index,
