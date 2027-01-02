@@ -1267,39 +1267,90 @@ def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
     assert secs_rep[0]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
     assert secs_rep[0]["recommended_code"] is None
 
+    # 4. Complete quote on page 1 repeated across page 1/2 boundary with another code -> None.
+    pages_cross_repeat = [
+        "1. Results\n"
+        "The thermal conductivity of silicon at 300 K was 145 W/(m K), computed using GPUMD. "
+        "The thermal conductivity of silicon",
+        "at 300 K was 145 W/(m K), computed using kALDo.",
+    ]
+    secs_cr = build_sections_offline(
+        pages_cross_repeat,
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "kind": "value", "pages": [1, 2],
+            "quote": "The thermal conductivity of silicon at 300 K was 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs_cr[0]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+    assert secs_cr[0]["recommended_code"] is None
+
 
 def test_quote_matching_preserves_dehyphenation_and_space_free_parity():
-    """Both line-break dehyphenation ('conduc-\\ntivity') and dropped unit spaces
-    ('19.46W/(m K)') verify and attribute identically to validate.quote_verified."""
+    """Both line-break dehyphenation ('conduc-\\ntivity') in prose and captions,
+    wrapped 'et\\nal.' citations, and dropped unit spaces ('19.46W/(m K)') verify
+    and attribute identically to validate.quote_verified."""
     from omai.paper_parser.sections import build_sections_offline
 
     pages = [
         (
             "1. Phonon Transport\n"
             "Silicon RTA thermal conduc-\ntivity is 19.46W/(m K) computed using kALDo.\n\n"
-            "2. Discussion\n"
-            "Further commentary without conductivity values.\n"
+            "2. Caption Dehyphenation\n"
+            "Fig. 1. Silicon thermal conduc-\ntivity of 19.46 W/(m K) computed using kALDo.\n\n"
+            "3. Wrapped Citation\n"
+            "Smith et\nal. calculated silicon conductivity of 19.46 W/(m K) using kALDo.\n"
         ),
     ]
-    claims = [{
-        "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
-        "pages": [1], "quote": "thermal conductivity is 19.46 W/(m K)",
-        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
-    }]
+    claims = [
+        {
+            "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+            "pages": [1], "quote": "Silicon RTA thermal conductivity is 19.46 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+        {
+            "index": 1, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+            "pages": [1], "quote": "Silicon thermal conductivity of 19.46 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+        {
+            "index": 2, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+            "pages": [1], "quote": "calculated silicon conductivity of 19.46 W/(m K) using kALDo",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        },
+    ]
     secs = build_sections_offline(pages, claims)
-    assert secs[0]["target_nodes"] == ["ThermalConductivity[bte_solver=rta]"]
     assert secs[0]["recommended_code"] == "kaldo"
-    assert secs[1]["target_nodes"] == []
+    assert secs[1]["recommended_code"] == "kaldo"
+    assert secs[2]["recommended_code"] is None
 
 
 def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
-    """Only direct past-participle production phrases immediately bound to a
-    single public code attribute; negation, hypotheticals, indirect clauses,
-    citations (et al., Ref. 7), neighboring sentences, and multi-code clauses
-    (including incompatible codes) fail closed to None."""
+    """Only direct past-participle production phrases in the quote's own clause
+    with zero other public codes in the sentence attribute; contrastive clauses,
+    versioned multi-code lists, negation, hypotheticals, indirect clauses, and
+    citations fail closed to None."""
     from omai.paper_parser.sections import build_sections_offline
 
     cases = [
+        # Contrastive clause: measured Si must not inherit germanium's GPUMD clause.
+        (
+            "1. Results\n"
+            "The thermal conductivity of silicon was measured as 145 W/(m K), "
+            "while germanium was simulated using GPUMD.\n",
+            "The thermal conductivity of silicon was measured as 145 W/(m K)",
+            None,
+            "unattributed",
+        ),
+        # Versioned multi-code list ("kALDo (v1.0) and VASP") -> ambiguous before filtering.
+        (
+            "1. Results\n"
+            "Conductivity of 19.46 W/(m K) was computed using kALDo (v1.0) and VASP.\n",
+            "Conductivity of 19.46 W/(m K) was computed using kALDo (v1.0) and VASP",
+            None,
+            "ambiguous",
+        ),
         # Neighbor sentence with Smith et al. must not bleed into measured claim.
         (
             "1. Results\n"
@@ -1387,8 +1438,9 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
 
 
 def test_captions_require_verified_claim_anchor_and_clip_to_opening():
-    """Unanchored captions (including on uncited pages) never attribute a code;
-    caption-anchored claims clip strictly to the opening sentence."""
+    """Unanchored captions never attribute a code; Unicode sentence starts
+    (e.g. Greek letters) terminate caption openings cleanly; and 240-char
+    display clipping never hides trailing codes from ambiguity resolution."""
     from omai.paper_parser.sections import build_sections_offline
 
     # 1. Unrelated germanium GPUMD caption on uncited page 2 never attributes page 1 Si claim.
@@ -1406,16 +1458,16 @@ def test_captions_require_verified_claim_anchor_and_clip_to_opening():
     )
     assert secs1[0]["recommended_code"] is None
 
-    # 2. Claim anchored inside caption opening discards trailing lowercase sentence.
-    pages_cap_tail = [
+    # 2. Unicode sentence start ("β-Sn") and lowercase sentence start both terminate opening.
+    pages_cap_unicode = [
         "1. Results\n"
         "Fig. 1. Measured thermal conductivity curve (145 W/(m K)). "
-        "germanium was simulated with GPUMD in the appendix.\n"
+        "\u03b2-Sn was simulated using GPUMD.\n"
         "2. Methods\n"
         "Reference checks were calculated using GPUMD.\n"
     ]
     secs2 = build_sections_offline(
-        pages_cap_tail,
+        pages_cap_unicode,
         [{
             "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
             "pages": [1], "quote": "Measured thermal conductivity curve (145 W/(m K))",
@@ -1426,6 +1478,24 @@ def test_captions_require_verified_claim_anchor_and_clip_to_opening():
     assert secs2[0]["figures"][0]["opening"] == "Measured thermal conductivity curve (145 W/(m K))."
     assert secs2[0]["recommended_code"] is None
     assert secs2[1]["figures"] == []
+
+    # 3. Long caption (> 240 chars) with "GPUMD" before char 240 and "and kALDo" after char 240 -> ambiguous!
+    filler = " ".join(["crystalline"] * 22)
+    pages_long_cap = [
+        "1. Results\n"
+        f"Fig. 1. Silicon conductivity of 145 W/(m K) computed using GPUMD for {filler} samples and kALDo.\n"
+    ]
+    secs_long = build_sections_offline(
+        pages_long_cap,
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
+            "pages": [1], "quote": "Silicon conductivity of 145 W/(m K)",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert len(secs_long[0]["figures"][0]["opening"]) <= 240
+    assert secs_long[0]["recommended_code"] is None
+    assert secs_long[0]["attribution_status"] == "ambiguous"
 
     # 3. Claim anchored inside caption opening WITH affirmative phrase attributes cleanly.
     pages_cap_pos = [

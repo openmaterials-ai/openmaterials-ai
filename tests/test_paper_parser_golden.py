@@ -159,15 +159,19 @@ def _validated_golden_claim(
     printed_unit: str,
     expected_unit_kind: str | None = None,
 ) -> dict:
+    import re
     from omai.paper_parser import catalog, validate
 
     norm_q = validate.normalize_quote(quote)
-    assert validate.normalize_quote(value_text) in norm_q, (
-        f"printed value_text {value_text!r} missing from golden quote {quote!r}"
+    norm_val = validate.normalize_quote(value_text)
+    norm_unit = validate.normalize_quote(printed_unit)
+    assert re.search(rf"(?<![0-9.]){re.escape(norm_val)}(?![0-9.])", norm_q), (
+        f"complete printed value_text {value_text!r} missing from golden quote {quote!r}"
     )
-    assert validate.normalize_quote(printed_unit) in norm_q, (
-        f"printed unit {printed_unit!r} missing from golden quote {quote!r}"
-    )
+    assert re.search(
+        rf"(?<![A-Za-z0-9*/^_-]){re.escape(norm_unit)}(?![A-Za-z0-9*/^_-])",
+        norm_q,
+    ), f"complete printed unit {printed_unit!r} missing from golden quote {quote!r}"
 
     name_to_uid = validate.build_name_to_uid()
     cat_by_id = {r["id"]: r for r in catalog.build_node_catalog()}
