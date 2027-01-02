@@ -1155,16 +1155,20 @@ def test_raise_pdf_limits_leaves_the_legacy_constant_so_pdfreader_opens(tmp_path
 # Stage 6b: offline sections, bounded 1-hop subgraphs, public codes, and
 # transitive duplicate-collapse preservation.
 # --------------------------------------------------------------------------
-def test_collapse_same_finding_preserves_transitive_merged_sections():
+def test_collapse_same_finding_preserves_paired_evidence_without_cartesian_leak():
     """Three identical surviving findings across three sections (support 1, 1, 3)
-    must retain both merged_from indices and all three section associations."""
+    must retain paired (pages, quote) evidence so unrelated sections sharing a
+    page or another material never inherit the claim or its code attribution."""
     from omai.paper_parser import propose
     from omai.paper_parser.sections import build_sections_offline
 
     pages = [
         "1. Abstract\nWe compute a silicon conductivity of 145 W/(m K) with GPUMD.\n",
-        "2. Methods\nThe benchmark value of 145 W/(m K) is evaluated at 300 K.\n",
-        "3. Results\nFinal conductivity reaches 145 W/(m K) simulated using GPUMD.\n",
+        (
+            "2. Silicon Methods\nThe silicon benchmark value of 145 W/(m K) is evaluated at 300 K.\n\n"
+            "3. Germanium Control\nGermanium lattice dynamics were simulated using GPUMD at 300 K.\n"
+        ),
+        "4. Results\nFinal silicon conductivity reaches 145 W/(m K) simulated using GPUMD.\n",
     ]
     raw_claims = [
         {
@@ -1176,13 +1180,13 @@ def test_collapse_same_finding_preserves_transitive_merged_sections():
         {
             "index": 1, "node_id": "ThermalConductivity[transport_model=hnemd]",
             "material": "Si", "value_text": "145", "kind": "value", "support": 1,
-            "pages": [2], "quote": "benchmark value of 145 W/(m K)",
+            "pages": [2], "quote": "silicon benchmark value of 145 W/(m K)",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
         {
             "index": 2, "node_id": "ThermalConductivity[transport_model=hnemd]",
             "material": "Si", "value_text": "145", "kind": "value", "support": 3,
-            "pages": [3], "quote": "Final conductivity reaches 145 W/(m K)",
+            "pages": [3], "quote": "Final silicon conductivity reaches 145 W/(m K)",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
     ]
@@ -1192,20 +1196,159 @@ def test_collapse_same_finding_preserves_transitive_merged_sections():
     assert survivor["index"] == 2
     assert survivor["support"] == 3
     assert survivor["merged_from"] == [0, 1]
-    assert survivor["merged_pages"] == [1, 2]
+    assert "merged_pages" not in survivor and "merged_quotes" not in survivor
+    assert survivor["merged_evidence"] == [
+        {"pages": [1], "quote": "silicon conductivity of 145 W/(m K)"},
+        {"pages": [2], "quote": "silicon benchmark value of 145 W/(m K)"},
+    ]
 
     sections = build_sections_offline(pages, collapsed)
-    assert len(sections) == 3
-    for sec in sections:
-        assert sec["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+    by_title = {s["title"]: s for s in sections}
+    assert by_title["1. Abstract"]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+    assert by_title["2. Silicon Methods"]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+    assert by_title["4. Results"]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
+    # Unrelated Germanium section on page 2 must NEVER inherit the collapsed Si claim or gpumd.
+    assert by_title["3. Germanium Control"]["target_nodes"] == []
+    assert by_title["3. Germanium Control"]["recommended_code"] is None
 
 
-def test_sections_exclude_ineligible_claims_and_distinguish_same_page_sections():
-    """Conditions, validation kills, review kills, and unmapped claims must never
-    enter section targets; two sections on the same page stay cleanly separated."""
+def test_single_section_page_requires_local_quote_verification():
+    """Even on a single-section page, a claim whose quote does not verify in
+    that section is rejected rather than blindly assigned."""
     from omai.paper_parser.sections import build_sections_offline
 
     pages = [
+        "1. Germanium Results\nGermanium conductivity was simulated using GPUMD.\n",
+    ]
+    unmatched = [{
+        "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+        "kind": "value", "pages": [1], "quote": "silicon conductivity of 145 W/(m K)",
+        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }]
+    secs = build_sections_offline(pages, unmatched)
+    assert secs[0]["target_nodes"] == []
+    assert secs[0]["recommended_code"] is None
+
+
+def test_quote_matching_reuses_validate_quote_verified_space_free_semantics():
+    """A quote with a space before the unit ('19.46 W/(m K)') matches PDF text
+    where extraction dropped the space ('19.46W/(m K)'), mirroring validate.quote_verified."""
+    from omai.paper_parser.sections import build_sections_offline
+
+    pages = [
+        (
+            "1. Phonon Transport\n"
+            "Silicon RTA conductivity is 19.46W/(m K) computed using kALDo.\n\n"
+            "2. Discussion\n"
+            "Further commentary without conductivity values.\n"
+        ),
+    ]
+    claims = [{
+        "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+        "pages": [1], "quote": "19.46 W/(m K)",
+        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }]
+    secs = build_sections_offline(pages, claims)
+    assert secs[0]["target_nodes"] == ["ThermalConductivity[bte_solver=rta]"]
+    assert secs[0]["recommended_code"] == "kaldo"
+    assert secs[1]["target_nodes"] == []
+
+
+def test_affirmative_attribution_rejects_negation_citations_and_bare_prepositions():
+    """Negated statements, literature citations, bare prepositions, and
+    multi-code production sentences must never falsely attribute a single code."""
+    from omai.paper_parser.sections import build_sections_offline
+
+    cases = [
+        (
+            "1. Results\n"
+            "Silicon conductivity is 145 W/(m K). We did not use GPUMD in this study.\n",
+            "Silicon conductivity is 145 W/(m K)",
+            None,
+            "unattributed",
+        ),
+        (
+            "1. Results\n"
+            "Silicon conductivity is 145 W/(m K). Smith et al. calculated a different value with GPUMD.\n",
+            "Silicon conductivity is 145 W/(m K)",
+            None,
+            "unattributed",
+        ),
+        (
+            "1. Results\n"
+            "Silicon conductivity is 145 W/(m K). GPUMD is a GPU package in C++.\n",
+            "Silicon conductivity is 145 W/(m K)",
+            None,
+            "unattributed",
+        ),
+        (
+            "1. Results\n"
+            "Direct BTE values of 26.91 W/(m K) and 24.30 W/(m K) were obtained using kALDo and phono3py.\n",
+            "26.91 W/(m K) and 24.30 W/(m K) were obtained using kALDo and phono3py",
+            None,
+            "ambiguous",
+        ),
+        (
+            "1. Results\n"
+            "Room-temperature conductivity of 19.46 W/(m K) was computed using kALDo.\n"
+            "Compared with phono3py (16.74 W/(m K)), the solvers agree closely.\n",
+            "19.46 W/(m K) was computed using kALDo",
+            "kaldo",
+            "attributed",
+        ),
+    ]
+    for text, quote, expected_code, expected_status in cases:
+        claims = [{
+            "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
+            "pages": [1], "quote": quote,
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }]
+        secs = build_sections_offline([text], claims)
+        assert secs[0]["recommended_code"] == expected_code, text
+        assert secs[0]["attribution_status"] == expected_status, text
+
+
+def test_caption_stays_within_owning_section_and_stops_at_lowercase_sentence():
+    """An unterminated caption followed by a new heading cannot bleed into the
+    preceding section, and lowercase sentence continuations are truncated."""
+    from omai.paper_parser.sections import build_sections_offline
+
+    pages = [
+        (
+            "1. Results\n"
+            "Silicon conductivity reaches 145 W/(m K) at 300 K.\n"
+            "Fig. 1. Measured thermal conductivity curve. simulated with GPUMD in appendix\n"
+            "2. Methods\n"
+            "Reference checks were calculated using GPUMD.\n"
+        ),
+    ]
+    claims = [{
+        "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
+        "pages": [1], "quote": "Silicon conductivity reaches 145 W/(m K) at 300 K",
+        "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }]
+    secs = build_sections_offline(pages, claims)
+    assert len(secs) == 2
+    assert secs[0]["title"] == "1. Results"
+    assert secs[0]["figures"][0]["opening"] == "Measured thermal conductivity curve."
+    assert secs[0]["recommended_code"] is None
+    assert secs[1]["title"] == "2. Methods"
+    assert secs[1]["figures"] == []
+
+
+def test_sections_exclude_toc_entries_and_ineligible_claims():
+    """Table-of-contents lines (dot leaders or trailing page numbers) never
+    become sections; conditions, validation kills, review kills, and unmapped
+    claims never enter section targets."""
+    from omai.paper_parser.sections import build_sections_offline
+
+    pages = [
+        (
+            "Contents\n"
+            "1 Thermal Properties 2\n"
+            "1.1 Lattice conductivity . . . . . . . . . 2\n"
+            "2 Electronic Properties 2\n"
+        ),
         (
             "1. Thermal Properties\n"
             "Lattice conductivity of 19.46 W/(m K) was computed using kALDo at 300 K.\n"
@@ -1216,39 +1359,34 @@ def test_sections_exclude_ineligible_claims_and_distinguish_same_page_sections()
         ),
     ]
     claims = [
-        # Eligible value in Section 1
         {
             "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
-            "pages": [1], "quote": "Lattice conductivity of 19.46 W/(m K)",
+            "pages": [2], "quote": "Lattice conductivity of 19.46 W/(m K)",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
-        # Input condition in Section 1 -> MUST be excluded
         {
             "index": 1, "node_id": "Temperature", "kind": "condition",
-            "pages": [1], "quote": "300 K",
+            "pages": [2], "quote": "300 K",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
-        # Review-killed value in Section 2 -> MUST be excluded
         {
             "index": 2, "node_id": "BandGap", "kind": "value",
-            "pages": [1], "quote": "No eligible value survived here",
+            "pages": [2], "quote": "No eligible value survived here",
             "validation": {"survives": True}, "review": {"verdict": "killed"},
         },
-        # Validation-killed value -> MUST be excluded
         {
             "index": 3, "node_id": "ActivationEnergy", "kind": "value",
-            "pages": [1], "quote": "No eligible value survived here",
+            "pages": [2], "quote": "No eligible value survived here",
             "validation": {"survives": False}, "review": None,
         },
-        # Unmapped claim -> MUST be excluded
         {
             "index": 4, "node_id": None, "kind": "value",
-            "pages": [1], "quote": "No eligible value survived here",
+            "pages": [2], "quote": "No eligible value survived here",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
     ]
     sections = build_sections_offline(pages, claims)
-    assert len(sections) == 2
+    assert [s["title"] for s in sections] == ["1. Thermal Properties", "2. Electronic Properties"]
     assert sections[0]["target_nodes"] == ["ThermalConductivity[bte_solver=rta]"]
     assert sections[0]["recommended_code"] == "kaldo"
     assert sections[1]["target_nodes"] == []
@@ -1256,10 +1394,14 @@ def test_sections_exclude_ineligible_claims_and_distinguish_same_page_sections()
     assert sections[1]["recommended_code"] is None
 
 
-def test_sections_page_fallback_and_bounded_subgraph_cap():
+def test_sections_page_fallback_and_strict_subgraph_bounds():
     """Unheaded multi-page text falls back deterministically to Page N sections,
-    and build_section_subgraph enforces max_nodes with actual graph edges only."""
-    from omai.paper_parser.sections import build_section_subgraph, build_sections_offline
+    and build_section_subgraph enforces 1..MAX_SUBGRAPH_NODES strictly."""
+    from omai.paper_parser.sections import (
+        MAX_SUBGRAPH_NODES,
+        build_section_subgraph,
+        build_sections_offline,
+    )
 
     pages = [
         "Silicon thermal conductivity is 19.46 W/(m K) computed using kALDo.",
@@ -1277,13 +1419,16 @@ def test_sections_page_fallback_and_bounded_subgraph_cap():
     assert secs[0]["recommended_code"] == "kaldo"
     assert secs[1]["target_nodes"] == []
 
-    # Tight cap of 3 nodes on a node with multiple 1-hop inputs truncates cleanly.
     sub = build_section_subgraph(["ThermalConductivity[bte_solver=rta]"], max_nodes=3)
     assert len(sub["nodes"]) == 3
     assert sub["nodes"][0]["id"] == "ThermalConductivity[bte_solver=rta]"
     assert sub["nodes"][0]["role"] == "target"
     node_ids = {n["id"] for n in sub["nodes"]}
     assert all(e["source"] in node_ids and e["target"] in node_ids for e in sub["edges"])
+
+    for bad in (0, -1, MAX_SUBGRAPH_NODES + 1, True):
+        with pytest.raises(ValueError):
+            build_section_subgraph(["ThermalConductivity[bte_solver=rta]"], max_nodes=bad)
 
 
 def test_sections_positive_public_registry_allowlist_excludes_private_codes(monkeypatch):
@@ -1295,7 +1440,6 @@ def test_sections_positive_public_registry_allowlist_excludes_private_codes(monk
 
     raw = json.loads(REGISTRY.read_text(encoding="utf-8"))
     assert "kaldo" in raw["code"]
-    # Simulate marking kaldo private in the registry and clearing the cache.
     patched = json.loads(json.dumps(raw))
     patched["code"]["kaldo"]["visibility"] = "private"
     fake_reg = type("FakePath", (), {"read_text": lambda self, encoding="utf-8": json.dumps(patched)})()

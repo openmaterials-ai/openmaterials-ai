@@ -58,28 +58,40 @@ def _collapse_same_finding(claims_out: list[dict]) -> list[dict]:
             continue
         keep, lose = (prev, c) if (prev.get("support") or 0) >= (c.get("support") or 0) else (c, prev)
         keep["support"] = max(prev.get("support") or 0, c.get("support") or 0)
-        # Preserve transitive merged_from indices, pages, and quotes so section
-        # attribution keeps every section where a collapsed finding appeared.
+        # Preserve transitive merged_from indices and paired (pages, quote)
+        # evidence so section attribution keeps every section where a collapsed
+        # finding actually appeared without forming a Cartesian product.
         merged_ids = set(keep.get("merged_from") or [])
         merged_ids.add(lose["index"])
         merged_ids.update(lose.get("merged_from") or [])
         merged_ids.discard(keep["index"])
         keep["merged_from"] = sorted(merged_ids)
 
-        merged_pages = set(keep.get("merged_pages") or [])
-        for p in list(lose.get("pages") or []) + list(lose.get("merged_pages") or []):
-            if isinstance(p, int) and p not in (keep.get("pages") or []):
-                merged_pages.add(p)
-        if merged_pages:
-            keep["merged_pages"] = sorted(merged_pages)
+        def _norm_pair(pages_val, quote_val):
+            ps = tuple(sorted({p for p in (pages_val or []) if isinstance(p, int)}))
+            q = quote_val.strip() if isinstance(quote_val, str) else ""
+            return ps, q
 
-        merged_quotes = list(keep.get("merged_quotes") or [])
-        keep_quote = keep.get("quote") or ""
-        for q in [lose.get("quote") or ""] + list(lose.get("merged_quotes") or []):
-            if isinstance(q, str) and q.strip() and q != keep_quote and q not in merged_quotes:
-                merged_quotes.append(q)
-        if merged_quotes:
-            keep["merged_quotes"] = merged_quotes
+        keep_key = _norm_pair(keep.get("pages"), keep.get("quote"))
+        merged_ev = list(keep.get("merged_evidence") or [])
+        seen_ev = {keep_key} | {
+            _norm_pair(ev.get("pages"), ev.get("quote"))
+            for ev in merged_ev
+            if isinstance(ev, dict)
+        }
+        candidates = [{"pages": lose.get("pages"), "quote": lose.get("quote")}] + list(
+            lose.get("merged_evidence") or []
+        )
+        for ev in candidates:
+            if not isinstance(ev, dict):
+                continue
+            pair = _norm_pair(ev.get("pages"), ev.get("quote"))
+            if not pair[1] or pair in seen_ev:
+                continue
+            seen_ev.add(pair)
+            merged_ev.append({"pages": list(pair[0]), "quote": pair[1]})
+        if merged_ev:
+            keep["merged_evidence"] = merged_ev
 
         drop.add(lose["index"])
         best[key] = keep

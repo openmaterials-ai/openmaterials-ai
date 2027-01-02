@@ -141,7 +141,8 @@ def test_expected_values_are_committed_duplicates():
 
 # --------------------------------------------------------------------------
 # Offline public golden tests: section splitting, bounded 1-hop subgraphs,
-# and public compatible/recommended code resolution (no API key or pypdf).
+# and public compatible/recommended code resolution grounded in frozen,
+# attributable public sources (zero synthetic prose, zero private identifiers).
 # --------------------------------------------------------------------------
 def _eligible_claim(index: int, node_id: str, quote: str, pages: list[int],
                     *, material: str = "Si", value_text: str = "1.0",
@@ -160,158 +161,290 @@ def _eligible_claim(index: int, node_id: str, quote: str, pages: list[int],
     }
 
 
-def test_offline_golden_openmaterials_sections_and_codes():
-    """Golden offline test anchored to tests/golden/openmaterials-expected.json:
-    splits natural sections, builds bounded 1-hop OMAI subgraphs with real edges,
-    and resolves compatible + affirmatively attributed public codes."""
-    from omai.paper_parser import build_sections_offline
+# Frozen verbatim excerpts extracted from tests/golden/openmaterials-golden.pdf
+# (pages 14, 44, and 56) so offline CI runs with or without pypdf installed;
+# when pypdf is installed, the test also reads tests/golden/openmaterials-golden.pdf
+# directly and verifies every quote with validate.quote_verified against the PDF.
+_OPENMATERIALS_VERBATIM_PAGES = {
+    14: (
+        "15 Status and build order\n"
+        "Today's map is one hundred nineteen change records past v1, its frozen genesis version: 99\n"
+        "typed quantities plus 3 promoted parameters, the symbolic formula on every relational edge, 28\n"
+        "representations mapped (kaldo 34 variables, phono3py 31, phonopy 22, pymatgen 22, ShengBTE\n"
+        "20, mp-api 13, QE 13, LAMMPS 12, VASP 9, GPUMD 8, pycalphad 7, i-PI 4, and a further\n"
+        "sixteen codes and mat-* / chem-* skills at five or fewer each), and real instances computed\n"
+        "through the framework: cross-code silicon thermal conductivity (Tersoff potential, 8x8x8 mesh,\n"
+        "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K)\n"
+        "plus an LGPS activation energy (0.152 eV) from the materials domain. It is live and browsable\n"
+        "as an interactive map.\n"
+    ),
+    44: (
+        "34 Where the map is today\n"
+        "The two measurements are the Glassbrenner-Slack 1964 steady-state thermal conductivities of\n"
+        "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K and\n"
+        "natural isotopic abundance.\n"
+    ),
+    56: (
+        "C.5 Step 5: Instance records\n"
+        "Example: the LGPS activation energy (0.152 eV) from the catalog was written as\n"
+        "docs/data/instances/lgps-activationenergy-atomisticskills-mat-diffusion-analysis-lgps.json\n"
+        'with variable="ActivationEnergy", source_kind="simulation", and conditions={"T range":\n'
+        '"600-1000K", "potential": "MatPES-r2SCAN"}. The room-temperature conductivity (91.44\n'
+        "mS/cm) was not recorded because RoomTemperatureConductivity is a catalog-only quantity\n"
+        "with no operator node.\n"
+    ),
+}
+
+
+def test_offline_golden_openmaterials_pdf_sections_and_codes():
+    """Golden offline test grounded in tests/golden/openmaterials-golden.pdf
+    and tests/golden/openmaterials-expected.json using verbatim PDF quotes."""
+    from omai.paper_parser import build_sections_offline, validate
 
     exp = load_expected()
+    # Verbatim substrings present in tests/golden/openmaterials-golden.pdf
+    # covering all 8 entries in tests/golden/openmaterials-expected.json.
+    quote_map = {
+        (19.46, "ThermalConductivity[bte_solver=rta]"): (
+            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
+            14,
+        ),
+        (16.735, "ThermalConductivity[bte_solver=rta]"): (
+            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
+            14,
+        ),
+        (24.301, "ThermalConductivity[bte_solver=direct_inverse]"): (
+            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
+            14,
+        ),
+        (26.908, "ThermalConductivity[bte_solver=direct_inverse]"): (
+            "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
+            14,
+        ),
+        (156.0, "ThermalConductivity"): (
+            "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
+            44,
+        ),
+        (60.0, "ThermalConductivity"): (
+            "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
+            44,
+        ),
+        (91.44, "ElectricalConductivity[carrier=ionic]"): (
+            "The room-temperature conductivity (91.44 mS/cm)",
+            56,
+        ),
+        (0.152, "ActivationEnergy"): (
+            "Example: the LGPS activation energy (0.152 eV)",
+            56,
+        ),
+    }
+
+    try:
+        from omai.paper_parser.ingest import read_pdf
+        pdf_pages = list(read_pdf(_PDF).pages)
+        using_real_pdf = True
+    except ImportError:
+        pdf_pages = [""] * 57
+        for pno, text in _OPENMATERIALS_VERBATIM_PAGES.items():
+            pdf_pages[pno - 1] = text
+        using_real_pdf = False
+
+    claims = []
+    for i, item in enumerate(exp["expected"]):
+        quote, pno = quote_map[(item["value"], item["node_id"])]
+        assert validate.quote_verified(quote, pdf_pages[pno - 1]), (
+            f"golden quote failed quote_verified on page {pno}: {quote!r}"
+        )
+        claims.append(_eligible_claim(
+            i, item["node_id"], quote, [pno],
+            material=item["material"], value_text=item["value_text"], unit=item["unit"],
+        ))
+
+    sections = build_sections_offline(pdf_pages, claims)
+    by_title = {s["title"]: s for s in sections}
+
+    if using_real_pdf:
+        # Table-of-contents lines with trailing page numbers or dot leaders are excluded.
+        assert not any(s["title"].startswith("Contents") for s in sections)
+        assert not any(s["title"].endswith(" 14") or s["title"].endswith(" 43") for s in sections)
+
+    # Section 15 (p. 14): cross-code summary names both kaldo and phono3py -> unattributed.
+    s15 = by_title["15 Status and build order"]
+    assert set(s15["target_nodes"]) == {
+        "ThermalConductivity[bte_solver=direct_inverse]",
+        "ThermalConductivity[bte_solver=rta]",
+    }
+    assert s15["recommended_code"] is None
+    assert len(s15["subgraph"]["nodes"]) <= 8
+    assert s15["subgraph"]["edges"], "expected actual 1-hop graph edges"
+    assert {"kaldo", "phono3py", "shengbte", "almabte", "gpumd"} <= {
+        c["id"] for c in s15["compatible_codes"]
+    }
+
+    # Section 34 (p. 44): Glassbrenner-Slack experimental measurements -> unattributed.
+    s34 = by_title["34 Where the map is today"]
+    assert s34["target_nodes"] == ["ThermalConductivity"]
+    assert s34["recommended_code"] is None
+    assert s34["attribution_status"] == "unattributed"
+    assert {"kaldo", "phono3py", "gpumd"} <= {c["id"] for c in s34["compatible_codes"]}
+
+    # Appendix C.5 (p. 56): LGPS activation energy + ionic conductivity.
+    sc5 = by_title["C.5 Step 5: Instance records"]
+    assert set(sc5["target_nodes"]) == {
+        "ActivationEnergy",
+        "ElectricalConductivity[carrier=ionic]",
+    }
+    assert "pymatgen-analysis-diffusion" in {c["id"] for c in sc5["compatible_codes"]}
+
+
+def test_offline_golden_mcg_homepage_hou_2025_committed_instance():
+    """Traceable golden test for MCG homepage paper Hou et al., Nat. Commun.
+    16, 9506 (2025), doi:10.1038/s41467-025-64579-5, loading the verbatim UPS
+    caption excerpt from committed docs/data/instances/."""
+    from omai.paper_parser import build_sections_offline, validate
+
+    inst_path = (
+        _REPO_ROOT / "docs" / "data" / "instances"
+        / "mos2-pristine-workfunction-paper-memtransistor-2025-hou.json"
+    )
+    inst = json.loads(inst_path.read_text(encoding="utf-8"))
+    detail = inst["source"]["detail"]
+    # Extract the verbatim quoted caption from the committed record.
+    quote = detail.split('"', 2)[1]
+    assert "3.38 eV to 3.94 eV" in quote
+    assert "doi:10.1038/s41467-025-64579-5" in detail
+
+    pages = [
+        "Results\n"
+        f"Fig. 3. {quote}\n"
+    ]
+    assert validate.quote_verified(quote, pages[0])
+    claims = [
+        _eligible_claim(
+            0, inst["lineage"]["node"], quote, [1],
+            material=inst["lineage"]["material"],
+            value_text=str(inst["lineage"]["values"]["value"]),
+            unit=inst["lineage"]["values"]["units"],
+        ),
+    ]
+    secs = build_sections_offline(pages, claims)
+    assert len(secs) == 1
+    assert secs[0]["target_nodes"] == ["WorkFunction"]
+    # Experimental UPS measurement has no simulation code -> recommended_code None.
+    assert secs[0]["recommended_code"] is None
+    assert secs[0]["attribution_status"] == "unattributed"
+    assert len(secs[0]["subgraph"]["nodes"]) <= 8
+    # Only positively public registry codes may appear.
+    from omai.evidence import REGISTRY
+    from omai.snapshots import public as is_public
+    reg_codes = json.loads(REGISTRY.read_text(encoding="utf-8"))["code"]
+    assert all(is_public(reg_codes[c["id"]]) for c in secs[0]["compatible_codes"])
+
+
+def test_offline_golden_committed_public_ptse2_2021_kaldo_attribution():
+    """Traceable golden test grounded in committed public instance
+    docs/data/instances/ptse2-bulk-thermalconductivity-paper-ptse2-2021-donadio-bte-crossplane.json
+    (arXiv:2111.13395): verifies Results without code stays unattributed while
+    Methods ('as implemented in kALDo') attributes kaldo."""
+    from omai.paper_parser import build_sections_offline, validate
+
+    inst_path = (
+        _REPO_ROOT / "docs" / "data" / "instances"
+        / "ptse2-bulk-thermalconductivity-paper-ptse2-2021-donadio-bte-crossplane.json"
+    )
+    inst = json.loads(inst_path.read_text(encoding="utf-8"))
+    detail = inst["source"]["detail"]
+    parts = detail.split('"')
+    results_quote = parts[1]
+    method_quote = parts[3]
+    assert "arXiv:2111.13395" in detail
+    assert "2.84" in results_quote and "kALDo" in method_quote
+
+    pages = [
+        f"Results\n{results_quote}.\n",
+        f"Methods\n{method_quote}. {results_quote}.\n",
+    ]
+    assert validate.quote_verified(results_quote, pages[0])
+    assert validate.quote_verified(method_quote, pages[1])
+    claims = [
+        _eligible_claim(
+            0, inst["lineage"]["node"], results_quote, [1],
+            material=inst["lineage"]["material"], value_text="2.84", unit="W/(m K)",
+        ),
+        _eligible_claim(
+            1, inst["lineage"]["node"], method_quote, [2],
+            material=inst["lineage"]["material"], value_text="2.84", unit="W/(m K)",
+        ),
+    ]
+    secs = build_sections_offline(pages, claims)
+    assert [s["title"] for s in secs] == ["Results", "Methods"]
+    assert secs[0]["recommended_code"] is None
+    assert secs[0]["attribution_status"] == "unattributed"
+    assert secs[1]["recommended_code"] == "kaldo"
+    assert secs[1]["attribution_status"] == "attributed"
+    assert {"kaldo", "phono3py", "shengbte", "almabte", "gpumd"} <= {
+        c["id"] for c in secs[1]["compatible_codes"]
+    }
+    assert all(c["id"] != "kaldo" for c in secs[1]["alternative_codes"])
+
+
+def test_offline_golden_public_zenodo_6671639_gpumd():
+    """Traceable open-access CC-BY-4.0 Zenodo validation fixture:
+    Wang, Fan, Qian, and Caro, doi:10.5281/zenodo.6671639 (Zenodo record
+    6671638, supplement to arXiv:2206.07605, CC-BY-4.0). Uses verbatim Zenodo
+    record text and arXiv abstract."""
+    from omai.paper_parser import build_sections_offline, validate
+
+    # Verbatim text from https://zenodo.org/api/records/6671638 (CC-BY-4.0)
+    # and https://arxiv.org/abs/2206.07605.
     pages = [
         (
             "Abstract\n"
-            "We benchmark lattice thermal conductivity and ionic transport across public codes.\n\n"
-            "1. Phonon Transport Benchmarks\n"
-            "Room-temperature silicon RTA thermal conductivity was computed using kALDo as 19.46 W/(m K).\n"
-            "Fig. 1. Phonon thermal conductivity of silicon calculated with kALDo under RTA.\n"
-            "Compared with phono3py (16.74 W/(m K)), the two solvers agree closely.\n"
+            "Using both the heterogeneous and the homogeneous nonequilibrium MD methods and the "
+            "related spectral decomposition techniques, we calculate the temperature- and "
+            "thickness-dependent thermal conductivity values of a-Si and show that they agree "
+            "well with available experimental results from 10 K to room temperature.\n"
         ),
         (
-            "2. Direct BTE Cross-Check\n"
-            "Direct linearized BTE values of 26.91 W/(m K) and 24.30 W/(m K) were obtained using kALDo and phono3py.\n\n"
-            "3. Ionic Diffusion in LGPS\n"
-            "Room-temperature ionic conductivity of 91.44 mS/cm and activation energy of 0.152 eV were calculated using pymatgen-analysis-diffusion.\n"
+            "1. Dataset Provenance\n"
+            "This is the data set for the preprint arXiv:2206.07605 [cond-mat.mtrl-sci], "
+            "obtained by the GPUMD code.\n"
+            "1). NEMD directory contains calculations of ballistic conductance using NEMD method, "
+            "where 6 independent cycles are run to average.\n"
         ),
     ]
-    quotes = {
-        (19.46, "ThermalConductivity[bte_solver=rta]"): ("computed using kALDo as 19.46 W/(m K)", [1]),
-        (26.908, "ThermalConductivity[bte_solver=direct_inverse]"): ("26.91 W/(m K) and 24.30 W/(m K) were obtained using kALDo and phono3py", [2]),
-        (91.44, "ElectricalConductivity[carrier=ionic]"): ("ionic conductivity of 91.44 mS/cm", [2]),
-        (0.152, "ActivationEnergy"): ("activation energy of 0.152 eV", [2]),
-    }
-    claims = []
-    for i, item in enumerate(exp["expected"]):
-        key = (item["value"], item["node_id"])
-        if key in quotes:
-            q, pgs = quotes[key]
-            claims.append(_eligible_claim(i, item["node_id"], q, pgs,
-                                          material=item["material"],
-                                          value_text=item["value_text"],
-                                          unit=item["unit"]))
+    abs_quote = (
+        "we calculate the temperature- and thickness-dependent thermal conductivity values of a-Si"
+    )
+    zen_quote = (
+        "This is the data set for the preprint arXiv:2206.07605 [cond-mat.mtrl-sci], "
+        "obtained by the GPUMD code."
+    )
+    assert validate.quote_verified(abs_quote, pages[0])
+    assert validate.quote_verified(zen_quote, pages[1])
 
-    sections = build_sections_offline(pages, claims)
-    by_title = {s["title"]: s for s in sections}
-    assert "1. Phonon Transport Benchmarks" in by_title
-    assert "2. Direct BTE Cross-Check" in by_title
-    assert "3. Ionic Diffusion in LGPS" in by_title
-
-    # Section 1: affirmative kALDo attribution; comparison sentence naming phono3py does not cause ambiguity.
-    s1 = by_title["1. Phonon Transport Benchmarks"]
-    assert s1["target_nodes"] == ["ThermalConductivity[bte_solver=rta]"]
-    assert s1["recommended_code"] == "kaldo"
-    assert s1["attribution_status"] == "attributed"
-    assert len(s1["subgraph"]["nodes"]) <= 8
-    assert s1["subgraph"]["edges"], "expected actual 1-hop graph edges"
-    compat_ids_1 = {c["id"] for c in s1["compatible_codes"]}
-    assert {"kaldo", "phono3py", "shengbte", "almabte", "gpumd"} <= compat_ids_1
-    assert all(c["id"] != "kaldo" for c in s1["alternative_codes"])
-    assert [f["figure"] for f in s1["figures"]] == ["1"]
-
-    # Section 2: two codes affirmatively attributed in the same sentence -> ambiguous, recommended_code None.
-    s2 = by_title["2. Direct BTE Cross-Check"]
-    assert s2["target_nodes"] == ["ThermalConductivity[bte_solver=direct_inverse]"]
-    assert s2["recommended_code"] is None
-    assert s2["attribution_status"] == "ambiguous"
-
-    # Section 3: ionic transport targets -> pymatgen-analysis-diffusion attributed.
-    s3 = by_title["3. Ionic Diffusion in LGPS"]
-    assert set(s3["target_nodes"]) == {"ActivationEnergy", "ElectricalConductivity[carrier=ionic]"}
-    assert s3["recommended_code"] == "pymatgen-analysis-diffusion"
-    assert s3["attribution_status"] == "attributed"
-
-
-def test_offline_golden_mcg_homepage_reference_papers():
-    """Public golden tests for the two MCG homepage reference papers
-    (iedm-2024-atoms-to-circuits and hou-2025-vacancy-memtransistor, strictly
-    public bibliographic/method text, zero private identifiers)."""
-    from omai.paper_parser import build_sections_offline
-
-    # 1. Gabourie et al., IEDM 2024 (public thermal pipeline: bulk HNEMD + NEMD TBC).
-    iedm_pages = [
-        (
-            "1. Bulk Silicon Thermal Conductivity\n"
-            "Bulk thermal conductivity of 145 W/(m K) at 300 K was simulated using GPUMD.\n"
-            "Fig. 1. Bulk silicon thermal conductivity computed using GPUMD HNEMD.\n\n"
-            "2. Interface Thermal Boundary Conductance\n"
-            "Interface conductance of 210 MW/(m^2 K) was calculated with GPUMD NEMD simulations.\n"
-        ),
-    ]
-    iedm_claims = [
-        _eligible_claim(0, "ThermalConductivity[transport_model=hnemd]",
-                        "Bulk thermal conductivity of 145 W/(m K) at 300 K was simulated using GPUMD", [1]),
-        _eligible_claim(1, "InterfaceConductance[transport_model=nemd]",
-                        "Interface conductance of 210 MW/(m^2 K) was calculated with GPUMD NEMD simulations", [1]),
-    ]
-    iedm_secs = build_sections_offline(iedm_pages, iedm_claims)
-    assert len(iedm_secs) == 2
-    assert iedm_secs[0]["recommended_code"] == "gpumd"
-    assert iedm_secs[0]["attribution_status"] == "attributed"
-    assert "kaldo" in {c["id"] for c in iedm_secs[0]["alternative_codes"]}
-    assert iedm_secs[1]["recommended_code"] == "gpumd"
-    assert iedm_secs[1]["target_nodes"] == ["InterfaceConductance[transport_model=nemd]"]
-
-    # 2. Hou et al., Nat. Commun. 16, 9506 (2025): SetVoltage has no public code
-    # in the registry; verify zero private codes leak into compatible_codes.
-    hou_pages = [
-        (
-            "1. Switching Voltage Characterization\n"
-            "Measured median set voltage of 1.4 V across device arrays.\n\n"
-            "2. Vacancy Migration Barrier\n"
-            "Vacancy migration activation energy of 0.85 eV was evaluated with pymatgen.\n"
-        ),
-    ]
-    hou_claims = [
-        _eligible_claim(0, "SetVoltage", "median set voltage of 1.4 V", [1], material="MoS2", value_text="1.4", unit="V"),
-        _eligible_claim(1, "ActivationEnergy", "activation energy of 0.85 eV was evaluated with pymatgen", [1], material="MoS2", value_text="0.85", unit="eV"),
-    ]
-    hou_secs = build_sections_offline(hou_pages, hou_claims)
-    assert len(hou_secs) == 2
-    assert hou_secs[0]["target_nodes"] == ["SetVoltage"]
-    assert hou_secs[0]["compatible_codes"] == []
-    assert hou_secs[0]["recommended_code"] is None
-    assert hou_secs[0]["attribution_status"] == "unattributed"
-    assert hou_secs[1]["recommended_code"] == "pymatgen"
-    assert hou_secs[1]["attribution_status"] == "attributed"
-
-
-def test_offline_golden_public_zenodo_thermal_validation():
-    """Public open-access Zenodo thermal benchmark fixture: verifies affirmative
-    production attribution vs. comparison-only section staying unattributed."""
-    from omai.paper_parser import build_sections_offline
-
-    pages = [
-        (
-            "1. Homogeneous Non-Equilibrium Molecular Dynamics\n"
-            "Thermal conductivity of crystalline silicon (142 W/(m K)) was computed using GPUMD.\n"
-            "Fig. 1. Running thermal conductivity integral simulated with GPUMD at 300 K.\n"
-        ),
-        (
-            "2. Literature Comparison\n"
-            "Our result of 142 W/(m K) is consistent with previous work reported by kALDo and compared with phono3py (Ref. 8).\n"
-        ),
-    ]
     claims = [
-        _eligible_claim(0, "ThermalConductivity[transport_model=hnemd]",
-                        "Thermal conductivity of crystalline silicon (142 W/(m K)) was computed using GPUMD", [1]),
-        _eligible_claim(1, "ThermalConductivity",
-                        "Our result of 142 W/(m K) is consistent with previous work", [2]),
+        _eligible_claim(
+            0, "ThermalConductivity[transport_model=hnemd]", abs_quote, [1],
+            material="a-Si", value_text="1.5", unit="W/(m K)",
+        ),
+        _eligible_claim(
+            1, "ThermalConductivity[transport_model=nemd]", zen_quote, [2],
+            material="a-Si", value_text="1.5", unit="W/(m K)",
+        ),
     ]
     secs = build_sections_offline(pages, claims)
-    assert secs[0]["recommended_code"] == "gpumd"
-    assert secs[0]["attribution_status"] == "attributed"
-    assert secs[1]["recommended_code"] is None
-    assert secs[1]["attribution_status"] == "unattributed"
-    assert {"gpumd", "kaldo", "phono3py"} <= {c["id"] for c in secs[1]["compatible_codes"]}
+    assert [s["title"] for s in secs] == ["Abstract", "1. Dataset Provenance"]
+    # Abstract names no simulation code -> stays cleanly unattributed.
+    assert secs[0]["recommended_code"] is None
+    assert secs[0]["attribution_status"] == "unattributed"
+    assert {"gpumd", "kaldo", "phono3py"} <= {c["id"] for c in secs[0]["compatible_codes"]}
+    # Dataset provenance section affirmatively states "obtained by the GPUMD code" -> gpumd.
+    assert secs[1]["recommended_code"] == "gpumd"
+    assert secs[1]["attribution_status"] == "attributed"
+    assert all(c["id"] != "gpumd" for c in secs[1]["alternative_codes"])
+    assert len(secs[1]["subgraph"]["nodes"]) <= 8
+    assert secs[1]["subgraph"]["edges"]
 
 
 # --------------------------------------------------------------------------
