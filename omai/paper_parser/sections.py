@@ -153,9 +153,10 @@ _STRUCTURAL_UNIT = (
     r")"
 )
 _NUM_TOKEN_RE = re.compile(
-    r"(?<![a-z0-9.,_^+-])(?<!\d,\s)\d+(?:,\d{3})*(?:\.\d+)?(?!(?:\.\d|\d|,\d))",
+    r"(?<![a-z0-9.,_^+-])\d+(?:,\d{3})*(?:\.\d+)?(?!(?:\.\d|\d|,\d))",
     re.IGNORECASE,
 )
+_AMBIGUOUS_COMMA_NUM_RE = re.compile(r"\d,\s+\d")
 _SENTENCE_SPLIT_RE = re.compile(
     r"(?<=[.!?])(?<!\bet al\.)(?<!\bFig\.)(?<!\bEq\.)(?<!\bRef\.)(?<!\bRefs\.)"
     r"(?<!\bvs\.)(?<!\be\.g\.)(?<!\bi\.e\.)\s+(?=[^\s)\]}.,;:])",
@@ -796,9 +797,14 @@ def _direct_value_code_matches(
     base_start = span[0] if span is not None else 0
     base_end = span[1] if span is not None else len(text)
 
+    # Withhold attribution when comma-space numeric sequences (e.g. "1, 145"
+    # or "sample 1, 145" or "as 145, 111") make numeric boundaries ambiguous.
+    if _AMBIGUOUS_COMMA_NUM_RE.search(sub):
+        return set()
+
     if isinstance(value_text, str) and value_text.strip():
         norm_val = normalize_quote(value_text)
-        val_pat = rf"(?<![a-z0-9.,_^+-])(?<!\d,\s){re.escape(norm_val)}(?!(?:\.\d|\d|,\d))"
+        val_pat = rf"(?<![a-z0-9.,_^+-]){re.escape(norm_val)}(?!(?:\.\d|\d|,\d))"
         # Require a single unambiguous complete occurrence of the claimed value
         # inside the verified quote span (rejects repeated values such as Si
         # conductivity 145 alongside Ge temperature 145 K, and rejects suffixes
@@ -809,7 +815,7 @@ def _direct_value_code_matches(
         nums = _NUM_TOKEN_RE.findall(sub)
         if len(nums) != 1:
             return set()
-        val_pat = r"(?<![a-z0-9.,_^+-])(?<!\d,\s)\d+(?:,\d{3})*(?:\.\d+)?(?!(?:\.\d|\d|,\d))"
+        val_pat = r"(?<![a-z0-9.,_^+-])\d+(?:,\d{3})*(?:\.\d+)?(?!(?:\.\d|\d|,\d))"
 
     fwd_re = re.compile(
         rf"{val_pat}(?:\s*{_STRUCTURAL_UNIT})?(?:\s+(?:is|was|were))?"
@@ -853,10 +859,23 @@ def _attribute_recommended_code(
         return None, "unattributed"
 
     all_attributed: set[str] = set()
+    veto_codes: set[str] = set()
     saw_ambiguous = False
     for run_pages, quote, value_text in sec_evidence:
         enclosing = _locate_complete_enclosing_sentence(pages, section, run_pages, quote)
         if not enclosing:
+            # Keep wrapped/incomplete quotes ineligible for positive
+            # attribution, while recording competing production-code mentions
+            # strictly as a veto so pagination cannot silence a conflict.
+            norm_q = normalize_quote(quote)
+            if (
+                norm_q
+                and not _EXCLUSION_CONTEXT_RE.search(norm_q)
+                and not _MEASUREMENT_CLAUSE_RE.search(norm_q)
+                and pmap.production_re.search(norm_q)
+            ):
+                for m_tok in pmap.code_mention_re.finditer(norm_q):
+                    veto_codes.update(pmap.token_to_codes.get(m_tok.group(0).lower(), ()))
             continue
         norm_quote = normalize_quote(quote)
         norm_sent = normalize_quote(enclosing)
@@ -906,6 +925,8 @@ def _attribute_recommended_code(
         return None, "ambiguous"
     if len(all_attributed) == 1:
         code_id = next(iter(all_attributed))
+        if veto_codes - {code_id}:
+            return None, "ambiguous"
         if code_id in compatible_ids:
             return code_id, "attributed"
     return None, "unattributed"

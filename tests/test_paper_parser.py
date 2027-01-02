@@ -1239,6 +1239,30 @@ def test_collapse_same_finding_preserves_paired_evidence_without_cartesian_leak(
         by_t = {s["title"]: s for s in secs_vc}
         assert by_t["3. Results"]["recommended_code"] == "gpumd"
 
+    # Competing-code veto across page breaks: pagination alone must never silence
+    # a conflicting code for the same collapsed finding.
+    q_gpumd = "Silicon conductivity of 145 W/(m K) was computed using GPUMD."
+    q_kaldo = "The same silicon value of 145 W/(m K) was computed using kALDo."
+    c_g = {
+        "index": 0, "node_id": "ThermalConductivity", "material": "Si",
+        "value_text": "145", "kind": "value", "support": 1, "pages": [],
+        "quote": q_gpumd, "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }
+    c_k = {
+        "index": 1, "node_id": "ThermalConductivity", "material": "Si",
+        "value_text": "145", "kind": "value", "support": 1, "pages": [],
+        "quote": q_kaldo, "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+    }
+    collapsed_competing = propose._collapse_same_finding([dict(c_g), dict(c_k)])
+    for split_pages in (
+        [f"1. Results\n{q_gpumd}", q_kaldo],
+        ["1. Results\nSilicon conductivity of 145 W/(m K)", f"was computed using GPUMD.\n{q_kaldo}"],
+        [f"1. Results\n{q_gpumd}\nThe same silicon value of 145 W/(m K)", "was computed using kALDo."],
+    ):
+        secs_comp = build_sections_offline(split_pages, collapsed_competing)
+        assert secs_comp[0]["recommended_code"] is None, split_pages
+        assert secs_comp[0]["attribution_status"] == "ambiguous", split_pages
+
 
 def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
     """Cited pages [1, 3] never manufacture adjacency across uncited page 2,
@@ -1578,6 +1602,27 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
             "1. Results\n"
             "Conductivities 19.46 W/(m K) and 16.74 W/(m K) computed using kALDo.\n",
             "19.46 W/(m K) and 16.74 W/(m K) computed using kALDo",
+            None,
+            None,
+            "unattributed",
+        ),
+        # Comma-space numeric sequences ("sample 1, 145 ..." and "as 145, 111 ...") -> None.
+        (
+            "1. Results\n"
+            "In sample 1, 145 W/(m K) was obtained for silicon while the Ge temperature "
+            "in K was computed using GPUMD as 145.\n",
+            "In sample 1, 145 W/(m K) was obtained for silicon while the Ge temperature "
+            "in K was computed using GPUMD as 145.",
+            "145",
+            None,
+            "unattributed",
+        ),
+        (
+            "1. Results\n"
+            "With the Ge temperature in K computed using GPUMD as 145, "
+            "111 W/(m K) was obtained for silicon.\n",
+            "With the Ge temperature in K computed using GPUMD as 145, "
+            "111 W/(m K) was obtained for silicon.",
             None,
             None,
             "unattributed",
