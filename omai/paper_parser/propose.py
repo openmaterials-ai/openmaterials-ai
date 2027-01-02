@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Sequence
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,7 +58,47 @@ def _collapse_same_finding(claims_out: list[dict]) -> list[dict]:
             continue
         keep, lose = (prev, c) if (prev.get("support") or 0) >= (c.get("support") or 0) else (c, prev)
         keep["support"] = max(prev.get("support") or 0, c.get("support") or 0)
-        keep.setdefault("merged_from", []).append(lose["index"])
+        # Preserve transitive merged_from indices and paired (pages, quote)
+        # evidence so section attribution keeps every section where a collapsed
+        # finding actually appeared without forming a Cartesian product.
+        merged_ids = set(keep.get("merged_from") or [])
+        merged_ids.add(lose["index"])
+        merged_ids.update(lose.get("merged_from") or [])
+        merged_ids.discard(keep["index"])
+        keep["merged_from"] = sorted(merged_ids)
+
+        def _norm_ev(pages_val, quote_val, val_text):
+            ps = tuple(sorted({p for p in (pages_val or []) if isinstance(p, int)}))
+            q = quote_val.strip() if isinstance(quote_val, str) else ""
+            vt = val_text.strip() if isinstance(val_text, str) and val_text.strip() else None
+            return ps, q, vt
+
+        keep_key = _norm_ev(keep.get("pages"), keep.get("quote"), keep.get("value_text"))
+        merged_ev = list(keep.get("merged_evidence") or [])
+        seen_ev = {keep_key} | {
+            _norm_ev(ev.get("pages"), ev.get("quote"), ev.get("value_text"))
+            for ev in merged_ev
+            if isinstance(ev, dict)
+        }
+        candidates = [{
+            "pages": lose.get("pages"),
+            "quote": lose.get("quote"),
+            "value_text": lose.get("value_text"),
+        }] + list(lose.get("merged_evidence") or [])
+        for ev in candidates:
+            if not isinstance(ev, dict):
+                continue
+            triple = _norm_ev(ev.get("pages"), ev.get("quote"), ev.get("value_text"))
+            if not triple[1] or triple in seen_ev:
+                continue
+            seen_ev.add(triple)
+            rec = {"pages": list(triple[0]), "quote": triple[1]}
+            if triple[2] is not None:
+                rec["value_text"] = triple[2]
+            merged_ev.append(rec)
+        if merged_ev:
+            keep["merged_evidence"] = merged_ev
+
         drop.add(lose["index"])
         best[key] = keep
     return [c for c in claims_out if c["index"] not in drop]
@@ -67,7 +108,8 @@ def build_proposal(*, paper_slug: str, map_version: str | None, mapped, validati
                    verdicts_by_index: dict, usage, catalog_fingerprint: str,
                    detect_stop: str, map_stop: str, review_stop: str,
                    detect_info: dict | None = None,
-                   catalog_by_id: dict | None = None) -> dict:
+                   catalog_by_id: dict | None = None,
+                   pages: Sequence[str] | None = None) -> dict:
     """Assemble the full proposal record.
 
     `mapped` and `validations` are index-aligned lists. Each claim's entry carries
@@ -136,6 +178,10 @@ def build_proposal(*, paper_slug: str, map_version: str | None, mapped, validati
 
     claims_out = _collapse_same_finding(claims_out)
 
+    from .sections import build_sections_offline
+
+    sections_out = build_sections_offline(pages, claims_out) if pages else []
+
     # Separated counts (spec section 6): value targets vs. input conditions.
     # A surviving, non-duplicate, non-killed VALUE claim is what apply would
     # mint; conditions are context and never minted.
@@ -169,6 +215,7 @@ def build_proposal(*, paper_slug: str, map_version: str | None, mapped, validati
         "usage": usage.as_dict(),
         "cost_estimate_usd": usage.cost_estimate_usd(),
         "claims": claims_out,
+        "sections": sections_out,
         "new_node_feed": new_node_feed,
     }
 
