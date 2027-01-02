@@ -157,16 +157,26 @@ def _validated_golden_claim(
     material: str,
     value_text: str,
     printed_unit: str,
+    expected_span: str,
     expected_unit_kind: str | None = None,
 ) -> dict:
     import re
     from omai.paper_parser import catalog, validate
 
+    assert value_text.strip(), "value_text must be non-empty"
+    assert printed_unit.strip(), "printed_unit must be non-empty"
+    assert expected_span.strip(), "expected_span must be non-empty"
+
     norm_q = validate.normalize_quote(quote)
     norm_val = validate.normalize_quote(value_text)
     norm_unit = validate.normalize_quote(printed_unit)
-    assert re.search(rf"(?<![0-9.]){re.escape(norm_val)}(?![0-9.])", norm_q), (
-        f"complete printed value_text {value_text!r} missing from golden quote {quote!r}"
+    norm_span = validate.normalize_quote(expected_span)
+
+    assert norm_span in norm_q, (
+        f"paired expected_span {expected_span!r} missing from golden quote {quote!r}"
+    )
+    assert re.search(rf"(?<![A-Za-z0-9._^+-]){re.escape(norm_val)}(?![A-Za-z0-9._^+-])", norm_span), (
+        f"complete printed value_text {value_text!r} missing from paired span {expected_span!r}"
     )
     assert re.search(
         rf"(?<![A-Za-z0-9*/^_-]){re.escape(norm_unit)}(?![A-Za-z0-9*/^_-])",
@@ -258,47 +268,55 @@ def test_offline_golden_openmaterials_pdf_sections_and_codes():
     exp = load_expected()
     # Verbatim substrings present in tests/golden/openmaterials-golden.pdf
     # covering all 8 entries in tests/golden/openmaterials-expected.json,
-    # paired with the exact printed unit substring in that PDF sentence.
+    # each bound to its specific material/method + printed value + unit span.
     quote_map = {
         ("19.46", "ThermalConductivity[bte_solver=rta]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
             "W/m K",
+            lambda v, u: f"kaldo {v} RTA",
         ),
         ("16.74", "ThermalConductivity[bte_solver=rta]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
             "W/m K",
+            lambda v, u: f"phono3py {v} RTA",
         ),
         ("24.30", "ThermalConductivity[bte_solver=direct_inverse]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
             "W/m K",
+            lambda v, u: f"and {v} direct, in {u}",
         ),
         ("26.91", "ThermalConductivity[bte_solver=direct_inverse]"): (
             "300 K: kaldo 19.46 RTA and 26.91 direct, phono3py 16.74 RTA and 24.30 direct, in W/m K",
             14,
             "W/m K",
+            lambda v, u: f"and {v} direct, phono3py",
         ),
         ("156", "ThermalConductivity"): (
             "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
             44,
             "W/(m K)",
+            lambda v, u: f"silicon ({v} {u})",
         ),
         ("60.2", "ThermalConductivity"): (
             "bulk single-crystal silicon (156 W/(m K)) and germanium (60.2 W/(m K)) at 300 K",
             44,
             "W/(m K)",
+            lambda v, u: f"germanium ({v} {u})",
         ),
         ("91.44", "ElectricalConductivity[carrier=ionic]"): (
             "The room-temperature conductivity (91.44 mS/cm)",
             56,
             "mS/cm",
+            lambda v, u: f"conductivity ({v} {u})",
         ),
         ("0.152", "ActivationEnergy"): (
             "Example: the LGPS activation energy (0.152 eV)",
             56,
             "eV",
+            lambda v, u: f"LGPS activation energy ({v} {u})",
         ),
     }
 
@@ -314,13 +332,14 @@ def test_offline_golden_openmaterials_pdf_sections_and_codes():
 
     claims = []
     for i, item in enumerate(exp["expected"]):
-        quote, pno, printed_unit = quote_map[(item["value_text"], item["node_id"])]
+        quote, pno, printed_unit, span_fn = quote_map[(item["value_text"], item["node_id"])]
         claims.append(_validated_golden_claim(
             i, item["node_id"], quote, [pno],
             corpus_text=pdf_pages[pno - 1],
             material=item["material"],
             value_text=item["value_text"],
             printed_unit=printed_unit,
+            expected_span=span_fn(item["value_text"], printed_unit),
             expected_unit_kind="match",
         ))
 
@@ -389,6 +408,7 @@ def test_offline_golden_mcg_homepage_hou_2025_committed_instance():
             material=inst["lineage"]["material"],
             value_text="3.38",
             printed_unit="eV",
+            expected_span="from 3.38 eV",
             expected_unit_kind="match",
         ),
         _validated_golden_claim(
@@ -397,6 +417,7 @@ def test_offline_golden_mcg_homepage_hou_2025_committed_instance():
             material="MoS2 (oxygen-plasma treated)",
             value_text="3.94",
             printed_unit="eV",
+            expected_span="to 3.94 eV",
             expected_unit_kind="match",
         ),
     ]
@@ -442,6 +463,7 @@ def test_offline_golden_committed_public_ptse2_2021():
             material=inst["lineage"]["material"],
             value_text="2.84",
             printed_unit="Wm-1K-1",
+            expected_span="kz = 2.84 Wm-1K-1",
             expected_unit_kind="unresolved",
         ),
         _validated_golden_claim(
@@ -450,6 +472,7 @@ def test_offline_golden_committed_public_ptse2_2021():
             material=inst["lineage"]["material"],
             value_text="39.0",
             printed_unit="Wm-1K-1",
+            expected_span="kr = 39.0 Wm-1K-1",
             expected_unit_kind="unresolved",
         ),
     ]
@@ -499,6 +522,7 @@ def test_offline_golden_public_zenodo_24978397_verification_archive():
             material="B2O3-II",
             value_text="70.5",
             printed_unit="W/m*K",
+            expected_span="B2O3-II (70.5 W/m*K)",
             expected_unit_kind="unresolved",
         ),
         _validated_golden_claim(
@@ -507,6 +531,7 @@ def test_offline_golden_public_zenodo_24978397_verification_archive():
             material="gamma-LiBO2",
             value_text="23.5",
             printed_unit="W/m*K",
+            expected_span="gamma-LiBO2 (23.5 W/m*K)",
             expected_unit_kind="unresolved",
         ),
     ]

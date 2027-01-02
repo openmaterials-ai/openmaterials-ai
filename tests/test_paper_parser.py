@@ -1267,12 +1267,13 @@ def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
     assert secs_rep[0]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
     assert secs_rep[0]["recommended_code"] is None
 
-    # 4. Complete quote on page 1 repeated across page 1/2 boundary with another code -> None.
+    # 4. Complete quote on page 1 repeated across page 1/2 boundary (even with
+    # dropped unit space '145W/(m K)') suppresses attribution consistently.
     pages_cross_repeat = [
         "1. Results\n"
-        "The thermal conductivity of silicon at 300 K was 145 W/(m K), computed using GPUMD. "
+        "Fig. 1. The thermal conductivity of silicon at 300 K was 145 W/(m K), computed using GPUMD. "
         "The thermal conductivity of silicon",
-        "at 300 K was 145 W/(m K), computed using kALDo.",
+        "at 300 K was 145W/(m K), computed using kALDo.",
     ]
     secs_cr = build_sections_offline(
         pages_cross_repeat,
@@ -1285,6 +1286,37 @@ def test_locality_forbids_noncontiguous_concatenation_and_ambiguous_repeats():
     )
     assert secs_cr[0]["target_nodes"] == ["ThermalConductivity[transport_model=hnemd]"]
     assert secs_cr[0]["recommended_code"] is None
+
+    # 5. Page-edge veto: split leading negation ("We did not" on p.1 / quote on p.2)
+    # and trailing truncated sentence ("computed using GPUMD" on p.1 / "inputs." on p.2)
+    # both withhold attribution cleanly.
+    secs_edge_lead = build_sections_offline(
+        [
+            "1. Results\nWe did not",
+            "confirm that 145 W/(m K) was computed using GPUMD.",
+        ],
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "kind": "value", "pages": [2],
+            "quote": "145 W/(m K) was computed using GPUMD",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs_edge_lead[0]["recommended_code"] is None
+
+    secs_edge_trail = build_sections_offline(
+        [
+            "1. Results\nSilicon conductivity of 145 W/(m K) was computed using GPUMD",
+            "inputs on a 64-atom cell.",
+        ],
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]",
+            "kind": "value", "pages": [1],
+            "quote": "Silicon conductivity of 145 W/(m K) was computed using GPUMD",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs_edge_trail[0]["recommended_code"] is None
 
 
 def test_quote_matching_preserves_dehyphenation_and_space_free_parity():
@@ -1300,23 +1332,23 @@ def test_quote_matching_preserves_dehyphenation_and_space_free_parity():
             "2. Caption Dehyphenation\n"
             "Fig. 1. Silicon thermal conduc-\ntivity of 19.46 W/(m K) computed using kALDo.\n\n"
             "3. Wrapped Citation\n"
-            "Smith et\nal. calculated silicon conductivity of 19.46 W/(m K) using kALDo.\n"
+            "Smith et\nal. calculated silicon conductivity of 19.46 W/(m K) computed using kALDo.\n"
         ),
     ]
     claims = [
         {
             "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
-            "pages": [1], "quote": "Silicon RTA thermal conductivity is 19.46 W/(m K)",
+            "pages": [1], "quote": "Silicon RTA thermal conductivity is 19.46 W/(m K) computed using kALDo",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
         {
             "index": 1, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
-            "pages": [1], "quote": "Silicon thermal conductivity of 19.46 W/(m K)",
+            "pages": [1], "quote": "Silicon thermal conductivity of 19.46 W/(m K) computed using kALDo",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
         {
             "index": 2, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
-            "pages": [1], "quote": "calculated silicon conductivity of 19.46 W/(m K) using kALDo",
+            "pages": [1], "quote": "silicon conductivity of 19.46 W/(m K) computed using kALDo",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
     ]
@@ -1327,13 +1359,37 @@ def test_quote_matching_preserves_dehyphenation_and_space_free_parity():
 
 
 def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
-    """Only direct past-participle production phrases in the quote's own clause
-    with zero other public codes in the sentence attribute; contrastive clauses,
-    versioned multi-code lists, negation, hypotheticals, indirect clauses, and
-    citations fail closed to None."""
+    """Positive attribution requires the verified quote itself to contain a
+    single non-coordinated production phrase confirmed at the source position,
+    while ALL registered public code IDs (including 2-char 'qe') participate
+    in ambiguity detection before compatibility filtering."""
     from omai.paper_parser.sections import build_sections_offline
 
     cases = [
+        # Punctuated & unpunctuated coordination across materials -> None.
+        (
+            "1. Results\n"
+            "Using our in-house solver, we obtained a silicon thermal conductivity of "
+            "145 W/(m K), and germanium was simulated using GPUMD.\n",
+            "silicon thermal conductivity of 145 W/(m K)",
+            None,
+            "unattributed",
+        ),
+        (
+            "1. Results\n"
+            "Silicon conductivity was 145 W/(m K) and germanium was simulated using GPUMD.\n",
+            "Silicon conductivity was 145 W/(m K) and germanium was simulated using GPUMD",
+            None,
+            "unattributed",
+        ),
+        # Truncated quote ending before "inputs" in the source sentence -> None.
+        (
+            "1. Results\n"
+            "Silicon conductivity of 145 W/(m K) was computed using GPUMD inputs.\n",
+            "Silicon conductivity of 145 W/(m K) was computed using GPUMD",
+            None,
+            "unattributed",
+        ),
         # Contrastive clause: measured Si must not inherit germanium's GPUMD clause.
         (
             "1. Results\n"
@@ -1343,11 +1399,18 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
             None,
             "unattributed",
         ),
-        # Versioned multi-code list ("kALDo (v1.0) and VASP") -> ambiguous before filtering.
+        # Versioned multi-code lists including 2-char public ID 'qe' -> ambiguous before filtering.
         (
             "1. Results\n"
             "Conductivity of 19.46 W/(m K) was computed using kALDo (v1.0) and VASP.\n",
             "Conductivity of 19.46 W/(m K) was computed using kALDo (v1.0) and VASP",
+            None,
+            "ambiguous",
+        ),
+        (
+            "1. Results\n"
+            "Conductivity of 19.46 W/(m K) was computed using kALDo (v1.0) and QE.\n",
+            "Conductivity of 19.46 W/(m K) was computed using kALDo (v1.0) and QE",
             None,
             "ambiguous",
         ),
@@ -1360,11 +1423,11 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
             None,
             "unattributed",
         ),
-        # Same-sentence et al. citation rejected (not split at et al.).
+        # Same-sentence et al. citation rejected even when quote omits "Smith et al.".
         (
             "1. Results\n"
-            "Smith et al. calculated 145 W/(m K) using GPUMD.\n",
-            "Smith et al. calculated 145 W/(m K) using GPUMD",
+            "Smith et al. reported 145 W/(m K) computed using GPUMD.\n",
+            "145 W/(m K) computed using GPUMD",
             None,
             "unattributed",
         ),
@@ -1372,7 +1435,7 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
         (
             "1. Results\n"
             "Conductivity of 145 W/(m K) was computed using GPUMD (Ref. 7).\n",
-            "Conductivity of 145 W/(m K) was computed using GPUMD (Ref. 7)",
+            "Conductivity of 145 W/(m K) was computed using GPUMD",
             None,
             "unattributed",
         ),
@@ -1392,11 +1455,11 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
             None,
             "unattributed",
         ),
-        # Negation rejected.
+        # Negation rejected even when quote omits "not".
         (
             "1. Results\n"
             "Silicon conductivity is 145 W/(m K), not computed using GPUMD.\n",
-            "Silicon conductivity is 145 W/(m K), not computed using GPUMD",
+            "computed using GPUMD",
             None,
             "unattributed",
         ),
@@ -1438,18 +1501,31 @@ def test_affirmative_attribution_tight_boundary_and_pre_filter_ambiguity():
 
 
 def test_captions_require_verified_claim_anchor_and_clip_to_opening():
-    """Unanchored captions never attribute a code; Unicode sentence starts
-    (e.g. Greek letters) terminate caption openings cleanly; and 240-char
+    """Captions stay strictly page-local (never merging with page 2 prose),
+    Unicode sentence starts terminate caption openings cleanly, and 240-char
     display clipping never hides trailing codes from ambiguity resolution."""
     from omai.paper_parser.sections import build_sections_offline
 
-    # 1. Unrelated germanium GPUMD caption on uncited page 2 never attributes page 1 Si claim.
-    pages_uncited_cap = [
-        "1. Results\nMeasured silicon conductivity is 156 W/(m K) at 300 K.\n",
-        "Fig. 2. Germanium thermal conductivity computed using GPUMD.\n",
-    ]
+    # 1. Cross-page caption isolation: page 1 caption without period never absorbs page 2 GPUMD prose.
+    secs_xpage = build_sections_offline(
+        [
+            "1. Results\nFig. 1. The thermal conductivity of silicon at 300 K (145 W/(m K))",
+            "The germanium control was simulated using GPUMD.",
+        ],
+        [{
+            "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
+            "pages": [1, 2], "quote": "The thermal conductivity of silicon at 300 K (145 W/(m K))",
+            "validation": {"survives": True}, "review": {"verdict": "confirmed"},
+        }],
+    )
+    assert secs_xpage[0]["recommended_code"] is None
+
+    # 2. Unrelated germanium GPUMD caption on uncited page 2 never attributes page 1 Si claim.
     secs1 = build_sections_offline(
-        pages_uncited_cap,
+        [
+            "1. Results\nMeasured silicon conductivity is 156 W/(m K) at 300 K.\n",
+            "Fig. 2. Germanium thermal conductivity computed using GPUMD.\n",
+        ],
         [{
             "index": 0, "node_id": "ThermalConductivity", "kind": "value",
             "pages": [1], "quote": "Measured silicon conductivity is 156 W/(m K) at 300 K",
@@ -1458,16 +1534,15 @@ def test_captions_require_verified_claim_anchor_and_clip_to_opening():
     )
     assert secs1[0]["recommended_code"] is None
 
-    # 2. Unicode sentence start ("β-Sn") and lowercase sentence start both terminate opening.
-    pages_cap_unicode = [
-        "1. Results\n"
-        "Fig. 1. Measured thermal conductivity curve (145 W/(m K)). "
-        "\u03b2-Sn was simulated using GPUMD.\n"
-        "2. Methods\n"
-        "Reference checks were calculated using GPUMD.\n"
-    ]
+    # 3. Unicode sentence start ("β-Sn") terminates caption opening cleanly.
     secs2 = build_sections_offline(
-        pages_cap_unicode,
+        [
+            "1. Results\n"
+            "Fig. 1. Measured thermal conductivity curve (145 W/(m K)). "
+            "\u03b2-Sn was simulated using GPUMD.\n"
+            "2. Methods\n"
+            "Reference checks were calculated using GPUMD.\n"
+        ],
         [{
             "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
             "pages": [1], "quote": "Measured thermal conductivity curve (145 W/(m K))",
@@ -1479,17 +1554,16 @@ def test_captions_require_verified_claim_anchor_and_clip_to_opening():
     assert secs2[0]["recommended_code"] is None
     assert secs2[1]["figures"] == []
 
-    # 3. Long caption (> 240 chars) with "GPUMD" before char 240 and "and kALDo" after char 240 -> ambiguous!
+    # 4. Long caption (> 240 chars) with "GPUMD" before char 240 and "and kALDo" after char 240 -> ambiguous!
     filler = " ".join(["crystalline"] * 22)
-    pages_long_cap = [
-        "1. Results\n"
-        f"Fig. 1. Silicon conductivity of 145 W/(m K) computed using GPUMD for {filler} samples and kALDo.\n"
-    ]
     secs_long = build_sections_offline(
-        pages_long_cap,
+        [
+            "1. Results\n"
+            f"Fig. 1. Silicon conductivity of 145 W/(m K) computed using GPUMD for {filler} samples and kALDo.\n"
+        ],
         [{
             "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
-            "pages": [1], "quote": "Silicon conductivity of 145 W/(m K)",
+            "pages": [1], "quote": "Silicon conductivity of 145 W/(m K) computed using GPUMD",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         }],
     )
@@ -1497,24 +1571,23 @@ def test_captions_require_verified_claim_anchor_and_clip_to_opening():
     assert secs_long[0]["recommended_code"] is None
     assert secs_long[0]["attribution_status"] == "ambiguous"
 
-    # 3. Claim anchored inside caption opening WITH affirmative phrase attributes cleanly.
-    pages_cap_pos = [
-        "1. Results\n"
-        "Fig. 1. Silicon thermal conductivity of 145 W/(m K) computed using GPUMD. "
-        "Compared with kALDo.\n"
-    ]
+    # 5. Claim anchored inside caption opening WITH affirmative phrase attributes cleanly.
     secs3 = build_sections_offline(
-        pages_cap_pos,
+        [
+            "1. Results\n"
+            "Fig. 1. Silicon thermal conductivity of 145 W/(m K) computed using GPUMD. "
+            "Compared with kALDo.\n"
+        ],
         [{
             "index": 0, "node_id": "ThermalConductivity[transport_model=hnemd]", "kind": "value",
-            "pages": [1], "quote": "Silicon thermal conductivity of 145 W/(m K)",
+            "pages": [1], "quote": "Silicon thermal conductivity of 145 W/(m K) computed using GPUMD",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         }],
     )
     assert secs3[0]["recommended_code"] == "gpumd"
     assert secs3[0]["attribution_status"] == "attributed"
 
-    # 4. Quote appearing in both prose and a caption on the same page is ambiguous -> None;
+    # 6. Quote appearing in both prose and a caption on the same page is ambiguous -> None;
     # body paragraph separated by a blank line after a caption remains attributable.
     pages_dup_cap = [
         "1. Results\n"
@@ -1570,7 +1643,7 @@ def test_sections_exclude_numbered_toc_references_only_and_ineligible_claims():
     claims = [
         {
             "index": 0, "node_id": "ThermalConductivity[bte_solver=rta]", "kind": "value",
-            "pages": [2], "quote": "Lattice conductivity of 19.46 W/(m K)",
+            "pages": [2], "quote": "Lattice conductivity of 19.46 W/(m K) was computed using kALDo",
             "validation": {"survives": True}, "review": {"verdict": "confirmed"},
         },
         {
