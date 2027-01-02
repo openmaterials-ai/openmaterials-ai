@@ -797,9 +797,10 @@ def _direct_value_code_matches(
     base_start = span[0] if span is not None else 0
     base_end = span[1] if span is not None else len(text)
 
-    # Withhold attribution when comma-space numeric sequences (e.g. "1, 145"
-    # or "sample 1, 145" or "as 145, 111") make numeric boundaries ambiguous.
-    if _AMBIGUOUS_COMMA_NUM_RE.search(sub):
+    # Withhold attribution when comma-space numeric sequences anywhere in the
+    # quote or enclosing source sentence (including across quote edges such as
+    # "1, 145" or "145, 111") make numeric boundaries ambiguous.
+    if _AMBIGUOUS_COMMA_NUM_RE.search(text):
         return set()
 
     if isinstance(value_text, str) and value_text.strip():
@@ -860,44 +861,40 @@ def _attribute_recommended_code(
 
     all_attributed: set[str] = set()
     veto_codes: set[str] = set()
-    saw_ambiguous = False
     for run_pages, quote, value_text in sec_evidence:
-        enclosing = _locate_complete_enclosing_sentence(pages, section, run_pages, quote)
-        if not enclosing:
-            # Keep wrapped/incomplete quotes ineligible for positive
-            # attribution, while recording competing production-code mentions
-            # strictly as a veto so pagination cannot silence a conflict.
-            norm_q = normalize_quote(quote)
-            if (
-                norm_q
-                and not _EXCLUSION_CONTEXT_RE.search(norm_q)
-                and not _MEASUREMENT_CLAUSE_RE.search(norm_q)
-                and pmap.production_re.search(norm_q)
-            ):
-                for m_tok in pmap.code_mention_re.finditer(norm_q):
-                    veto_codes.update(pmap.token_to_codes.get(m_tok.group(0).lower(), ()))
-            continue
         norm_quote = normalize_quote(quote)
-        norm_sent = normalize_quote(enclosing)
-        if not norm_quote or not norm_sent:
+        if not norm_quote:
             continue
+        enclosing = _locate_complete_enclosing_sentence(pages, section, run_pages, quote)
+        norm_sent = normalize_quote(enclosing) if enclosing else ""
         if (
             _EXCLUSION_CONTEXT_RE.search(norm_quote)
-            or _EXCLUSION_CONTEXT_RE.search(norm_sent)
             or _MEASUREMENT_CLAUSE_RE.search(norm_quote)
-            or _MEASUREMENT_CLAUSE_RE.search(norm_sent)
+            or (
+                norm_sent
+                and (
+                    _EXCLUSION_CONTEXT_RE.search(norm_sent)
+                    or _MEASUREMENT_CLAUSE_RE.search(norm_sent)
+                )
+            )
         ):
             continue
 
-        # Union ALL registered public code ID mentions across BOTH quote and
-        # source sentence BEFORE compatibility filtering.
-        mentioned: set[str] = set()
-        for src in (norm_quote, norm_sent):
-            for m_tok in pmap.code_mention_re.finditer(src):
-                mentioned.update(pmap.token_to_codes.get(m_tok.group(0).lower(), ()))
-        if len(mentioned) > 1:
-            if pmap.production_re.search(norm_quote) or pmap.production_re.search(norm_sent):
-                saw_ambiguous = True
+        # Collect public-code mentions across BOTH quote and source sentence
+        # whenever an affirmative production phrase is present, BEFORE positive
+        # numeric matching or pagination checks (resolves multi-code ambiguity
+        # before compatibility filtering and keeps vetoes pagination-invariant).
+        if pmap.production_re.search(norm_quote) or (
+            norm_sent and pmap.production_re.search(norm_sent)
+        ):
+            for src in (norm_quote, norm_sent):
+                if not src:
+                    continue
+                for m_tok in pmap.code_mention_re.finditer(src):
+                    veto_codes.update(pmap.token_to_codes.get(m_tok.group(0).lower(), ()))
+
+        # Positive attribution strictly requires a single complete physical page.
+        if not norm_sent:
             continue
 
         span = _quote_span_in_sentence(norm_quote, norm_sent)
@@ -921,7 +918,7 @@ def _attribute_recommended_code(
         for _s, _e, cid in quote_matches & sent_matches:
             all_attributed.add(cid)
 
-    if saw_ambiguous or len(all_attributed) > 1:
+    if len(veto_codes) > 1 or len(all_attributed) > 1:
         return None, "ambiguous"
     if len(all_attributed) == 1:
         code_id = next(iter(all_attributed))
